@@ -56,6 +56,7 @@ namespace HoldTheHill.Core.Settings
             Apply();
         }
 
+        // TODO(audio track): master, SFX and mute reach nothing until Indev has an AudioMixer wired into AudioManager.
         private void Apply()
         {
             if (_host == null || _audio == null)

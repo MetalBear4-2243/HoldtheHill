@@ -23,12 +23,13 @@ namespace HoldTheHill.EditorTools
         {
             Scene scene = EditorSceneManager.OpenScene(BootstrapScenePath, OpenSceneMode.Single);
 
-            SettingsHost host = Object.FindFirstObjectByType<SettingsHost>();
-            GameSettingsBridge bridge = Object.FindFirstObjectByType<GameSettingsBridge>();
-            AudioManager audio = Object.FindFirstObjectByType<AudioManager>();
+            SettingsHost host = Object.FindAnyObjectByType<SettingsHost>();
+            GameSettingsBridge bridge = Object.FindAnyObjectByType<GameSettingsBridge>();
+            AudioManager audio = Object.FindAnyObjectByType<AudioManager>();
             if (audio == null)
             {
-                Debug.LogError("Bootstrap has no AudioManager; the settings bridge has nothing to drive.");
+                Debug.LogError("Bootstrap has no AudioManager; the settings bridge has nothing to drive. Nothing saved: fix Bootstrap and rerun.");
+                return;
             }
 
             GameObject holder = host != null ? host.gameObject : bridge != null ? bridge.gameObject : new GameObject(SettingsObjectName);

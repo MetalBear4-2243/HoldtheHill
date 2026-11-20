@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UiButton = UnityEngine.UI.Button;
 using UiImage = UnityEngine.UI.Image;
@@ -23,6 +24,7 @@ namespace Nilly.GameUiKit.Tests
         private GameObject _root;
         private Gamepad _gamepad;
         private Touchscreen _touch;
+        private readonly System.Collections.Generic.List<GameObject> _otherRoots = new System.Collections.Generic.List<GameObject>();
 
         public override void Setup()
         {
@@ -32,15 +34,55 @@ namespace Nilly.GameUiKit.Tests
             _root = new GameObject("Input smoke");
         }
 
+        // A game that loads scenes of its own at player start (Hold the Hill's Bootstrap brings an
+        // EventSystem and canvases, a few frames after the first scene) must not take part: these tests need
+        // the only EventSystem and the only raycaster under the tap. Waits until the loaded scenes stop
+        // changing, then deactivates every root outside the test's own scene; TearDown puts them back.
+        private IEnumerator IsolateFromOtherScenes()
+        {
+            int stableFrames = 0;
+            int lastCount = -1;
+            for (int frame = 0; frame < 300 && stableFrames < 10; frame++)
+            {
+                int loaded = 0;
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    if (SceneManager.GetSceneAt(i).isLoaded) loaded++;
+                }
+                stableFrames = loaded == lastCount && loaded == SceneManager.sceneCount ? stableFrames + 1 : 0;
+                lastCount = loaded;
+                yield return null;
+            }
+
+            Scene own = SceneManager.GetActiveScene();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene == own || !scene.isLoaded) continue;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    if (!root.activeSelf) continue;
+                    root.SetActive(false);
+                    _otherRoots.Add(root);
+                }
+            }
+        }
+
         public override void TearDown()
         {
             Object.DestroyImmediate(_root);
+            foreach (GameObject root in _otherRoots)
+            {
+                if (root != null) root.SetActive(true);
+            }
+            _otherRoots.Clear();
             base.TearDown();
         }
 
         [UnityTest]
         public IEnumerator UGui_GamepadSouth_ClicksTheSelectedButton()
         {
+            yield return IsolateFromOtherScenes();
             AddEventSystem();
             UiButton button = AddUGuiButton();
             int clicks = 0;
@@ -57,6 +99,7 @@ namespace Nilly.GameUiKit.Tests
         [UnityTest]
         public IEnumerator UGui_TouchTap_ClicksTheButtonUnderIt()
         {
+            yield return IsolateFromOtherScenes();
             AddEventSystem();
             UiButton button = AddUGuiButton();
             int clicks = 0;

@@ -43,12 +43,30 @@ namespace HoldTheHill.Tests
         {
             Scene clean = SceneManager.CreateScene("SettingsBootTests_Clean");
             SceneManager.SetActiveScene(clean);
-            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+
+            // Unloading Bootstrap stops its loader, but scene loads it already started still finish and
+            // would land after this loop, so keep sweeping until a pass finds nothing new.
+            for (int pass = 0; pass < 10; pass++)
             {
-                Scene scene = SceneManager.GetSceneAt(i);
-                if (scene != clean && scene.isLoaded)
+                for (int frame = 0; frame < 15; frame++)
                 {
-                    yield return SceneManager.UnloadSceneAsync(scene);
+                    yield return null;
+                }
+
+                bool unloadedAny = false;
+                for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+                {
+                    Scene scene = SceneManager.GetSceneAt(i);
+                    if (scene != clean && scene.isLoaded)
+                    {
+                        unloadedAny = true;
+                        yield return SceneManager.UnloadSceneAsync(scene);
+                    }
+                }
+
+                if (!unloadedAny)
+                {
+                    break;
                 }
             }
         }
@@ -92,12 +110,14 @@ namespace HoldTheHill.Tests
             new SettingsFile(_path).Save(new SettingsData { masterVolume = 0.3f, musicVolume = 0.3f });
 
             yield return SceneManager.LoadSceneAsync("L01_Meadow_Gameplay", LoadSceneMode.Single);
-            // A level opened first: SceneLoader adds Bootstrap after the first scene loads
-            // (it only does so itself at player start, so the test repeats that step).
+            // A level opened first: SceneLoader adds Bootstrap after the first scene loads. This loads Bootstrap
+            // by hand rather than via EnsureBootstrapLoaded, which only runs at player start.
             yield return SceneManager.LoadSceneAsync(BootstrapScene, LoadSceneMode.Additive);
             yield return null;
             yield return null;
 
+            Assert.IsNotNull(GameSettingsBridge.Current, "Bootstrap has no GameSettingsBridge.");
+            Assert.AreEqual(0.3f, GameSettingsBridge.Current.Host.Model.MasterVolume, 0.0001f);
             Assert.IsNotNull(AudioManager.Current, "No AudioManager after loading a level directly.");
             // Music volume is kept on the AudioManager itself, so it shows the bridge ran
             // (Bootstrap serializes 0.34; the settings default is 0.8).
