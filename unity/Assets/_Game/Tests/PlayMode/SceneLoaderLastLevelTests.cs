@@ -1,5 +1,4 @@
 using System.Collections;
-using System.IO;
 using HoldTheHill.Core;
 using HoldTheHill.Core.Settings;
 using Nilly.GameUiKit;
@@ -17,75 +16,26 @@ namespace HoldTheHill.Tests
     /// </summary>
     public class SceneLoaderLastLevelTests
     {
-        private const string BootstrapScene = "Bootstrap";
-        private const string HomeScene = "Home";
-        private const string BackupSuffix = ".nest-test-backup";
+        private const string BootstrapScene = NestSceneTestKit.BootstrapScene;
+        private const string HomeScene = NestSceneTestKit.HomeScene;
         private const int FrameCap = 600;
-        private static readonly string[] Suffixes = { "", ".bak", ".corrupt", ".tmp" };
-
-        private string _path;
 
         [SetUp]
         public void SetUp()
         {
-            _path = Path.Combine(Application.persistentDataPath, SettingsFile.FileName);
-            foreach (string suffix in Suffixes)
-            {
-                string file = _path + suffix;
-                if (File.Exists(file))
-                {
-                    File.Move(file, file + BackupSuffix);
-                }
-            }
+            NestSceneTestKit.BackUpSettings();
         }
 
-        // Bootstrap's loader brings in UI and Home a few frames late, so sweep until a pass finds nothing new.
         [UnityTearDown]
         public IEnumerator UnloadGameScenes()
         {
-            Scene clean = SceneManager.CreateScene("SceneLoaderLastLevelTests_Clean");
-            SceneManager.SetActiveScene(clean);
-
-            for (int pass = 0; pass < 10; pass++)
-            {
-                for (int frame = 0; frame < 15; frame++)
-                {
-                    yield return null;
-                }
-
-                bool unloadedAny = false;
-                for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
-                {
-                    Scene scene = SceneManager.GetSceneAt(i);
-                    if (scene != clean && scene.isLoaded)
-                    {
-                        unloadedAny = true;
-                        yield return SceneManager.UnloadSceneAsync(scene);
-                    }
-                }
-
-                if (!unloadedAny)
-                {
-                    break;
-                }
-            }
+            yield return NestSceneTestKit.UnloadGameScenes("SceneLoaderLastLevelTests_Clean");
         }
 
         [TearDown]
         public void TearDown()
         {
-            foreach (string suffix in Suffixes)
-            {
-                string file = _path + suffix;
-                if (File.Exists(file))
-                {
-                    File.Delete(file);
-                }
-                if (File.Exists(file + BackupSuffix))
-                {
-                    File.Move(file + BackupSuffix, file);
-                }
-            }
+            NestSceneTestKit.RestoreSettings();
         }
 
         [UnityTest]
@@ -140,27 +90,8 @@ namespace HoldTheHill.Tests
             Assert.IsEmpty(errors, "Errors were logged: " + string.Join(" | ", errors));
         }
 
-        private static IEnumerator WaitForScene(string sceneName)
-        {
-            int frames = 0;
-            while (!SceneManager.GetSceneByName(sceneName).isLoaded && frames++ < FrameCap)
-            {
-                yield return null;
-            }
-            Assert.IsTrue(SceneManager.GetSceneByName(sceneName).isLoaded, sceneName + " never loaded.");
-        }
+        private static IEnumerator WaitForScene(string sceneName) => NestSceneTestKit.WaitForScene(sceneName, FrameCap);
 
-        // Two frames first so a switch that was just requested has set Busy.
-        private static IEnumerator WaitForIdle()
-        {
-            yield return null;
-            yield return null;
-            int frames = 0;
-            while (SceneLoader.Current != null && SceneLoader.Current.Busy && frames++ < FrameCap)
-            {
-                yield return null;
-            }
-            Assert.Less(frames, FrameCap, "SceneLoader stayed busy.");
-        }
+        private static IEnumerator WaitForIdle() => NestSceneTestKit.WaitForIdle(FrameCap);
     }
 }

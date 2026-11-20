@@ -17,81 +17,28 @@ namespace HoldTheHill.Tests
     /// </summary>
     public class SettingsBootTests
     {
-        private static readonly string[] Suffixes = { "", ".bak", ".corrupt", ".tmp" };
-
-        private string _path;
-
         [SetUp]
         public void SetUp()
         {
-            _path = Path.Combine(Application.persistentDataPath, SettingsFile.FileName);
-            // The loader falls back to .bak, so every sibling file is set aside, not just the main one.
-            foreach (string suffix in Suffixes)
-            {
-                string file = _path + suffix;
-                if (File.Exists(file))
-                {
-                    File.Move(file, file + BackupSuffix);
-                }
-            }
+            NestSceneTestKit.BackUpSettings();
         }
 
-        // Leaves one empty scene behind: Bootstrap and Home bring a camera, an AudioListener and a
-        // canvas, and tests that run after this one (the kit's) must not find them.
         [UnityTearDown]
         public IEnumerator UnloadGameScenes()
         {
-            Scene clean = SceneManager.CreateScene("SettingsBootTests_Clean");
-            SceneManager.SetActiveScene(clean);
-
-            // Unloading Bootstrap stops its loader, but scene loads it already started still finish and
-            // would land after this loop, so keep sweeping until a pass finds nothing new.
-            for (int pass = 0; pass < 10; pass++)
-            {
-                for (int frame = 0; frame < 15; frame++)
-                {
-                    yield return null;
-                }
-
-                bool unloadedAny = false;
-                for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
-                {
-                    Scene scene = SceneManager.GetSceneAt(i);
-                    if (scene != clean && scene.isLoaded)
-                    {
-                        unloadedAny = true;
-                        yield return SceneManager.UnloadSceneAsync(scene);
-                    }
-                }
-
-                if (!unloadedAny)
-                {
-                    break;
-                }
-            }
+            yield return NestSceneTestKit.UnloadGameScenes("SettingsBootTests_Clean");
         }
 
         [TearDown]
         public void TearDown()
         {
-            foreach (string suffix in Suffixes)
-            {
-                string file = _path + suffix;
-                if (File.Exists(file))
-                {
-                    File.Delete(file);
-                }
-                if (File.Exists(file + BackupSuffix))
-                {
-                    File.Move(file + BackupSuffix, file);
-                }
-            }
+            NestSceneTestKit.RestoreSettings();
         }
 
         [UnityTest]
         public IEnumerator CorruptSettingsFile_StartsWithDefaults()
         {
-            File.WriteAllText(_path, "{not json");
+            File.WriteAllText(SettingsPath, "{not json");
             // The kit logs a warning and keeps the bad file as .corrupt; that is the expected path.
             LogAssert.Expect(LogType.Warning, new Regex("could not be read"));
 
@@ -107,7 +54,7 @@ namespace HoldTheHill.Tests
         [UnityTest]
         public IEnumerator SavedVolume_AppliesInLevelStartedDirectly()
         {
-            new SettingsFile(_path).Save(new SettingsData { masterVolume = 0.3f, musicVolume = 0.3f });
+            new SettingsFile(SettingsPath).Save(new SettingsData { masterVolume = 0.3f, musicVolume = 0.3f });
 
             yield return SceneManager.LoadSceneAsync("L01_Meadow_Gameplay", LoadSceneMode.Single);
             // A level opened first: SceneLoader adds Bootstrap after the first scene loads. This loads Bootstrap
@@ -132,7 +79,8 @@ namespace HoldTheHill.Tests
             }
         }
 
-        private const string BootstrapScene = "Bootstrap";
-        private const string BackupSuffix = ".nest-test-backup";
+        private const string BootstrapScene = NestSceneTestKit.BootstrapScene;
+
+        private static string SettingsPath => NestSceneTestKit.SettingsPath;
     }
 }

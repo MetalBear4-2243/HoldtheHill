@@ -1,5 +1,4 @@
 using System.Collections;
-using System.IO;
 using HoldTheHill.Core.Settings;
 using HoldTheHill.Features.Home;
 using Nilly.GameUiKit;
@@ -14,81 +13,31 @@ namespace HoldTheHill.Tests
     /// <summary>
     /// Home's kit UI links to the settings in Bootstrap late: Home alone has none, and once Bootstrap loads the
     /// Settings screen and the screen host get its SettingsHost and the canvas follows the UI-size setting.
-    /// Backs up and restores the player's real settings file, as SettingsBootTests does. Any error or exception
-    /// logged on the way fails the test (the test framework's default); plain logs such as Unity's two-listener
-    /// notice (Home's camera and Bootstrap each carry an AudioListener) do not.
+    /// Backs up and restores the player's real settings file (NestSceneTestKit). Nothing unexpected may be
+    /// logged: Home's camera has no AudioListener of its own any more, so there is no two-listener notice.
     /// </summary>
     public class NestSettingsLinkTests
     {
-        private const string HomeScene = "Home";
-        private const string BootstrapScene = "Bootstrap";
-        private const string BackupSuffix = ".nest-test-backup";
+        private const string HomeScene = NestSceneTestKit.HomeScene;
+        private const string BootstrapScene = NestSceneTestKit.BootstrapScene;
         private const int FrameCap = 120;
-        private static readonly string[] Suffixes = { "", ".bak", ".corrupt", ".tmp" };
-
-        private string _path;
 
         [SetUp]
         public void SetUp()
         {
-            _path = Path.Combine(Application.persistentDataPath, SettingsFile.FileName);
-            foreach (string suffix in Suffixes)
-            {
-                string file = _path + suffix;
-                if (File.Exists(file))
-                {
-                    File.Move(file, file + BackupSuffix);
-                }
-            }
+            NestSceneTestKit.BackUpSettings();
         }
 
-        // Leaves one empty scene behind, so later tests do not find Home's or Bootstrap's objects.
         [UnityTearDown]
         public IEnumerator UnloadGameScenes()
         {
-            Scene clean = SceneManager.CreateScene("NestSettingsLinkTests_Clean");
-            SceneManager.SetActiveScene(clean);
-
-            for (int pass = 0; pass < 10; pass++)
-            {
-                for (int frame = 0; frame < 15; frame++)
-                {
-                    yield return null;
-                }
-
-                bool unloadedAny = false;
-                for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
-                {
-                    Scene scene = SceneManager.GetSceneAt(i);
-                    if (scene != clean && scene.isLoaded)
-                    {
-                        unloadedAny = true;
-                        yield return SceneManager.UnloadSceneAsync(scene);
-                    }
-                }
-
-                if (!unloadedAny)
-                {
-                    break;
-                }
-            }
+            yield return NestSceneTestKit.UnloadGameScenes("NestSettingsLinkTests_Clean");
         }
 
         [TearDown]
         public void TearDown()
         {
-            foreach (string suffix in Suffixes)
-            {
-                string file = _path + suffix;
-                if (File.Exists(file))
-                {
-                    File.Delete(file);
-                }
-                if (File.Exists(file + BackupSuffix))
-                {
-                    File.Move(file + BackupSuffix, file);
-                }
-            }
+            NestSceneTestKit.RestoreSettings();
         }
 
         [UnityTest]
@@ -134,6 +83,8 @@ namespace HoldTheHill.Tests
                 // Write now, to the test's own file, so Bootstrap's unload has nothing left to save.
                 bridge.Host.Save();
             }
+
+            LogAssert.NoUnexpectedReceived();
         }
     }
 }
