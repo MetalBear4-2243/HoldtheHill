@@ -185,5 +185,25 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.IsEmpty(s.BeatenBosses);
             Assert.IsFalse(s.TutorialWon);
         }
+
+        [Test]
+        public void CanSelect_TutorialPending_AnyHexCanBeInspected_ChoosingOnlyStarts()
+        {
+            Assert.IsTrue(WorldMapScreen.CanSelect(WorldMapScreen.Mode.TutorialPending, HexKind.Normal));
+            Assert.IsTrue(WorldMapScreen.CanSelect(WorldMapScreen.Mode.TutorialPending, HexKind.Boss));
+            Assert.IsTrue(WorldMapScreen.CanSelect(WorldMapScreen.Mode.TutorialPending, HexKind.Start));
+            Assert.IsTrue(WorldMapScreen.CanSelect(WorldMapScreen.Mode.Campaign, HexKind.Moon));
+            Assert.IsTrue(WorldMapScreen.CanSelect(WorldMapScreen.Mode.ChoosingStart, HexKind.Start));
+            Assert.IsFalse(WorldMapScreen.CanSelect(WorldMapScreen.Mode.ChoosingStart, HexKind.Normal));
+        }
+
+        [Test]
+        public void ActionFor_TutorialPending_OtherStartHexIsLocked()
+        {
+            // Another region's start is inspectable but only the chosen start (Attackable) plays the tutorial.
+            var other = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Start, false, true, _region);
+            Assert.AreEqual("Locked", other.label);
+            Assert.IsFalse(other.enabled);
+        }
     }
 }

@@ -133,5 +133,96 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.That(last.enemies[last.enemies.Count - 1].enemyPrefab, Is.SameAs(boss));
             Assert.That(region.BossHealthFactor, Is.EqualTo(bossHealthFactor));
         }
+
+        // ---- Hex buffs ----
+
+        private static readonly (string asset, HexBuffKind kind, int amount, string text)[] BuffSpecs =
+        {
+            ("Buff_Honeydew", HexBuffKind.StartingHoneydew, 25, "+25 Honeydew at start"),
+            ("Buff_Damage", HexBuffKind.TowerDamagePercent, 3, "+3% tower damage"),
+            ("Buff_Speed", HexBuffKind.AttackSpeedPercent, 3, "+3% attack speed"),
+            ("Buff_Queen", HexBuffKind.QueenHealth, 10, "+10 Queen health"),
+            ("Buff_Honeydew_Boss", HexBuffKind.StartingHoneydew, 50, "+50 Honeydew at start"),
+            ("Buff_Damage_Boss", HexBuffKind.TowerDamagePercent, 6, "+6% tower damage"),
+            ("Buff_Speed_Boss", HexBuffKind.AttackSpeedPercent, 6, "+6% attack speed"),
+            ("Buff_Queen_Boss", HexBuffKind.QueenHealth, 20, "+20 Queen health"),
+        };
+
+        [Test]
+        public void BuffAssets_HaveTheFixedAmountsTextsAndIcons()
+        {
+            foreach (var spec in BuffSpecs)
+            {
+                var buff = AssetDatabase.LoadAssetAtPath<HexBuffData>($"{DataFolder}/{spec.asset}.asset");
+                Assert.That(buff, Is.Not.Null, $"{spec.asset} is missing.");
+                Assert.That(buff.Kind, Is.EqualTo(spec.kind), spec.asset);
+                Assert.That(buff.Amount, Is.EqualTo(spec.amount), spec.asset);
+                Assert.That(buff.DisplayText, Is.EqualTo(spec.text), spec.asset);
+                Assert.That(buff.Icon, Is.Not.Null, $"{spec.asset} has no icon.");
+            }
+        }
+
+        [Test]
+        public void EveryNormalAndBossHex_HasABuff_StartAndMoonHaveNone()
+        {
+            foreach (HexEntry e in LoadLayout().Hexes)
+            {
+                if (e.Kind == HexKind.Start || e.Kind == HexKind.Moon)
+                    Assert.That(e.Buff, Is.Null, $"{e.Kind} hex at {e.Coord} carries a buff.");
+                else
+                    Assert.That(e.Buff, Is.Not.Null, $"{e.Kind} hex at {e.Coord} has no buff.");
+            }
+        }
+
+        [Test]
+        public void BossHexes_UseDoubledAssets()
+        {
+            var expected = new Dictionary<string, HexBuffKind>
+            {
+                { "Garden", HexBuffKind.StartingHoneydew },
+                { "Swamp", HexBuffKind.TowerDamagePercent },
+                { "Dunes", HexBuffKind.AttackSpeedPercent },
+            };
+            foreach (HexEntry boss in LoadLayout().Hexes.Where(e => e.Kind == HexKind.Boss))
+            {
+                Assert.That(boss.Buff, Is.Not.Null);
+                Assert.That(boss.Buff.name, Does.EndWith("_Boss"), $"{boss.Region.DisplayName} boss");
+                Assert.That(boss.Buff.Kind, Is.EqualTo(expected[boss.Region.DisplayName]), $"{boss.Region.DisplayName} boss");
+                var normal = AssetDatabase.LoadAssetAtPath<HexBuffData>(
+                    $"{DataFolder}/{boss.Buff.name.Substring(0, boss.Buff.name.Length - "_Boss".Length)}.asset");
+                Assert.That(normal, Is.Not.Null);
+                Assert.That(boss.Buff.Amount, Is.EqualTo(normal.Amount * 2), boss.Buff.name);
+            }
+        }
+
+        [Test]
+        public void AllFourKinds_AppearOnTheMap()
+        {
+            var kinds = LoadLayout().Hexes.Where(e => e.Buff != null && e.Kind == HexKind.Normal).Select(e => e.Buff.Kind).Distinct().ToList();
+            Assert.That(kinds, Is.EquivalentTo(new[]
+            {
+                HexBuffKind.StartingHoneydew, HexBuffKind.TowerDamagePercent, HexBuffKind.AttackSpeedPercent, HexBuffKind.QueenHealth,
+            }));
+        }
+
+        [Test]
+        public void MostNeighbours_HaveDifferentBuffKinds()
+        {
+            MapLayout layout = LoadLayout();
+            int pairs = 0;
+            int differ = 0;
+            foreach (HexEntry e in layout.Hexes.Where(h => h.Buff != null))
+            {
+                foreach (HexCoord n in HexGrid.Neighbours(e.Coord))
+                {
+                    HexEntry other = layout.Find(n);
+                    if (other == null || other.Buff == null) continue;
+                    pairs++;
+                    if (other.Buff.Kind != e.Buff.Kind) differ++;
+                }
+            }
+            Assert.That(pairs, Is.GreaterThan(0));
+            Assert.That(differ / (float)pairs, Is.GreaterThanOrEqualTo(0.8f), $"{differ} of {pairs} neighbour pairs differ.");
+        }
     }
 }

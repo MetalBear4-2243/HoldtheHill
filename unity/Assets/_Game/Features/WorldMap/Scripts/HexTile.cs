@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace HoldTheHill.Features.WorldMap
 {
-    /// <summary>One hex on the map: fill, owned outline, kind marker and a polygon collider for clicks.</summary>
+    /// <summary>One hex on the map: fill, owned outline, kind marker, buff icon and a polygon collider for clicks.</summary>
     [RequireComponent(typeof(PolygonCollider2D))]
     public class HexTile : MonoBehaviour
     {
@@ -12,12 +12,21 @@ namespace HoldTheHill.Features.WorldMap
         public const float DimmedAlpha = 0.35f;
         const float HighlightBoost = 0.25f;
 
+        // The buff icon sits in the middle of a plain hex. Beside a kind marker (the boss skull) it shrinks to a
+        // corner badge and the marker moves up-left to make room.
+        static readonly Vector3 BuffIconAlonePosition = Vector3.zero;
+        const float BuffIconAloneScale = 0.75f;
+        static readonly Vector3 BuffIconBadgePosition = new Vector3(0.18f, -0.2f, 0f);
+        const float BuffIconBadgeScale = 0.42f;
+        static readonly Vector3 MarkerBesideBadgePosition = new Vector3(-0.07f, 0.06f, 0f);
+
         [SerializeField] SpriteRenderer _fill;
         [SerializeField] SpriteRenderer _outline;
         [SerializeField] SpriteRenderer _icon;
         [SerializeField] Sprite _startFlag;
         [SerializeField] Sprite _bossSkull;
         [SerializeField] Sprite _moonIcon;
+        [SerializeField] SpriteRenderer _buffIcon;
 
         public HexEntry Entry { get; private set; }
 
@@ -54,6 +63,21 @@ namespace HoldTheHill.Features.WorldMap
                 Color ic = Color.white;
                 ic.a = alpha;
                 _icon.color = ic;
+                bool besideBadge = s != null && _buffIcon != null && e.Buff != null && e.Buff.Icon != null;
+                _icon.transform.localPosition = besideBadge ? MarkerBesideBadgePosition : Vector3.zero;
+            }
+
+            if (_buffIcon != null)
+            {
+                Sprite b = e.Buff != null ? e.Buff.Icon : null;
+                _buffIcon.sprite = b;
+                _buffIcon.enabled = b != null;
+                bool badge = IconFor(e.Kind) != null;
+                _buffIcon.transform.localPosition = badge ? BuffIconBadgePosition : BuffIconAlonePosition;
+                _buffIcon.transform.localScale = Vector3.one * (badge ? BuffIconBadgeScale : BuffIconAloneScale);
+                Color bc = Color.white;
+                bc.a = alpha;
+                _buffIcon.color = bc;
             }
         }
 

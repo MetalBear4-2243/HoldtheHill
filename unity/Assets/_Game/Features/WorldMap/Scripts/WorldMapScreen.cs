@@ -93,6 +93,13 @@ namespace HoldTheHill.Features.WorldMap
             return completeAndNotDismissed ? Mode.Complete : Mode.Campaign;
         }
 
+        /// <summary>Which hexes hover and click may inspect: only starts while choosing, any hex otherwise.</summary>
+        public static bool CanSelect(Mode mode, HexKind kind)
+        {
+            if (mode == Mode.ChoosingStart) return kind == HexKind.Start;
+            return true;
+        }
+
         public static bool CanAttack(bool loaderBusy, HexStatus status) =>
             !loaderBusy && status == HexStatus.Attackable;
 
@@ -201,12 +208,8 @@ namespace HoldTheHill.Features.WorldMap
             return null;
         }
 
-        bool Selectable(HexTile t)
-        {
-            if (_mode == Mode.ChoosingStart) return t.Entry.Kind == HexKind.Start;
-            if (_mode == Mode.TutorialPending) return t.Entry.Coord == _state.Start;
-            return true;
-        }
+        // While the tutorial is pending any hex can be inspected; ActionFor keeps "Play tutorial" for the chosen start only.
+        bool Selectable(HexTile t) => CanSelect(_mode, t.Entry.Kind);
 
         // Tiles are built in layout order, so a tile's index matches its layout entry until Show first runs.
         HexEntry EntryAt(HexTile t)

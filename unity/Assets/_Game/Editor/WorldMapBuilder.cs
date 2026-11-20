@@ -15,15 +15,16 @@ namespace HoldTheHill.EditorTools
 {
     /// <summary>
     /// The World Map: placeholder hex and icon art, the three regions (Garden, Swamp, Dunes) with their
-    /// normal and boss wave lists, the hand-made 8 x 6 board, the <c>Hex_Base</c> prefab and the
-    /// <c>WorldMap</c> scene (board on the left, side panel on the right). Adds the scene to the Build
+    /// normal and boss wave lists, the eight hex buffs, the hand-made 8 x 6 board, the <c>Hex_Base</c>
+    /// prefab and the <c>WorldMap</c> scene (board on the left, side panel on the right). Adds the scene to the Build
     /// Settings list, which writes ProjectSettings/EditorBuildSettings.asset: commit that only with a yes.
     /// </summary>
     /// <remarks>
     /// Safe to run again. The wave lists, the board, the prefab and the scene are rewritten each run
     /// (they are generated). A region keeps its difficulty numbers (health and enemies per step, boss
     /// health) once it exists, so Inspector tuning survives; its name, colour, text and wave lists are
-    /// refreshed. Art is drawn once and kept.
+    /// refreshed. A buff keeps its amount and text once it exists; its kind and icon are refreshed.
+    /// Art is drawn once and kept.
     /// </remarks>
     internal static class WorldMapBuilder
     {
@@ -53,6 +54,7 @@ namespace HoldTheHill.EditorTools
         private static readonly Color DisabledButton = new Color(0.45f, 0.45f, 0.48f, 0.6f);
         private static readonly Color NoteColour = new Color(1f, 0.85f, 0.45f);
         private static readonly Color IconOutline = new Color32(0x1d, 0x1d, 0x1d, 0xff);
+        private static readonly Color BuffLineColour = new Color(0.65f, 0.92f, 0.6f);
         private const float CameraSize = 3.4f;
         private static readonly Vector3 BoardOffset = new Vector3(-1.75f, 0.15f, 0f); // centres the board left of the panel
 
@@ -107,6 +109,34 @@ namespace HoldTheHill.EditorTools
         };
 
         private static readonly Vector2Int[] Starts = { new Vector2Int(0, 0), new Vector2Int(0, 5), new Vector2Int(7, 5) };
+
+        private sealed class BuffSpec
+        {
+            public string Name;
+            public HexBuffKind Kind;
+            public int Amount;
+            public string Text;
+            public int BossAmount;
+            public string BossText;
+            public string Icon;
+        }
+
+        // Amounts and texts from the tutorial-and-buffs design; boss assets double each.
+        private static readonly BuffSpec[] Buffs =
+        {
+            new BuffSpec { Name = "Honeydew", Kind = HexBuffKind.StartingHoneydew, Amount = 25, Text = "+25 Honeydew at start", BossAmount = 50, BossText = "+50 Honeydew at start", Icon = "Icon_Buff_Honeydew" },
+            new BuffSpec { Name = "Damage", Kind = HexBuffKind.TowerDamagePercent, Amount = 3, Text = "+3% tower damage", BossAmount = 6, BossText = "+6% tower damage", Icon = "Icon_Buff_Damage" },
+            new BuffSpec { Name = "Speed", Kind = HexBuffKind.AttackSpeedPercent, Amount = 3, Text = "+3% attack speed", BossAmount = 6, BossText = "+6% attack speed", Icon = "Icon_Buff_Speed" },
+            new BuffSpec { Name = "Queen", Kind = HexBuffKind.QueenHealth, Amount = 10, Text = "+10 Queen health", BossAmount = 20, BossText = "+20 Queen health", Icon = "Icon_Buff_Queen" },
+        };
+
+        // Which boss buff each region's boss hex gives (the Queen kind has a boss asset but no boss hex yet).
+        private static readonly Dictionary<char, HexBuffKind> BossBuffByRegion = new Dictionary<char, HexBuffKind>
+        {
+            { 'G', HexBuffKind.StartingHoneydew },
+            { 'S', HexBuffKind.TowerDamagePercent },
+            { 'D', HexBuffKind.AttackSpeedPercent },
+        };
 
         [MenuItem("Tools/Hold the Hill/World Map/Build World Map")]
         private static void BuildMenu()
@@ -170,6 +200,33 @@ namespace HoldTheHill.EditorTools
             }, withOutline: true);
 
             EnsureArt("Icon_Moon", IconTexture, (x, y) => Circle(x, y, 0f, 0f, 22f) && !Circle(x, y, 9f, 6f, 19f), withOutline: true);
+
+            // Buff icons, drawn in the kind's colour: a drop, a sword, a double chevron, a crown.
+            EnsureArt("Icon_Buff_Honeydew", IconTexture, (x, y) =>
+                Circle(x, y, 0f, -6f, 15f) || InTriangle(x, y, new Vector2(-13.5f, -1f), new Vector2(13.5f, -1f), new Vector2(0f, 25f)),
+                withOutline: true, fill: new Color32(0xf2, 0xb3, 0x3d, 0xff));
+
+            EnsureArt("Icon_Buff_Damage", IconTexture, (x, y) =>
+                (Mathf.Abs(x) <= 4f && y >= -7f && y <= 19f)
+                || InTriangle(x, y, new Vector2(-4f, 19f), new Vector2(4f, 19f), new Vector2(0f, 27f))
+                || (Mathf.Abs(x) <= 13f && y >= -12f && y <= -7f)
+                || (Mathf.Abs(x) <= 3f && y >= -21f && y <= -12f)
+                || Circle(x, y, 0f, -23f, 4.5f),
+                withOutline: true, fill: new Color32(0xe8, 0x58, 0x4a, 0xff));
+
+            Func<float, float, float, bool> chevron = (x, y, tip) =>
+                Mathf.Abs(y) <= 19f && x <= tip - 0.85f * Mathf.Abs(y) && x >= tip - 0.85f * Mathf.Abs(y) - 9f;
+            EnsureArt("Icon_Buff_Speed", IconTexture, (x, y) => chevron(x, y, 3f) || chevron(x, y, 21f),
+                withOutline: true, fill: new Color32(0x4f, 0xc3, 0xf7, 0xff));
+
+            EnsureArt("Icon_Buff_Queen", IconTexture, (x, y) =>
+            {
+                bool jewels = Circle(x, y, 0f, 17f, 4f) || Circle(x, y, -19f, 15f, 4f) || Circle(x, y, 19f, 15f, 4f);
+                if (Mathf.Abs(x) > 19f || y < -15f) return jewels;
+                float ax = Mathf.Abs(x);
+                float top = ax <= 9.5f ? Mathf.Lerp(16f, 1f, ax / 9.5f) : Mathf.Lerp(1f, 15f, (ax - 9.5f) / 9.5f);
+                return y <= top || jewels;
+            }, withOutline: true, fill: new Color32(0xd9, 0x59, 0x8c, 0xff));
         }
 
         private static bool Circle(float x, float y, float cx, float cy, float r) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
@@ -186,8 +243,9 @@ namespace HoldTheHill.EditorTools
 
         // White shape (tinted at runtime), anti-aliased by 4 x 4 samples per pixel; icons get a dark rim
         // three pixels wide so they read on any region colour. Coordinates: pixels from the centre, y up.
-        private static void EnsureArt(string name, int size, Func<float, float, bool> inside, bool withOutline)
+        private static void EnsureArt(string name, int size, Func<float, float, bool> inside, bool withOutline, Color? fill = null)
         {
+            Color fillColour = fill ?? Color.white;
             string path = ArtPath(name);
             if (AssetDatabase.LoadAssetAtPath<Sprite>(path) != null)
             {
@@ -224,7 +282,7 @@ namespace HoldTheHill.EditorTools
 
                     white /= samples * samples;
                     dark /= samples * samples;
-                    Color c = withOutline ? Color.Lerp(IconOutline, Color.white, dark > 0f ? white / dark : 0f) : Color.white;
+                    Color c = withOutline ? Color.Lerp(IconOutline, fillColour, dark > 0f ? white / dark : 0f) : fillColour;
                     c.a = withOutline ? dark : white;
                     pixels[py * size + px] = c;
                 }
@@ -296,7 +354,50 @@ namespace HoldTheHill.EditorTools
                 regions[spec.Name[0]] = WriteRegion(spec, normalAsset, bossAsset);
             }
 
-            WriteLayout(regions);
+            var normalBuffs = new Dictionary<HexBuffKind, HexBuffData>();
+            var bossBuffs = new Dictionary<HexBuffKind, HexBuffData>();
+            foreach (BuffSpec spec in Buffs)
+            {
+                Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath(spec.Icon));
+                normalBuffs[spec.Kind] = WriteBuff(BuffPath(spec.Name), spec.Kind, spec.Amount, spec.Text, icon);
+                bossBuffs[spec.Kind] = WriteBuff(BuffPath(spec.Name + "_Boss"), spec.Kind, spec.BossAmount, spec.BossText, icon);
+            }
+
+            WriteLayout(regions, normalBuffs, bossBuffs);
+        }
+
+        private static string BuffPath(string name) => $"{DataFolder}/Buff_{name}.asset";
+
+        // Amount and text are written once (Inspector tuning survives a rerun); kind and icon are refreshed.
+        private static HexBuffData WriteBuff(string path, HexBuffKind kind, int amount, string text, Sprite icon)
+        {
+            var buff = AssetDatabase.LoadAssetAtPath<HexBuffData>(path);
+            if (buff == null)
+            {
+                buff = ScriptableObject.CreateInstance<HexBuffData>();
+                buff.Amount = amount;
+                buff.DisplayText = text;
+                AssetDatabase.CreateAsset(buff, path);
+            }
+
+            buff.Kind = kind;
+            buff.Icon = icon;
+            EditorUtility.SetDirty(buff);
+            return buff;
+        }
+
+        // Normal hexes cycle the four kinds by (q + 2r) mod 4, a proper four-colouring of the hex grid: no two
+        // neighbouring normal hexes share a kind. Only a boss hex (its kind set by region) can match a neighbour.
+        // The order puts a Honeydew hex next to every start, so the first pick can be the economy one.
+        private static readonly HexBuffKind[] NormalBuffCycle =
+        {
+            HexBuffKind.QueenHealth, HexBuffKind.StartingHoneydew, HexBuffKind.TowerDamagePercent, HexBuffKind.AttackSpeedPercent,
+        };
+
+        internal static HexBuffKind NormalBuffKind(HexCoord c)
+        {
+            int index = ((c.Q + 2 * c.R) % 4 + 4) % 4;
+            return NormalBuffCycle[index];
         }
 
         private static GameObject LoadEnemy(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}/{name}.prefab");
@@ -389,7 +490,8 @@ namespace HoldTheHill.EditorTools
             return region;
         }
 
-        private static void WriteLayout(Dictionary<char, RegionData> regions)
+        private static void WriteLayout(Dictionary<char, RegionData> regions,
+            Dictionary<HexBuffKind, HexBuffData> normalBuffs, Dictionary<HexBuffKind, HexBuffData> bossBuffs)
         {
             var layout = AssetDatabase.LoadAssetAtPath<MapLayout>(LayoutPath);
             if (layout == null)
@@ -417,6 +519,9 @@ namespace HoldTheHill.EditorTools
                         entry.Kind = cell.EndsWith("*") ? HexKind.Boss
                             : Array.IndexOf(Starts, new Vector2Int(col, row)) >= 0 ? HexKind.Start
                             : HexKind.Normal;
+                        entry.Buff = entry.Kind == HexKind.Boss ? bossBuffs[BossBuffByRegion[cell[0]]]
+                            : entry.Kind == HexKind.Normal ? normalBuffs[NormalBuffKind(entry.Coord)]
+                            : null;
                     }
                     layout.Hexes.Add(entry);
                 }
@@ -446,6 +551,8 @@ namespace HoldTheHill.EditorTools
             SpriteRenderer outline = Child(root, "Outline", ArtPath("Hex_Outline"), 1);
             outline.enabled = false;
             SpriteRenderer icon = Child(root, "Icon", null, 2);
+            SpriteRenderer buffIcon = Child(root, "Buff Icon", null, 3);
+            buffIcon.enabled = false;
 
             var so = new SerializedObject(tile);
             so.FindProperty("_fill").objectReferenceValue = fill;
@@ -454,6 +561,7 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_startFlag").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Icon_Flag"));
             so.FindProperty("_bossSkull").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Icon_Skull"));
             so.FindProperty("_moonIcon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Icon_Moon"));
+            so.FindProperty("_buffIcon").objectReferenceValue = buffIcon;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, HexPrefabPath);
@@ -578,6 +686,16 @@ namespace HoldTheHill.EditorTools
             TextMeshProUGUI distance = PanelText(back.transform, "Distance", 30, -370f, 50f, layer);
             TextMeshProUGUI note = PanelText(back.transform, "Note", 28, -440f, 100f, layer);
             note.color = NoteColour;
+            TextMeshProUGUI buff = PanelText(back.transform, "Buff", 30, -550f, 50f, layer);
+            buff.color = BuffLineColour;
+
+            // Bottom up: the action, "Change start" above it (tutorial pending only), the colony total above that.
+            TextMeshProUGUI colony = AlphaRunFrameBuilder.MakeText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, 28, TextAlignmentOptions.BottomLeft, layer);
+            AlphaRunFrameBuilder.Anchor(colony.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 240f), new Vector2(460f, 110f));
+            colony.textWrappingMode = TextWrappingModes.Normal;
+
+            Button secondary = AlphaRunFrameBuilder.MakeButton(back.transform, "Secondary Button", WorldMapStrings.ChangeStart, layer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(360f, 80f));
 
             Button action = AlphaRunFrameBuilder.MakeButton(back.transform, "Action Button", WorldMapStrings.StartHere, layer);
             AlphaRunFrameBuilder.Anchor((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(360f, 80f));
@@ -594,6 +712,10 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_note").objectReferenceValue = note;
             so.FindProperty("_actionButton").objectReferenceValue = action;
             so.FindProperty("_actionLabel").objectReferenceValue = action.GetComponentInChildren<TMP_Text>(true);
+            so.FindProperty("_buff").objectReferenceValue = buff;
+            so.FindProperty("_colony").objectReferenceValue = colony;
+            so.FindProperty("_secondaryButton").objectReferenceValue = secondary;
+            so.FindProperty("_secondaryLabel").objectReferenceValue = secondary.GetComponentInChildren<TMP_Text>(true);
             so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
         }
@@ -650,6 +772,19 @@ namespace HoldTheHill.EditorTools
 
             var layout = AssetDatabase.LoadAssetAtPath<MapLayout>(LayoutPath);
             Debug.Log(layout == null ? "Map_Handmade is MISSING." : $"Map_Handmade: {layout.Hexes.Count} hexes, layout id {layout.LayoutId}");
+            if (layout != null)
+            {
+                var counts = new Dictionary<string, int>();
+                foreach (HexEntry e in layout.Hexes)
+                {
+                    string key = e.Buff != null ? e.Buff.name : $"none ({e.Kind})";
+                    counts.TryGetValue(key, out int n);
+                    counts[key] = n + 1;
+                }
+                var parts = new List<string>();
+                foreach (KeyValuePair<string, int> kv in counts) parts.Add($"{kv.Key} x{kv.Value}");
+                Debug.Log("Map_Handmade buffs: " + string.Join(", ", parts));
+            }
 
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             WorldMapScreen screen = AlphaRunFrameBuilder.FindInScene<WorldMapScreen>(scene);
@@ -665,6 +800,14 @@ namespace HoldTheHill.EditorTools
                       + $"home = {AlphaRunFrameBuilder.Name(so, "_homeButton")}, new campaign = {AlphaRunFrameBuilder.Name(so, "_newCampaignButton")}, "
                       + $"confirm = {AlphaRunFrameBuilder.Name(so, "_confirmPanel")}");
 
+            MapSidePanel panel = AlphaRunFrameBuilder.FindInScene<MapSidePanel>(scene);
+            if (panel != null)
+            {
+                var panelSo = new SerializedObject(panel);
+                Debug.Log($"Side Panel: buff = {AlphaRunFrameBuilder.Name(panelSo, "_buff")}, colony = {AlphaRunFrameBuilder.Name(panelSo, "_colony")}, "
+                          + $"secondary = {AlphaRunFrameBuilder.Name(panelSo, "_secondaryButton")}, secondary label = {AlphaRunFrameBuilder.Name(panelSo, "_secondaryLabel")}");
+            }
+
             HexMapView view = AlphaRunFrameBuilder.FindInScene<HexMapView>(scene);
             Debug.Log($"Hex Map: prefab = {(view != null ? AlphaRunFrameBuilder.Name(new SerializedObject(view), "_hexPrefab") : "VIEW MISSING")}");
 
@@ -674,7 +817,8 @@ namespace HoldTheHill.EditorTools
             {
                 var tileSo = new SerializedObject(tile);
                 Debug.Log($"Hex_Base: fill = {AlphaRunFrameBuilder.Name(tileSo, "_fill")}, outline = {AlphaRunFrameBuilder.Name(tileSo, "_outline")}, "
-                          + $"flag = {AlphaRunFrameBuilder.Name(tileSo, "_startFlag")}, skull = {AlphaRunFrameBuilder.Name(tileSo, "_bossSkull")}, moon = {AlphaRunFrameBuilder.Name(tileSo, "_moonIcon")}");
+                          + $"flag = {AlphaRunFrameBuilder.Name(tileSo, "_startFlag")}, skull = {AlphaRunFrameBuilder.Name(tileSo, "_bossSkull")}, moon = {AlphaRunFrameBuilder.Name(tileSo, "_moonIcon")}, "
+                          + $"buff icon = {AlphaRunFrameBuilder.Name(tileSo, "_buffIcon")}");
             }
             else
             {
