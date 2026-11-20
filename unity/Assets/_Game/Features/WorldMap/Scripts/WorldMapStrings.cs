@@ -26,5 +26,15 @@ namespace HoldTheHill.Features.WorldMap
         public const string DistanceFormat = "Distance to the Moon: {0}";
         public const string UnknownDistance = "?";
         public const string MoonName = "The Moon";
+        public const string PlayTutorial = "Play tutorial";
+        public const string ChangeStart = "Change start";
+        public const string GivesFormat = "Gives {0}";
+        public const string OwnedFormat = "Owned: {0}";
+        public const string ColonyFormat = "Your colony: {0}";
+        public const string ColonyEmpty = "Your colony: no buffs yet";
+        public const string ColonyHoneydewFormat = "+{0} Honeydew";
+        public const string ColonyDamageFormat = "+{0}% damage";
+        public const string ColonySpeedFormat = "+{0}% speed";
+        public const string ColonyQueenFormat = "+{0} Queen health";
     }
 }

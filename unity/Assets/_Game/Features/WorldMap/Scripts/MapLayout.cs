@@ -10,6 +10,7 @@ namespace HoldTheHill.Features.WorldMap
         public HexCoord Coord;
         public RegionData Region; // null for Moon
         public HexKind Kind;
+        public HexBuffData Buff; // null for the start hex and the Moon
     }
 
     /// <summary>The hand-authored hex map: every hex, its region and its kind.</summary>
