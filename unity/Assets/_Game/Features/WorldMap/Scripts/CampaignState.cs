@@ -23,7 +23,18 @@ namespace HoldTheHill.Features.WorldMap
         {
             Start = c;
             HasStart = true;
-            Claim(c);
+        }
+
+        /// <summary>The tutorial on the start square is won once the start is owned.</summary>
+        public bool TutorialWon => HasStart && Owns(Start);
+
+        /// <summary>Forgets the chosen start and everything owned, so the player can pick again.</summary>
+        public void ClearStart()
+        {
+            HasStart = false;
+            Start = default;
+            Owned.Clear();
+            BeatenBosses.Clear();
         }
 
         public void Claim(HexCoord c)

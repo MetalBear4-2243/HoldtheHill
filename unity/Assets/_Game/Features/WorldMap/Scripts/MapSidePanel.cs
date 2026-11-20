@@ -15,8 +15,13 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] TMP_Text _note;
         [SerializeField] Button _actionButton;
         [SerializeField] TMP_Text _actionLabel;
+        [SerializeField] TMP_Text _buff;
+        [SerializeField] TMP_Text _colony;
+        [SerializeField] Button _secondaryButton;
+        [SerializeField] TMP_Text _secondaryLabel;
 
         public event Action ActionPressed;
+        public event Action SecondaryPressed;
 
         const float DisabledLabelAlpha = 0.5f;
         Color _labelColour = Color.black;
@@ -24,10 +29,11 @@ namespace HoldTheHill.Features.WorldMap
         void Awake()
         {
             if (_actionButton != null) _actionButton.onClick.AddListener(() => ActionPressed?.Invoke());
+            if (_secondaryButton != null) _secondaryButton.onClick.AddListener(() => SecondaryPressed?.Invoke());
             if (_actionLabel != null) _labelColour = _actionLabel.color;
         }
 
-        public void ShowRegion(RegionData r, HexKind kind, int distanceToMoon, string actionLabel, bool actionEnabled, string note)
+        public void ShowRegion(RegionData r, HexKind kind, int distanceToMoon, string actionLabel, bool actionEnabled, string note, string buffLine = "")
         {
             bool moon = kind == HexKind.Moon || r == null;
             Set(_title, moon ? WorldMapStrings.MoonName : r.DisplayName);
@@ -36,8 +42,19 @@ namespace HoldTheHill.Features.WorldMap
             Set(_distance, string.Format(WorldMapStrings.DistanceFormat,
                 distanceToMoon < 0 ? WorldMapStrings.UnknownDistance : distanceToMoon.ToString()));
             Set(_note, note ?? "");
+            Set(_buff, moon ? "" : buffLine ?? "");
             Set(_actionLabel, actionLabel);
             SetAction(true, actionEnabled);
+        }
+
+        /// <summary>The colony total line (null-safe: the scene wires it later).</summary>
+        public void ShowColony(string line) => Set(_colony, line ?? "");
+
+        /// <summary>Shows or hides the second button (for example "Change start").</summary>
+        public void ShowSecondary(string label, bool visible)
+        {
+            Set(_secondaryLabel, label ?? "");
+            if (_secondaryButton != null) _secondaryButton.gameObject.SetActive(visible);
         }
 
         /// <summary>Shows a plain message with no action (for example the choose-a-start hint).</summary>
@@ -48,6 +65,7 @@ namespace HoldTheHill.Features.WorldMap
             Set(_boss, "");
             Set(_distance, "");
             Set(_note, "");
+            Set(_buff, "");
             Set(_actionLabel, "");
             SetAction(false, false);
         }

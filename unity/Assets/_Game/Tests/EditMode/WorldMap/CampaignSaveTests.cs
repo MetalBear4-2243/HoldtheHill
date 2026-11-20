@@ -28,6 +28,7 @@ namespace HoldTheHill.Tests.WorldMap
         {
             var s = new CampaignState { LayoutId = "layout-a" };
             s.ChooseStart(new HexCoord(2, -1));
+            s.Claim(new HexCoord(2, -1));
             s.Claim(new HexCoord(3, -1));
             s.MarkBossBeaten("region-x");
 

@@ -21,7 +21,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void StartHexWhileChoosing_ReadsStartHere()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Start, true, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Start, true, false, _region);
             Assert.AreEqual("Start here", a.label);
             Assert.IsTrue(a.enabled);
         }
@@ -29,14 +29,14 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void NonStartHexWhileChoosing_IsDisabled()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, true, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, true, false, _region);
             Assert.IsFalse(a.enabled);
         }
 
         [Test]
         public void AttackableHex_ReadsAttack()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Attackable, HexKind.Normal, false, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Attackable, HexKind.Normal, false, false, _region);
             Assert.AreEqual("Attack", a.label);
             Assert.IsTrue(a.enabled);
         }
@@ -44,7 +44,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void BorderClosedHex_IsDisabledWithBossNote()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.BorderClosed, HexKind.Normal, false, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.BorderClosed, HexKind.Normal, false, false, _region);
             Assert.AreEqual("Attack", a.label);
             Assert.IsFalse(a.enabled);
             Assert.AreEqual("Border closed: beat the Queen Mantis", a.note);
@@ -53,7 +53,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void MoonHex_ReadsLocked()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Locked, HexKind.Moon, false, null);
+            var a = WorldMapScreen.ActionFor(HexStatus.Locked, HexKind.Moon, false, false, null);
             Assert.AreEqual("Locked", a.label);
             Assert.IsFalse(a.enabled);
         }
@@ -61,7 +61,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void UnreachableHex_ReadsLocked()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, false, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, false, false, _region);
             Assert.AreEqual("Locked", a.label);
             Assert.IsFalse(a.enabled);
         }
@@ -69,7 +69,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void OwnedHex_ReadsOwned_DisabledWithNoNote()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Owned, HexKind.Normal, false, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Owned, HexKind.Normal, false, false, _region);
             Assert.AreEqual("Owned", a.label);
             Assert.IsFalse(a.enabled);
             Assert.AreEqual("", a.note);
@@ -104,6 +104,86 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.IsFalse(WorldMapScreen.CanAttack(true, HexStatus.Attackable));
             Assert.IsFalse(WorldMapScreen.CanAttack(false, HexStatus.BorderClosed));
             Assert.IsTrue(WorldMapScreen.CanAttack(false, HexStatus.Attackable));
+        }
+
+        [Test]
+        public void ChooseStart_DoesNotClaim()
+        {
+            var s = new CampaignState();
+            s.ChooseStart(new HexCoord(1, 1));
+            Assert.IsTrue(s.HasStart);
+            Assert.IsFalse(s.Owns(new HexCoord(1, 1)));
+            Assert.IsFalse(s.TutorialWon);
+        }
+
+        [Test]
+        public void ModeFor_StartChosenNotWon_IsTutorialPending_EvenWhenNothingAttackable()
+        {
+            var s = new CampaignState();
+            s.ChooseStart(new HexCoord(1, 1));
+            // Nothing owned means nothing is attackable, so IsComplete would be true: pending must win.
+            Assert.AreEqual(WorldMapScreen.Mode.TutorialPending, WorldMapScreen.ModeFor(s, true));
+            Assert.AreEqual(WorldMapScreen.Mode.TutorialPending, WorldMapScreen.ModeFor(s, false));
+        }
+
+        [Test]
+        public void ModeFor_NoStart_IsChoosingStart_AndWonStartIsCampaignOrComplete()
+        {
+            var s = new CampaignState();
+            Assert.AreEqual(WorldMapScreen.Mode.ChoosingStart, WorldMapScreen.ModeFor(s, true));
+            s.ChooseStart(new HexCoord(1, 1));
+            s.Claim(new HexCoord(1, 1));
+            Assert.AreEqual(WorldMapScreen.Mode.Campaign, WorldMapScreen.ModeFor(s, false));
+            Assert.AreEqual(WorldMapScreen.Mode.Complete, WorldMapScreen.ModeFor(s, true));
+        }
+
+        [Test]
+        public void ModeFor_OldSaveWithOwnedStart_IsCampaign()
+        {
+            // The pre-change format: start chosen and already in Owned, nothing else.
+            const string json = "{\"LayoutId\":\"handmade-v1\",\"HasStart\":true,\"Start\":{\"Q\":1,\"R\":1},\"Owned\":[{\"Q\":1,\"R\":1}],\"BeatenBosses\":[]}";
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hth-old-save-" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            try
+            {
+                string path = System.IO.Path.Combine(dir, "campaign.json");
+                System.IO.File.WriteAllText(path, json);
+                CampaignState loaded = CampaignSave.Load(path);
+                Assert.IsTrue(loaded.TutorialWon);
+                Assert.AreEqual(WorldMapScreen.Mode.Campaign, WorldMapScreen.ModeFor(loaded, false));
+            }
+            finally
+            {
+                System.IO.Directory.Delete(dir, true);
+            }
+        }
+
+        [Test]
+        public void ActionFor_TutorialPending_StartHexPlaysTutorial_OthersLocked()
+        {
+            var start = WorldMapScreen.ActionFor(HexStatus.Attackable, HexKind.Start, false, true, _region);
+            Assert.AreEqual("Play tutorial", start.label);
+            Assert.IsTrue(start.enabled);
+
+            var other = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, false, true, _region);
+            Assert.AreEqual("Locked", other.label);
+            Assert.IsFalse(other.enabled);
+        }
+
+        [Test]
+        public void ClearStart_ForgetsStartAndOwned()
+        {
+            var s = new CampaignState();
+            s.ChooseStart(new HexCoord(1, 1));
+            s.Claim(new HexCoord(1, 1));
+            s.MarkBossBeaten("x");
+
+            s.ClearStart();
+
+            Assert.IsFalse(s.HasStart);
+            Assert.IsEmpty(s.Owned);
+            Assert.IsEmpty(s.BeatenBosses);
+            Assert.IsFalse(s.TutorialWon);
         }
     }
 }

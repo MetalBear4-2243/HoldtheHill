@@ -45,6 +45,7 @@ namespace HoldTheHill.Tests.WorldMap
         {
             var s = new CampaignState();
             s.ChooseStart(new HexCoord(0, 0));
+            s.Claim(new HexCoord(0, 0));
             return s;
         }
 

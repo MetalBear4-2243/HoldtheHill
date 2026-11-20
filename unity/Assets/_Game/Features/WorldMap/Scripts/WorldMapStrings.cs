@@ -26,6 +26,7 @@ namespace HoldTheHill.Features.WorldMap
         public const string DistanceFormat = "Distance to the Moon: {0}";
         public const string UnknownDistance = "?";
         public const string MoonName = "The Moon";
+        public const string TutorialLevelId = "L00_TutorialHill";
         public const string PlayTutorial = "Play tutorial";
         public const string ChangeStart = "Change start";
         public const string GivesFormat = "Gives {0}";

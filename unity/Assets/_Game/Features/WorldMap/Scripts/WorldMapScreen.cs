@@ -15,7 +15,7 @@ namespace HoldTheHill.Features.WorldMap
     /// </summary>
     public class WorldMapScreen : MonoBehaviour
     {
-        public enum Mode { ChoosingStart, Campaign, Complete }
+        public enum Mode { ChoosingStart, TutorialPending, Campaign, Complete }
 
         [SerializeField] MapLayout _layout;
         [SerializeField] HexMapView _view;
@@ -52,10 +52,16 @@ namespace HoldTheHill.Features.WorldMap
         /// border-closed note names (see <see cref="MapRules.BossThatOpens"/>); other statuses ignore it.
         /// </summary>
         public static (string label, bool enabled, string note) ActionFor(
-            HexStatus status, HexKind kind, bool choosingStart, RegionData borderBoss)
+            HexStatus status, HexKind kind, bool choosingStart, bool tutorialPending, RegionData borderBoss)
         {
             if (choosingStart)
                 return (WorldMapStrings.StartHere, kind == HexKind.Start, "");
+
+            // While the tutorial is pending the chosen start carries Attackable (it is the one thing to play); the rest are Unreachable.
+            if (tutorialPending)
+                return status == HexStatus.Attackable && kind == HexKind.Start
+                    ? (WorldMapStrings.PlayTutorial, true, "")
+                    : (WorldMapStrings.Locked, false, "");
 
             if (status == HexStatus.Owned)
                 return (WorldMapStrings.Owned, false, "");
@@ -80,6 +86,13 @@ namespace HoldTheHill.Features.WorldMap
             return loaded;
         }
 
+        public static Mode ModeFor(CampaignState s, bool completeAndNotDismissed)
+        {
+            if (!s.HasStart) return Mode.ChoosingStart;
+            if (!s.TutorialWon) return Mode.TutorialPending;
+            return completeAndNotDismissed ? Mode.Complete : Mode.Campaign;
+        }
+
         public static bool CanAttack(bool loaderBusy, HexStatus status) =>
             !loaderBusy && status == HexStatus.Attackable;
 
@@ -93,7 +106,11 @@ namespace HoldTheHill.Features.WorldMap
             Wire(_newCampaignButton, AskNewCampaign);
             Wire(_confirmYesButton, ResetCampaign);
             Wire(_confirmNoButton, () => SetActive(_confirmPanel, false));
-            if (_panel != null) _panel.ActionPressed += OnActionPressed;
+            if (_panel != null)
+            {
+                _panel.ActionPressed += OnActionPressed;
+                _panel.SecondaryPressed += OnSecondaryPressed;
+            }
 
             if (_completeTitle != null) _completeTitle.text = WorldMapStrings.CompleteTitle;
             if (_completeBody != null) _completeBody.text = WorldMapStrings.CompleteBody;
@@ -117,7 +134,11 @@ namespace HoldTheHill.Features.WorldMap
 
         void OnDestroy()
         {
-            if (_panel != null) _panel.ActionPressed -= OnActionPressed;
+            if (_panel != null)
+            {
+                _panel.ActionPressed -= OnActionPressed;
+                _panel.SecondaryPressed -= OnSecondaryPressed;
+            }
         }
 
         static void Wire(Button b, UnityEngine.Events.UnityAction a)
@@ -139,15 +160,21 @@ namespace HoldTheHill.Features.WorldMap
             _status.Clear();
             if (_layout != null)
                 foreach (HexEntry e in _layout.Hexes)
-                    _status[e.Coord] = _state.HasStart ? MapRules.StatusOf(_layout, _state, e.Coord) : HexStatus.Unreachable;
+                    _status[e.Coord] = _state.TutorialWon
+                        ? MapRules.StatusOf(_layout, _state, e.Coord) : HexStatus.Unreachable;
 
-            if (!_state.HasStart) _mode = Mode.ChoosingStart;
-            else if (!_teaserDismissed && MapRules.IsComplete(_layout, _state)) _mode = Mode.Complete;
-            else _mode = Mode.Campaign;
+            _mode = ModeFor(_state, _state.TutorialWon && !_teaserDismissed && MapRules.IsComplete(_layout, _state));
+            if (_mode == Mode.TutorialPending) _status[_state.Start] = HexStatus.Attackable;
 
             SetActive(_completePanel, _mode == Mode.Complete);
             ApplyVisuals();
-            ShowPanelFor(null);
+            if (_panel != null)
+            {
+                _panel.ShowSecondary(WorldMapStrings.ChangeStart, _mode == Mode.TutorialPending);
+                _panel.ShowColony(HexBuffs.ColonyLine(HexBuffs.Sum(_layout, _state)));
+            }
+            if (_mode == Mode.TutorialPending) _selected = TileAt(_state.Start);
+            ShowPanelFor(_selected);
         }
 
         void ApplyVisuals()
@@ -160,9 +187,25 @@ namespace HoldTheHill.Features.WorldMap
                 if (e == null) e = EntryAt(t);
                 bool highlight = hoverRegion != null && e.Region == hoverRegion;
                 bool dim = hoverRegion != null && !highlight;
+                if (_mode == Mode.TutorialPending && e.Coord == _state.Start) highlight = true;
                 _status.TryGetValue(e.Coord, out HexStatus status);
                 t.Show(e, status, highlight, dim);
             }
+        }
+
+        HexTile TileAt(HexCoord c)
+        {
+            if (_view == null) return null;
+            foreach (HexTile t in _view.Tiles)
+                if (t.Entry != null && t.Entry.Coord == c) return t;
+            return null;
+        }
+
+        bool Selectable(HexTile t)
+        {
+            if (_mode == Mode.ChoosingStart) return t.Entry.Kind == HexKind.Start;
+            if (_mode == Mode.TutorialPending) return t.Entry.Coord == _state.Start;
+            return true;
         }
 
         // Tiles are built in layout order, so a tile's index matches its layout entry until Show first runs.
@@ -181,7 +224,7 @@ namespace HoldTheHill.Features.WorldMap
 
         void OnTileHovered(HexTile t)
         {
-            if (_mode == Mode.ChoosingStart && t.Entry.Kind != HexKind.Start) return;
+            if (!Selectable(t)) return;
             _hovered = t;
             if (_mode == Mode.ChoosingStart) ApplyVisuals();
             ShowPanelFor(t);
@@ -198,7 +241,7 @@ namespace HoldTheHill.Features.WorldMap
         void OnTileClicked(HexTile t)
         {
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
-            if (_mode == Mode.ChoosingStart && t.Entry.Kind != HexKind.Start) return;
+            if (!Selectable(t)) return;
             _selected = t;
             ShowPanelFor(t);
         }
@@ -209,6 +252,7 @@ namespace HoldTheHill.Features.WorldMap
             if (t == null)
             {
                 if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint);
+                else if (_mode == Mode.TutorialPending) _panel.ShowHint("");
                 else if (_mode == Mode.Campaign) _panel.ShowHint(WorldMapStrings.PickNeighbourHint);
                 else _panel.ShowHint("");
                 return;
@@ -217,8 +261,14 @@ namespace HoldTheHill.Features.WorldMap
             HexEntry e = t.Entry;
             _status.TryGetValue(e.Coord, out HexStatus status);
             RegionData borderBoss = status == HexStatus.BorderClosed ? MapRules.BossThatOpens(_layout, _state, e.Coord) : e.Region;
-            var action = ActionFor(status, e.Kind, _mode == Mode.ChoosingStart, borderBoss);
-            _panel.ShowRegion(e.Region, e.Kind, DistanceToMoon(e.Coord), action.label, action.enabled, action.note);
+            var action = ActionFor(status, e.Kind, _mode == Mode.ChoosingStart, _mode == Mode.TutorialPending, borderBoss);
+            _panel.ShowRegion(e.Region, e.Kind, DistanceToMoon(e.Coord), action.label, action.enabled, action.note, BuffLine(e, status));
+        }
+
+        static string BuffLine(HexEntry e, HexStatus status)
+        {
+            if (e.Buff == null) return "";
+            return string.Format(status == HexStatus.Owned ? WorldMapStrings.OwnedFormat : WorldMapStrings.GivesFormat, e.Buff.DisplayText);
         }
 
         int DistanceToMoon(HexCoord c)
@@ -242,6 +292,13 @@ namespace HoldTheHill.Features.WorldMap
                 _state.LayoutId = _layout.LayoutId;
                 TryWriteSave(() => CampaignSave.Save(_state, CampaignSave.DefaultPath), "save");
                 RefreshAll();
+                LaunchTutorial();
+                return;
+            }
+
+            if (_mode == Mode.TutorialPending)
+            {
+                if (e.Coord == _state.Start) LaunchTutorial();
                 return;
             }
 
@@ -252,6 +309,22 @@ namespace HoldTheHill.Features.WorldMap
 
             MapBattle.Begin(e.Coord, e.Region, e.Kind == HexKind.Boss, MapRules.StepOf(_state, e.Coord), HexBuffs.Sum(_layout, _state));
             loader.LoadLevel(e.Region.LevelId);
+        }
+
+        void LaunchTutorial()
+        {
+            SceneLoader loader = SceneLoader.Current;
+            if (loader == null || loader.Busy) return;
+            MapBattle.BeginTutorial(_state.Start);
+            loader.LoadLevel(WorldMapStrings.TutorialLevelId);
+        }
+
+        void OnSecondaryPressed()
+        {
+            if (_mode != Mode.TutorialPending) return;
+            _state.ClearStart();
+            TryWriteSave(() => CampaignSave.Save(_state, CampaignSave.DefaultPath), "save");
+            RefreshAll();
         }
 
         void ResetCampaign()
