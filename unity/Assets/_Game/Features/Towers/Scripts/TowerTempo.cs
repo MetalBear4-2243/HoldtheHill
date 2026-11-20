@@ -9,13 +9,31 @@ namespace HoldTheHill.Features.Towers
     /// </summary>
     public static class TowerTempo
     {
-        private static float s_fireRateFactor = 1f;
+        private static float s_campaignFactor = 1f;
+        private static float s_frenzyFactor = 1f;
 
-        /// <summary>Multiplier on every tower's fire rate. Never below 1.</summary>
+        /// <summary>Fire-rate bonus from the world map's owned hexes for the whole battle. Never below 1.</summary>
+        public static float CampaignFactor
+        {
+            get => s_campaignFactor;
+            set => s_campaignFactor = Mathf.Max(1f, value);
+        }
+
+        /// <summary>Fire-rate bonus from the Swarm Frenzy power-up while it lasts. Never below 1.</summary>
+        public static float FrenzyFactor
+        {
+            get => s_frenzyFactor;
+            set => s_frenzyFactor = Mathf.Max(1f, value);
+        }
+
+        /// <summary>
+        /// Multiplier on every tower's fire rate: the campaign bonus times Frenzy. The setter writes
+        /// <see cref="FrenzyFactor"/> (the old single-factor callers); the campaign base is untouched.
+        /// </summary>
         public static float FireRateFactor
         {
-            get => s_fireRateFactor;
-            set => s_fireRateFactor = Mathf.Max(1f, value);
+            get => s_campaignFactor * s_frenzyFactor;
+            set => FrenzyFactor = value;
         }
 
         /// <summary>
@@ -38,7 +56,8 @@ namespace HoldTheHill.Features.Towers
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            s_fireRateFactor = 1f;
+            s_campaignFactor = 1f;
+            s_frenzyFactor = 1f;
         }
     }
 }

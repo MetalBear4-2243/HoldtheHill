@@ -99,8 +99,24 @@ namespace HoldTheHill.Features.Towers
         /// <summary>How far this tower can reach, in world units.</summary>
         public float Range => _range;
 
-        /// <summary>Damage dealt per hit.</summary>
-        public float Damage => _damage;
+        private static float s_damageFactor = 1f;
+
+        /// <summary>Multiplier on every tower's damage (the world map's owned-hex bonus). Never below 1.</summary>
+        public static float DamageFactor
+        {
+            get => s_damageFactor;
+            set => s_damageFactor = Mathf.Max(1f, value);
+        }
+
+        /// <summary>A base damage value with <see cref="DamageFactor"/> applied.</summary>
+        public static float ScaledDamage(float baseDamage) => baseDamage * s_damageFactor;
+
+        // Domain reload may be off, so the factor is cleared on every Play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetDamageFactor() => s_damageFactor = 1f;
+
+        /// <summary>Damage dealt per hit, with the campaign bonus.</summary>
+        public float Damage => ScaledDamage(_damage);
 
         /// <summary>Seconds between attacks.</summary>
         public float FireInterval => _fireInterval;
@@ -361,7 +377,7 @@ namespace HoldTheHill.Features.Towers
         private void Attack(BasicEnemy target)
         {
             // A missing tower goes through the motions; its hits carry no damage.
-            float damage = _condition.HitsLand ? _damage : 0f;
+            float damage = _condition.HitsLand ? ScaledDamage(_damage) : 0f;
 
             if (_projectilePrefab == null)
             {
