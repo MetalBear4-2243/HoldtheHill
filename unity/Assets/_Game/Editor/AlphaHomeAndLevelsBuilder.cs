@@ -365,6 +365,9 @@ namespace HoldTheHill.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+
+            // The nest home's settings objects live in Bootstrap too.
+            NestHomeBuilder.WireBootstrap();
         }
 
         // ---- Build Settings -------------------------------------------------------------------
