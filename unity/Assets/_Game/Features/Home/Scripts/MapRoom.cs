@@ -5,6 +5,7 @@ using Nilly.GameUiKit.UGui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace HoldTheHill.Features.Home
 {
@@ -35,6 +36,7 @@ namespace HoldTheHill.Features.Home
         private NestRoomScreen _room;
         private bool _hooked;
         private string _selectedId;
+        private Selectable _selectedPin;
 
         /// <summary>The level whose pin is picked, or null before the first pick.</summary>
         public string SelectedLevelId => _selectedId;
@@ -84,14 +86,16 @@ namespace HoldTheHill.Features.Home
             {
                 _defend.Text = string.Format(UiStrings.DefendFormat, level.Title);
             }
-            if (_hillPanel != null)
+            UiScreen screen = Room.Screen;
+            if (_hillPanel != null && !_hillPanel.activeSelf)
             {
                 _hillPanel.SetActive(true);
+                screen.InvalidateNavigation(); // the Defend button just appeared
             }
 
-            UiScreen screen = Room.Screen;
             screen.FirstSelected = _pins[index].Button;
-            screen.InvalidateNavigation(); // the panel's Defend button may have just appeared
+            _selectedPin = _pins[index].Button;
+            KeepDefendUpOnPickedPin();
 
             EventSystem events = EventSystem.current;
             if (screen.IsTop && events != null && events.currentSelectedGameObject != _pins[index].gameObject)
@@ -106,6 +110,34 @@ namespace HoldTheHill.Features.Home
         private void Awake()
         {
             Hook();
+        }
+
+        // The kit links Up from a row to that row's first control, so Up from Defend would land on the first pin
+        // and, being a d-pad move, pick that hill. The kit rebuilds navigation in its Update whenever the screen's
+        // controls change; this runs after it, every frame, and only writes when the link is wrong (a struct
+        // compare, no allocation).
+        private void LateUpdate()
+        {
+            KeepDefendUpOnPickedPin();
+        }
+
+        private void KeepDefendUpOnPickedPin()
+        {
+            if (_defend == null || _selectedPin == null)
+            {
+                return;
+            }
+
+            Selectable defend = _defend.Button;
+            Navigation navigation = defend.navigation;
+            if (navigation.mode == Navigation.Mode.Explicit && navigation.selectOnUp == _selectedPin)
+            {
+                return;
+            }
+
+            navigation.mode = Navigation.Mode.Explicit;
+            navigation.selectOnUp = _selectedPin;
+            defend.navigation = navigation;
         }
 
         private void OnEnable()

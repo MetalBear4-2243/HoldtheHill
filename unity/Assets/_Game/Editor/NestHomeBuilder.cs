@@ -467,6 +467,14 @@ namespace HoldTheHill.EditorTools
                 ("_nextTab", KitEditorAssets.Action("NextTab")), ("_point", KitEditorAssets.Action("Point")),
                 ("_click", KitEditorAssets.Action("Click")));
 
+            // UiInputMode only listens; nothing in Hold the Hill switches these on (the EventSystem runs Unity's
+            // default UI actions), so the kit would never see the mouse. KitInputActionsOn does.
+            SetArray(Ensure<KitInputActionsOn>(canvasObject), "_actions", new Object[]
+            {
+                KitEditorAssets.Action("Navigate"), KitEditorAssets.Action("Submit"),
+                KitEditorAssets.Action("Point"), KitEditorAssets.Action("Click"),
+            });
+
             // Back on the nest must not close the nest: _backClosesRoot is off and the game answers BackAtRoot
             // (Task 7). _settings stays empty: the SettingsHost lives in Bootstrap, NestSettingsLink sets it.
             UiScreenHost host = Ensure<UiScreenHost>(canvasObject);
@@ -684,11 +692,14 @@ namespace HoldTheHill.EditorTools
             Ensure<UiRowGroup>(row);
 
             var buttons = new UiButton[wanted.Length];
+            var names = new HashSet<string>();
             for (int i = 0; i < wanted.Length; i++)
             {
                 Rect rect = PixelRect(NestRoomsJson.Get(objects, wanted[i].Key, room + ".objects"), room + "." + wanted[i].Key);
                 buttons[i] = EnsureObjectButton(row.transform, wanted[i].Name, i, rect, wanted[i].Caption, null, skin);
+                names.Add(wanted[i].Name);
             }
+            PruneChildren(row.transform, names, room);
             return buttons;
         }
 
@@ -719,15 +730,7 @@ namespace HoldTheHill.EditorTools
             }
 
             // A level taken off the catalogue loses its pin.
-            for (int i = row.transform.childCount - 1; i >= 0; i--)
-            {
-                GameObject child = row.transform.GetChild(i).gameObject;
-                if (!names.Contains(child.name))
-                {
-                    Debug.Log($"Removed the Map Room pin {child.name} (no such level).");
-                    Object.DestroyImmediate(child);
-                }
-            }
+            PruneChildren(row.transform, names, "Room_MapRoom pins");
 
             // The hill panel: bottom strip, centred on whole units, hidden until a hill is picked.
             GameObject strip = EnsureUiChild(panel, "HillArea", 0);
@@ -775,8 +778,8 @@ namespace HoldTheHill.EditorTools
         }
 
         // A kit button over a thing in the painting: no face of its own (or the pin sprite), the kit's focus
-        // brackets 2 units outside it, and its name on a small kit panel beside the brackets, so keys and gamepad
-        // say what is focused. The name is the button's label (UiButton.Text).
+        // brackets 2 units outside it, and its name on a small kit panel beside it, shown with the brackets (keys,
+        // gamepad) or under the pointer (mouse, touch) by NestRoomCaption. The name is the button's label.
         private static UiButton EnsureObjectButton(Transform parent, string name, int sibling, Rect rect, string caption,
             Sprite face, UiSkin skin)
         {
@@ -800,7 +803,14 @@ namespace HoldTheHill.EditorTools
             SetImage(Ensure<Image>(ring), skin.GetSprite(UiSkinSlot.FocusRing), Color.white, raycast: false);
 
             // The caption: below the thing, or above it near the bottom of the painting, kept inside the painting.
-            GameObject captionObject = EnsureUiChild(ring.transform, CaptionName, 0);
+            // A child of the button (not of the brackets), so NestRoomCaption can show it on hover as well as on
+            // focus. An older build kept it under the brackets: move that one.
+            Transform oldCaption = ring.transform.Find(CaptionName);
+            if (oldCaption != null)
+            {
+                oldCaption.SetParent(go.transform, false);
+            }
+            GameObject captionObject = EnsureUiChild(go.transform, CaptionName, 1);
             RectTransform captionRect = EnsureRect(captionObject);
             SetImage(Ensure<Image>(captionObject), skin.GetSprite(UiSkinSlot.Panel), Color.white, raycast: false);
             TextMeshProUGUI label = EnsureText(captionRect, LabelName, 0, caption, skin.Text, skin);
@@ -819,14 +829,30 @@ namespace HoldTheHill.EditorTools
             {
                 y = rect.y - RingMargin - CaptionGap - RowHeight;
             }
-            // Relative to the brackets' top-left corner.
-            PlaceTopLeft(captionRect, x - (rect.x - RingMargin), y - (rect.y - RingMargin), width, RowHeight);
+            // Relative to the button's top-left corner.
+            PlaceTopLeft(captionRect, x - rect.x, y - rect.y, width, RowHeight);
             SetActive(ring, false);
+            SetActive(captionObject, false);
 
             Fields(Ensure<UiFocusable>(go), ("_focusRing", ring), ("_image", null), ("_hoverSprite", null),
                 ("_pressedSprite", null), ("_label", null));
             Fields(Ensure<UiButton>(go), ("_label", label));
+            Fields(Ensure<NestRoomCaption>(go), ("_caption", captionObject));
             return go.GetComponent<UiButton>();
+        }
+
+        // Removes the children of a room's button row that the builder no longer makes.
+        private static void PruneChildren(Transform row, HashSet<string> keep, string what)
+        {
+            for (int i = row.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = row.GetChild(i).gameObject;
+                if (!keep.Contains(child.name))
+                {
+                    Debug.Log($"Removed {child.name} from {what} (the builder no longer makes it).");
+                    Object.DestroyImmediate(child);
+                }
+            }
         }
 
         // A rooms.json rect [x, y, w, h] in pixels (top-left origin, y down).

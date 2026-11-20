@@ -86,6 +86,28 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
+        public IEnumerator MapRoom_DownToDefendAndUp_KeepsThePickedHill()
+        {
+            yield return BootToHome();
+            MapRoom map = Room<MapRoom>(NestRoom.MapRoom);
+            yield return OpenRoom(NestRoom.MapRoom);
+
+            map.Select("L01_Meadow");
+            yield return null;
+            yield return null;
+            GameObject meadow = map.PinFor("L01_Meadow").gameObject;
+            Assert.AreSame(meadow, EventSystem.current.currentSelectedGameObject, "The Meadow pin has focus.");
+
+            yield return Move(MoveDirection.Down);
+            Assert.AreSame(map.DefendButton.gameObject, EventSystem.current.currentSelectedGameObject, "Down from a pin goes to Defend.");
+
+            yield return Move(MoveDirection.Up);
+            Assert.AreEqual("L01_Meadow", map.SelectedLevelId, "Up from Defend changed the picked hill.");
+            Assert.AreSame(meadow, EventSystem.current.currentSelectedGameObject, "Up from Defend should return to the Meadow pin.");
+            Assert.AreEqual(string.Format(UiStrings.DefendFormat, "Meadow"), LabelOf(map.DefendButton));
+        }
+
+        [UnityTest]
         public IEnumerator Workshop_EaselOpensDisplayTab()
         {
             yield return BootToHome();
@@ -108,12 +130,17 @@ namespace HoldTheHill.Tests
             Workshop workshop = Room<Workshop>(NestRoom.Workshop);
             yield return OpenRoom(NestRoom.Workshop);
 
+            // The builder already writes the game's hidden rows; start from something else so the test sees the
+            // Workshop set them.
+            SettingsScreen settings = Object.FindAnyObjectByType<SettingsScreen>(FindObjectsInactive.Include);
+            Assert.IsNotNull(settings, "Home has no Settings screen.");
+            settings.HiddenRows = SettingsRows.None;
+
             workshop.Lantern.Clicked.Invoke();
             yield return null;
 
-            SettingsScreen settings = Object.FindAnyObjectByType<SettingsScreen>();
-            Assert.IsNotNull(settings, "Settings did not open.");
-            Assert.AreEqual(GameSettingsBridge.HiddenRows, settings.HiddenRows);
+            Assert.IsTrue(settings.Screen.IsOpen, "Settings did not open.");
+            Assert.AreEqual(GameSettingsBridge.HiddenRows, settings.HiddenRows, "The Workshop did not set the game's hidden rows.");
             UiTabBar tabs = settings.GetComponentInChildren<UiTabBar>();
             Assert.AreEqual(3, tabs.VisibleCount, "Audio, Display, Accessibility.");
             foreach (UiButton tab in tabs.GetComponentsInChildren<UiButton>())
@@ -246,6 +273,16 @@ namespace HoldTheHill.Tests
             yield return NestSceneTestKit.WaitFor(() =>
                 EventSystem.current.currentSelectedGameObject != null
                 && EventSystem.current.currentSelectedGameObject.transform.IsChildOf(screen.transform), FrameCap, room + " never took focus");
+        }
+
+        // One d-pad / arrow press, the way the EventSystem's input module sends it, then two frames.
+        private static IEnumerator Move(MoveDirection direction)
+        {
+            EventSystem events = EventSystem.current;
+            var move = new AxisEventData(events) { moveDir = direction };
+            ExecuteEvents.Execute(events.currentSelectedGameObject, move, ExecuteEvents.moveHandler);
+            yield return null;
+            yield return null;
         }
 
         private static string LabelOf(UiButton button)
