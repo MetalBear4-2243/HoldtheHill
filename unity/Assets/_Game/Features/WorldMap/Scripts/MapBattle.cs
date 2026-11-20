@@ -11,8 +11,12 @@ namespace HoldTheHill.Features.WorldMap
     public static class MapBattle
     {
         static IReadOnlyList<Wave> s_waves;
+        static IReadOnlyList<Wave> s_source; // kept after TryConsume so Rearm can replay the battle
 
+        /// <summary>True while the waves wait to be taken (from Begin until TryConsume).</summary>
         public static bool HasPending => s_waves != null;
+        /// <summary>True from Begin until Clear, including after the spawner took the waves: a map battle is under way or just ended.</summary>
+        public static bool Active => s_source != null;
         public static HexCoord Target { get; private set; }
         public static bool IsBoss { get; private set; }
         public static string RegionId { get; private set; }
@@ -31,6 +35,7 @@ namespace HoldTheHill.Features.WorldMap
             BossHealthFactor = isBoss ? region.BossHealthFactor : 1f;
             MapWaveDataSO source = isBoss ? region.BossWaves : region.NormalWaves;
             s_waves = WaveScaler.Scale(source.waves, step, region.ExtraEnemiesPerStep, isBoss);
+            s_source = s_waves;
         }
 
         /// <summary>Hands out the waves once. A later call (e.g. a normal Meadow launch) gets false.</summary>
@@ -43,9 +48,16 @@ namespace HoldTheHill.Features.WorldMap
             return true;
         }
 
+        /// <summary>Makes <see cref="TryConsume"/> succeed once more with the same waves and factors (Restart during a map battle). Does nothing without an active battle.</summary>
+        public static void Rearm()
+        {
+            s_waves = s_source;
+        }
+
         public static void Clear()
         {
             s_waves = null;
+            s_source = null;
             Target = default;
             IsBoss = false;
             RegionId = null;

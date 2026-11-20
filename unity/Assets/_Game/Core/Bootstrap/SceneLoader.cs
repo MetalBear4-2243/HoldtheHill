@@ -20,6 +20,9 @@ namespace HoldTheHill.Core
         [Tooltip("The home screen scene, shown when no level is open.")]
         [SerializeField] private string _homeScene = "Home";
 
+        [Tooltip("The World Map scene, shown between battles of the campaign.")]
+        [SerializeField] private string _worldMapScene = "WorldMap";
+
         private static SceneLoader s_current;
 
         private bool _busy;
@@ -97,9 +100,18 @@ namespace HoldTheHill.Core
             }
         }
 
+        /// <summary>Leaves the level (or home screen) for the World Map.</summary>
+        public void OpenWorldMap()
+        {
+            if (!_busy)
+            {
+                StartCoroutine(SwitchRoutine(null, _worldMapScene));
+            }
+        }
+
         // Unloads every scene that is not Bootstrap or persistent, then loads the level pair, or the
-        // home screen when levelId is null.
-        private IEnumerator SwitchRoutine(string levelId)
+        // screen scene (home by default, or the World Map) when levelId is null.
+        private IEnumerator SwitchRoutine(string levelId, string screenScene = null)
         {
             _busy = true;
 
@@ -112,8 +124,9 @@ namespace HoldTheHill.Core
 
             if (levelId == null)
             {
-                yield return LoadIfMissing(_homeScene);
-                Activate(_homeScene);
+                string screen = screenScene ?? _homeScene;
+                yield return LoadIfMissing(screen);
+                Activate(screen);
             }
             else
             {

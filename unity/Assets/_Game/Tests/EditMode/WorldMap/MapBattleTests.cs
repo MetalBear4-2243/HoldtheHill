@@ -69,5 +69,28 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.IsNull(MapBattle.RegionId);
             Assert.AreEqual(1f, MapBattle.BossHealthFactor);
         }
+
+        [Test]
+        public void Rearm_AfterConsume_ConsumesAgainWithSameWaves()
+        {
+            MapBattle.Begin(new HexCoord(1, 0), _region, false, 2);
+            Assert.IsTrue(MapBattle.TryConsume(out var first, out float firstFactor));
+            Assert.IsTrue(MapBattle.Active);
+
+            MapBattle.Rearm();
+
+            Assert.IsTrue(MapBattle.TryConsume(out var second, out float secondFactor));
+            Assert.AreSame(first, second);
+            Assert.AreEqual(firstFactor, secondFactor);
+            Assert.IsFalse(MapBattle.TryConsume(out _, out _));
+        }
+
+        [Test]
+        public void Rearm_WithoutBattle_ConsumesNothing()
+        {
+            MapBattle.Rearm();
+            Assert.IsFalse(MapBattle.TryConsume(out _, out _));
+            Assert.IsFalse(MapBattle.Active);
+        }
     }
 }
