@@ -92,5 +92,19 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.IsFalse(MapBattle.TryConsume(out _, out _));
             Assert.IsFalse(MapBattle.Active);
         }
+
+        [Test]
+        public void OnRestart_ReArmsAndOnLeave_Clears()
+        {
+            MapBattle.Begin(new HexCoord(1, 0), _region, false, 0);
+            MapBattle.TryConsume(out _, out _);
+
+            MapBattle.OnRestart();
+            Assert.IsTrue(MapBattle.HasPending);
+
+            MapBattle.OnLeave();
+            Assert.IsFalse(MapBattle.Active);
+            Assert.IsFalse(MapBattle.HasPending);
+        }
     }
 }

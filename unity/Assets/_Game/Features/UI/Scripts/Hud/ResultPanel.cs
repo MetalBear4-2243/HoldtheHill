@@ -74,7 +74,7 @@ namespace HoldTheHill.Features.UI
 
         private void Restart()
         {
-            MapBattle.Rearm(); // World Map: a restarted map battle replays the same waves (no-op otherwise)
+            MapBattle.OnRestart(); // World Map: a restarted map battle replays the same waves (no-op otherwise)
             if (Run != null)
             {
                 Run.RestartLevel();
@@ -83,7 +83,7 @@ namespace HoldTheHill.Features.UI
 
         private void Home()
         {
-            MapBattle.Clear(); // World Map: leaving ends the hand-off; the claim was saved on Finished
+            MapBattle.OnLeave(); // World Map: leaving ends the hand-off; the claim was saved on Finished
             if (Run != null)
             {
                 Run.GoHome();
@@ -93,7 +93,7 @@ namespace HoldTheHill.Features.UI
         // World Map: leaves the finished map battle for the map. The claim was already saved on Finished.
         private void BackToMap()
         {
-            MapBattle.Clear();
+            MapBattle.OnLeave();
             if (SceneLoader.Current != null)
             {
                 SceneLoader.Current.OpenWorldMap();

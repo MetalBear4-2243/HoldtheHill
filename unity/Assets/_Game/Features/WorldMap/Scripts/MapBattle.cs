@@ -54,6 +54,12 @@ namespace HoldTheHill.Features.WorldMap
             s_waves = s_source;
         }
 
+        /// <summary>Every in-battle Restart button calls this before restarting, so the reloaded level replays the same waves. No-op outside a map battle.</summary>
+        public static void OnRestart() => Rearm();
+
+        /// <summary>Every in-battle Home / exit button calls this before leaving, so no hand-off outlives the battle. No-op outside a map battle.</summary>
+        public static void OnLeave() => Clear();
+
         public static void Clear()
         {
             s_waves = null;
