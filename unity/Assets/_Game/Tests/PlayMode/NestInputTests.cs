@@ -40,14 +40,12 @@ namespace HoldTheHill.Tests
             NestSceneTestKit.BackUpSettings();
         }
 
-        // The player's file goes back only after the scenes are gone: [TearDown] runs before [UnityTearDown], and
-        // Bootstrap's SettingsHost saves a changed model when it unloads (ReducedMotion_NoCameraMove changes it), which
-        // would otherwise overwrite the player's real settings file.
+        // Settings go back after the scenes are gone (Bootstrap saves a changed model as it unloads;
+        // ReducedMotion_NoCameraMove changes it).
         [UnityTearDown]
         public IEnumerator UnloadGameScenes()
         {
-            yield return NestSceneTestKit.UnloadGameScenes("NestInputTests_Clean");
-            NestSceneTestKit.RestoreSettings();
+            yield return NestSceneTestKit.UnloadGameScenesAndRestore("NestInputTests_Clean");
         }
 
         [UnityTest]
@@ -90,19 +88,30 @@ namespace HoldTheHill.Tests
             Mouse mouse = InputSystem.AddDevice<Mouse>();
             yield return BootToHome();
             Vector2 workshop = ScreenPointOf(NestRoom.Workshop);
+            Vector2 mapRoom = ScreenPointOf(NestRoom.MapRoom);
+            UiScreen map = _rooms.Get(NestRoom.MapRoom).Screen;
+            int mapOpenings = 0;
+            System.Action countMap = () => mapOpenings++;
+            map.Opening += countMap;
 
             yield return Click(mouse, workshop);
             Assert.IsTrue(_home.IsGliding, "A click on the Workshop (through the EventSystem) did not start the glide.");
             yield return new WaitForSecondsRealtime(0.1f);
-            yield return Click(mouse, workshop);
+
+            // The second click lands on another room, still under the pointer early in the glide.
+            Assert.AreSame(Hotspot(NestRoom.MapRoom).gameObject, FirstHitAt(mapRoom), "The second click's point is not on the Map Room.");
+            yield return Click(mouse, mapRoom);
             yield return new WaitForSecondsRealtime(1f);
+            map.Opening -= countMap;
 
             UiScreen screen = _rooms.Get(NestRoom.Workshop).Screen;
             Assert.AreSame(screen, _host.Top, "The Workshop is on top.");
+            Assert.AreEqual(0, mapOpenings, "The Map Room opened.");
             foreach (NestRoom room in new[] { NestRoom.Surface, NestRoom.MapRoom, NestRoom.QueensChamber })
             {
                 Assert.IsFalse(_rooms.Get(room).Screen.IsOpen, room + " opened too.");
             }
+            Assert.AreEqual(Hotspot(NestRoom.Workshop).Framing, CameraOffset(), "The camera did not end on the Workshop's framing.");
 
             // One Back closes the one room and lands on the nest: the stack held one screen above it.
             _host.Back();
@@ -184,10 +193,52 @@ namespace HoldTheHill.Tests
             Assert.IsNull(_home.Shown, "No nest glow under the popup (one highlight).");
             Assert.IsTrue(Application.isPlaying, "Back must not quit.");
 
-            // A second Back answers Stay and only closes the question.
-            yield return Tap(keyboard.escapeKey);
-            yield return NestSceneTestKit.WaitFor(() => !popup.gameObject.activeSelf, FrameCap, "The popup did not close");
-            Assert.AreSame(_nest, _host.Top);
+            // Enter on Stay closes only the question: the same press must not also enter the highlighted room.
+            yield return Tap(keyboard.enterKey);
+            yield return AssertStayClosedOnlyThePopup(popup);
+        }
+
+        [UnityTest]
+        public IEnumerator BackOnNest_GamepadSouthOnStay_EntersNoRoom()
+        {
+            Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+            yield return BootToHome();
+
+            yield return Tap(gamepad.buttonEast);
+            yield return null;
+            UiPopup popup = _host.Top != null ? _host.Top.GetComponent<UiPopup>() : null;
+            Assert.IsNotNull(popup, "East on the nest opened no popup.");
+            yield return NestSceneTestKit.WaitFor(() => EventSystem.current.currentSelectedGameObject != null
+                && EventSystem.current.currentSelectedGameObject.transform.IsChildOf(popup.transform), FrameCap, "Focus never reached the popup");
+
+            yield return Tap(gamepad.buttonSouth);
+            yield return AssertStayClosedOnlyThePopup(popup);
+        }
+
+        [UnityTest]
+        public IEnumerator OneHighlight_AcrossAModeSwitch()
+        {
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return BootToHome();
+            UiInputMode mode = _host.GetComponent<UiInputMode>();
+
+            // A click where nothing is (the letterbox corner) puts the kit in mouse mode; then the pointer moves
+            // onto the Workshop.
+            yield return Click(mouse, new Vector2(1f, 1f));
+            Assert.AreEqual(UiInputKind.Mouse, mode.Kind, "The click did not switch the kit to mouse mode.");
+            Set(mouse.position, ScreenPointOf(NestRoom.Workshop));
+            yield return null;
+            yield return null;
+            Assert.AreSame(Hotspot(NestRoom.Workshop), _home.Shown, "Mouse mode: the hovered Workshop glows.");
+            AssertOneGlow();
+
+            yield return Tap(keyboard.leftArrowKey);
+            Assert.AreEqual(UiInputKind.Keys, mode.Kind, "The arrow did not switch the kit to keys mode.");
+            Assert.AreEqual(NestRoom.MapRoom, _home.Highlighted, "Left from the Workshop (last pointed at) is the Map Room.");
+            Assert.AreSame(Hotspot(NestRoom.MapRoom), _home.Shown, "Keys mode: the keys room glows.");
+            AssertOneGlow();
+            Assert.IsFalse(Hotspot(NestRoom.Workshop).Highlighted, "The hovered Workshop still glows beside the keys room.");
         }
 
         [UnityTest]
@@ -240,13 +291,22 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(start, _camera.transform.position, "The camera moved.");
             Assert.IsTrue(faded, "The room did not cross-fade in.");
 
+            // Leaving reverses it: the kit closes the room at once, and its painting fades out over the nest.
             _host.Back();
+            yield return null;
+            Assert.IsFalse(map.gameObject.activeSelf, "The kit did not close the room at once with Reduced motion.");
+            Assert.IsTrue(_home.IsFadingOut, "The room did not fade out (it vanished at once).");
+            Assert.IsFalse(_home.TakesInput, "The nest takes input while the room is still fading out.");
+            bool partly = false;
             float outUntil = Time.realtimeSinceStartup + 0.6f;
             for (int frame = 0; Time.realtimeSinceStartup < outUntil; frame++)
             {
                 Assert.AreEqual(start, _camera.transform.position, "The camera moved on the way out, frame " + frame + ".");
+                if (_home.IsFadingOut) partly = true;
                 yield return null;
             }
+            Assert.IsTrue(partly);
+            Assert.IsFalse(_home.IsFadingOut, "Still fading out after 0.6 s.");
             Assert.AreSame(_nest, _host.Top);
             Assert.IsTrue(_home.TakesInput);
         }
@@ -271,9 +331,7 @@ namespace HoldTheHill.Tests
                 yield return null;
             }
             Assert.IsTrue(map.IsOpen, "The Map Room did not open after the glide.");
-            Assert.AreEqual(Hotspot(NestRoom.MapRoom).Framing,
-                new Vector2Int(Mathf.RoundToInt((_camera.transform.position.x - home.x) * 32f), Mathf.RoundToInt((_camera.transform.position.y - home.y) * 32f)),
-                "The glide ends on the room's framing.");
+            Assert.AreEqual(Hotspot(NestRoom.MapRoom).Framing, CameraOffset(), "The glide ends on the room's framing.");
             Assert.Greater(seen.Count, 3, "The camera jumped instead of gliding.");
         }
 
@@ -342,6 +400,35 @@ namespace HoldTheHill.Tests
             }
             Assert.Fail("No hotspot for " + room);
             return null;
+        }
+
+        // After Stay: the popup closed, the nest is on top and stays still, and no room opens or starts to.
+        private IEnumerator AssertStayClosedOnlyThePopup(UiPopup popup)
+        {
+            yield return NestSceneTestKit.WaitFor(() => !popup.gameObject.activeSelf, FrameCap, "The popup did not close");
+            Assert.IsFalse(_home.IsGliding, "Stay also started a glide into a room.");
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreSame(_nest, _host.Top, "Something is open above the nest.");
+            Assert.IsFalse(_home.IsGliding, "The camera is gliding.");
+            Assert.IsTrue(_camera.IsHome, "The camera left the nest view.");
+            foreach (NestRoom room in new[] { NestRoom.Surface, NestRoom.MapRoom, NestRoom.Workshop, NestRoom.QueensChamber })
+            {
+                Assert.IsFalse(_rooms.Get(room).Screen.gameObject.activeSelf, room + " opened.");
+            }
+        }
+
+        private Vector2Int CameraOffset()
+        {
+            Vector3 offset = (_camera.transform.position - _camera.HomePosition) * NestCamera.PixelsPerUnit;
+            return new Vector2Int(Mathf.RoundToInt(offset.x), Mathf.RoundToInt(offset.y));
+        }
+
+        private static GameObject FirstHitAt(Vector2 point)
+        {
+            var pointer = new PointerEventData(EventSystem.current) { position = point };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            return hits.Count > 0 ? hits[0].gameObject : null;
         }
 
         private void AssertOneGlow()

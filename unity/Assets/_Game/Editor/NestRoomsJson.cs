@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using HoldTheHill.Features.Home;
 using UnityEngine;
 
 namespace HoldTheHill.EditorTools
@@ -14,7 +15,7 @@ namespace HoldTheHill.EditorTools
     internal static class NestRoomsJson
     {
         /// <summary>The art's pixels per unit; the pictures are 640x360, so the nest is 20 x 11.25 units.</summary>
-        public const int PixelsPerUnit = 32;
+        public const int PixelsPerUnit = NestCamera.PixelsPerUnit;
         public const int PictureWidth = 640;
         public const int PictureHeight = 360;
 

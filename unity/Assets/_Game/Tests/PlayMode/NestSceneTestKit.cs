@@ -40,7 +40,12 @@ namespace HoldTheHill.Tests
             }
         }
 
-        /// <summary>Deletes what the test wrote and puts the player's files back (TearDown).</summary>
+        /// <summary>
+        /// Deletes what the test wrote and puts the player's files back. Call it only once the game scenes are gone
+        /// (use <see cref="UnloadGameScenesAndRestore"/> from [UnityTearDown]): Bootstrap's SettingsHost saves a
+        /// changed model when it unloads, and [TearDown] runs before [UnityTearDown], so a restore from [TearDown]
+        /// lets that save overwrite the player's real file.
+        /// </summary>
         public static void RestoreSettings()
         {
             string path = SettingsPath;
@@ -90,6 +95,22 @@ namespace HoldTheHill.Tests
                 {
                     break;
                 }
+            }
+        }
+
+        /// <summary>
+        /// The [UnityTearDown] of every test that sets the settings aside: unloads and sweeps the game scenes, then puts
+        /// the player's settings back, even if the sweep fails.
+        /// </summary>
+        public static IEnumerator UnloadGameScenesAndRestore(string cleanSceneName)
+        {
+            try
+            {
+                yield return UnloadGameScenes(cleanSceneName);
+            }
+            finally
+            {
+                RestoreSettings();
             }
         }
 

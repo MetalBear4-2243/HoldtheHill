@@ -926,6 +926,7 @@ namespace HoldTheHill.EditorTools
         // ---- Nest input and glide (Task 7) --------------------------------------------------------
 
         private const string LabelsName = "Labels";
+        private const string RoomFadeName = "RoomFade";
 
         private static string RoomName(NestRoom room)
         {
@@ -953,7 +954,19 @@ namespace HoldTheHill.EditorTools
             Dictionary<string, object> nest = NestRoomsJson.Object(NestRoomsJson.Get(rooms, "Nest_View", "the file"), "Nest_View");
             Dictionary<string, object> roomList = NestRoomsJson.Object(NestRoomsJson.Get(nest, "rooms", "Nest_View"), "Nest_View.rooms");
 
-            GameObject labels = EnsureUiChild(nestTransform, LabelsName, 1);
+            // With Reduced motion, a closed room's painting fades out here over the nest (NestHome places and sizes
+            // it like the room's own 640x360 holder). Under the names, never a raycast target, off at load.
+            GameObject roomFade = EnsureUiChild(nestTransform, RoomFadeName, 1);
+            Image fadeImage = Ensure<Image>(roomFade);
+            SetImage(fadeImage, null, Color.white, raycast: false);
+            RectTransform fadeRect = EnsureRect(roomFade);
+            fadeRect.anchorMin = fadeRect.anchorMax = fadeRect.pivot = Vector2.zero;
+            fadeRect.anchoredPosition = Vector2.zero;
+            fadeRect.sizeDelta = new Vector2(NestRoomsJson.PictureWidth, NestRoomsJson.PictureHeight);
+            fadeRect.localScale = Vector3.one;
+            SetActive(roomFade, false);
+
+            GameObject labels = EnsureUiChild(nestTransform, LabelsName, 2);
             Stretch(EnsureRect(labels));
 
             NestHome home = Ensure<NestHome>(nestTransform.gameObject);
@@ -988,7 +1001,7 @@ namespace HoldTheHill.EditorTools
                 ("_rooms", canvasObject.GetComponent<NestRoomScreens>()), ("_camera", glide),
                 ("_surface", surfaceScreen.GetComponent<Surface>()), ("_inputMode", canvasObject.GetComponent<UiInputMode>()),
                 ("_navigate", KitEditorAssets.Action("Navigate")), ("_submit", KitEditorAssets.Action("Submit")),
-                ("_rightClick", KitEditorAssets.Action("RightClick")));
+                ("_rightClick", KitEditorAssets.Action("RightClick")), ("_roomFade", fadeImage));
             SetArray(home, "_hotspots", hotspots);
         }
 

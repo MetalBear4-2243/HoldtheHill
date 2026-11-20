@@ -3,6 +3,7 @@ using HoldTheHill.Core;
 using Nilly.GameUiKit.UGui;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace HoldTheHill.Features.Home
 {
@@ -71,6 +72,9 @@ namespace HoldTheHill.Features.Home
         [Tooltip("The mouse's right button (kit UI/RightClick): Back.")]
         [SerializeField] private InputActionReference _rightClick;
 
+        [Tooltip("Under the nest's names: shows the room painting fading out after a room closes with Reduced motion on.")]
+        [SerializeField] private Image _roomFade;
+
         private enum State
         {
             AtNest,
@@ -90,6 +94,8 @@ namespace HoldTheHill.Features.Home
         private CanvasGroup _fading;
         private UiScreen _fadingScreen;
         private float _fadeTime;
+        private float _fadeOutTime = -1f;   // >= 0 while the room painting fades out (Reduced motion)
+        private int _topChangedFrame = -1;
 
         private Canvas _canvas;
         private Camera _view;
@@ -111,6 +117,9 @@ namespace HoldTheHill.Features.Home
 
         /// <summary>The camera is gliding in or out.</summary>
         public bool IsGliding => _state == State.GlidingIn || _state == State.GlidingOut || (_camera != null && _camera.IsGliding);
+
+        /// <summary>The room's painting is fading out over the nest (leaving a room with Reduced motion on).</summary>
+        public bool IsFadingOut => _fadeOutTime >= 0f;
 
         /// <summary>On the nest view, still, with nothing above the nest: hovers, keys and clicks count.</summary>
         public bool TakesInput => _state == State.AtNest && !IsGliding && _host != null && _host.Top == _nest && _nest != null;
@@ -237,11 +246,23 @@ namespace HoldTheHill.Features.Home
                 NestRoomScreen screen = _rooms != null ? _rooms.Get(_room) : null;
                 if (screen == null || (!_host.IsOpen(screen.Screen) && !_host.IsClosing(screen.Screen)))
                 {
-                    // The room has fully closed (its fade-out is over): back to the nest view.
+                    // The room has fully closed (its fade-out is over): back to the nest view. With Reduced motion
+                    // the kit closed it at once, so its painting fades out over the nest first.
                     _state = State.GlidingOut;
-                    if (_camera != null) _camera.GlideHome(_arrivedHome);
-                    else OnArrivedHome();
+                    if (screen != null && _roomFade != null && NestCamera.ReducedMotion)
+                    {
+                        StartFadeOut(screen);
+                    }
+                    else
+                    {
+                        GlideHome();
+                    }
                 }
+            }
+
+            if (_fadeOutTime >= 0f)
+            {
+                FadeOut();
             }
 
             if (_fading != null)
@@ -258,21 +279,24 @@ namespace HoldTheHill.Features.Home
             }
         }
 
+        // Keys count only from the frame after the nest came back on top: the press that closed what was above it
+        // (Enter or South on the popup's Stay) is still "pressed this frame", and must not also enter a room.
         private void ReadKeys()
         {
+            bool settled = Time.frameCount != _topChangedFrame;
             Vector2 value = _navigate != null && _navigate.action != null ? _navigate.action.ReadValue<Vector2>() : Vector2.zero;
             Vector2Int direction = Dominant(value);
             if (direction != _lastDirection)
             {
                 _lastDirection = direction;
-                if (direction != Vector2Int.zero && TakesInput)
+                if (direction != Vector2Int.zero && settled && TakesInput)
                 {
                     _keysRoom = NestNavigation.Move(_keysRoom, direction);
                     Refresh();
                 }
             }
 
-            if (TakesInput && _submit != null && _submit.action != null && _submit.action.WasPressedThisFrame())
+            if (settled && TakesInput && _submit != null && _submit.action != null && _submit.action.WasPressedThisFrame())
             {
                 Enter(_keysRoom);
             }
@@ -374,7 +398,52 @@ namespace HoldTheHill.Features.Home
 
         private void OnTopChanged(UiScreen top)
         {
+            _topChangedFrame = Time.frameCount;
             Refresh();
+        }
+
+        private void GlideHome()
+        {
+            if (_camera != null) _camera.GlideHome(_arrivedHome);
+            else OnArrivedHome();
+        }
+
+        // The closed room's painting, placed where the room screen drew it (the same 640x360 holder), fades from
+        // whole to gone over the nest, the way it faded in. Its buttons and panels are already gone.
+        private void StartFadeOut(NestRoomScreen screen)
+        {
+            Image painting = screen.Painting;
+            var area = painting != null ? painting.transform.parent as RectTransform : null;
+            if (area == null)
+            {
+                GlideHome();
+                return;
+            }
+
+            RectTransform fade = _roomFade.rectTransform;
+            fade.anchorMin = area.anchorMin;
+            fade.anchorMax = area.anchorMax;
+            fade.pivot = area.pivot;
+            fade.sizeDelta = area.sizeDelta;
+            fade.localScale = area.localScale;
+            fade.anchoredPosition = area.anchoredPosition;
+            _roomFade.sprite = painting.sprite;
+            _roomFade.color = Color.white;
+            _roomFade.gameObject.SetActive(true);
+            _fadeOutTime = 0f;
+        }
+
+        private void FadeOut()
+        {
+            _fadeOutTime += Time.unscaledDeltaTime;
+            float alpha = 1f - Mathf.Clamp01(_fadeOutTime / ReducedMotionFadeSeconds);
+            _roomFade.color = new Color(1f, 1f, 1f, alpha);
+            if (alpha <= 0f)
+            {
+                _fadeOutTime = -1f;
+                _roomFade.gameObject.SetActive(false);
+                GlideHome();
+            }
         }
 
         // ---- the one highlight ----

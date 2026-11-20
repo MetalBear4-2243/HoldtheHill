@@ -26,16 +26,11 @@ namespace HoldTheHill.Tests
             NestSceneTestKit.BackUpSettings();
         }
 
+        // Settings go back after the scenes are gone (Bootstrap saves a changed model as it unloads).
         [UnityTearDown]
         public IEnumerator UnloadGameScenes()
         {
-            yield return NestSceneTestKit.UnloadGameScenes("SceneLoaderLastLevelTests_Clean");
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            NestSceneTestKit.RestoreSettings();
+            yield return NestSceneTestKit.UnloadGameScenesAndRestore("SceneLoaderLastLevelTests_Clean");
         }
 
         [UnityTest]
