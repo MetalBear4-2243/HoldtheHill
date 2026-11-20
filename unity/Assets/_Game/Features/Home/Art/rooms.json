@@ -1362,6 +1362,18 @@
     76,
     78
    ]
+  },
+  "pin_sprite": {
+   "file": "Map_Pin.png",
+   "size": [
+    16,
+    24
+   ],
+   "tip": [
+    8,
+    23
+   ],
+   "note": "placed at pin_slots[i].rect, one per level in order"
   }
  },
  "Room_Workshop": {

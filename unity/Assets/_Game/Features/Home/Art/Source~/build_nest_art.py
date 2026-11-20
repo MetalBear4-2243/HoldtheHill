@@ -1669,6 +1669,31 @@ def draw_surface(rng, lant, meta):
     return cv
 
 
+# ---------------------------------------------------------------- Map_Pin
+def map_pin():
+    """A push pin for the Map Room's hills, 16x24: red head with a cream glint, gold collar, steel needle.
+    The needle's tip is the bottom-centre pixel (8, 23), so a pin placed at a pin slot's rect points at the hill.
+    Added 2026-11-20 (Task 6): the Map Room painting has the hills but no pin art. Uses no random numbers, so
+    every other file stays byte-identical."""
+    w, h = 16, 24
+    cv = Cv(w, h)
+    head = mell(2, 1, 13, 12, w, h)
+    yy, xx = grid(w, h)
+    d = np.sqrt(((xx - 6.0) / 6.5) ** 2 + ((yy - 4.5) / 6.5) ** 2)
+    cv.fill_levels(head, levels(1.0 - d, 3, 2.0), ["#9c0007", "#cc000c", "#f72524"])
+    cv.fill(mrect(5, 3, 2, 2, w, h), CREAM)
+    cv.px(4, 5, CREAM)
+    collar = mrect(5, 13, 6, 2, w, h)
+    cv.fill(collar, GOLD)
+    cv.fill(mrect(9, 13, 2, 2, w, h), "#ca6800")
+    needle = mrect(7, 15, 2, 7, w, h) | mrect(8, 22, 1, 2, w, h)
+    cv.fill(needle, "#bebebe")
+    cv.fill(mrect(8, 15, 1, 7, w, h), "#808080")
+    body = cv.a >= 0
+    cv.fill(outer(body) & ~needle & ~shift(needle, 0, 1), INK)
+    return cv
+
+
 # ---------------------------------------------------------------- main
 def save(cv, name):
     p = os.path.join(OUT, name)
@@ -1719,6 +1744,9 @@ def main():
         cv = fn(np.random.default_rng(abs(hash(name)) % 1000 if False else sum(map(ord, name))), mm)
         files.append(save(cv, name + ".png"))
         meta[name] = mm
+    files.append(save(map_pin(), "Map_Pin.png"))
+    meta["Room_MapRoom"]["pin_sprite"] = {"file": "Map_Pin.png", "size": [16, 24], "tip": [8, 23],
+                                          "note": "placed at pin_slots[i].rect, one per level in order"}
     with open(os.path.join(OUT, "rooms.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
         f.write("\n")
