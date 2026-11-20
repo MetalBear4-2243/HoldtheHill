@@ -6,6 +6,9 @@ namespace HoldTheHill.Features.WorldMap
         public const string StartHere = "Start here";
         public const string Attack = "Attack";
         public const string Locked = "Locked";
+        public const string Owned = "Owned";
+        public const string Campaign = "Campaign";
+        public const string BackToMap = "Back to map";
         public const string BorderClosedFormat = "Border closed: beat the {0}";
         public const string ChooseStartHint = "Choose where your campaign begins.";
         public const string CompleteTitle = "Campaign complete, for now";

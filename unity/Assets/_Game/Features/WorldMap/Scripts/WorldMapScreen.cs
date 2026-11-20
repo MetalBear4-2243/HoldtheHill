@@ -51,6 +51,9 @@ namespace HoldTheHill.Features.WorldMap
             if (choosingStart)
                 return (WorldMapStrings.StartHere, kind == HexKind.Start, "");
 
+            if (status == HexStatus.Owned)
+                return (WorldMapStrings.Owned, false, "");
+
             if (kind == HexKind.Moon || status == HexStatus.Locked || status == HexStatus.Unreachable)
                 return (WorldMapStrings.Locked, false, "");
 
@@ -61,6 +64,14 @@ namespace HoldTheHill.Features.WorldMap
             }
 
             return (WorldMapStrings.Attack, status == HexStatus.Attackable, "");
+        }
+
+        /// <summary>A save made for another layout (an older or different map) is dropped: a fresh campaign starts.</summary>
+        public static CampaignState Reconcile(CampaignState loaded, string layoutId)
+        {
+            if (loaded == null) return new CampaignState();
+            if (!string.IsNullOrEmpty(loaded.LayoutId) && loaded.LayoutId != layoutId) return new CampaignState();
+            return loaded;
         }
 
         public static bool CanAttack(bool loaderBusy, HexStatus status) =>
@@ -94,7 +105,7 @@ namespace HoldTheHill.Features.WorldMap
                 }
             }
 
-            _state = CampaignSave.Load(CampaignSave.DefaultPath);
+            _state = Reconcile(CampaignSave.Load(CampaignSave.DefaultPath), _layout != null ? _layout.LayoutId : null);
             RefreshAll();
         }
 

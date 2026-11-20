@@ -4,6 +4,7 @@ using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Towers;
 using HoldTheHill.Features.UI;
+using HoldTheHill.Features.WorldMap;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -440,6 +441,7 @@ namespace HoldTheHill.EditorTools
             ResultPanel result = FindInScene<ResultPanel>(scene);
             if (result != null)
             {
+                EnsureWorldMapResult(result, layer);
                 return;
             }
 
@@ -461,7 +463,29 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_home").objectReferenceValue = home;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            EnsureWorldMapResult(result, layer);
             panel.SetActive(false);
+        }
+
+        // World Map: a Back to map button under Home (the panel shows it only after a map battle),
+        // and the listener beside the panel that claims the hex when a map battle is won.
+        private static void EnsureWorldMapResult(ResultPanel result, int layer)
+        {
+            var so = new SerializedObject(result);
+            SerializedProperty backToMap = so.FindProperty("_backToMap");
+            var panel = so.FindProperty("_panel").objectReferenceValue as GameObject;
+            if (backToMap.objectReferenceValue == null && panel != null)
+            {
+                Button back = MakeButton(panel.transform, "Back To Map", WorldMapStrings.BackToMap, layer);
+                Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -200f), MenuButtonSize);
+                backToMap.objectReferenceValue = back;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            if (result.GetComponent<MapBattleResult>() == null)
+            {
+                result.gameObject.AddComponent<MapBattleResult>();
+            }
         }
 
         // ---- uGUI helpers ---------------------------------------------------------------------
@@ -619,7 +643,8 @@ namespace HoldTheHill.EditorTools
             if (result != null)
             {
                 var so = new SerializedObject(result);
-                Debug.Log($"Result panel: panel = {Name(so, "_panel")}, title = {Name(so, "_title")}, restart = {Name(so, "_restart")}, home = {Name(so, "_home")}");
+                Debug.Log($"Result panel: panel = {Name(so, "_panel")}, title = {Name(so, "_title")}, restart = {Name(so, "_restart")}, home = {Name(so, "_home")}, "
+                          + $"back to map = {Name(so, "_backToMap")}, map battle result {(result.GetComponent<MapBattleResult>() != null ? "present" : "MISSING")}");
             }
             else
             {

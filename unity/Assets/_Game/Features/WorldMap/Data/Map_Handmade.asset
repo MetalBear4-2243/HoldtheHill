@@ -1,0 +1,256 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7f15289de4bf5c4fac962d4e7b2b631, type: 3}
+  m_Name: Map_Handmade
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.MapLayout
+  LayoutId: handmade-v1
+  Hexes:
+  - Coord:
+      Q: 0
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 1
+  - Coord:
+      Q: 1
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 2
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 3
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 4
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 5
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 6
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 7
+      R: 0
+    Region: {fileID: 0}
+    Kind: 3
+  - Coord:
+      Q: 0
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 1
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 2
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 3
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 2
+  - Coord:
+      Q: 4
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 5
+      R: 1
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 6
+      R: 1
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 7
+      R: 1
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: -1
+      R: 2
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 0
+      R: 2
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 1
+      R: 2
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 2
+      R: 2
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 3
+      R: 2
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 4
+      R: 2
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 5
+      R: 2
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 6
+      R: 2
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: -1
+      R: 3
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 0
+      R: 3
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 1
+      R: 3
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 2
+      R: 3
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 3
+      R: 3
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 4
+      R: 3
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 5
+      R: 3
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 2
+  - Coord:
+      Q: 6
+      R: 3
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: -2
+      R: 4
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: -1
+      R: 4
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 0
+      R: 4
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 2
+  - Coord:
+      Q: 1
+      R: 4
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 2
+      R: 4
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 3
+      R: 4
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 4
+      R: 4
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 5
+      R: 4
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: -2
+      R: 5
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 1
+  - Coord:
+      Q: -1
+      R: 5
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 0
+      R: 5
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 1
+      R: 5
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 2
+      R: 5
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 3
+      R: 5
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 4
+      R: 5
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+  - Coord:
+      Q: 5
+      R: 5
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 1

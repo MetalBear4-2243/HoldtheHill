@@ -67,6 +67,38 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
+        public void OwnedHex_ReadsOwned_DisabledWithNoNote()
+        {
+            var a = WorldMapScreen.ActionFor(HexStatus.Owned, HexKind.Normal, false, _region);
+            Assert.AreEqual("Owned", a.label);
+            Assert.IsFalse(a.enabled);
+            Assert.AreEqual("", a.note);
+        }
+
+        [Test]
+        public void SaveForAnotherLayout_StartsFresh()
+        {
+            var old = new CampaignState { LayoutId = "old-map" };
+            old.ChooseStart(new HexCoord(1, 1));
+
+            CampaignState result = WorldMapScreen.Reconcile(old, "handmade-v1");
+
+            Assert.AreNotSame(old, result);
+            Assert.IsFalse(result.HasStart);
+            Assert.IsEmpty(result.Owned);
+        }
+
+        [Test]
+        public void SaveForThisLayoutOrNoLayout_IsKept()
+        {
+            var same = new CampaignState { LayoutId = "handmade-v1" };
+            var blank = new CampaignState();
+
+            Assert.AreSame(same, WorldMapScreen.Reconcile(same, "handmade-v1"));
+            Assert.AreSame(blank, WorldMapScreen.Reconcile(blank, "handmade-v1"));
+        }
+
+        [Test]
         public void AttackWhileBusy_DoesNotBeginBattle()
         {
             Assert.IsFalse(WorldMapScreen.CanAttack(true, HexStatus.Attackable));

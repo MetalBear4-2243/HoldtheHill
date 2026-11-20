@@ -4,6 +4,7 @@ using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Features.UI;
+using HoldTheHill.Features.WorldMap;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -226,7 +227,7 @@ namespace HoldTheHill.EditorTools
 
         // ---- Home -----------------------------------------------------------------------------
 
-        private static void BuildHome()
+        internal static void BuildHome()
         {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(HomeScenePath) == null)
             {
@@ -241,6 +242,7 @@ namespace HoldTheHill.EditorTools
             EnsureHomeCamera(scene);
             Canvas canvas = EnsureCanvas(scene, uiLayer);
             EnsureHomeScreen(scene, canvas.transform, uiLayer);
+            EnsureCampaignButton(scene, uiLayer);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -349,6 +351,31 @@ namespace HoldTheHill.EditorTools
             levelPage.gameObject.SetActive(false);
         }
 
+        // World Map: a Campaign button on the title page under Play; Quit moves down one row.
+        private static void EnsureCampaignButton(Scene scene, int layer)
+        {
+            HomeScreen screen = AlphaRunFrameBuilder.FindInScene<HomeScreen>(scene);
+            if (screen == null || AlphaRunFrameBuilder.FindInScene<CampaignButton>(scene) != null)
+            {
+                return;
+            }
+
+            var so = new SerializedObject(screen);
+            var titlePage = so.FindProperty("_titlePage").objectReferenceValue as GameObject;
+            var quit = so.FindProperty("_quit").objectReferenceValue as Button;
+            if (titlePage == null || quit == null)
+            {
+                Debug.LogError("Home Screen has no title page or Quit button; no Campaign button added.");
+                return;
+            }
+
+            Button campaign = AlphaRunFrameBuilder.MakeButton(titlePage.transform, "Campaign", WorldMapStrings.Campaign, layer);
+            campaign.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
+            campaign.gameObject.AddComponent<CampaignButton>();
+            AlphaRunFrameBuilder.Anchor((RectTransform)campaign.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), AlphaRunFrameBuilder.MenuButtonSize);
+            AlphaRunFrameBuilder.Anchor((RectTransform)quit.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -220f), AlphaRunFrameBuilder.MenuButtonSize);
+        }
+
         // The loader in Bootstrap learns the home scene's name; its old default-level list is gone.
         private static void WireBootstrap()
         {
@@ -412,6 +439,8 @@ namespace HoldTheHill.EditorTools
                 Debug.Log($"Home Screen: title page = {AlphaRunFrameBuilder.Name(so, "_titlePage")}, level page = {AlphaRunFrameBuilder.Name(so, "_levelSelectPage")}, "
                           + $"play = {AlphaRunFrameBuilder.Name(so, "_play")}, quit = {AlphaRunFrameBuilder.Name(so, "_quit")}, back = {AlphaRunFrameBuilder.Name(so, "_back")}");
             }
+
+            Debug.Log($"Campaign button: {(AlphaRunFrameBuilder.FindInScene<CampaignButton>(home) != null ? "present" : "MISSING")}");
 
             foreach (LevelButton button in Object.FindObjectsByType<LevelButton>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {

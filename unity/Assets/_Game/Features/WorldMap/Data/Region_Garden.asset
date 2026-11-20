@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6887371e9270144428b4c66908d8edb9, type: 3}
+  m_Name: Region_Garden
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.RegionData
+  Id: garden
+  DisplayName: Garden
+  Colour: {r: 0.37254903, g: 0.6039216, b: 0.23529412, a: 1}
+  EnemiesText: Basic, Rolly Polly, Mantis Spawn
+  BossName: Queen Mantis
+  NormalWaves: {fileID: 11400000, guid: 9dd8a176bb190284c8f355558b7bd395, type: 2}
+  BossWaves: {fileID: 11400000, guid: 35a62a70277cd7e439eca3c0fa791767, type: 2}
+  LevelId: L01_Meadow
+  HealthPerStep: 0.1
+  ExtraEnemiesPerStep: 1
+  BossHealthFactor: 1
