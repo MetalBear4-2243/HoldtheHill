@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using HoldTheHill.Core;
 using HoldTheHill.Core.Audio;
 using HoldTheHill.Core.Settings;
 using HoldTheHill.Features.Home;
+using HoldTheHill.Features.UI;
 using Nilly.GameUiKit;
 using Nilly.GameUiKit.EditorTools;
 using Nilly.GameUiKit.UGui;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.U2D.Sprites;
@@ -28,8 +31,8 @@ namespace HoldTheHill.EditorTools
     /// different, so a second run changes nothing.
     /// </summary>
     /// <remarks>
-    /// Room screens come with Task 6, hotspot input and the camera glide with Task 7, ants and flickering
-    /// lanterns with Task 8. The nest's lanterns and its small Queen are part of <c>Nest_View.png</c> for now.
+    /// The four room close-ups (Task 6) are kit screens under the kit canvas, opened by code for now; hotspot
+    /// input and the camera glide come with Task 7, ants and flickering lanterns with Task 8. The nest's lanterns and its small Queen are part of <c>Nest_View.png</c> for now.
     /// </remarks>
     public static class NestHomeBuilder
     {
@@ -41,11 +44,13 @@ namespace HoldTheHill.EditorTools
         private const string ArtFolder = "Assets/_Game/Features/Home/Art";
         private const string RoomsJsonPath = ArtFolder + "/rooms.json";
         private const string NestViewPath = ArtFolder + "/Nest_View.png";
+        private const string MapPinFile = "Map_Pin.png";
 
         private const string KitPrefabs = "Packages/com.nilly.gameuikit/Prefabs";
         private const string SettingsPrefabPath = KitPrefabs + "/SettingsScreen.prefab";
         private const string PopupPrefabPath = KitPrefabs + "/Popup.prefab";
         private const string ToastsPrefabPath = KitPrefabs + "/Toasts.prefab";
+        private const string ButtonPrefabPath = KitPrefabs + "/Button.prefab";
         private const string SkinPath = "Packages/com.nilly.gameuikit/Skins/HoldTheHill/HoldTheHill.asset";
 
         // Object names in Home.unity.
@@ -114,11 +119,11 @@ namespace HoldTheHill.EditorTools
             RemoveOldHome(scene);
             EnsureCamera(scene);
             EnsureNestWorld(scene, rooms);
-            EnsureKitRoot(scene);
+            EnsureKitRoot(scene, rooms);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("Nest home built: Home Camera, Nest World (picture + 4 rooms), Kit Canvas (Nest, Settings, Popup, Toasts).");
+            Debug.Log("Nest home built: Home Camera, Nest World (picture + 4 rooms), Kit Canvas (Nest, 4 room screens, Settings, Popup, Toasts).");
         }
 
         // ---- Art ------------------------------------------------------------------------------
@@ -140,7 +145,7 @@ namespace HoldTheHill.EditorTools
             foreach (string path in Directory.GetFiles(ArtFolder, "*.png"))
             {
                 string file = Path.GetFileName(path);
-                if (file == "Nest_View.png" || file.StartsWith("Room_", StringComparison.Ordinal))
+                if (file == "Nest_View.png" || file == MapPinFile || file.StartsWith("Room_", StringComparison.Ordinal))
                 {
                     ImportSingle(ArtFolder + "/" + file);
                 }
@@ -352,7 +357,14 @@ namespace HoldTheHill.EditorTools
             // viewport to whatever window the Editor has (in batch, 0.125 / 0.75). It sets the crop again
             // every frame in Play, so the scene keeps the full viewport and two runs save the same file.
             camera.rect = new Rect(0f, 0f, 1f, 1f);
-            Ensure<AudioListener>(go);
+            // No AudioListener here: Bootstrap's is always loaded with Home, and two listeners log a warning
+            // every Play (ruling K18).
+            AudioListener listener = go.GetComponent<AudioListener>();
+            if (listener != null)
+            {
+                Object.DestroyImmediate(listener);
+                Debug.Log("Removed the Home camera's AudioListener (Bootstrap has the one listener).");
+            }
             Ensure<UniversalAdditionalCameraData>(go);
 
             PixelPerfectCamera pixelPerfect = Ensure<PixelPerfectCamera>(go);
@@ -431,7 +443,7 @@ namespace HoldTheHill.EditorTools
         // The game UI kit's root, per its Hold the Hill wiring checklist (kit LEDGER, "Where to pick up"): one
         // canvas with the pixel scaler, the one screen host of the scene, the nest as the bottom screen, and the
         // kit's Settings, popup and toast prefabs.
-        private static void EnsureKitRoot(Scene scene)
+        private static void EnsureKitRoot(Scene scene, Dictionary<string, object> rooms)
         {
             GameObject canvasObject = FindRoot(scene, KitCanvasName);
             if (canvasObject == null)
@@ -485,6 +497,20 @@ namespace HoldTheHill.EditorTools
 
             Fields(Ensure<NestSettingsLink>(canvasObject),
                 ("_screenHost", host), ("_settingsScreen", settingsScreen), ("_scaler", pixelScaler));
+
+            NestRoomScreen[] roomScreens = EnsureRoomScreens(canvasObject.transform, skin, rooms, settingsScreen, popup.GetComponent<UiPopup>());
+            SetArray(Ensure<NestRoomScreens>(canvasObject), "_screens", roomScreens);
+
+            // Draw order at load: the nest, the four rooms, Settings, the popup, the toasts. The host moves each
+            // screen it opens to the end, so this order only matters before the first open.
+            canvasObject.transform.Find(NestScreenName).SetSiblingIndex(0);
+            for (int i = 0; i < roomScreens.Length; i++)
+            {
+                roomScreens[i].transform.SetSiblingIndex(1 + i);
+            }
+            settings.transform.SetSiblingIndex(1 + roomScreens.Length);
+            popup.transform.SetSiblingIndex(2 + roomScreens.Length);
+            toasts.transform.SetSiblingIndex(3 + roomScreens.Length);
         }
 
         // The nest is the bottom screen: CanvasGroup, UiScreen (Screen) and UiTransition as the checklist asks, but
@@ -510,6 +536,362 @@ namespace HoldTheHill.EditorTools
 
             Fields(Ensure<UiTransition>(nest), ("_group", group), ("_panel", panel), ("_skin", skin));
             nest.SetActive(true);
+        }
+
+        // ---- Room screens -------------------------------------------------------------------------
+
+        // The things in each room, as (rooms.json key, object name, caption), left to right.
+        private static readonly (string Key, string Name, string Caption)[] WorkshopObjects =
+        {
+            ("music_box", "MusicBox", UiStrings.AudioSettings),
+            ("easel", "Easel", UiStrings.DisplaySettings),
+            ("lantern", "Lantern", UiStrings.AccessibilitySettings),
+        };
+
+        private static readonly (string Key, string Name, string Caption)[] QueenObjects =
+        {
+            ("throne", "Throne", UiStrings.Kingdom),
+            ("table", "Table", UiStrings.Upgrades),
+            ("nursery", "Nursery", UiStrings.Brood),
+        };
+
+        private static readonly (string Key, string Name, string Caption)[] SurfaceObjects =
+        {
+            ("exit", "Exit", UiStrings.Leave),
+        };
+
+        private const string RoomAreaName = "Room";
+        private const string PaintingName = "Painting";
+        private const string ObjectsName = "Objects";
+        private const string PinsName = "Pins";
+        private const string PinPrefix = "Pin_";
+        private const string HitAreaName = "HitArea";
+        private const string BackdropName = "Backdrop";
+        private const string FocusRingName = "FocusRing";
+        private const string CaptionName = "Caption";
+        private const string LabelName = "Label";
+
+        // Kit layout numbers (the kit's builder): rows and buttons 20 units high, body text 5 below their top,
+        // 10-unit pixel font, focus brackets 2 units outside the control.
+        private const float RowHeight = 20f;
+        private const float TextTop = 5f;
+        private const int FontSize = 10;
+        private const float RingMargin = 2f;
+        private const float CaptionGap = 2f;
+        private const float CaptionPadding = 12f;
+
+        // The Map Room's hill panel: a 288x54 kit panel in the painting's calm floor strip (rooms.json
+        // Room_MapRoom.panel_area = 176, 300, 288, 54), so 6 units above the bottom, centred.
+        private const float HillPanelWidth = 288f;
+        private const float HillPanelHeight = 54f;
+        private const float HillPanelBottom = 6f;
+        private const float HillTitleTop = 8f;
+        private const float DefendTop = 26f;
+
+        // One close-up screen per room, per the kit checklist (items 4 to 6): CanvasGroup, UiScreen (Screen), a
+        // full-window HitArea, UiTransition with skin, group and panel; siblings under the kit canvas, inactive.
+        private static NestRoomScreen[] EnsureRoomScreens(Transform canvas, UiSkin skin, Dictionary<string, object> rooms,
+            SettingsScreen settings, UiPopup popup)
+        {
+            var screens = new List<NestRoomScreen>();
+            foreach (NestRoom room in (NestRoom[])Enum.GetValues(typeof(NestRoom)))
+            {
+                string key = "Room_" + room;
+                Dictionary<string, object> data = NestRoomsJson.Object(NestRoomsJson.Get(rooms, key, "the file"), key);
+                NestRoomScreen screen = EnsureRoomScreen(canvas, skin, room, out RectTransform area, out RectTransform panel);
+                Dictionary<string, object> objects = NestRoomsJson.Object(NestRoomsJson.Get(data, "objects", key), key + ".objects");
+
+                UiButton[] buttons;
+                switch (room)
+                {
+                    case NestRoom.MapRoom:
+                        buttons = EnsureMapRoom(screen, area, panel, skin, data);
+                        break;
+                    case NestRoom.Workshop:
+                        buttons = EnsureObjects(area, skin, objects, WorkshopObjects, key);
+                        Fields(Ensure<Workshop>(screen.gameObject), ("_musicBox", buttons[0]), ("_easel", buttons[1]),
+                            ("_lantern", buttons[2]), ("_settings", settings));
+                        break;
+                    case NestRoom.QueensChamber:
+                        buttons = EnsureObjects(area, skin, objects, QueenObjects, key);
+                        Fields(Ensure<QueensChamber>(screen.gameObject), ("_throne", buttons[0]), ("_table", buttons[1]),
+                            ("_nursery", buttons[2]));
+                        break;
+                    default: // Surface
+                        buttons = EnsureObjects(area, skin, objects, SurfaceObjects, key);
+                        Fields(Ensure<Surface>(screen.gameObject), ("_exit", buttons[0]), ("_popup", popup));
+                        break;
+                }
+
+                SetArray(screen, "_buttons", buttons);
+                SetActive(screen.gameObject, false);
+                screens.Add(screen);
+            }
+            return screens.ToArray();
+        }
+
+        private static NestRoomScreen EnsureRoomScreen(Transform canvas, UiSkin skin, NestRoom room,
+            out RectTransform area, out RectTransform panel)
+        {
+            GameObject go = EnsureUiChild(canvas, room + "Screen", canvas.childCount - 1);
+            Stretch(EnsureRect(go));
+
+            CanvasGroup group = Ensure<CanvasGroup>(go);
+            UiScreen screen = Ensure<UiScreen>(go);
+            Fields(screen, ("_firstSelected", null), ("_kind", ScreenKind.Screen));
+
+            // Takes every click in the window, so nothing under the room (the nest's hotspots) gets one.
+            GameObject hit = EnsureUiChild(go.transform, HitAreaName, 0);
+            Stretch(EnsureRect(hit));
+            SetImage(Ensure<Image>(hit), null, Color.clear, raycast: true);
+
+            // Around the painting when the window is not 16:9: the camera's letterbox colour.
+            GameObject backdrop = EnsureUiChild(go.transform, BackdropName, 1);
+            Stretch(EnsureRect(backdrop));
+            SetImage(Ensure<Image>(backdrop), null, EarthBackground, raycast: false);
+
+            // The painting and its buttons, 640x360 units; NestRoomScreen scales and centres it in Play.
+            GameObject areaObject = EnsureUiChild(go.transform, RoomAreaName, 2);
+            area = EnsureRect(areaObject);
+            area.anchorMin = area.anchorMax = area.pivot = Vector2.zero;
+            area.anchoredPosition = Vector2.zero;
+            area.sizeDelta = new Vector2(NestRoomsJson.PictureWidth, NestRoomsJson.PictureHeight);
+            area.localScale = Vector3.one;
+
+            GameObject paintingObject = EnsureUiChild(area, PaintingName, 0);
+            Stretch(EnsureRect(paintingObject));
+            Image painting = Ensure<Image>(paintingObject);
+            SetImage(painting, LoadSprite(ArtFolder + "/Room_" + room + ".png"), Color.white, raycast: false);
+
+            // The transition's panel: what rises as the room opens. Holds the Map Room's hill panel; empty elsewhere.
+            GameObject panelObject = EnsureUiChild(go.transform, PanelName, 3);
+            panel = EnsureRect(panelObject);
+            Stretch(panel);
+
+            Fields(Ensure<UiTransition>(go), ("_group", group), ("_panel", panel), ("_skin", skin));
+
+            NestRoomScreen roomScreen = Ensure<NestRoomScreen>(go);
+            Fields(roomScreen, ("_room", room), ("_roomArea", area), ("_painting", painting));
+            return roomScreen;
+        }
+
+        // A row of the room's things (left and right move between them, as in the kit's button rows).
+        private static UiButton[] EnsureObjects(RectTransform area, UiSkin skin, Dictionary<string, object> objects,
+            (string Key, string Name, string Caption)[] wanted, string room)
+        {
+            GameObject row = EnsureUiChild(area, ObjectsName, 1);
+            Stretch(EnsureRect(row));
+            Ensure<UiRowGroup>(row);
+
+            var buttons = new UiButton[wanted.Length];
+            for (int i = 0; i < wanted.Length; i++)
+            {
+                Rect rect = PixelRect(NestRoomsJson.Get(objects, wanted[i].Key, room + ".objects"), room + "." + wanted[i].Key);
+                buttons[i] = EnsureObjectButton(row.transform, wanted[i].Name, i, rect, wanted[i].Caption, null, skin);
+            }
+            return buttons;
+        }
+
+        // Pins on the wall map (one per level, at the painting's pin slots in order) and the hill panel.
+        private static UiButton[] EnsureMapRoom(NestRoomScreen screen, RectTransform area, RectTransform panel,
+            UiSkin skin, Dictionary<string, object> data)
+        {
+            List<object> slots = NestRoomsJson.Array(NestRoomsJson.Get(data, "pin_slots", "Room_MapRoom"), "Room_MapRoom.pin_slots");
+            if (slots.Count < LevelCatalogue.All.Count)
+            {
+                throw new FormatException($"rooms.json: the Map Room has {slots.Count} pin slots for {LevelCatalogue.All.Count} levels.");
+            }
+
+            GameObject row = EnsureUiChild(area, PinsName, 1);
+            Stretch(EnsureRect(row));
+            Ensure<UiRowGroup>(row);
+
+            Sprite pinSprite = LoadSprite(ArtFolder + "/" + MapPinFile);
+            var pins = new UiButton[LevelCatalogue.All.Count];
+            var names = new HashSet<string>();
+            for (int i = 0; i < pins.Length; i++)
+            {
+                LevelInfo level = LevelCatalogue.All[i];
+                Dictionary<string, object> slot = NestRoomsJson.Object(slots[i], "pin slot " + i);
+                Rect rect = PixelRect(NestRoomsJson.Get(slot, "rect", "pin slot " + i), "pin slot " + i);
+                pins[i] = EnsureObjectButton(row.transform, PinPrefix + level.Id, i, rect, level.Title, pinSprite, skin);
+                names.Add(PinPrefix + level.Id);
+            }
+
+            // A level taken off the catalogue loses its pin.
+            for (int i = row.transform.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = row.transform.GetChild(i).gameObject;
+                if (!names.Contains(child.name))
+                {
+                    Debug.Log($"Removed the Map Room pin {child.name} (no such level).");
+                    Object.DestroyImmediate(child);
+                }
+            }
+
+            // The hill panel: bottom strip, centred on whole units, hidden until a hill is picked.
+            GameObject strip = EnsureUiChild(panel, "HillArea", 0);
+            RectTransform stripRect = EnsureRect(strip);
+            stripRect.anchorMin = new Vector2(0f, 0f);
+            stripRect.anchorMax = new Vector2(1f, 0f);
+            stripRect.pivot = new Vector2(0.5f, 0f);
+            stripRect.offsetMin = new Vector2(0f, HillPanelBottom);
+            stripRect.offsetMax = new Vector2(0f, HillPanelBottom + HillPanelHeight);
+            stripRect.localScale = Vector3.one;
+
+            GameObject hill = EnsureUiChild(strip.transform, "HillPanel", 0);
+            RectTransform hillRect = EnsureRect(hill);
+            PlaceTopLeft(hillRect, 0f, 0f, HillPanelWidth, HillPanelHeight);
+            SetImage(Ensure<Image>(hill), skin.GetSprite(UiSkinSlot.Panel), Color.white, raycast: true);
+            Fields(Ensure<UiCentreOnGrid>(strip), ("_target", hillRect));
+
+            TextMeshProUGUI title = EnsureText(hillRect, "HillTitle", 0, LevelCatalogue.All[0].Title, skin.Title, skin);
+            PlaceTopLeft(title.rectTransform, 0f, HillTitleTop, HillPanelWidth, FontSize);
+            Ensure<UiCentredText>(title.gameObject);
+
+            // The Defend button: wide enough for the longest "Defend {title}", on an even width so it centres on the grid.
+            GameObject defendObject = EnsureInstance(ButtonPrefabPath, hillRect, "Defend", 1);
+            var defendLabel = defendObject.transform.Find(LabelName).GetComponent<TMP_Text>();
+            float widest = 0f;
+            foreach (LevelInfo level in LevelCatalogue.All)
+            {
+                widest = Mathf.Max(widest, defendLabel.GetPreferredValues(string.Format(UiStrings.DefendFormat, level.Title)).x);
+            }
+            float defendWidth = Mathf.Max(72f, EvenCeil(widest + 2f * CaptionPadding));
+            PlaceTopLeft((RectTransform)defendObject.transform, Mathf.Floor((HillPanelWidth - defendWidth) / 2f), DefendTop, defendWidth, RowHeight);
+            string defendText = string.Format(UiStrings.DefendFormat, LevelCatalogue.All[0].Title);
+            if (defendLabel.text != defendText)
+            {
+                defendLabel.text = defendText;
+            }
+            PrefabUtility.RecordPrefabInstancePropertyModifications(defendObject.transform);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(defendLabel);
+            SetActive(hill, false);
+
+            Fields(Ensure<MapRoom>(screen.gameObject), ("_hillPanel", hill), ("_hillTitle", title),
+                ("_defend", defendObject.GetComponent<UiButton>()));
+            SetArray(screen.GetComponent<MapRoom>(), "_pins", pins);
+            return pins;
+        }
+
+        // A kit button over a thing in the painting: no face of its own (or the pin sprite), the kit's focus
+        // brackets 2 units outside it, and its name on a small kit panel beside the brackets, so keys and gamepad
+        // say what is focused. The name is the button's label (UiButton.Text).
+        private static UiButton EnsureObjectButton(Transform parent, string name, int sibling, Rect rect, string caption,
+            Sprite face, UiSkin skin)
+        {
+            GameObject go = EnsureUiChild(parent, name, sibling);
+            RectTransform rt = EnsureRect(go);
+            PlaceTopLeft(rt, rect.x, rect.y, rect.width, rect.height);
+
+            Image image = Ensure<Image>(go);
+            SetImage(image, face, face != null ? Color.white : Color.clear, raycast: true);
+            Button button = Ensure<Button>(go);
+            button.transition = Selectable.Transition.None;
+
+            GameObject ring = EnsureUiChild(go.transform, FocusRingName, 0);
+            RectTransform ringRect = EnsureRect(ring);
+            ringRect.anchorMin = Vector2.zero;
+            ringRect.anchorMax = Vector2.one;
+            ringRect.pivot = new Vector2(0.5f, 0.5f);
+            ringRect.offsetMin = new Vector2(-RingMargin, -RingMargin);
+            ringRect.offsetMax = new Vector2(RingMargin, RingMargin);
+            ringRect.localScale = Vector3.one;
+            SetImage(Ensure<Image>(ring), skin.GetSprite(UiSkinSlot.FocusRing), Color.white, raycast: false);
+
+            // The caption: below the thing, or above it near the bottom of the painting, kept inside the painting.
+            GameObject captionObject = EnsureUiChild(ring.transform, CaptionName, 0);
+            RectTransform captionRect = EnsureRect(captionObject);
+            SetImage(Ensure<Image>(captionObject), skin.GetSprite(UiSkinSlot.Panel), Color.white, raycast: false);
+            TextMeshProUGUI label = EnsureText(captionRect, LabelName, 0, caption, skin.Text, skin);
+            float width = EvenCeil(label.GetPreferredValues(caption).x + CaptionPadding);
+            label.rectTransform.anchorMin = new Vector2(0f, 1f);
+            label.rectTransform.anchorMax = new Vector2(1f, 1f);
+            label.rectTransform.pivot = new Vector2(0.5f, 1f);
+            label.rectTransform.anchoredPosition = new Vector2(0f, -TextTop);
+            label.rectTransform.sizeDelta = new Vector2(0f, FontSize);
+            label.rectTransform.localScale = Vector3.one;
+            Ensure<UiCentredText>(label.gameObject);
+
+            float x = Mathf.Clamp(rect.x + Mathf.Floor((rect.width - width) / 2f), RingMargin, NestRoomsJson.PictureWidth - RingMargin - width);
+            float y = rect.yMax + RingMargin + CaptionGap;
+            if (y + RowHeight > NestRoomsJson.PictureHeight - RingMargin)
+            {
+                y = rect.y - RingMargin - CaptionGap - RowHeight;
+            }
+            // Relative to the brackets' top-left corner.
+            PlaceTopLeft(captionRect, x - (rect.x - RingMargin), y - (rect.y - RingMargin), width, RowHeight);
+            SetActive(ring, false);
+
+            Fields(Ensure<UiFocusable>(go), ("_focusRing", ring), ("_image", null), ("_hoverSprite", null),
+                ("_pressedSprite", null), ("_label", null));
+            Fields(Ensure<UiButton>(go), ("_label", label));
+            return go.GetComponent<UiButton>();
+        }
+
+        // A rooms.json rect [x, y, w, h] in pixels (top-left origin, y down).
+        private static Rect PixelRect(object value, string what)
+        {
+            List<object> list = NestRoomsJson.Array(value, what);
+            if (list.Count != 4)
+            {
+                throw new FormatException($"rooms.json: {what} is not an [x, y, w, h] rect.");
+            }
+            return new Rect((float)NestRoomsJson.Number(list[0], what), (float)NestRoomsJson.Number(list[1], what),
+                (float)NestRoomsJson.Number(list[2], what), (float)NestRoomsJson.Number(list[3], what));
+        }
+
+        // Anchored and pivoted at the parent's top left; y counts down, as in rooms.json.
+        private static void PlaceTopLeft(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(width, height);
+            rect.localScale = Vector3.one;
+        }
+
+        private static float EvenCeil(float value)
+        {
+            int whole = Mathf.CeilToInt(value);
+            return whole % 2 == 0 ? whole : whole + 1;
+        }
+
+        // A sliced image when the sprite has a border (as the kit does), a simple one otherwise.
+        private static void SetImage(Image image, Sprite sprite, Color colour, bool raycast)
+        {
+            image.sprite = sprite;
+            image.type = sprite != null && sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = colour;
+            image.raycastTarget = raycast;
+        }
+
+        // Kit-style text: the skin's pixel font at 10, centred at the top of its box, no wrapping, no clicks.
+        private static TextMeshProUGUI EnsureText(RectTransform parent, string name, int sibling, string value, Color colour, UiSkin skin)
+        {
+            GameObject go = EnsureUiChild(parent, name, sibling);
+            EnsureRect(go);
+            TextMeshProUGUI text = Ensure<TextMeshProUGUI>(go);
+            text.font = skin.Font;
+            text.fontSize = FontSize;
+            text.color = colour;
+            text.alignment = TextAlignmentOptions.Top;
+            if (text.text != value)
+            {
+                text.text = value;
+            }
+            text.raycastTarget = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            return text;
+        }
+
+        // A plain UI child (RectTransform, UI layer), made if missing.
+        private static GameObject EnsureUiChild(Transform parent, string name, int sibling)
+        {
+            GameObject go = EnsureChild(parent, name, sibling);
+            go.layer = UiLayer;
+            EnsureRect(go);
+            return go;
         }
 
         // ---- Bootstrap --------------------------------------------------------------------------
@@ -688,6 +1070,24 @@ namespace HoldTheHill.EditorTools
                     case Enum choice: property.intValue = Convert.ToInt32(choice); break;
                     default: throw new ArgumentException(name + " has a value this builder cannot set: " + value);
                 }
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Sets a serialized array of object references by name.
+        private static void SetArray(Object target, string name, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(name);
+            if (property == null || !property.isArray)
+            {
+                throw new MissingFieldException(target.GetType().Name, name);
+            }
+
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }

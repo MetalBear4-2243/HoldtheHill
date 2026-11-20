@@ -76,5 +76,15 @@ namespace HoldTheHill.Features.UI
         public const string Stay = "Stay";
         public const string Leave = "Leave";
         public const string ComingSoon = "Coming soon";
+
+        // Names of the things in the room close-ups, shown beside their focus brackets: the Workshop's objects
+        // by the Settings tab they open, the Queen's stations by the project they will hold. The Surface's
+        // tunnel exit is labelled Leave; Map Room pins carry their hill's title.
+        public const string AudioSettings = "Audio";
+        public const string DisplaySettings = "Display";
+        public const string AccessibilitySettings = "Accessibility";
+        public const string Kingdom = "Kingdom";
+        public const string Brood = "Brood";
+        public const string Upgrades = "Upgrades";
     }
 }
