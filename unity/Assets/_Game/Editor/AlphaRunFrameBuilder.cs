@@ -486,6 +486,11 @@ namespace HoldTheHill.EditorTools
             {
                 result.gameObject.AddComponent<MapBattleResult>();
             }
+
+            if (result.GetComponent<MapBattleBuffs>() == null)
+            {
+                result.gameObject.AddComponent<MapBattleBuffs>();
+            }
         }
 
         // ---- uGUI helpers ---------------------------------------------------------------------
@@ -644,7 +649,7 @@ namespace HoldTheHill.EditorTools
             {
                 var so = new SerializedObject(result);
                 Debug.Log($"Result panel: panel = {Name(so, "_panel")}, title = {Name(so, "_title")}, restart = {Name(so, "_restart")}, home = {Name(so, "_home")}, "
-                          + $"back to map = {Name(so, "_backToMap")}, map battle result {(result.GetComponent<MapBattleResult>() != null ? "present" : "MISSING")}");
+                          + $"back to map = {Name(so, "_backToMap")}, map battle result {(result.GetComponent<MapBattleResult>() != null ? "present" : "MISSING")}, MapBattleBuffs {(result.GetComponent<MapBattleBuffs>() != null ? "present" : "MISSING")}");
             }
             else
             {

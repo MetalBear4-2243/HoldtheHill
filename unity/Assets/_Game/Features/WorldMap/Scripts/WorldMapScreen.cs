@@ -250,7 +250,7 @@ namespace HoldTheHill.Features.WorldMap
             _status.TryGetValue(e.Coord, out HexStatus status);
             if (loader == null || e.Region == null || !CanAttack(loader.Busy, status)) return;
 
-            MapBattle.Begin(e.Coord, e.Region, e.Kind == HexKind.Boss, MapRules.StepOf(_state, e.Coord));
+            MapBattle.Begin(e.Coord, e.Region, e.Kind == HexKind.Boss, MapRules.StepOf(_state, e.Coord), HexBuffs.Sum(_layout, _state));
             loader.LoadLevel(e.Region.LevelId);
         }
 

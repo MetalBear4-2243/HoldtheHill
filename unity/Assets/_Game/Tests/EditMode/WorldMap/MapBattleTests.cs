@@ -39,7 +39,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void TryConsume_SecondCall_ReturnsFalse()
         {
-            MapBattle.Begin(new HexCoord(1, 0), _region, false, 2);
+            MapBattle.Begin(new HexCoord(1, 0), _region, false, 2, BuffTotals.None);
             Assert.IsTrue(MapBattle.HasPending);
             Assert.IsTrue(MapBattle.TryConsume(out var waves, out float factor));
             Assert.AreEqual(3, waves[0].enemies.Count);
@@ -54,7 +54,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Begin_Boss_RecordsBossFactor()
         {
-            MapBattle.Begin(new HexCoord(2, 0), _region, true, 1);
+            MapBattle.Begin(new HexCoord(2, 0), _region, true, 1, BuffTotals.None);
             Assert.IsTrue(MapBattle.IsBoss);
             Assert.AreEqual(3f, MapBattle.BossHealthFactor);
         }
@@ -62,7 +62,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Clear_ResetsHasPending()
         {
-            MapBattle.Begin(new HexCoord(1, 0), _region, true, 1);
+            MapBattle.Begin(new HexCoord(1, 0), _region, true, 1, BuffTotals.None);
             MapBattle.Clear();
             Assert.IsFalse(MapBattle.HasPending);
             Assert.IsFalse(MapBattle.IsBoss);
@@ -73,7 +73,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Rearm_AfterConsume_ConsumesAgainWithSameWaves()
         {
-            MapBattle.Begin(new HexCoord(1, 0), _region, false, 2);
+            MapBattle.Begin(new HexCoord(1, 0), _region, false, 2, BuffTotals.None);
             Assert.IsTrue(MapBattle.TryConsume(out var first, out float firstFactor));
             Assert.IsTrue(MapBattle.Active);
 
@@ -96,7 +96,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void OnRestart_ReArmsAndOnLeave_Clears()
         {
-            MapBattle.Begin(new HexCoord(1, 0), _region, false, 0);
+            MapBattle.Begin(new HexCoord(1, 0), _region, false, 0, BuffTotals.None);
             MapBattle.TryConsume(out _, out _);
 
             MapBattle.OnRestart();
@@ -105,6 +105,34 @@ namespace HoldTheHill.Tests.WorldMap
             MapBattle.OnLeave();
             Assert.IsFalse(MapBattle.Active);
             Assert.IsFalse(MapBattle.HasPending);
+        }
+
+        [Test]
+        public void BeginTutorial_IsActive_HasNoPendingWaves_AndNoBuffs()
+        {
+            MapBattle.BeginTutorial(new HexCoord(0, 0));
+            Assert.IsTrue(MapBattle.Active);
+            Assert.IsFalse(MapBattle.HasPending);
+            Assert.IsTrue(MapBattle.IsTutorial);
+            Assert.IsTrue(MapBattle.Buffs.IsEmpty);
+            Assert.IsFalse(MapBattle.TryConsume(out _, out _));
+            MapBattle.Rearm();
+            Assert.IsFalse(MapBattle.TryConsume(out _, out _));
+        }
+
+        [Test]
+        public void Begin_CarriesBuffs_AndClearResetsThem()
+        {
+            var buffs = new BuffTotals { Honeydew = 25, DamagePercent = 6, SpeedPercent = 4, QueenHealth = 10 };
+            MapBattle.Begin(new HexCoord(1, 0), _region, false, 0, buffs);
+            Assert.IsFalse(MapBattle.IsTutorial);
+            Assert.AreEqual(25, MapBattle.Buffs.Honeydew);
+            Assert.AreEqual(6, MapBattle.Buffs.DamagePercent);
+            Assert.AreEqual(10, MapBattle.Buffs.QueenHealth);
+
+            MapBattle.Clear();
+            Assert.IsTrue(MapBattle.Buffs.IsEmpty);
+            Assert.IsFalse(MapBattle.Active);
         }
     }
 }

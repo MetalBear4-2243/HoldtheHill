@@ -26,7 +26,7 @@ namespace HoldTheHill.Features.WorldMap
                 return;
             }
 
-            state.Claim(MapBattle.Target);
+            state.Claim(MapBattle.IsTutorial ? state.Start : MapBattle.Target);
             if (MapBattle.IsBoss) state.MarkBossBeaten(MapBattle.RegionId);
 
             try

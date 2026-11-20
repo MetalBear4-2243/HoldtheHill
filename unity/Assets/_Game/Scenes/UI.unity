@@ -6191,6 +6191,7 @@ GameObject:
   - component: {fileID: 1748215720}
   - component: {fileID: 1748215721}
   - component: {fileID: 1748215722}
+  - component: {fileID: 1748215723}
   m_Layer: 5
   m_Name: Result
   m_TagString: Untagged
@@ -6247,6 +6248,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa66ee95611294c43a77fa1b897b5d41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.MapBattleResult
+--- !u!114 &1748215723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748215719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49429e77d052f5c43b9c75baa9976b2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.MapBattleBuffs
 --- !u!1 &1768239787
 GameObject:
   m_ObjectHideFlags: 0

@@ -52,7 +52,7 @@ namespace HoldTheHill.Tests.WorldMap
         public void Apply_WonWithNoStart_ClaimsNothingAndDoesNotSave()
         {
             // A corrupt or missing save loads as a fresh state: a win must not save a lone, unreachable hex.
-            MapBattle.Begin(Target, _region, true, 0);
+            MapBattle.Begin(Target, _region, true, 0, BuffTotals.None);
             var fresh = new CampaignState();
 
             LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("has no start"));
@@ -66,7 +66,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Apply_Won_ClaimsAndSavesBeforeAnySceneChange()
         {
-            MapBattle.Begin(Target, _region, false, 0);
+            MapBattle.Begin(Target, _region, false, 0, BuffTotals.None);
 
             MapBattleResult.Apply(RunOutcome.Won, Started(), _path);
 
@@ -76,7 +76,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Apply_WonBoss_MarksBossBeaten()
         {
-            MapBattle.Begin(Target, _region, true, 0);
+            MapBattle.Begin(Target, _region, true, 0, BuffTotals.None);
 
             MapBattleResult.Apply(RunOutcome.Won, Started(), _path);
 
@@ -88,7 +88,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Apply_WonNormal_LeavesBossUnbeaten()
         {
-            MapBattle.Begin(Target, _region, false, 0);
+            MapBattle.Begin(Target, _region, false, 0, BuffTotals.None);
 
             MapBattleResult.Apply(RunOutcome.Won, Started(), _path);
 
@@ -98,7 +98,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Apply_Lost_ChangesNothing()
         {
-            MapBattle.Begin(Target, _region, true, 0);
+            MapBattle.Begin(Target, _region, true, 0, BuffTotals.None);
             CampaignState state = Started();
 
             MapBattleResult.Apply(RunOutcome.Lost, state, _path);
@@ -111,11 +111,37 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void Apply_SaveFails_LogsOneErrorAndDoesNotThrow()
         {
-            MapBattle.Begin(Target, _region, false, 0);
+            MapBattle.Begin(Target, _region, false, 0, BuffTotals.None);
             Directory.CreateDirectory(_path); // a directory where the file should go: the write throws
 
             LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Could not save the campaign"));
             Assert.DoesNotThrow(() => MapBattleResult.Apply(RunOutcome.Won, Started(), _path));
+        }
+
+        [Test]
+        public void Apply_TutorialWin_ClaimsStart()
+        {
+            MapBattle.BeginTutorial(new HexCoord(0, 0));
+            CampaignState state = Started();
+            state.Owned.Clear();
+            Assert.IsFalse(state.Owns(state.Start));
+
+            MapBattleResult.Apply(RunOutcome.Won, state, _path);
+
+            Assert.IsTrue(CampaignSave.Load(_path).Owns(new HexCoord(0, 0)));
+        }
+
+        [Test]
+        public void Apply_TutorialLoss_ClaimsNothing()
+        {
+            MapBattle.BeginTutorial(new HexCoord(0, 0));
+            CampaignState state = Started();
+            state.Owned.Clear();
+
+            MapBattleResult.Apply(RunOutcome.Lost, state, _path);
+
+            Assert.IsFalse(state.Owns(state.Start));
+            Assert.IsFalse(File.Exists(_path));
         }
     }
 }

@@ -11,12 +11,17 @@ namespace HoldTheHill.Features.WorldMap
     public static class MapBattle
     {
         static IReadOnlyList<Wave> s_waves;
+        static bool s_active;
         static IReadOnlyList<Wave> s_source; // kept after TryConsume so Rearm can replay the battle
 
         /// <summary>True while the waves wait to be taken (from Begin until TryConsume).</summary>
         public static bool HasPending => s_waves != null;
         /// <summary>True from Begin until Clear, including after the spawner took the waves: a map battle is under way or just ended.</summary>
-        public static bool Active => s_source != null;
+        public static bool Active => s_active;
+        /// <summary>True for the no-waves tutorial battle on the start hex.</summary>
+        public static bool IsTutorial { get; private set; }
+        /// <summary>Owned-hex bonuses carried into this battle; <see cref="BuffTotals.None"/> for the tutorial and when idle.</summary>
+        public static BuffTotals Buffs { get; private set; }
         public static HexCoord Target { get; private set; }
         public static bool IsBoss { get; private set; }
         public static string RegionId { get; private set; }
@@ -26,8 +31,11 @@ namespace HoldTheHill.Features.WorldMap
         public static float BossHealthFactor { get; private set; } = 1f;
         public static IReadOnlyList<Wave> Waves => s_waves;
 
-        public static void Begin(HexCoord target, RegionData region, bool isBoss, int step)
+        public static void Begin(HexCoord target, RegionData region, bool isBoss, int step, BuffTotals buffs)
         {
+            s_active = true;
+            IsTutorial = false;
+            Buffs = buffs;
             Target = target;
             IsBoss = isBoss;
             RegionId = region.Id;
@@ -36,6 +44,15 @@ namespace HoldTheHill.Features.WorldMap
             MapWaveDataSO source = isBoss ? region.BossWaves : region.NormalWaves;
             s_waves = WaveScaler.Scale(source.waves, step, region.ExtraEnemiesPerStep, isBoss);
             s_source = s_waves;
+        }
+
+        /// <summary>Starts the tutorial battle on the start hex: active, but no waves are handed over (the level plays its own) and no buffs apply.</summary>
+        public static void BeginTutorial(HexCoord start)
+        {
+            Clear();
+            s_active = true;
+            IsTutorial = true;
+            Target = start;
         }
 
         /// <summary>Hands out the waves once. A later call (e.g. a normal Meadow launch) gets false.</summary>
@@ -64,6 +81,9 @@ namespace HoldTheHill.Features.WorldMap
         {
             s_waves = null;
             s_source = null;
+            s_active = false;
+            IsTutorial = false;
+            Buffs = BuffTotals.None;
             Target = default;
             IsBoss = false;
             RegionId = null;
