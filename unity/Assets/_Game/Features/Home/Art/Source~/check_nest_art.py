@@ -21,6 +21,7 @@ EXPECT = {
     "Room_QueensChamber.png": (640, 360), "Room_Surface.png": (640, 360),
     "Ant_Walk.png": (64, 10), "Ant_Carry.png": (64, 10), "Lantern_Flicker.png": (88, 34),
     "Lantern_Flicker_Small.png": (28, 11), "Queen_Breathe.png": (800, 100), "Map_Pin.png": (16, 24),
+    "Queen_Breathe_Small.png": (240, 30),
 }
 for r in ROOMS:
     EXPECT[f"Room_Glow_{r}.png"] = (640, 360)

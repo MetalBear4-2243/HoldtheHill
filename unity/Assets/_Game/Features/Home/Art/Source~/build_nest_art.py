@@ -2,7 +2,8 @@
 
 Draws, on a fixed palette (Cartridge 64 plus the Hold the Hill skin's cream and gold):
   Nest_View.png, Room_MapRoom.png, Room_Workshop.png, Room_QueensChamber.png, Room_Surface.png  (640x360)
-  Ant_Walk.png, Ant_Carry.png, Lantern_Flicker.png, Lantern_Flicker_Small.png, Queen_Breathe.png  (4 frames each)
+  Ant_Walk.png, Ant_Carry.png, Lantern_Flicker.png, Lantern_Flicker_Small.png, Queen_Breathe.png,
+  Queen_Breathe_Small.png  (4 frames each)
   Room_Glow_<Room>.png  (640x360, transparent, one hover-glow outline per nest room)
   rooms.json  (rects, map pin slots, room outlines, tunnel paths, lantern and sprite placements)
 
@@ -842,6 +843,8 @@ def draw_nest(rng, small_lantern, meta):
     shade(cv, bed, MOSS[:4], base=0.25, k=0.9, blur=2, sharp=6)
     qs = queen_frame(0, s=0.36, w=60, h=30)
     qx, qy = 292, flq - 14 - 24
+    NEST_QUEEN_UNDER["at"] = (qx, qy)
+    NEST_QUEEN_UNDER["under"] = cv.a[qy:qy + qs.h, qx:qx + qs.w].copy()  # for Queen_Breathe_Small (Task 8)
     cv.blit(qs, qx, qy)
     meta_queen_small = [qx, qy, qs.w, qs.h]
     # throne
@@ -927,7 +930,7 @@ def draw_nest(rng, small_lantern, meta):
                                 "path": resample([(x, y + 2) for x, y in catmull(links, 1.5)], 10)})
     meta["decor_pockets"] = {k: {"centre": list(c), "size": list(wh)} for k, (c, wh) in pockets.items()}
     meta["lanterns"] = lantern_rects
-    meta["queen"] = {"rect": meta_queen_small, "note": "nest-scale Queen, static (Queen_Breathe is room scale)"}
+    meta["queen"] = {"rect": meta_queen_small, "note": "nest-scale Queen, frame 0 of Queen_Breathe_Small.png is baked here"}
     return cv, room_masks
 
 
@@ -1670,6 +1673,34 @@ def draw_surface(rng, lant, meta):
 
 
 # ---------------------------------------------------------------- Map_Pin
+# What the nest picture holds under its small Queen, kept by draw_nest for queen_breathe_small (Task 8).
+NEST_QUEEN_UNDER = {}
+
+# Breath of the nest-scale Queen per frame (rest, full, full, rest): the gaster's top rises 2 * d pixels, so
+# d = 0.5 is a 1-pixel rise, as gentle as the room-scale sheet looks at its size. At 0.36 scale every d from
+# 0.15 to 0.5 draws the same pixels, so there is no in-between frame: half the cycle up, half down.
+NEST_QUEEN_BREATH = (0.0, 0.5, 0.5, 0.0)
+
+
+def queen_breathe_small():
+    """Queen_Breathe_Small.png: 4 frames of 60x30, the nest Queen breathing, laid over Nest_View.png at
+    Nest_View.queen.rect. Added 2026-11-20 (Task 8, ruling K17 amended). Frame 0 is the baked Queen pixel for
+    pixel. A later frame also keeps, from the picture under the Queen, every pixel that frame 0 covers and it does
+    not, so the baked Queen never shows through the overlay. Uses no random numbers."""
+    under = NEST_QUEEN_UNDER["under"]
+    rest = queen_frame(0, s=0.36, w=60, h=30)
+    frames = []
+    for d in NEST_QUEEN_BREATH:
+        q = queen_frame(d, s=0.36, w=60, h=30)
+        f = Cv(60, 30)
+        f.a[:] = under
+        f.blit(q, 0, 0)
+        keep = (rest.a >= 0) | (q.a >= 0)
+        f.a[~keep] = -1
+        frames.append(f)
+    return sheet(frames)
+
+
 def map_pin():
     """A push pin for the Map Room's hills, 16x24: red head with a cream glint, gold collar, steel needle.
     The needle's tip is the bottom-centre pixel (8, 23), so a pin placed at a pin slot's rect points at the hill.
@@ -1745,6 +1776,9 @@ def main():
         files.append(save(cv, name + ".png"))
         meta[name] = mm
     files.append(save(map_pin(), "Map_Pin.png"))
+    files.append(save(queen_breathe_small(), "Queen_Breathe_Small.png"))
+    meta["sheets"]["Queen_Breathe_Small.png"] = {"frame": [60, 30], "frames": 4, "fps": 2, "order": "rest, full, full, rest",
+                                                 "use": "Nest_View queen (laid over Nest_View.queen.rect)"}
     meta["Room_MapRoom"]["pin_sprite"] = {"file": "Map_Pin.png", "size": [16, 24], "tip": [8, 23],
                                           "note": "placed at pin_slots[i].rect, one per level in order"}
     with open(os.path.join(OUT, "rooms.json"), "w", encoding="utf-8") as f:

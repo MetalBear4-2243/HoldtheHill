@@ -49,6 +49,16 @@
    "frames": 4,
    "fps": 2,
    "order": "rest, in, full, in"
+  },
+  "Queen_Breathe_Small.png": {
+   "frame": [
+    60,
+    30
+   ],
+   "frames": 4,
+   "fps": 2,
+   "order": "rest, full, full, rest",
+   "use": "Nest_View queen (laid over Nest_View.queen.rect)"
   }
  },
  "Nest_View": {
@@ -1224,7 +1234,7 @@
     60,
     30
    ],
-   "note": "nest-scale Queen, static (Queen_Breathe is room scale)"
+   "note": "nest-scale Queen, frame 0 of Queen_Breathe_Small.png is baked here"
   }
  },
  "Room_MapRoom": {
