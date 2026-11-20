@@ -66,6 +66,39 @@ namespace HoldTheHill.Features.WorldMap
             return false;
         }
 
+        /// <summary>
+        /// The region whose boss opens the target hex's border: the first region (in layout order) that
+        /// shares an edge with the target's region and in which the player owns a hex. Falls back to the
+        /// target's own region when none qualifies; null for the Moon or a hex not on the map.
+        /// </summary>
+        public static RegionData BossThatOpens(MapLayout m, ICampaignView s, HexCoord c)
+        {
+            HexEntry target = m.Find(c);
+            if (target == null || target.Region == null) return null;
+
+            foreach (HexEntry e in m.Hexes)
+            {
+                RegionData candidate = e.Region;
+                if (candidate == null || candidate == target.Region) continue;
+                if (s.Owns(e.Coord) && Borders(m, candidate, target.Region)) return candidate;
+            }
+            return target.Region;
+        }
+
+        static bool Borders(MapLayout m, RegionData a, RegionData b)
+        {
+            foreach (HexEntry e in m.Hexes)
+            {
+                if (e.Region != a) continue;
+                foreach (HexCoord n in HexGrid.Neighbours(e.Coord))
+                {
+                    HexEntry other = m.Find(n);
+                    if (other != null && other.Region == b) return true;
+                }
+            }
+            return false;
+        }
+
         static bool OwnsAnyIn(MapLayout m, ICampaignView s, RegionData region)
         {
             foreach (HexEntry e in m.Hexes)

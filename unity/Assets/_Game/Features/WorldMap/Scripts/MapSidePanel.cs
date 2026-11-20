@@ -18,9 +18,13 @@ namespace HoldTheHill.Features.WorldMap
 
         public event Action ActionPressed;
 
+        const float DisabledLabelAlpha = 0.5f;
+        Color _labelColour = Color.black;
+
         void Awake()
         {
             if (_actionButton != null) _actionButton.onClick.AddListener(() => ActionPressed?.Invoke());
+            if (_actionLabel != null) _labelColour = _actionLabel.color;
         }
 
         public void ShowRegion(RegionData r, HexKind kind, int distanceToMoon, string actionLabel, bool actionEnabled, string note)
@@ -33,7 +37,7 @@ namespace HoldTheHill.Features.WorldMap
                 distanceToMoon < 0 ? WorldMapStrings.UnknownDistance : distanceToMoon.ToString()));
             Set(_note, note ?? "");
             Set(_actionLabel, actionLabel);
-            if (_actionButton != null) _actionButton.interactable = actionEnabled;
+            SetAction(true, actionEnabled);
         }
 
         /// <summary>Shows a plain message with no action (for example the choose-a-start hint).</summary>
@@ -45,7 +49,24 @@ namespace HoldTheHill.Features.WorldMap
             Set(_distance, "");
             Set(_note, "");
             Set(_actionLabel, "");
-            if (_actionButton != null) _actionButton.interactable = false;
+            SetAction(false, false);
+        }
+
+        // A disabled action reads as disabled: the button's own disabled tint, and the label at half alpha.
+        // With no hex to act on, the button is hidden and only the hint shows.
+        void SetAction(bool shown, bool enabled)
+        {
+            if (_actionButton != null)
+            {
+                _actionButton.gameObject.SetActive(shown);
+                _actionButton.interactable = enabled;
+            }
+            if (_actionLabel != null)
+            {
+                Color c = _labelColour;
+                if (!enabled) c.a *= DisabledLabelAlpha;
+                _actionLabel.color = c;
+            }
         }
 
         static void Set(TMP_Text t, string s)

@@ -45,8 +45,12 @@ namespace HoldTheHill.Features.WorldMap
 
         // ---- Pure decisions (unit-tested) ----
 
+        /// <summary>
+        /// The panel's action for a hex. <paramref name="borderBoss"/> is the region whose boss the
+        /// border-closed note names (see <see cref="MapRules.BossThatOpens"/>); other statuses ignore it.
+        /// </summary>
         public static (string label, bool enabled, string note) ActionFor(
-            HexStatus status, HexKind kind, bool choosingStart, RegionData region)
+            HexStatus status, HexKind kind, bool choosingStart, RegionData borderBoss)
         {
             if (choosingStart)
                 return (WorldMapStrings.StartHere, kind == HexKind.Start, "");
@@ -59,7 +63,7 @@ namespace HoldTheHill.Features.WorldMap
 
             if (status == HexStatus.BorderClosed)
             {
-                string boss = region != null ? region.BossName : "";
+                string boss = borderBoss != null ? borderBoss.BossName : "";
                 return (WorldMapStrings.Attack, false, string.Format(WorldMapStrings.BorderClosedFormat, boss));
             }
 
@@ -203,13 +207,15 @@ namespace HoldTheHill.Features.WorldMap
             if (t == null)
             {
                 if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint);
+                else if (_mode == Mode.Campaign) _panel.ShowHint(WorldMapStrings.PickNeighbourHint);
                 else _panel.ShowHint("");
                 return;
             }
 
             HexEntry e = t.Entry;
             _status.TryGetValue(e.Coord, out HexStatus status);
-            var action = ActionFor(status, e.Kind, _mode == Mode.ChoosingStart, e.Region);
+            RegionData borderBoss = status == HexStatus.BorderClosed ? MapRules.BossThatOpens(_layout, _state, e.Coord) : e.Region;
+            var action = ActionFor(status, e.Kind, _mode == Mode.ChoosingStart, borderBoss);
             _panel.ShowRegion(e.Region, e.Kind, DistanceToMoon(e.Coord), action.label, action.enabled, action.note);
         }
 

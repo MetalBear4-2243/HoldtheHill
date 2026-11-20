@@ -11,6 +11,7 @@ namespace HoldTheHill.Features.WorldMap
         public const string BackToMap = "Back to map";
         public const string BorderClosedFormat = "Border closed: beat the {0}";
         public const string ChooseStartHint = "Choose where your campaign begins.";
+        public const string PickNeighbourHint = "Pick a hex next to your land.";
         public const string CompleteTitle = "Campaign complete, for now";
         public const string CompleteBody = "The Moon Ants stir...";
         public const string StartOver = "Start over";

@@ -50,6 +50,7 @@ namespace HoldTheHill.EditorTools
 
         private static readonly Color Background = new Color32(0x14, 0x16, 0x1b, 0xff);
         private static readonly Color PanelColour = new Color(0.1f, 0.11f, 0.14f, 0.94f);
+        private static readonly Color DisabledButton = new Color(0.45f, 0.45f, 0.48f, 0.6f);
         private static readonly Color NoteColour = new Color(1f, 0.85f, 0.45f);
         private static readonly Color IconOutline = new Color32(0x1d, 0x1d, 0x1d, 0xff);
         private const float CameraSize = 3.4f;
@@ -300,13 +301,14 @@ namespace HoldTheHill.EditorTools
 
         private static GameObject LoadEnemy(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}/{name}.prefab");
 
-        // A copy of the Meadow waves: the Queen Mantis taken out, every other entry's prefab swapped to
-        // the region's family in turn (one counter across the whole list), delays kept. Descriptions go
-        // back to the default (hidden), since Meadow's name enemies this region does not have.
+        // A copy of the Meadow waves: the Queen Mantis taken out, and each Meadow enemy type swapped for
+        // one family member (types mapped in first-seen order, cycling through the family), so a wave of
+        // one type stays a wave of one type. Delays kept. Descriptions go back to the default (hidden),
+        // since Meadow's name enemies this region does not have.
         private static List<Wave> RegionWaves(MapWaveDataSO meadow, GameObject[] family)
         {
             var result = new List<Wave>(meadow.waves.Count);
-            int next = 0;
+            var swap = new Dictionary<GameObject, GameObject>();
             foreach (Wave source in meadow.waves)
             {
                 var wave = new Wave { waveName = source.waveName, waveDescription = Wave.DefaultWaveDescription };
@@ -319,13 +321,23 @@ namespace HoldTheHill.EditorTools
 
                     wave.enemies.Add(new EnemySpawnEntry
                     {
-                        enemyPrefab = family[next++ % family.Length],
+                        enemyPrefab = Swap(swap, entry.enemyPrefab, family),
                         delayBeforeNext = entry.delayBeforeNext,
                     });
                 }
                 result.Add(wave);
             }
             return result;
+        }
+
+        private static GameObject Swap(Dictionary<GameObject, GameObject> swap, GameObject meadowType, GameObject[] family)
+        {
+            if (!swap.TryGetValue(meadowType, out GameObject replacement))
+            {
+                replacement = family[swap.Count % family.Length];
+                swap.Add(meadowType, replacement);
+            }
+            return replacement;
         }
 
         private static void AppendBoss(List<Wave> waves, GameObject boss, string bossName)
@@ -569,6 +581,9 @@ namespace HoldTheHill.EditorTools
 
             Button action = AlphaRunFrameBuilder.MakeButton(back.transform, "Action Button", WorldMapStrings.StartHere, layer);
             AlphaRunFrameBuilder.Anchor((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(360f, 80f));
+            ColorBlock colours = action.colors;
+            colours.disabledColor = DisabledButton;
+            action.colors = colours;
 
             MapSidePanel panel = back.gameObject.AddComponent<MapSidePanel>();
             var so = new SerializedObject(panel);

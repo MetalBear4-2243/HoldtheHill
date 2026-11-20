@@ -146,5 +146,43 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.AreEqual(0, MapRules.StepOf(s, StartC));
             Assert.AreEqual(3, MapRules.StepOf(s, BBoss));
         }
+
+        [Test]
+        public void BossThatOpens_IsTheOwnedNeighbourRegion()
+        {
+            Assert.AreSame(_a, MapRules.BossThatOpens(_layout, new FakeView(), BNormal));
+        }
+
+        [Test]
+        public void BossThatOpens_NoOwnedNeighbour_FallsBackToTargetRegion()
+        {
+            var s = new FakeView { Owned = new HashSet<HexCoord>() };
+            Assert.AreSame(_b, MapRules.BossThatOpens(_layout, s, BNormal));
+        }
+
+        [Test]
+        public void BossThatOpens_TwoQualify_FirstInLayoutOrderWins()
+        {
+            var c = ScriptableObject.CreateInstance<RegionData>();
+            c.Id = "C";
+            var cHex = new HexCoord(2, 1); // touches B.Normal (2,0)
+            _layout.Hexes.Insert(0, Entry(cHex, c, HexKind.Normal));
+            var s = new FakeView();
+            s.Owned.Add(cHex);
+            try
+            {
+                Assert.AreSame(c, MapRules.BossThatOpens(_layout, s, BNormal));
+            }
+            finally
+            {
+                Object.DestroyImmediate(c);
+            }
+        }
+
+        [Test]
+        public void BossThatOpens_Moon_IsNull()
+        {
+            Assert.IsNull(MapRules.BossThatOpens(_layout, new FakeView(), MoonC));
+        }
     }
 }

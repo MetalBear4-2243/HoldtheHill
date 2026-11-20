@@ -98,6 +98,26 @@ namespace HoldTheHill.Tests.WorldMap
             }
         }
 
+        [TestCase("Garden")]
+        [TestCase("Swamp")]
+        [TestCase("Dunes")]
+        public void NormalWaves_KeepMeadowPacing_NoMoreTypesPerWaveThanTheSource(string regionName)
+        {
+            RegionData region = LoadRegion(regionName);
+            var meadow = AssetDatabase.LoadAssetAtPath<MapWaveDataSO>("Assets/_Game/Features/Enemies/Data/L01_Meadow_Waves.asset");
+            Assert.That(meadow, Is.Not.Null);
+            Assert.That(region.NormalWaves.waves, Has.Count.EqualTo(meadow.waves.Count));
+
+            for (int w = 0; w < meadow.waves.Count; w++)
+            {
+                int source = meadow.waves[w].enemies
+                    .Where(e => e.enemyPrefab != null && e.enemyPrefab.GetComponent<QueenMantisBoss>() == null)
+                    .Select(e => e.enemyPrefab).Distinct().Count();
+                int copy = region.NormalWaves.waves[w].enemies.Select(e => e.enemyPrefab).Distinct().Count();
+                Assert.That(copy, Is.LessThanOrEqualTo(source), $"{region.NormalWaves.name} {region.NormalWaves.waves[w].waveName}");
+            }
+        }
+
         [TestCase("Garden", "Enemy_QueenMantis", 1f)]
         [TestCase("Swamp", "Enemy_Centipede", 1f)]
         [TestCase("Dunes", "Enemy_RhinoBeetle", 3f)]
