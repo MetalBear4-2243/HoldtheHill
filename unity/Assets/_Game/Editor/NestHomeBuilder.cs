@@ -372,7 +372,11 @@ namespace HoldTheHill.EditorTools
         // collider points and its glow (a 640x360 overlay lined up with the picture) need no offset.
         private static void EnsureNestWorld(Scene scene, Dictionary<string, object> rooms)
         {
-            GameObject world = FindRoot(scene, WorldName) ?? new GameObject(WorldName);
+            GameObject world = FindRoot(scene, WorldName);
+            if (world == null)
+            {
+                world = new GameObject(WorldName);
+            }
             ResetTransform(world.transform);
             world.transform.SetSiblingIndex(1);
 
@@ -429,7 +433,11 @@ namespace HoldTheHill.EditorTools
         // kit's Settings, popup and toast prefabs.
         private static void EnsureKitRoot(Scene scene)
         {
-            GameObject canvasObject = FindRoot(scene, KitCanvasName) ?? new GameObject(KitCanvasName, typeof(RectTransform));
+            GameObject canvasObject = FindRoot(scene, KitCanvasName);
+            if (canvasObject == null)
+            {
+                canvasObject = new GameObject(KitCanvasName, typeof(RectTransform));
+            }
             canvasObject.layer = UiLayer;
             canvasObject.transform.SetSiblingIndex(2);
 

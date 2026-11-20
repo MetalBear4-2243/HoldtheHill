@@ -12,7 +12,8 @@ namespace HoldTheHill.Features.Home
     /// </summary>
     /// <remarks>
     /// Pressing Play in Home runs Home before Bootstrap has loaded, so <see cref="GameSettingsBridge.Current"/>
-    /// can still be null here. Until it appears this looks again each frame (a null check, no allocation).
+    /// can still be null at Start. Until it appears, and whenever it changes (Bootstrap reloaded), this links
+    /// again from Update: a comparison per frame, no allocation.
     /// </remarks>
     public class NestSettingsLink : MonoBehaviour
     {
@@ -20,45 +21,36 @@ namespace HoldTheHill.Features.Home
         [SerializeField] private SettingsScreen _settingsScreen;
         [SerializeField] private UiPixelCanvasScaler _scaler;
 
+        private GameSettingsBridge _linkedBridge;
         private SettingsModel _model;
 
-        /// <summary>True once the Bootstrap settings are linked.</summary>
+        /// <summary>True while linked to the Bootstrap settings.</summary>
         public bool IsLinked => _model != null;
 
         private void Start()
         {
-            TryLink();
-        }
-
-        private void OnEnable()
-        {
-            // Back from being disabled: link again (Start runs only once).
-            TryLink();
+            Relink();
         }
 
         private void Update()
         {
-            if (_model == null)
-            {
-                TryLink();
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (_model != null)
-            {
-                _model.Changed -= ApplyUiSize;
-                _model = null;
-            }
-        }
-
-        private void TryLink()
-        {
-            if (_model != null)
+            // Unity's == : a destroyed bridge equals null, so a gone Bootstrap also leads to Relink.
+            if (_model != null && _linkedBridge != null && _linkedBridge == GameSettingsBridge.Current)
             {
                 return;
             }
+            Relink();
+        }
+
+        // Disabled: stop listening. Enabled again: Update links again on the next frame.
+        private void OnDisable()
+        {
+            Unlink();
+        }
+
+        private void Relink()
+        {
+            Unlink();
 
             GameSettingsBridge bridge = GameSettingsBridge.Current;
             if (bridge == null || bridge.Host == null)
@@ -76,9 +68,20 @@ namespace HoldTheHill.Features.Home
                 _screenHost.Settings = host;
             }
 
+            _linkedBridge = bridge;
             _model = host.Model;
             _model.Changed += ApplyUiSize;
             ApplyUiSize();
+        }
+
+        private void Unlink()
+        {
+            if (_model != null)
+            {
+                _model.Changed -= ApplyUiSize;
+                _model = null;
+            }
+            _linkedBridge = null;
         }
 
         private void ApplyUiSize()
