@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using HoldTheHill.Core;
 using TMPro;
 using UnityEngine;
@@ -238,7 +240,7 @@ namespace HoldTheHill.Features.WorldMap
                 if (e.Kind != HexKind.Start) return;
                 _state.ChooseStart(e.Coord);
                 _state.LayoutId = _layout.LayoutId;
-                CampaignSave.Save(_state, CampaignSave.DefaultPath);
+                TryWriteSave(() => CampaignSave.Save(_state, CampaignSave.DefaultPath), "save");
                 RefreshAll();
                 return;
             }
@@ -254,11 +256,24 @@ namespace HoldTheHill.Features.WorldMap
 
         void ResetCampaign()
         {
-            CampaignSave.Delete(CampaignSave.DefaultPath);
+            TryWriteSave(() => CampaignSave.Delete(CampaignSave.DefaultPath), "delete");
             _state = new CampaignState();
             _teaserDismissed = false;
             SetActive(_confirmPanel, false);
             RefreshAll();
+        }
+
+        // A disk error must not escape a button handler and leave the screen half-updated: log it and carry on.
+        static void TryWriteSave(Action write, string verb)
+        {
+            try
+            {
+                write();
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogError($"Could not {verb} the campaign at '{CampaignSave.DefaultPath}': {e.Message}");
+            }
         }
 
         void KeepViewing()

@@ -98,5 +98,31 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.IsFalse(loaded.HasStart);
             Assert.AreEqual(0, loaded.Owned.Count);
         }
+
+        [Test]
+        public void Save_OverExistingFile_ReplacesItAndLeavesNoTempFile()
+        {
+            var first = new CampaignState();
+            first.ChooseStart(new HexCoord(0, 0));
+            CampaignSave.Save(first, _path);
+
+            var second = new CampaignState();
+            second.ChooseStart(new HexCoord(2, -1));
+            CampaignSave.Save(second, _path);
+
+            Assert.AreEqual(new HexCoord(2, -1), ((ICampaignView)CampaignSave.Load(_path)).Start);
+            Assert.IsFalse(File.Exists(_path + ".tmp"));
+        }
+
+        [Test]
+        public void Save_WhenTheSwapFails_ThrowsIOAndCleansUpTheTempFile()
+        {
+            Directory.CreateDirectory(_path); // a directory where the file should go: the move fails
+            var s = new CampaignState();
+            s.ChooseStart(new HexCoord(0, 0));
+
+            Assert.Throws(Is.InstanceOf<IOException>(), () => CampaignSave.Save(s, _path));
+            Assert.IsFalse(File.Exists(_path + ".tmp"));
+        }
     }
 }

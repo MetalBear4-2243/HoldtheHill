@@ -13,10 +13,18 @@ namespace HoldTheHill.Features.WorldMap
     /// </summary>
     public class MapBattleResult : LevelRunListener
     {
-        /// <summary>On a win: claims the target hex, marks the region's boss beaten if it was a boss battle, saves. A loss changes nothing.</summary>
+        /// <summary>On a win: claims the target hex, marks the region's boss beaten if it was a boss battle, saves. A loss, or a state with no start (missing or corrupt save), changes nothing.</summary>
         public static void Apply(RunOutcome outcome, CampaignState state, string savePath)
         {
             if (outcome != RunOutcome.Won) return;
+
+            // A missing or corrupt save loads as a fresh state with no start. Claiming into it would
+            // save a lone hex the map cannot reach, so leave the save alone instead.
+            if (!state.HasStart)
+            {
+                Debug.LogWarning($"Map battle won, but the campaign at '{savePath}' has no start; the hex was not claimed.");
+                return;
+            }
 
             state.Claim(MapBattle.Target);
             if (MapBattle.IsBoss) state.MarkBossBeaten(MapBattle.RegionId);

@@ -41,12 +41,34 @@ namespace HoldTheHill.Tests.WorldMap
             if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
         }
 
+        static CampaignState Started()
+        {
+            var s = new CampaignState();
+            s.ChooseStart(new HexCoord(0, 0));
+            return s;
+        }
+
+        [Test]
+        public void Apply_WonWithNoStart_ClaimsNothingAndDoesNotSave()
+        {
+            // A corrupt or missing save loads as a fresh state: a win must not save a lone, unreachable hex.
+            MapBattle.Begin(Target, _region, true, 0);
+            var fresh = new CampaignState();
+
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("has no start"));
+            MapBattleResult.Apply(RunOutcome.Won, fresh, _path);
+
+            Assert.IsFalse(fresh.Owns(Target));
+            Assert.IsFalse(fresh.BossBeaten("meadow"));
+            Assert.IsFalse(File.Exists(_path));
+        }
+
         [Test]
         public void Apply_Won_ClaimsAndSavesBeforeAnySceneChange()
         {
             MapBattle.Begin(Target, _region, false, 0);
 
-            MapBattleResult.Apply(RunOutcome.Won, new CampaignState(), _path);
+            MapBattleResult.Apply(RunOutcome.Won, Started(), _path);
 
             Assert.IsTrue(CampaignSave.Load(_path).Owns(Target));
         }
@@ -56,7 +78,7 @@ namespace HoldTheHill.Tests.WorldMap
         {
             MapBattle.Begin(Target, _region, true, 0);
 
-            MapBattleResult.Apply(RunOutcome.Won, new CampaignState(), _path);
+            MapBattleResult.Apply(RunOutcome.Won, Started(), _path);
 
             CampaignState saved = CampaignSave.Load(_path);
             Assert.IsTrue(saved.Owns(Target));
@@ -68,7 +90,7 @@ namespace HoldTheHill.Tests.WorldMap
         {
             MapBattle.Begin(Target, _region, false, 0);
 
-            MapBattleResult.Apply(RunOutcome.Won, new CampaignState(), _path);
+            MapBattleResult.Apply(RunOutcome.Won, Started(), _path);
 
             Assert.IsFalse(CampaignSave.Load(_path).BossBeaten("meadow"));
         }
@@ -77,7 +99,7 @@ namespace HoldTheHill.Tests.WorldMap
         public void Apply_Lost_ChangesNothing()
         {
             MapBattle.Begin(Target, _region, true, 0);
-            var state = new CampaignState();
+            CampaignState state = Started();
 
             MapBattleResult.Apply(RunOutcome.Lost, state, _path);
 
@@ -93,7 +115,7 @@ namespace HoldTheHill.Tests.WorldMap
             Directory.CreateDirectory(_path); // a directory where the file should go: the write throws
 
             LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Could not save the campaign"));
-            Assert.DoesNotThrow(() => MapBattleResult.Apply(RunOutcome.Won, new CampaignState(), _path));
+            Assert.DoesNotThrow(() => MapBattleResult.Apply(RunOutcome.Won, Started(), _path));
         }
     }
 }
