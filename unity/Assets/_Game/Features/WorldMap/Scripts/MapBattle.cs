@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HoldTheHill.Features.WorldMap
+{
+    /// <summary>
+    /// Hand-off from the World Map to a battle: which hex is being fought for and which waves to play.
+    /// The spawner takes the waves once (<see cref="TryConsume"/>); the target and boss flag stay until
+    /// <see cref="Clear"/> so the result listener can read them.
+    /// </summary>
+    public static class MapBattle
+    {
+        static IReadOnlyList<Wave> s_waves;
+
+        public static bool HasPending => s_waves != null;
+        public static HexCoord Target { get; private set; }
+        public static bool IsBoss { get; private set; }
+        public static string RegionId { get; private set; }
+        /// <summary>Enemy health multiplier for this battle (1 + step * HealthPerStep).</summary>
+        public static float HealthFactor { get; private set; } = 1f;
+        /// <summary>Extra multiplier for the last enemy of a boss battle; 1 for a normal battle.</summary>
+        public static float BossHealthFactor { get; private set; } = 1f;
+        public static IReadOnlyList<Wave> Waves => s_waves;
+
+        public static void Begin(HexCoord target, RegionData region, bool isBoss, int step)
+        {
+            Target = target;
+            IsBoss = isBoss;
+            RegionId = region.Id;
+            HealthFactor = WaveScaler.HealthFactor(step, region.HealthPerStep);
+            BossHealthFactor = isBoss ? region.BossHealthFactor : 1f;
+            MapWaveDataSO source = isBoss ? region.BossWaves : region.NormalWaves;
+            s_waves = WaveScaler.Scale(source.waves, step, region.ExtraEnemiesPerStep, isBoss);
+        }
+
+        /// <summary>Hands out the waves once. A later call (e.g. a normal Meadow launch) gets false.</summary>
+        public static bool TryConsume(out IReadOnlyList<Wave> waves, out float healthFactor)
+        {
+            waves = s_waves;
+            healthFactor = HealthFactor;
+            if (s_waves == null) return false;
+            s_waves = null;
+            return true;
+        }
+
+        public static void Clear()
+        {
+            s_waves = null;
+            Target = default;
+            IsBoss = false;
+            RegionId = null;
+            HealthFactor = 1f;
+            BossHealthFactor = 1f;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Clear();
+    }
+}

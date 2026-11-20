@@ -427,6 +427,16 @@ namespace HoldTheHill.Features.Enemies
         }
 
         /// <summary>
+        /// Multiplies maximum and current health by <paramref name="factor"/> (World Map difficulty scaling).
+        /// </summary>
+        public void ScaleMaxHealth(double factor)
+        {
+            _maxHealth *= factor;
+            _currentHealth *= factor;
+            OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
+        }
+
+        /// <summary>
         /// Assigns a new ordered sequence of coordinates for the enemy to traverse.
         /// </summary>
         /// <param name="coordinates">The coordinates in world space.</param>

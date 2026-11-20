@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.WorldMap;
 
 /// <summary>
 /// Controls enemy spawning for a 2D Tower Defense game.
@@ -273,11 +274,53 @@ public class EnemySpawner : MonoBehaviour
             activeMapId = SceneManager.GetActiveScene().name;
         }
 
-        LoadMapConfiguration(activeMapId);
+        // World Map hook: a battle started from the campaign map brings its own (scaled) waves.
+        // With no map battle pending this is skipped and the spawner behaves exactly as before.
+        if (MapBattle.TryConsume(out IReadOnlyList<Wave> mapWaves, out float mapHealthFactor))
+        {
+            activeWaves = new List<Wave>(mapWaves);
+            BeginMapHealthScaling(mapHealthFactor);
+        }
+        else
+        {
+            LoadMapConfiguration(activeMapId);
+        }
 
         if (autoStartFirstWave)
         {
             StartNextWave();
+        }
+    }
+
+    // ---- World Map battle scaling (only active when Start() consumed a pending map battle) ----
+    private float mapHealthFactor = 1f;
+    private int mapSpawnsTotal;
+    private int mapSpawnsDone;
+
+    private void BeginMapHealthScaling(float factor)
+    {
+        mapHealthFactor = factor;
+        mapSpawnsDone = 0;
+        mapSpawnsTotal = 0;
+        foreach (Wave wave in activeWaves)
+        {
+            foreach (EnemySpawnEntry entry in wave.enemies)
+            {
+                if (entry != null && entry.enemyPrefab != null) mapSpawnsTotal++;
+            }
+        }
+        onEnemySpawned.AddListener(ScaleMapEnemyHealth);
+    }
+
+    private void ScaleMapEnemyHealth(GameObject enemy)
+    {
+        mapSpawnsDone++;
+        // The boss is the last enemy spawned from the last wave of a boss list.
+        bool isMapBoss = MapBattle.IsBoss && mapSpawnsDone == mapSpawnsTotal;
+        double factor = mapHealthFactor * (isMapBoss ? MapBattle.BossHealthFactor : 1f);
+        if (factor != 1.0 && enemy.TryGetComponent(out BasicEnemy basicEnemy))
+        {
+            basicEnemy.ScaleMaxHealth(factor);
         }
     }
 
