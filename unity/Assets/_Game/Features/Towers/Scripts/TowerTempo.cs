@@ -52,7 +52,7 @@ namespace HoldTheHill.Features.Towers
             return interval / Mathf.Max(1f, fireRateFactor) - late;
         }
 
-        // Domain reload is on, but clearing keeps Play mode safe if that ever changes.
+        // Domain reload is off on this machine, so statics survive between Play sessions; reset them here.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {

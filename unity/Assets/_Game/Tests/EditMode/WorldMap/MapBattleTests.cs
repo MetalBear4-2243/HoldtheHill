@@ -108,6 +108,20 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
+        public void OnRestart_KeepsBuffs()
+        {
+            var buffs = new BuffTotals { Honeydew = 25, DamagePercent = 6 };
+            MapBattle.Begin(new HexCoord(1, 0), _region, false, 0, buffs);
+            Assert.IsTrue(MapBattle.TryConsume(out _, out _));
+
+            MapBattle.OnRestart();
+
+            Assert.AreEqual(25, MapBattle.Buffs.Honeydew);
+            Assert.AreEqual(6, MapBattle.Buffs.DamagePercent);
+            Assert.IsTrue(MapBattle.TryConsume(out _, out _));
+        }
+
+        [Test]
         public void BeginTutorial_IsActive_HasNoPendingWaves_AndNoBuffs()
         {
             MapBattle.BeginTutorial(new HexCoord(0, 0));
