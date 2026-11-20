@@ -64,11 +64,17 @@ namespace HoldTheHill.Features.UI
         public const string MantisBlack = "Black: raises the fallen";
         public const string MantisPraying = "Praying: hit her now";
 
-        // Home screen. Level titles come from Core's LevelCatalogue, beside their scene ids.
+        // The nest home screen. Level titles come from Core's LevelCatalogue, beside their scene ids.
         public const string GameTitle = "Hold the Hill";
-        public const string Play = "Play";
-        public const string Quit = "Quit";
-        public const string ChooseLevel = "Choose a hill";
         public const string Back = "Back";
+        public const string MapRoom = "Map Room";
+        public const string Workshop = "Workshop";
+        public const string QueensChamber = "Queen's Chamber";
+        public const string Surface = "Surface";
+        public const string DefendFormat = "Defend {0}";
+        public const string LeaveColony = "Leave the colony?";
+        public const string Stay = "Stay";
+        public const string Leave = "Leave";
+        public const string ComingSoon = "Coming soon";
     }
 }

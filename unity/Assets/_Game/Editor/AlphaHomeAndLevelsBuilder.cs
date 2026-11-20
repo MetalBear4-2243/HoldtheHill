@@ -2,21 +2,19 @@ using System.Collections.Generic;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
-using HoldTheHill.Features.Levels;
-using HoldTheHill.Features.UI;
-using TMPro;
+using HoldTheHill.Features.Home;
+using Nilly.GameUiKit.UGui;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using WaveSpec = HoldTheHill.EditorTools.AlphaCoreLoopBuilder.WaveSpec;
 
 namespace HoldTheHill.EditorTools
 {
     /// <summary>
-    /// Alpha step 3, home and levels. The <c>Home</c> scene: a title page (Play, Quit) and a level
-    /// select page with one button per <see cref="LevelCatalogue"/> entry. The levels
+    /// Alpha step 3, home and levels. The <c>Home</c> scene is the nest home screen, built by
+    /// <see cref="NestHomeBuilder"/> (levels are picked in its Map Room). The levels
     /// <c>L00_TutorialHill</c> and <c>L01_Meadow</c>: each a <c>_Terrain</c> + <c>_Gameplay</c> pair
     /// copied from Hill01 the first time, given its own route, camera colour and wave list, then
     /// wired by the step 1 and step 2 builders. Adds every new scene to the Build Settings list.
@@ -37,9 +35,6 @@ namespace HoldTheHill.EditorTools
         private const string WaveDataFolder = "Assets/_Game/Features/Enemies/Data";
 
         private const string HomeSceneName = "Home";
-        private const int GameTitleFontSize = 120;
-        private const int HeadingFontSize = 64;
-        private static readonly Color HomeBackground = new Color(0.08f, 0.13f, 0.1f);
 
         /// <summary>What differs between the placeholder levels: the route, the ground colour, the waves.</summary>
         private sealed class LevelSpec
@@ -226,127 +221,15 @@ namespace HoldTheHill.EditorTools
 
         // ---- Home -----------------------------------------------------------------------------
 
+        // The Home scene is the nest home screen, built by NestHomeBuilder (camera, nest, kit UI). The old
+        // title page and level select are gone; NestHomeBuilder removes them from an older Home.unity.
         private static void BuildHome()
         {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(HomeScenePath) == null)
-            {
-                Scene fresh = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                EditorSceneManager.SaveScene(fresh, HomeScenePath);
-                Debug.Log($"Made {HomeScenePath}.");
-            }
-
-            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Single);
-            int uiLayer = LayerMask.NameToLayer("UI");
-
-            EnsureHomeCamera(scene);
-            Canvas canvas = EnsureCanvas(scene, uiLayer);
-            EnsureHomeScreen(scene, canvas.transform, uiLayer);
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-
+            NestHomeBuilder.Build();
             WireBootstrap();
             AlphaRunFrameBuilder.WireUiSceneFile();
             EnsureInBuildSettings(HomeScenePath);
             ReportHomeAfterReload();
-        }
-
-        // The home screen is a screen-space canvas, but with no camera at all the Game view says
-        // "No cameras rendering". One flat colour, from z = -10 like the level cameras.
-        private static void EnsureHomeCamera(Scene scene)
-        {
-            Camera camera = AlphaRunFrameBuilder.FindInScene<Camera>(scene);
-            if (camera == null)
-            {
-                var go = new GameObject("Home Camera");
-                go.tag = "MainCamera";
-                camera = go.AddComponent<Camera>();
-                go.AddComponent<AudioListener>();
-            }
-
-            camera.orthographic = true;
-            camera.orthographicSize = 5f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = HomeBackground;
-            camera.transform.position = new Vector3(0f, 0f, -10f);
-        }
-
-        private static Canvas EnsureCanvas(Scene scene, int uiLayer)
-        {
-            Canvas canvas = AlphaRunFrameBuilder.FindInScene<Canvas>(scene);
-            if (canvas == null)
-            {
-                var go = new GameObject("Canvas", typeof(RectTransform));
-                go.layer = uiLayer;
-                canvas = go.AddComponent<Canvas>();
-                go.AddComponent<CanvasScaler>();
-                go.AddComponent<GraphicRaycaster>();
-            }
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-
-            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
-            if (scaler == null)
-            {
-                scaler = canvas.gameObject.AddComponent<CanvasScaler>();
-            }
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = AlphaRunFrameBuilder.ReferenceResolution;
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
-            return canvas;
-        }
-
-        private static void EnsureHomeScreen(Scene scene, Transform canvas, int layer)
-        {
-            HomeScreen screen = AlphaRunFrameBuilder.FindInScene<HomeScreen>(scene);
-            if (screen != null)
-            {
-                return;
-            }
-
-            RectTransform root = AlphaRunFrameBuilder.EnsureStretchedChild(canvas, "Home Screen", layer);
-
-            // Title page: the game's name, Play, Quit.
-            RectTransform titlePage = AlphaRunFrameBuilder.EnsureStretchedChild(root, "Title Page", layer);
-            TextMeshProUGUI title = AlphaRunFrameBuilder.MakeText(titlePage, "Title", UiStrings.GameTitle, GameTitleFontSize,
-                TextAlignmentOptions.Center, layer);
-            AlphaRunFrameBuilder.Anchor(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 200f), new Vector2(1400f, 160f));
-            Button play = AlphaRunFrameBuilder.MakeButton(titlePage, "Play", UiStrings.Play, layer);
-            Button quit = AlphaRunFrameBuilder.MakeButton(titlePage, "Quit", UiStrings.Quit, layer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)play.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), AlphaRunFrameBuilder.MenuButtonSize);
-            AlphaRunFrameBuilder.Anchor((RectTransform)quit.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), AlphaRunFrameBuilder.MenuButtonSize);
-
-            // Level select page: a heading, one button per level, Back.
-            RectTransform levelPage = AlphaRunFrameBuilder.EnsureStretchedChild(root, "Level Select Page", layer);
-            TextMeshProUGUI heading = AlphaRunFrameBuilder.MakeText(levelPage, "Heading", UiStrings.ChooseLevel, HeadingFontSize,
-                TextAlignmentOptions.Center, layer);
-            AlphaRunFrameBuilder.Anchor(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 200f), new Vector2(1200f, 90f));
-
-            float y = 60f;
-            foreach (LevelInfo level in LevelCatalogue.All)
-            {
-                Button button = AlphaRunFrameBuilder.MakeButton(levelPage, level.Id, level.Title, layer);
-                AlphaRunFrameBuilder.Anchor((RectTransform)button.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, y), AlphaRunFrameBuilder.MenuButtonSize);
-                var levelButton = button.gameObject.AddComponent<LevelButton>();
-                var buttonSo = new SerializedObject(levelButton);
-                buttonSo.FindProperty("_levelId").stringValue = level.Id;
-                buttonSo.ApplyModifiedPropertiesWithoutUndo();
-                y -= 100f;
-            }
-
-            Button back = AlphaRunFrameBuilder.MakeButton(levelPage, "Back", UiStrings.Back, layer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, y - 40f), AlphaRunFrameBuilder.MenuButtonSize);
-
-            screen = root.gameObject.AddComponent<HomeScreen>();
-            var so = new SerializedObject(screen);
-            so.FindProperty("_titlePage").objectReferenceValue = titlePage.gameObject;
-            so.FindProperty("_levelSelectPage").objectReferenceValue = levelPage.gameObject;
-            so.FindProperty("_play").objectReferenceValue = play;
-            so.FindProperty("_quit").objectReferenceValue = quit;
-            so.FindProperty("_back").objectReferenceValue = back;
-            so.ApplyModifiedPropertiesWithoutUndo();
-
-            levelPage.gameObject.SetActive(false);
         }
 
         // The loader in Bootstrap learns the home scene's name; its old default-level list is gone.
@@ -397,29 +280,23 @@ namespace HoldTheHill.EditorTools
 
         // ---- Report ---------------------------------------------------------------------------
 
+        private static int CountHotspots(Scene scene)
+        {
+            int count = 0;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                count += root.GetComponentsInChildren<NestRoomHotspot>(true).Length;
+            }
+            return count;
+        }
+
         private static void ReportHomeAfterReload()
         {
             Scene home = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Single);
             Camera camera = AlphaRunFrameBuilder.FindInScene<Camera>(home);
             Debug.Log($"Home: camera {(camera != null ? $"at z = {camera.transform.position.z}" : "MISSING")}, "
-                      + $"Canvas {(AlphaRunFrameBuilder.FindInScene<Canvas>(home) != null ? "present" : "MISSING")}");
-
-            HomeScreen screen = AlphaRunFrameBuilder.FindInScene<HomeScreen>(home);
-            if (screen == null)
-            {
-                Debug.LogError("Home Screen is missing from the Home scene after save and reopen.");
-            }
-            else
-            {
-                var so = new SerializedObject(screen);
-                Debug.Log($"Home Screen: title page = {AlphaRunFrameBuilder.Name(so, "_titlePage")}, level page = {AlphaRunFrameBuilder.Name(so, "_levelSelectPage")}, "
-                          + $"play = {AlphaRunFrameBuilder.Name(so, "_play")}, quit = {AlphaRunFrameBuilder.Name(so, "_quit")}, back = {AlphaRunFrameBuilder.Name(so, "_back")}");
-            }
-
-            foreach (LevelButton button in Object.FindObjectsByType<LevelButton>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                Debug.Log($"Level button '{button.name}': level id = {button.LevelId}");
-            }
+                      + $"kit canvas {(AlphaRunFrameBuilder.FindInScene<UiScreenHost>(home) != null ? "present" : "MISSING")}, "
+                      + $"{CountHotspots(home)} nest room hotspots");
 
             Scene bootstrap = EditorSceneManager.OpenScene(BootstrapScenePath, OpenSceneMode.Single);
             SceneLoader loader = AlphaRunFrameBuilder.FindInScene<SceneLoader>(bootstrap);
