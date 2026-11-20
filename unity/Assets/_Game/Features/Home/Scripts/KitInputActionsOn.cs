@@ -5,7 +5,7 @@ namespace HoldTheHill.Features.Home
 {
     /// <summary>
     /// Switches on the kit input actions that the kit's <c>UiInputMode</c> listens to (Navigate, Submit, Point,
-    /// Click), while this object is enabled. The kit's screen host switches on its own actions (Cancel and the tab
+    /// Click), and RightClick, which <c>NestHome</c> reads as Back, while this object is enabled. The kit's screen host switches on its own actions (Cancel and the tab
     /// keys, kit ruling 112), but <c>UiInputMode</c> does not, and Hold the Hill's EventSystem (in UI.unity) runs
     /// Unity's default UI actions, not the kit's. Without this the kit never learns the mouse is in use: the input
     /// mode stays on keys, so focus brackets show under the mouse and hover captions never do.

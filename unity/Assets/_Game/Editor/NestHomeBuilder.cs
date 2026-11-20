@@ -31,8 +31,8 @@ namespace HoldTheHill.EditorTools
     /// different, so a second run changes nothing.
     /// </summary>
     /// <remarks>
-    /// The four room close-ups (Task 6) are kit screens under the kit canvas, opened by code for now; hotspot
-    /// input and the camera glide come with Task 7, ants and flickering lanterns with Task 8. The nest's lanterns and its small Queen are part of <c>Nest_View.png</c> for now.
+    /// The four room close-ups (Task 6) are kit screens under the kit canvas, opened by the nest (<see cref="NestHome"/>)
+    /// after the camera glide (<see cref="NestCamera"/>, Task 7); ants and flickering lanterns come with Task 8. The nest's lanterns and its small Queen are part of <c>Nest_View.png</c> for now.
     /// </remarks>
     public static class NestHomeBuilder
     {
@@ -120,10 +120,11 @@ namespace HoldTheHill.EditorTools
             EnsureCamera(scene);
             EnsureNestWorld(scene, rooms);
             EnsureKitRoot(scene, rooms);
+            EnsureNestInput(scene, rooms);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("Nest home built: Home Camera, Nest World (picture + 4 rooms), Kit Canvas (Nest, 4 room screens, Settings, Popup, Toasts).");
+            Debug.Log("Nest home built: Home Camera (glide), Nest World (picture + 4 rooms), Kit Canvas (Nest with input and room names, 4 room screens, Settings, Popup, Toasts).");
         }
 
         // ---- Art ------------------------------------------------------------------------------
@@ -469,10 +470,12 @@ namespace HoldTheHill.EditorTools
 
             // UiInputMode only listens; nothing in Hold the Hill switches these on (the EventSystem runs Unity's
             // default UI actions), so the kit would never see the mouse. KitInputActionsOn does.
+            // RightClick is for NestHome: right-click is Back in Home, as in the kit.
             SetArray(Ensure<KitInputActionsOn>(canvasObject), "_actions", new Object[]
             {
                 KitEditorAssets.Action("Navigate"), KitEditorAssets.Action("Submit"),
                 KitEditorAssets.Action("Point"), KitEditorAssets.Action("Click"),
+                KitEditorAssets.Action("RightClick"),
             });
 
             // Back on the nest must not close the nest: _backClosesRoot is off and the game answers BackAtRoot
@@ -920,6 +923,102 @@ namespace HoldTheHill.EditorTools
             return go;
         }
 
+        // ---- Nest input and glide (Task 7) --------------------------------------------------------
+
+        private const string LabelsName = "Labels";
+
+        private static string RoomName(NestRoom room)
+        {
+            switch (room)
+            {
+                case NestRoom.MapRoom: return UiStrings.MapRoom;
+                case NestRoom.Workshop: return UiStrings.Workshop;
+                case NestRoom.QueensChamber: return UiStrings.QueensChamber;
+                default: return UiStrings.Surface;
+            }
+        }
+
+        // NestHome on the nest screen, NestCamera on the camera, and per room: its name label on the kit canvas
+        // (under the nest screen, so it is drawn with the nest and covered by every room and popup), the camera
+        // framing (the centre of the room's rooms.json rect, in whole pixels from the picture's centre, y up) and
+        // the link back to NestHome.
+        private static void EnsureNestInput(Scene scene, Dictionary<string, object> rooms)
+        {
+            GameObject cameraObject = FindRoot(scene, CameraName);
+            GameObject world = FindRoot(scene, WorldName);
+            GameObject canvasObject = FindRoot(scene, KitCanvasName);
+            Transform nestTransform = canvasObject.transform.Find(NestScreenName);
+            var skin = AssetDatabase.LoadAssetAtPath<UiSkin>(SkinPath);
+
+            Dictionary<string, object> nest = NestRoomsJson.Object(NestRoomsJson.Get(rooms, "Nest_View", "the file"), "Nest_View");
+            Dictionary<string, object> roomList = NestRoomsJson.Object(NestRoomsJson.Get(nest, "rooms", "Nest_View"), "Nest_View.rooms");
+
+            GameObject labels = EnsureUiChild(nestTransform, LabelsName, 1);
+            Stretch(EnsureRect(labels));
+
+            NestHome home = Ensure<NestHome>(nestTransform.gameObject);
+            NestCamera glide = Ensure<NestCamera>(cameraObject);
+
+            var all = (NestRoom[])Enum.GetValues(typeof(NestRoom));
+            var hotspots = new NestRoomHotspot[all.Length];
+            var labelNames = new HashSet<string>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                NestRoom room = all[i];
+                string key = room.ToString();
+                hotspots[i] = world.transform.Find(key).GetComponent<NestRoomHotspot>();
+
+                Dictionary<string, object> data = NestRoomsJson.Object(NestRoomsJson.Get(roomList, key, "Nest_View.rooms"), key);
+                Rect rect = PixelRect(NestRoomsJson.Get(data, "rect", key), key + " rect");
+                var framing = new Vector2Int(
+                    Mathf.FloorToInt(rect.x + rect.width / 2f) - NestRoomsJson.PictureWidth / 2,
+                    NestRoomsJson.PictureHeight / 2 - Mathf.FloorToInt(rect.y + rect.height / 2f));
+
+                string labelName = key + "Label";
+                labelNames.Add(labelName);
+                RectTransform label = EnsureRoomLabel(labels.transform, labelName, i, RoomName(room), skin);
+                Fields(hotspots[i], ("_label", label), ("_framing", framing), ("_home", home));
+            }
+            PruneChildren(labels.transform, labelNames, "the nest's room names");
+
+            SetArray(glide, "_hotspots", hotspots);
+
+            Transform surfaceScreen = canvasObject.transform.Find(NestRoom.Surface + "Screen");
+            Fields(home, ("_host", canvasObject.GetComponent<UiScreenHost>()), ("_nest", nestTransform.GetComponent<UiScreen>()),
+                ("_rooms", canvasObject.GetComponent<NestRoomScreens>()), ("_camera", glide),
+                ("_surface", surfaceScreen.GetComponent<Surface>()), ("_inputMode", canvasObject.GetComponent<UiInputMode>()),
+                ("_navigate", KitEditorAssets.Action("Navigate")), ("_submit", KitEditorAssets.Action("Submit")),
+                ("_rightClick", KitEditorAssets.Action("RightClick")));
+            SetArray(home, "_hotspots", hotspots);
+        }
+
+        // A room's name on a small kit panel, like the room objects' captions: anchored at the canvas's bottom left
+        // (NestHome puts its bottom centre on the room's label anchor), an even width so it centres on whole units,
+        // no raycast target (the hotspots under it take the pointer), hidden until the room is highlighted.
+        private static RectTransform EnsureRoomLabel(Transform parent, string name, int sibling, string text, UiSkin skin)
+        {
+            GameObject go = EnsureUiChild(parent, name, sibling);
+            RectTransform rect = EnsureRect(go);
+            SetImage(Ensure<Image>(go), skin.GetSprite(UiSkinSlot.Panel), Color.white, raycast: false);
+
+            TextMeshProUGUI label = EnsureText(rect, LabelName, 0, text, skin.Text, skin);
+            float width = EvenCeil(label.GetPreferredValues(text).x + CaptionPadding);
+            label.rectTransform.anchorMin = new Vector2(0f, 1f);
+            label.rectTransform.anchorMax = new Vector2(1f, 1f);
+            label.rectTransform.pivot = new Vector2(0.5f, 1f);
+            label.rectTransform.anchoredPosition = new Vector2(0f, -TextTop);
+            label.rectTransform.sizeDelta = new Vector2(0f, FontSize);
+            label.rectTransform.localScale = Vector3.one;
+            Ensure<UiCentredText>(label.gameObject);
+
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(width, RowHeight);
+            rect.localScale = Vector3.one;
+            SetActive(go, false);
+            return rect;
+        }
+
         // ---- Bootstrap --------------------------------------------------------------------------
 
         /// <summary>Adds SettingsHost and GameSettingsBridge to Bootstrap if missing and wires the bridge.</summary>
@@ -1092,6 +1191,7 @@ namespace HoldTheHill.EditorTools
                     case null: property.objectReferenceValue = null; break;
                     case Object reference: property.objectReferenceValue = reference; break;
                     case bool flag: property.boolValue = flag; break;
+                    case Vector2Int point: property.vector2IntValue = point; break;
                     case int number: property.intValue = number; break;
                     case Enum choice: property.intValue = Convert.ToInt32(choice); break;
                     default: throw new ArgumentException(name + " has a value this builder cannot set: " + value);
