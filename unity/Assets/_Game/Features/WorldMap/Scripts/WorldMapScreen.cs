@@ -1,0 +1,261 @@
+using System.Collections.Generic;
+using HoldTheHill.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace HoldTheHill.Features.WorldMap
+{
+    /// <summary>
+    /// The World Map screen: loads the campaign, drives the hex board and side panel, and starts battles.
+    /// Statuses are computed once per state change and cached; hover and click read the cache.
+    /// </summary>
+    public class WorldMapScreen : MonoBehaviour
+    {
+        public enum Mode { ChoosingStart, Campaign, Complete }
+
+        [SerializeField] MapLayout _layout;
+        [SerializeField] HexMapView _view;
+        [SerializeField] MapSidePanel _panel;
+
+        [Header("Complete teaser")]
+        [SerializeField] GameObject _completePanel;
+        [SerializeField] TMP_Text _completeTitle;
+        [SerializeField] TMP_Text _completeBody;
+        [SerializeField] Button _startOverButton;
+        [SerializeField] Button _keepViewingButton;
+
+        [Header("Always-on buttons")]
+        [SerializeField] Button _homeButton;
+        [SerializeField] Button _newCampaignButton;
+        [SerializeField] GameObject _confirmPanel;
+        [SerializeField] TMP_Text _confirmText;
+        [SerializeField] Button _confirmYesButton;
+        [SerializeField] Button _confirmNoButton;
+
+        CampaignState _state;
+        readonly Dictionary<HexCoord, HexStatus> _status = new Dictionary<HexCoord, HexStatus>();
+        Mode _mode;
+        bool _teaserDismissed;
+        HexTile _hovered;
+        HexTile _selected;
+
+        public Mode CurrentMode => _mode;
+
+        // ---- Pure decisions (unit-tested) ----
+
+        public static (string label, bool enabled, string note) ActionFor(
+            HexStatus status, HexKind kind, bool choosingStart, RegionData region)
+        {
+            if (choosingStart)
+                return (WorldMapStrings.StartHere, kind == HexKind.Start, "");
+
+            if (kind == HexKind.Moon || status == HexStatus.Locked || status == HexStatus.Unreachable)
+                return (WorldMapStrings.Locked, false, "");
+
+            if (status == HexStatus.BorderClosed)
+            {
+                string boss = region != null ? region.BossName : "";
+                return (WorldMapStrings.Attack, false, string.Format(WorldMapStrings.BorderClosedFormat, boss));
+            }
+
+            return (WorldMapStrings.Attack, status == HexStatus.Attackable, "");
+        }
+
+        public static bool CanAttack(bool loaderBusy, HexStatus status) =>
+            !loaderBusy && status == HexStatus.Attackable;
+
+        // ---- Lifecycle ----
+
+        void Start()
+        {
+            Wire(_startOverButton, ResetCampaign);
+            Wire(_keepViewingButton, KeepViewing);
+            Wire(_homeButton, GoHome);
+            Wire(_newCampaignButton, AskNewCampaign);
+            Wire(_confirmYesButton, ResetCampaign);
+            Wire(_confirmNoButton, () => SetActive(_confirmPanel, false));
+            if (_panel != null) _panel.ActionPressed += OnActionPressed;
+
+            if (_completeTitle != null) _completeTitle.text = WorldMapStrings.CompleteTitle;
+            if (_completeBody != null) _completeBody.text = WorldMapStrings.CompleteBody;
+            if (_confirmText != null) _confirmText.text = WorldMapStrings.ConfirmNewCampaign;
+            SetActive(_confirmPanel, false);
+
+            if (_view != null) _view.Build(_layout);
+            if (_view != null)
+            {
+                foreach (HexTile t in _view.Tiles)
+                {
+                    t.Clicked += OnTileClicked;
+                    t.Hovered += OnTileHovered;
+                    t.Unhovered += OnTileUnhovered;
+                }
+            }
+
+            _state = CampaignSave.Load(CampaignSave.DefaultPath);
+            RefreshAll();
+        }
+
+        void OnDestroy()
+        {
+            if (_panel != null) _panel.ActionPressed -= OnActionPressed;
+        }
+
+        static void Wire(Button b, UnityEngine.Events.UnityAction a)
+        {
+            if (b != null) b.onClick.AddListener(a);
+        }
+
+        static void SetActive(GameObject go, bool on)
+        {
+            if (go != null) go.SetActive(on);
+        }
+
+        // ---- State refresh ----
+
+        void RefreshAll()
+        {
+            _hovered = null;
+            _selected = null;
+            _status.Clear();
+            if (_layout != null)
+                foreach (HexEntry e in _layout.Hexes)
+                    _status[e.Coord] = _state.HasStart ? MapRules.StatusOf(_layout, _state, e.Coord) : HexStatus.Unreachable;
+
+            if (!_state.HasStart) _mode = Mode.ChoosingStart;
+            else if (!_teaserDismissed && MapRules.IsComplete(_layout, _state)) _mode = Mode.Complete;
+            else _mode = Mode.Campaign;
+
+            SetActive(_completePanel, _mode == Mode.Complete);
+            ApplyVisuals();
+            ShowPanelFor(null);
+        }
+
+        void ApplyVisuals()
+        {
+            if (_view == null) return;
+            RegionData hoverRegion = _mode == Mode.ChoosingStart && _hovered != null ? _hovered.Entry.Region : null;
+            foreach (HexTile t in _view.Tiles)
+            {
+                HexEntry e = t.Entry;
+                if (e == null) e = EntryAt(t);
+                bool highlight = hoverRegion != null && e.Region == hoverRegion;
+                bool dim = hoverRegion != null && !highlight;
+                _status.TryGetValue(e.Coord, out HexStatus status);
+                t.Show(e, status, highlight, dim);
+            }
+        }
+
+        // Tiles are built in layout order, so a tile's index matches its layout entry until Show first runs.
+        HexEntry EntryAt(HexTile t)
+        {
+            int i = 0;
+            foreach (HexTile other in _view.Tiles)
+            {
+                if (other == t) break;
+                i++;
+            }
+            return _layout.Hexes[i];
+        }
+
+        // ---- Input ----
+
+        void OnTileHovered(HexTile t)
+        {
+            if (_mode == Mode.ChoosingStart && t.Entry.Kind != HexKind.Start) return;
+            _hovered = t;
+            if (_mode == Mode.ChoosingStart) ApplyVisuals();
+            ShowPanelFor(t);
+        }
+
+        void OnTileUnhovered(HexTile t)
+        {
+            if (_hovered != t) return;
+            _hovered = null;
+            if (_mode == Mode.ChoosingStart) ApplyVisuals();
+            ShowPanelFor(_selected);
+        }
+
+        void OnTileClicked(HexTile t)
+        {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+            if (_mode == Mode.ChoosingStart && t.Entry.Kind != HexKind.Start) return;
+            _selected = t;
+            ShowPanelFor(t);
+        }
+
+        void ShowPanelFor(HexTile t)
+        {
+            if (_panel == null) return;
+            if (t == null)
+            {
+                if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint);
+                else _panel.ShowHint("");
+                return;
+            }
+
+            HexEntry e = t.Entry;
+            _status.TryGetValue(e.Coord, out HexStatus status);
+            var action = ActionFor(status, e.Kind, _mode == Mode.ChoosingStart, e.Region);
+            _panel.ShowRegion(e.Region, e.Kind, DistanceToMoon(e.Coord), action.label, action.enabled, action.note);
+        }
+
+        int DistanceToMoon(HexCoord c)
+        {
+            foreach (HexEntry e in _layout.Hexes)
+                if (e.Kind == HexKind.Moon) return HexGrid.Distance(c, e.Coord);
+            return -1;
+        }
+
+        // ---- Actions ----
+
+        void OnActionPressed()
+        {
+            if (_selected == null) return;
+            HexEntry e = _selected.Entry;
+
+            if (_mode == Mode.ChoosingStart)
+            {
+                if (e.Kind != HexKind.Start) return;
+                _state.ChooseStart(e.Coord);
+                _state.LayoutId = _layout.LayoutId;
+                CampaignSave.Save(_state, CampaignSave.DefaultPath);
+                RefreshAll();
+                return;
+            }
+
+            if (_mode != Mode.Campaign) return;
+            SceneLoader loader = SceneLoader.Current;
+            _status.TryGetValue(e.Coord, out HexStatus status);
+            if (loader == null || e.Region == null || !CanAttack(loader.Busy, status)) return;
+
+            MapBattle.Begin(e.Coord, e.Region, e.Kind == HexKind.Boss, MapRules.StepOf(_state, e.Coord));
+            loader.LoadLevel(e.Region.LevelId);
+        }
+
+        void ResetCampaign()
+        {
+            CampaignSave.Delete(CampaignSave.DefaultPath);
+            _state = new CampaignState();
+            _teaserDismissed = false;
+            SetActive(_confirmPanel, false);
+            RefreshAll();
+        }
+
+        void KeepViewing()
+        {
+            _teaserDismissed = true;
+            RefreshAll();
+        }
+
+        void AskNewCampaign() => SetActive(_confirmPanel, true);
+
+        void GoHome()
+        {
+            MapBattle.OnLeave();
+            if (SceneLoader.Current != null) SceneLoader.Current.GoHome();
+        }
+    }
+}
