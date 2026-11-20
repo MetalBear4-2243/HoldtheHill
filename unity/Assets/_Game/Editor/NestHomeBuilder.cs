@@ -32,7 +32,8 @@ namespace HoldTheHill.EditorTools
     /// </summary>
     /// <remarks>
     /// The four room close-ups (Task 6) are kit screens under the kit canvas, opened by the nest (<see cref="NestHome"/>)
-    /// after the camera glide (<see cref="NestCamera"/>, Task 7); ants and flickering lanterns come with Task 8. The nest's lanterns and its small Queen are part of <c>Nest_View.png</c> for now.
+    /// after the camera glide (<see cref="NestCamera"/>, Task 7). Life in the nest (Task 8, <see cref="NestAmbience"/>): eight ants
+    /// on the tunnels, and flipbooks laid over the lanterns and the Queens baked into the paintings (frame 0 = the baked pixels).
     /// </remarks>
     public static class NestHomeBuilder
     {
@@ -71,8 +72,11 @@ namespace HoldTheHill.EditorTools
         private const string OldHomeScreenName = "Home Screen";
 
         // Draw order on the Default sorting layer (the project has no other): the picture, then room glows.
-        // 1-19 are free for Task 8's ants and lanterns, which walk over the picture and under the glow.
+        // Between them, Task 8's Queen breath, lantern flames and ants: over the picture, under the glow.
         private const int NestPictureOrder = 0;
+        private const int QueenOverlayOrder = 1;
+        private const int LanternOverlayOrder = 2;
+        private const int AntOrder = 3;
         private const int GlowOrder = 20;
 
         // The camera shows the 640x360 picture whole: 360 / 2 / 32 units. The Pixel Perfect Camera sets the
@@ -121,10 +125,11 @@ namespace HoldTheHill.EditorTools
             EnsureNestWorld(scene, rooms);
             EnsureKitRoot(scene, rooms);
             EnsureNestInput(scene, rooms);
+            EnsureAmbience(scene, rooms);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("Nest home built: Home Camera (glide), Nest World (picture + 4 rooms), Kit Canvas (Nest with input and room names, 4 room screens, Settings, Popup, Toasts).");
+            Debug.Log("Nest home built: Home Camera (glide), Nest World (picture + 4 rooms + ants, lanterns and the Queen), Kit Canvas (Nest with input and room names, 4 room screens, Settings, Popup, Toasts).");
         }
 
         // ---- Art ------------------------------------------------------------------------------
@@ -690,7 +695,7 @@ namespace HoldTheHill.EditorTools
         private static UiButton[] EnsureObjects(RectTransform area, UiSkin skin, Dictionary<string, object> objects,
             (string Key, string Name, string Caption)[] wanted, string room)
         {
-            GameObject row = EnsureUiChild(area, ObjectsName, 1);
+            GameObject row = EnsureUiChild(area, ObjectsName, 2);
             Stretch(EnsureRect(row));
             Ensure<UiRowGroup>(row);
 
@@ -716,7 +721,7 @@ namespace HoldTheHill.EditorTools
                 throw new FormatException($"rooms.json: the Map Room has {slots.Count} pin slots for {LevelCatalogue.All.Count} levels.");
             }
 
-            GameObject row = EnsureUiChild(area, PinsName, 1);
+            GameObject row = EnsureUiChild(area, PinsName, 2);
             Stretch(EnsureRect(row));
             Ensure<UiRowGroup>(row);
 
@@ -1032,6 +1037,271 @@ namespace HoldTheHill.EditorTools
             return rect;
         }
 
+        // ---- Life in the nest (Task 8) -------------------------------------------------------------
+
+        private const string AmbienceName = "Ambience";
+        private const string AntPrefix = "Ant_";
+        private const string LanternPrefix = "Lantern_";
+        private const string QueenName = "Queen";
+
+        // Seed for the ants' start places, start ways and rests (UNITY_RULES 18): every build makes the same nest.
+        private const int AntSeed = 20261120;
+
+        // Which tunnel each ant walks (rooms.json Nest_View.tunnels[].id) and whether it carries food along the
+        // path (from its first point to its last; it comes back empty). The vertical exit shaft gets none: a
+        // side-view ant cannot climb it.
+        private static readonly (string Tunnel, bool Carries)[] AntTunnels =
+        {
+            ("Surface-MapRoom", false),
+            ("Surface-Workshop", false),
+            ("MapRoom-QueensChamber", true),
+            ("MapRoom-QueensChamber", false),
+            ("Workshop-QueensChamber", true),
+            ("Workshop-QueensChamber", false),
+            ("SeedStore-link", true),
+            ("LeafStore-link", true),
+        };
+
+        // The nest's ants, lantern flames and the Queen's breath under "Nest World/Ambience", and the flames (and the
+        // Queen in her chamber) over each room painting, all driven by one NestAmbience.
+        private static void EnsureAmbience(Scene scene, Dictionary<string, object> rooms)
+        {
+            if (AntTunnels.Length != NestAmbience.AntCount)
+            {
+                throw new InvalidOperationException($"The builder places {AntTunnels.Length} ants; NestAmbience.AntCount is {NestAmbience.AntCount}.");
+            }
+
+            Dictionary<string, object> sheets = NestRoomsJson.Object(NestRoomsJson.Get(rooms, "sheets", "the file"), "sheets");
+            Dictionary<string, object> nest = NestRoomsJson.Object(NestRoomsJson.Get(rooms, "Nest_View", "the file"), "Nest_View");
+            GameObject world = FindRoot(scene, WorldName);
+            int sibling = 1 + Enum.GetValues(typeof(NestRoom)).Length; // after the picture and the four rooms
+            GameObject holder = EnsureChild(world.transform, AmbienceName, sibling);
+            ResetTransform(holder.transform);
+            NestAmbience ambience = Ensure<NestAmbience>(holder);
+
+            var keep = new HashSet<string>();
+            var flipbooks = new List<NestFlipbook>();
+
+            // The Queen breathes (frame 0 is the Queen baked into Nest_View.png).
+            Dictionary<string, object> nestQueen = NestRoomsJson.Object(NestRoomsJson.Get(nest, "queen", "Nest_View"), "Nest_View.queen");
+            Rect queenRect = PixelRect(NestRoomsJson.Get(nestQueen, "rect", "Nest_View.queen"), "Nest_View.queen.rect");
+            flipbooks.Add(EnsureNestFlipbook(holder.transform, QueenName, keep.Count, queenRect, LoadFrames("Queen_Breathe_Small.png"),
+                QueenOverlayOrder, NestAmbience.QueenBreathPeriod, 0f));
+            keep.Add(QueenName);
+
+            // The lantern flames.
+            Sprite[] smallLantern = LoadFrames("Lantern_Flicker_Small.png");
+            List<object> lanterns = NestRoomsJson.Array(NestRoomsJson.Get(nest, "lanterns", "Nest_View"), "Nest_View.lanterns");
+            for (int i = 0; i < lanterns.Count; i++)
+            {
+                Dictionary<string, object> lantern = NestRoomsJson.Object(lanterns[i], "Nest_View.lanterns[" + i + "]");
+                string name = LanternPrefix + (string)NestRoomsJson.Get(lantern, "id", "a nest lantern");
+                Rect rect = PixelRect(NestRoomsJson.Get(lantern, "rect", name), name + " rect");
+                flipbooks.Add(EnsureNestFlipbook(holder.transform, name, keep.Count, rect, smallLantern, LanternOverlayOrder,
+                    NestAmbience.LanternPeriod, Phase(i)));
+                keep.Add(name);
+            }
+
+            // The ants.
+            Sprite[] walk = LoadFrames("Ant_Walk.png");
+            Sprite[] carry = LoadFrames("Ant_Carry.png");
+            Dictionary<string, object> walkSheet = NestRoomsJson.Object(NestRoomsJson.Get(sheets, "Ant_Walk.png", "sheets"), "Ant_Walk.png");
+            int feetRow = (int)NestRoomsJson.Number(NestRoomsJson.Get(walkSheet, "feet_y", "Ant_Walk.png"), "Ant_Walk.png feet_y");
+            Dictionary<string, Vector2[]> paths = TunnelPaths(nest);
+            var random = new System.Random(AntSeed);
+            var ants = new NestAnt[AntTunnels.Length];
+            for (int i = 0; i < AntTunnels.Length; i++)
+            {
+                (string tunnel, bool carries) = AntTunnels[i];
+                if (!paths.TryGetValue(tunnel, out Vector2[] path))
+                {
+                    throw new FormatException("rooms.json: Nest_View.tunnels has no '" + tunnel + "'.");
+                }
+                string name = AntPrefix + i;
+                ants[i] = EnsureAnt(holder.transform, name, keep.Count, path, walk, carries ? carry : new Sprite[0], feetRow, random);
+                keep.Add(name);
+            }
+            PruneChildren(holder.transform, keep, "the nest's ambience");
+
+            // The room paintings: their lanterns, and the Queen in her chamber (frame 0 of each is baked).
+            Sprite[] lanternFrames = LoadFrames("Lantern_Flicker.png");
+            Sprite[] queenFrames = LoadFrames("Queen_Breathe.png");
+            GameObject canvasObject = FindRoot(scene, KitCanvasName);
+            int phaseIndex = lanterns.Count;
+            foreach (NestRoom room in (NestRoom[])Enum.GetValues(typeof(NestRoom)))
+            {
+                string key = "Room_" + room;
+                Dictionary<string, object> data = NestRoomsJson.Object(NestRoomsJson.Get(rooms, key, "the file"), key);
+                Transform area = canvasObject.transform.Find(room + "Screen/" + RoomAreaName);
+                GameObject roomHolder = EnsureUiChild(area, AmbienceName, 1);
+                Stretch(EnsureRect(roomHolder));
+
+                var roomKeep = new HashSet<string>();
+                if (room == NestRoom.QueensChamber)
+                {
+                    Dictionary<string, object> queen = NestRoomsJson.Object(NestRoomsJson.Get(data, "queen_sprite", key), key + ".queen_sprite");
+                    Rect rect = PixelRect(NestRoomsJson.Get(queen, "rect", key + ".queen_sprite"), key + ".queen_sprite.rect");
+                    flipbooks.Add(EnsureRoomFlipbook(roomHolder.transform, QueenName, roomKeep.Count, rect, queenFrames,
+                        NestAmbience.QueenBreathPeriod, 0f));
+                    roomKeep.Add(QueenName);
+                }
+
+                List<object> roomLanterns = NestRoomsJson.Array(NestRoomsJson.Get(data, "lanterns", key), key + ".lanterns");
+                for (int i = 0; i < roomLanterns.Count; i++)
+                {
+                    Dictionary<string, object> lantern = NestRoomsJson.Object(roomLanterns[i], key + ".lanterns[" + i + "]");
+                    string name = LanternPrefix + (string)NestRoomsJson.Get(lantern, "id", key + " lantern");
+                    Rect rect = PixelRect(NestRoomsJson.Get(lantern, "rect", key + "." + name), key + "." + name + " rect");
+                    flipbooks.Add(EnsureRoomFlipbook(roomHolder.transform, name, roomKeep.Count, rect, lanternFrames,
+                        NestAmbience.LanternPeriod, Phase(phaseIndex++)));
+                    roomKeep.Add(name);
+                }
+                PruneChildren(roomHolder.transform, roomKeep, key + " ambience");
+            }
+
+            SetArray(ambience, "_ants", ants);
+            SetArray(ambience, "_flipbooks", flipbooks.ToArray());
+        }
+
+        // Spreads the lanterns over their loop (golden-ratio steps), so no two side by side flicker together.
+        private static float Phase(int index)
+        {
+            float phase = index * 0.618034f;
+            return phase - Mathf.Floor(phase);
+        }
+
+        // A flipbook over the nest picture: a SpriteRenderer whose frame (centre pivot) covers the rooms.json rect.
+        private static NestFlipbook EnsureNestFlipbook(Transform parent, string name, int sibling, Rect rect, Sprite[] frames,
+            int order, float period, float phase)
+        {
+            GameObject go = EnsureChild(parent, name, sibling);
+            go.transform.SetLocalPositionAndRotation(PixelCentre(rect), Quaternion.identity);
+            go.transform.localScale = Vector3.one;
+            SpriteRenderer renderer = Ensure<SpriteRenderer>(go);
+            renderer.sprite = frames[0];
+            renderer.sortingLayerID = 0;
+            renderer.sortingOrder = order;
+            NestFlipbook flipbook = Ensure<NestFlipbook>(go);
+            Fields(flipbook, ("_renderer", renderer), ("_image", null), ("_period", period), ("_phase", phase));
+            SetArray(flipbook, "_frames", frames);
+            return flipbook;
+        }
+
+        // A flipbook over a room painting: a uGUI Image on the painting's 640x360 grid (whole units = whole pixels).
+        private static NestFlipbook EnsureRoomFlipbook(Transform parent, string name, int sibling, Rect rect, Sprite[] frames,
+            float period, float phase)
+        {
+            GameObject go = EnsureUiChild(parent, name, sibling);
+            PlaceTopLeft(EnsureRect(go), rect.x, rect.y, rect.width, rect.height);
+            Image image = Ensure<Image>(go);
+            SetImage(image, frames[0], Color.white, raycast: false);
+            NestFlipbook flipbook = Ensure<NestFlipbook>(go);
+            Fields(flipbook, ("_renderer", null), ("_image", image), ("_period", period), ("_phase", phase));
+            SetArray(flipbook, "_frames", frames);
+            return flipbook;
+        }
+
+        // One ant: a seeded start place (never at an end, so every ant walks when Home opens), start way and rest.
+        private static NestAnt EnsureAnt(Transform parent, string name, int sibling, Vector2[] path, Sprite[] walk, Sprite[] carry,
+            int feetRow, System.Random random)
+        {
+            GameObject go = EnsureChild(parent, name, sibling);
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+            SpriteRenderer renderer = Ensure<SpriteRenderer>(go);
+            renderer.sortingLayerID = 0;
+            renderer.sortingOrder = AntOrder;
+
+            float length = 0f;
+            for (int i = 1; i < path.Length; i++)
+            {
+                length += Vector2.Distance(path[i - 1], path[i]);
+            }
+            float start = Mathf.Round((0.1f + 0.8f * (float)random.NextDouble()) * length);
+            bool forward = random.Next(2) == 0;
+            float rest = 1f + 0.25f * random.Next(7); // 1 to 2.5 s
+
+            NestAnt ant = Ensure<NestAnt>(go);
+            Fields(ant, ("_feetRow", feetRow), ("_startDistance", start), ("_startForward", forward), ("_restSeconds", rest));
+            SetArray(ant, "_walk", walk);
+            SetArray(ant, "_carry", carry);
+            SetVector2Array(ant, "_path", path);
+            // Puts the ant where Play starts it (position, facing, first frame), so the Scene view shows it there.
+            ant.Restart();
+            return ant;
+        }
+
+        // Every tunnel path by id, in picture pixels (top-left origin, y down), as NestAnt takes them.
+        private static Dictionary<string, Vector2[]> TunnelPaths(Dictionary<string, object> nest)
+        {
+            var paths = new Dictionary<string, Vector2[]>();
+            foreach (object entry in NestRoomsJson.Array(NestRoomsJson.Get(nest, "tunnels", "Nest_View"), "Nest_View.tunnels"))
+            {
+                Dictionary<string, object> tunnel = NestRoomsJson.Object(entry, "a tunnel");
+                string id = (string)NestRoomsJson.Get(tunnel, "id", "a tunnel");
+                List<object> points = NestRoomsJson.Array(NestRoomsJson.Get(tunnel, "path", id), id + " path");
+                var path = new Vector2[points.Count];
+                for (int i = 0; i < points.Count; i++)
+                {
+                    List<object> pair = NestRoomsJson.Array(points[i], id + " path point");
+                    path[i] = new Vector2((float)NestRoomsJson.Number(pair[0], id), (float)NestRoomsJson.Number(pair[1], id));
+                }
+                paths[id] = path;
+            }
+            return paths;
+        }
+
+        // The centre of a rooms.json rect in world units (the picture centred on the origin): with a centre pivot,
+        // the sprite then covers exactly the rect's pixels.
+        private static Vector3 PixelCentre(Rect rect)
+        {
+            return new Vector3(
+                (rect.x + rect.width / 2f - NestRoomsJson.PictureWidth / 2f) / NestRoomsJson.PixelsPerUnit,
+                (NestRoomsJson.PictureHeight / 2f - rect.y - rect.height / 2f) / NestRoomsJson.PixelsPerUnit, 0f);
+        }
+
+        // A sheet's frames (<file>_0, <file>_1, ... as ImportSheet names them), in order.
+        private static Sprite[] LoadFrames(string file)
+        {
+            string path = ArtFolder + "/" + file;
+            string baseName = Path.GetFileNameWithoutExtension(file);
+            var byName = new Dictionary<string, Sprite>();
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (asset is Sprite sprite)
+                {
+                    byName[sprite.name] = sprite;
+                }
+            }
+            var frames = new List<Sprite>();
+            while (byName.TryGetValue(baseName + "_" + frames.Count, out Sprite frame))
+            {
+                frames.Add(frame);
+            }
+            if (frames.Count == 0)
+            {
+                throw new FileNotFoundException("No frames in " + path + " (is it imported as a sheet?)");
+            }
+            return frames.ToArray();
+        }
+
+        // Sets a serialized Vector2 array by name.
+        private static void SetVector2Array(Object target, string name, Vector2[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(name);
+            if (property == null || !property.isArray)
+            {
+                throw new MissingFieldException(target.GetType().Name, name);
+            }
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).vector2Value = values[i];
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---- Bootstrap --------------------------------------------------------------------------
 
         /// <summary>Adds SettingsHost and GameSettingsBridge to Bootstrap if missing and wires the bridge.</summary>
@@ -1204,6 +1474,7 @@ namespace HoldTheHill.EditorTools
                     case null: property.objectReferenceValue = null; break;
                     case Object reference: property.objectReferenceValue = reference; break;
                     case bool flag: property.boolValue = flag; break;
+                    case float real: property.floatValue = real; break;
                     case Vector2Int point: property.vector2IntValue = point; break;
                     case int number: property.intValue = number; break;
                     case Enum choice: property.intValue = Convert.ToInt32(choice); break;
