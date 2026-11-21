@@ -66,21 +66,26 @@ namespace HoldTheHill.Tests
                 }
             };
             Application.logMessageReceived += onLog;
+            try
+            {
+                yield return SceneManager.LoadSceneAsync("L00_TutorialHill_Gameplay", LoadSceneMode.Single);
+                // Pressing Play in a level scene: SceneLoader adds Bootstrap after the first scene loads and
+                // opens the rest of the level from Start, not through LoadLevel. This loads Bootstrap by hand
+                // because EnsureBootstrapLoaded only runs at player start.
+                yield return SceneManager.LoadSceneAsync(BootstrapScene, LoadSceneMode.Additive);
+                yield return WaitForScene("L00_TutorialHill_Terrain");
+                yield return WaitForIdle();
 
-            yield return SceneManager.LoadSceneAsync("L00_TutorialHill_Gameplay", LoadSceneMode.Single);
-            // Pressing Play in a level scene: SceneLoader adds Bootstrap after the first scene loads and
-            // opens the rest of the level from Start, not through LoadLevel. This loads Bootstrap by hand
-            // because EnsureBootstrapLoaded only runs at player start.
-            yield return SceneManager.LoadSceneAsync(BootstrapScene, LoadSceneMode.Additive);
-            yield return WaitForScene("L00_TutorialHill_Terrain");
-            yield return WaitForIdle();
+                Assert.IsNotNull(SceneLoader.Current, "Bootstrap has no SceneLoader.");
+                SceneLoader.Current.GoHome();
+                yield return WaitForIdle();
+                yield return WaitForScene(HomeScene);
+            }
+            finally
+            {
+                Application.logMessageReceived -= onLog;
+            }
 
-            Assert.IsNotNull(SceneLoader.Current, "Bootstrap has no SceneLoader.");
-            SceneLoader.Current.GoHome();
-            yield return WaitForIdle();
-            yield return WaitForScene(HomeScene);
-
-            Application.logMessageReceived -= onLog;
             Assert.IsNull(SceneLoader.Current.LastLevelId);
             Assert.IsEmpty(errors, "Errors were logged: " + string.Join(" | ", errors));
         }

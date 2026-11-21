@@ -86,7 +86,7 @@ namespace HoldTheHill.EditorTools
             }
             BuildHome();
             AssetDatabase.SaveAssets();
-            Debug.Log("Alpha home and levels built: open Bootstrap and press Play. Play > pick a hill. Esc > Home comes back here.");
+            Debug.Log("Alpha home and levels built: open Bootstrap and press Play. Play > Home opens on the nest; the Map Room picks a hill. Esc > Home comes back to the nest.");
         }
 
         [MenuItem("Tools/Hold the Hill/Alpha/Build Home Screen")]
@@ -94,6 +94,7 @@ namespace HoldTheHill.EditorTools
         {
             BuildHome();
             AssetDatabase.SaveAssets();
+            Debug.Log("Home screen built: the nest home (the same scene as Tools > Hold the Hill > Build Nest Home, which only writes Home and Bootstrap; this one also updates Build Settings).");
         }
 
         [MenuItem("Tools/Hold the Hill/Alpha/Build Level L00_TutorialHill")]

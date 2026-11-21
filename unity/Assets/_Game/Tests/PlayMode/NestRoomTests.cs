@@ -233,7 +233,6 @@ namespace HoldTheHill.Tests
 
             Assert.AreSame(_rooms.Get(NestRoom.Surface).Screen, _host.Top, "Back closed only the popup; the Surface stays open.");
             Assert.IsTrue(SceneManager.GetSceneByName(NestSceneTestKit.HomeScene).isLoaded, "Still in Home.");
-            Assert.IsTrue(Application.isPlaying, "Back must not quit.");
         }
 
         [UnityTest]

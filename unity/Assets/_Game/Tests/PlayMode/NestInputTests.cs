@@ -120,6 +120,34 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
+        public IEnumerator RightClickInRoom_IsBack_AndClosesOnlyThatRoom()
+        {
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            yield return BootToHome();
+
+            yield return Click(mouse, ScreenPointOf(NestRoom.Workshop));
+            UiScreen workshop = _rooms.Get(NestRoom.Workshop).Screen;
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreSame(workshop, _host.Top, "The Workshop did not open.");
+
+            // Right button on the room screen, through the kit's RightClick action.
+            Press(mouse.rightButton);
+            yield return null;
+            Release(mouse.rightButton);
+            yield return null;
+            yield return NestSceneTestKit.WaitFor(() => !workshop.gameObject.activeSelf, FrameCap, "The right click did not close the Workshop");
+            yield return new WaitForSecondsRealtime(1f);
+
+            Assert.AreSame(_nest, _host.Top, "Right-click closed more than the one room, or left the nest.");
+            Assert.IsFalse(_home.IsGliding, "Still gliding after the right click.");
+            Assert.AreEqual(_camera.HomePosition, _camera.transform.position, "The camera is not back on the nest view.");
+            foreach (NestRoom room in new[] { NestRoom.Surface, NestRoom.MapRoom, NestRoom.Workshop, NestRoom.QueensChamber })
+            {
+                Assert.IsFalse(_rooms.Get(room).Screen.gameObject.activeSelf, room + " is open.");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator BackDuringGlide_EndsOnNest()
         {
             Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
@@ -191,7 +219,7 @@ namespace HoldTheHill.Tests
             Assert.IsNotNull(focused, "Focus is not on a button.");
             Assert.AreEqual(UiStrings.Stay, focused.GetComponentInChildren<TMP_Text>(true).text, "Focus starts on Stay.");
             Assert.IsNull(_home.Shown, "No nest glow under the popup (one highlight).");
-            Assert.IsTrue(Application.isPlaying, "Back must not quit.");
+            Assert.AreSame(popup.Screen, _host.Top, "Opening the question must leave it on top, unanswered.");
 
             // Enter on Stay closes only the question: the same press must not also enter the highlighted room.
             yield return Tap(keyboard.enterKey);

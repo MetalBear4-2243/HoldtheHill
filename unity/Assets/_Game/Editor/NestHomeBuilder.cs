@@ -1150,6 +1150,10 @@ namespace HoldTheHill.EditorTools
                 string key = "Room_" + room;
                 Dictionary<string, object> data = NestRoomsJson.Object(NestRoomsJson.Get(rooms, key, "the file"), key);
                 Transform area = canvasObject.transform.Find(room + "Screen/" + RoomAreaName);
+                if (area == null)
+                {
+                    throw new InvalidOperationException($"The {room} screen has no {RoomAreaName} child to put its ambience in; rerun Build Nest Home.");
+                }
                 GameObject roomHolder = EnsureUiChild(area, AmbienceName, 1);
                 Stretch(EnsureRect(roomHolder));
 

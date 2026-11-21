@@ -27,9 +27,19 @@ namespace HoldTheHill.Tests
         public static string SettingsPath => Path.Combine(Application.persistentDataPath, SettingsFile.FileName);
 
         /// <summary>Moves the player's settings files aside (SetUp), so the test starts from none.</summary>
-        public static void BackUpSettings()
+        public static void BackUpSettings() => BackUpSettings(SettingsPath);
+
+        /// <summary>The same for any settings path (the kit's own test points it at a temp folder).</summary>
+        public static void BackUpSettings(string path)
         {
-            string path = SettingsPath;
+            // A Unity that died between SetUp and [UnityTearDown] leaves the real file in a backup and a test's file
+            // live. Put the real one back first, or the Move below throws and the real file is never restored.
+            if (HasStaleBackup(path))
+            {
+                Debug.LogWarning("NestSceneTestKit: found a stale settings backup from an earlier run; restoring it first.");
+                RestoreSettings(path);
+            }
+
             foreach (string suffix in Suffixes)
             {
                 string file = path + suffix;
@@ -40,15 +50,29 @@ namespace HoldTheHill.Tests
             }
         }
 
+        private static bool HasStaleBackup(string path)
+        {
+            foreach (string suffix in Suffixes)
+            {
+                if (File.Exists(path + suffix + BackupSuffix))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>
         /// Deletes what the test wrote and puts the player's files back. Call it only once the game scenes are gone
         /// (use <see cref="UnloadGameScenesAndRestore"/> from [UnityTearDown]): Bootstrap's SettingsHost saves a
         /// changed model when it unloads, and [TearDown] runs before [UnityTearDown], so a restore from [TearDown]
         /// lets that save overwrite the player's real file.
         /// </summary>
-        public static void RestoreSettings()
+        public static void RestoreSettings() => RestoreSettings(SettingsPath);
+
+        /// <summary>The same for any settings path.</summary>
+        public static void RestoreSettings(string path)
         {
-            string path = SettingsPath;
             foreach (string suffix in Suffixes)
             {
                 string file = path + suffix;
