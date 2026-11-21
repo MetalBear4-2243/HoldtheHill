@@ -16,8 +16,10 @@ namespace HoldTheHill.Features.Home
     /// (<see cref="PixelScale.Compute"/> with no UI-size offset), so the room lines up with the nest and is never
     /// cut off or shrunk by the UI-size setting. The canvas itself follows that setting, so <see cref="_room"/> is
     /// scaled by the ratio and placed on whole screen pixels. Panels (the Map Room's hill panel) stay at the UI
-    /// size. Checked in LateUpdate, after the kit's scaler has run; work happens only when the window size or the
-    /// canvas scale changes, with no allocation.
+    /// size, but sit on the painting: <see cref="_panelArea"/> covers the painting's footprint at canvas scale, so a
+    /// panel anchored in it stays on the picture when the window is not 16:9 (ruling K25). Checked in LateUpdate,
+    /// after the kit's scaler has run; work happens only when the window size or the canvas scale changes, with no
+    /// allocation.
     /// </remarks>
     [RequireComponent(typeof(UiScreen))]
     public class NestRoomScreen : MonoBehaviour
@@ -27,6 +29,10 @@ namespace HoldTheHill.Features.Home
 
         [Tooltip("The 640x360 holder of the painting and the room's buttons, anchored at the canvas's bottom left.")]
         [SerializeField] private RectTransform _roomArea;
+
+        [Tooltip("Optional. A holder at canvas scale (not scaled) placed over the painting's footprint, for panels "
+            + "that keep the UI size but must stay on the picture. Under the transition's panel, so it rises with it.")]
+        [SerializeField] private RectTransform _panelArea;
 
         [Tooltip("The room painting (Room_*.png), stretched over the holder.")]
         [SerializeField] private Image _painting;
@@ -103,6 +109,14 @@ namespace HoldTheHill.Features.Home
             float left = Mathf.Floor((width - PixelScale.ReferenceWidth * scale) / 2f);
             float bottom = Mathf.Floor((height - PixelScale.ReferenceHeight * scale) / 2f);
             _roomArea.anchoredPosition = new Vector2(left / canvasScale, bottom / canvasScale);
+
+            if (_panelArea != null)
+            {
+                _panelArea.anchorMin = _panelArea.anchorMax = _panelArea.pivot = Vector2.zero;
+                _panelArea.sizeDelta = new Vector2(PixelScale.ReferenceWidth * scale / canvasScale, PixelScale.ReferenceHeight * scale / canvasScale);
+                _panelArea.localScale = Vector3.one;
+                _panelArea.anchoredPosition = _roomArea.anchoredPosition;
+            }
         }
     }
 }

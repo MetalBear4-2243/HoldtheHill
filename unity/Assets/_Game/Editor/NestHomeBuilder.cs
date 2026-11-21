@@ -63,6 +63,7 @@ namespace HoldTheHill.EditorTools
         private const string KitCanvasName = "Kit Canvas";
         private const string NestScreenName = "Nest";
         private const string PanelName = "Panel";
+        private const string PanelAreaName = "PanelArea";
         private const string SettingsName = "SettingsScreen";
         private const string PopupName = "Popup";
         private const string ToastsName = "Toasts";
@@ -614,14 +615,14 @@ namespace HoldTheHill.EditorTools
             {
                 string key = "Room_" + room;
                 Dictionary<string, object> data = NestRoomsJson.Object(NestRoomsJson.Get(rooms, key, "the file"), key);
-                NestRoomScreen screen = EnsureRoomScreen(canvas, skin, room, out RectTransform area, out RectTransform panel);
+                NestRoomScreen screen = EnsureRoomScreen(canvas, skin, room, out RectTransform area, out RectTransform panelArea);
                 Dictionary<string, object> objects = NestRoomsJson.Object(NestRoomsJson.Get(data, "objects", key), key + ".objects");
 
                 UiButton[] buttons;
                 switch (room)
                 {
                     case NestRoom.MapRoom:
-                        buttons = EnsureMapRoom(screen, area, panel, skin, data);
+                        buttons = EnsureMapRoom(screen, area, panelArea, skin, data);
                         break;
                     case NestRoom.Workshop:
                         buttons = EnsureObjects(area, skin, objects, WorkshopObjects, key);
@@ -647,7 +648,7 @@ namespace HoldTheHill.EditorTools
         }
 
         private static NestRoomScreen EnsureRoomScreen(Transform canvas, UiSkin skin, NestRoom room,
-            out RectTransform area, out RectTransform panel)
+            out RectTransform area, out RectTransform panelArea)
         {
             GameObject go = EnsureUiChild(canvas, room + "Screen", canvas.childCount - 1);
             Stretch(EnsureRect(go));
@@ -681,13 +682,22 @@ namespace HoldTheHill.EditorTools
 
             // The transition's panel: what rises as the room opens. Holds the Map Room's hill panel; empty elsewhere.
             GameObject panelObject = EnsureUiChild(go.transform, PanelName, 3);
-            panel = EnsureRect(panelObject);
+            RectTransform panel = EnsureRect(panelObject);
             Stretch(panel);
+
+            // Over the painting's footprint at canvas scale (NestRoomScreen places it in Play), so panels keep the UI
+            // size but stay on the picture when the window is not 16:9 (ruling K25). Starts as the 640x360 picture.
+            GameObject panelAreaObject = EnsureUiChild(panel, PanelAreaName, 0);
+            panelArea = EnsureRect(panelAreaObject);
+            panelArea.anchorMin = panelArea.anchorMax = panelArea.pivot = Vector2.zero;
+            panelArea.anchoredPosition = Vector2.zero;
+            panelArea.sizeDelta = new Vector2(NestRoomsJson.PictureWidth, NestRoomsJson.PictureHeight);
+            panelArea.localScale = Vector3.one;
 
             Fields(Ensure<UiTransition>(go), ("_group", group), ("_panel", panel), ("_skin", skin));
 
             NestRoomScreen roomScreen = Ensure<NestRoomScreen>(go);
-            Fields(roomScreen, ("_room", room), ("_roomArea", area), ("_painting", painting));
+            Fields(roomScreen, ("_room", room), ("_roomArea", area), ("_panelArea", panelArea), ("_painting", painting));
             return roomScreen;
         }
 
@@ -712,7 +722,7 @@ namespace HoldTheHill.EditorTools
         }
 
         // Pins on the wall map (one per level, at the painting's pin slots in order) and the hill panel.
-        private static UiButton[] EnsureMapRoom(NestRoomScreen screen, RectTransform area, RectTransform panel,
+        private static UiButton[] EnsureMapRoom(NestRoomScreen screen, RectTransform area, RectTransform panelArea,
             UiSkin skin, Dictionary<string, object> data)
         {
             List<object> slots = NestRoomsJson.Array(NestRoomsJson.Get(data, "pin_slots", "Room_MapRoom"), "Room_MapRoom.pin_slots");
@@ -740,8 +750,15 @@ namespace HoldTheHill.EditorTools
             // A level taken off the catalogue loses its pin.
             PruneChildren(row.transform, names, "Room_MapRoom pins");
 
-            // The hill panel: bottom strip, centred on whole units, hidden until a hill is picked.
-            GameObject strip = EnsureUiChild(panel, "HillArea", 0);
+            // The hill panel: a strip along the painting's bottom (in the panel area, so it stays on the picture at any
+            // window shape), centred on whole units, hidden until a hill is picked. An older build put HillArea
+            // straight under the transition's panel: move it.
+            Transform oldStrip = panelArea.parent.Find("HillArea");
+            if (oldStrip != null)
+            {
+                oldStrip.SetParent(panelArea, false);
+            }
+            GameObject strip = EnsureUiChild(panelArea, "HillArea", 0);
             RectTransform stripRect = EnsureRect(strip);
             stripRect.anchorMin = new Vector2(0f, 0f);
             stripRect.anchorMax = new Vector2(1f, 0f);

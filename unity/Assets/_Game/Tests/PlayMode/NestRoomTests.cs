@@ -80,6 +80,36 @@ namespace HoldTheHill.Tests
             Assert.AreEqual("L01_Meadow", SceneLoader.Current.OpenLevelId);
         }
 
+        // Ruling K25: the hill panel sits on the 640x360 painting at every window size, not on the window bottom
+        // (at 1024x768 it used to float in the letterbox below the picture).
+        [UnityTest]
+        public IEnumerator MapRoom_HillPanel_SitsOnThePainting()
+        {
+            yield return BootToHome();
+            MapRoom map = Room<MapRoom>(NestRoom.MapRoom);
+            NestRoomScreen screen = _rooms.Get(NestRoom.MapRoom);
+            yield return OpenRoom(NestRoom.MapRoom);
+            // Let the kit's open transition (the panel's rise) finish: it is well under a second.
+            float until = Time.unscaledTime + 1f;
+            yield return NestSceneTestKit.WaitFor(() => Time.unscaledTime >= until, 100000, "A second of unscaled time did not pass");
+            yield return null;
+
+            Assert.IsTrue(map.PanelShown, "The hill panel shows once a hill is picked.");
+            Rect painting = ScreenRect(screen.Painting.rectTransform);
+            Rect hill = ScreenRect((RectTransform)map.DefendButton.transform.parent);
+            string where = $"window {Screen.width}x{Screen.height}: painting {painting}, hill panel {hill}";
+            Assert.IsTrue(painting.Contains(hill.min) && painting.Contains(hill.max), "The hill panel is off the painting; " + where);
+            Assert.That(painting.yMin + 6f * painting.height / 360f, Is.EqualTo(hill.yMin).Within(1f),
+                "The hill panel should sit 6 picture pixels above the painting's bottom (rooms.json panel_area); " + where);
+        }
+
+        private static Rect ScreenRect(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners); // overlay canvas: world corners are screen pixels
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
         [UnityTest]
         public IEnumerator MapRoom_DownToDefendAndUp_KeepsThePickedHill()
         {
