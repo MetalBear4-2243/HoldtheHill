@@ -241,6 +241,7 @@ namespace HoldTheHill.EditorTools
             EnsureHomeCamera(scene);
             Canvas canvas = EnsureCanvas(scene, uiLayer);
             EnsureHomeScreen(scene, canvas.transform, uiLayer);
+            SettingsMenuBuilder.EnsureHomeSettings(scene, uiLayer);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

@@ -70,5 +70,11 @@ namespace HoldTheHill.Features.UI
         public const string Quit = "Quit";
         public const string ChooseLevel = "Choose a hill";
         public const string Back = "Back";
+
+        // The Settings panel (home screen and pause menu).
+        public const string Settings = "Settings";
+        public const string MasterVolume = "Master";
+        public const string MusicVolume = "Music";
+        public const string SfxVolume = "Sound effects";
     }
 }

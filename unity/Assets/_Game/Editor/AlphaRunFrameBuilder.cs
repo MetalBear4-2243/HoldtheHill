@@ -261,6 +261,7 @@ namespace HoldTheHill.EditorTools
             EnsureQueenBar(scene, hud, uiLayer);
             EnsureNextWaveButton(scene, canvas, hud, uiLayer);
             EnsurePauseMenu(scene, canvas.transform, uiLayer);
+            SettingsMenuBuilder.EnsurePauseSettings(scene, uiLayer);
             EnsureResultPanel(scene, canvas.transform, uiLayer);
             EnsureHudPanel(scene, canvas, hud);
         }
