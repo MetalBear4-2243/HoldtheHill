@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4919bcf4ee3573a4394ea7cc719051b3, type: 3}
+  m_Name: Kingdom_odorous
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomData
+  _id: odorous
+  _trait: 'Stench: rotten-coconut fumes weaken and scatter enemies that walk through them.'
+  _crest: {fileID: 21300000, guid: f8bf2452e0fee5d41a5d867eb42613c0, type: 3}
+  _crestSmall: {fileID: 21300000, guid: 0c3a3bc02a157dc4ab4898a512d0cd33, type: 3}
+  _wordmark: {fileID: 21300000, guid: e454fe414e9e7264eab1511822f0c39e, type: 3}

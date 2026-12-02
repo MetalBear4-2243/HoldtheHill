@@ -7,7 +7,7 @@ namespace HoldTheHill.Core.Save
     public static class SaveMigrations
     {
         /// <summary>The layout this build writes.</summary>
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         /// <summary>
         /// Upgrades <paramref name="data"/> in place, one version at a time. Returns false (and
@@ -30,6 +30,11 @@ namespace HoldTheHill.Core.Save
                         data.version = 1;
                         break;
 
+                    // 1 to 2: the ant kingdom fields. All start empty; the lists are filled in below.
+                    case 1:
+                        data.version = 2;
+                        break;
+
                     default:
                         // A gap in the steps: no way to upgrade from here.
                         return false;
@@ -37,6 +42,10 @@ namespace HoldTheHill.Core.Save
             }
 
             data.levels ??= new System.Collections.Generic.List<LevelRecord>();
+            data.chosenKingdom ??= "";
+            data.unlockedKingdoms ??= new System.Collections.Generic.List<string>();
+            data.newKingdoms ??= new System.Collections.Generic.List<string>();
+            data.kingdomOrder ??= new System.Collections.Generic.List<string>();
             return true;
         }
     }

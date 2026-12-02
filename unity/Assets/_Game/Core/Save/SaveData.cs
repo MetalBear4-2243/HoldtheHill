@@ -20,6 +20,29 @@ namespace HoldTheHill.Core.Save
         /// <summary>One entry per level the player has finished at least once.</summary>
         public List<LevelRecord> levels = new List<LevelRecord>();
 
+        // ---- Ant kingdoms (version 2) ----
+
+        /// <summary>The kingdom the player leads, by id (e.g. "fire"); empty until one is chosen.</summary>
+        public string chosenKingdom = "";
+
+        /// <summary>Kingdom ids the player may pick, in the order they were opened. Never shrinks.</summary>
+        public List<string> unlockedKingdoms = new List<string>();
+
+        /// <summary>Opened kingdoms the kingdom page has not shown yet, so it can tag them "New".</summary>
+        public List<string> newKingdoms = new List<string>();
+
+        /// <summary>
+        /// The order the locked kingdoms open in: shuffled once, when the starters open, and kept so a
+        /// save always opens the same kingdom next.
+        /// </summary>
+        public List<string> kingdomOrder = new List<string>();
+
+        /// <summary>The seed that shuffle used; 0 until it ran.</summary>
+        public int kingdomSeed;
+
+        /// <summary>How many times the colony has grown since the tutorial; each step opens a kingdom.</summary>
+        public int colonyGrowth;
+
         /// <summary>Fresh data for a new player, at the current layout version.</summary>
         public static SaveData CreateNew() => new SaveData { version = SaveMigrations.CurrentVersion };
 

@@ -70,5 +70,20 @@ namespace HoldTheHill.Features.UI
         public const string Quit = "Quit";
         public const string ChooseLevel = "Choose a hill";
         public const string Back = "Back";
+
+        // Kingdom page. Kingdom names come from KingdomCatalogue; trait lines from each KingdomData.
+        public const string Kingdom = "Kingdom";
+        public const string ChooseKingdom = "Choose your kingdom";
+        public const string ChooseKingdomToast = "The tutorial is won! Choose your kingdom.";
+        public const string Choose = "Choose";
+        public const string Chosen = "Chosen";
+        public const string Locked = "Locked";
+        public const string NewTag = "New";
+        public const string LockedHint = "Expand your colony to free them.";
+        public const string StartersHeading = "Ready to lead";
+        public const string OthersHeading = "Waiting to be freed";
+        public const string LeadingFormat = "Leading the {0}";
+        public const string NewKingdomsFormat = "{0} new kingdom(s) have joined your colony!";
+        public const string KingdomJoinedFormat = "{0} have joined your colony!";
     }
 }

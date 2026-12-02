@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4919bcf4ee3573a4394ea7cc719051b3, type: 3}
+  m_Name: Kingdom_army
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomData
+  _id: army
+  _trait: 'Swarm Raid: nomad legions; each tower rallies the next and they bridge gaps with their bodies.'
+  _crest: {fileID: 21300000, guid: 1a76e157851661347ac6052bd2bea60a, type: 3}
+  _crestSmall: {fileID: 21300000, guid: 3481ea531c19c7e428c0cea6d5823edc, type: 3}
+  _wordmark: {fileID: 21300000, guid: 5f2d256d06bae1f4db342ec8a1c20a46, type: 3}

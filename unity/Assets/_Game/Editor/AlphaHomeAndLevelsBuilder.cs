@@ -245,8 +245,20 @@ namespace HoldTheHill.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
 
+            // The kingdom page and its HUD pieces, once the kingdom data exists (Tools > Hold the Hill > Kingdoms).
+            bool kingdoms = AssetDatabase.LoadAssetAtPath<Features.Kingdoms.KingdomRoster>(KingdomDataBuilder.RosterPath) != null;
+            if (kingdoms)
+            {
+                KingdomSelectBuilder.WireHome();
+            }
+
             WireBootstrap();
             AlphaRunFrameBuilder.WireUiSceneFile();
+            if (kingdoms)
+            {
+                KingdomSelectBuilder.WireUiScene();
+            }
+
             EnsureInBuildSettings(HomeScenePath);
             ReportHomeAfterReload();
         }

@@ -4,6 +4,7 @@ using HoldTheHill.Core.Diagnostics;
 using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Kingdoms;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -90,6 +91,7 @@ namespace HoldTheHill.Features.DebugTools
             DrawRunButtons();
             DrawLevelButtons();
             DrawSaveAndLogButtons();
+            DrawKingdomButtons();
             DrawLog();
             GUILayout.EndArea();
         }
@@ -176,6 +178,24 @@ namespace HoldTheHill.Features.DebugTools
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Reset save file")) save.ResetToNew();
             if (GUILayout.Button("Open logs folder")) Application.OpenURL("file:///" + LogFile.Folder.Replace('\\', '/'));
+            GUILayout.EndHorizontal();
+        }
+
+        // Ant kingdoms: grow the colony to open kingdoms without winning levels, or forget them all.
+        private void DrawKingdomButtons()
+        {
+            SaveData data = SaveStore.Data;
+            string state = ColonyGrowth.KingdomsOpen
+                ? $"{data.unlockedKingdoms.Count}/{KingdomCatalogue.All.Count} open, growth {data.colonyGrowth}, chosen {(ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "none")}"
+                : "locked until the tutorial is won";
+            GUILayout.Label($"Kingdoms: {state}");
+
+            GUILayout.BeginHorizontal();
+            GUI.enabled = ColonyGrowth.KingdomsOpen;
+            if (GUILayout.Button("Grow +1")) ColonyGrowth.Grow();
+            if (GUILayout.Button("Grow +16")) ColonyGrowth.Grow(16);
+            GUI.enabled = true;
+            if (GUILayout.Button("Reset kingdoms")) ColonyGrowth.ResetForDev();
             GUILayout.EndHorizontal();
         }
 

@@ -1,14 +1,17 @@
 using HoldTheHill.Core;
 using HoldTheHill.Core.Save;
 using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Kingdoms;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Progression
 {
     /// <summary>
     /// Writes a won level into the save file: completed, and the most hill health ever left.
-    /// Records only; nothing reads it to lock levels yet. Hooks itself up when the game starts,
-    /// so no scene holds it.
+    /// Nothing reads it to lock levels yet. A win also moves the ant kingdoms on: the tutorial's
+    /// win opens the starter kingdoms, and a first win of any other level after it grows the colony
+    /// by one step (<see cref="ColonyGrowth"/>). Hooks itself up when the game starts, so no scene
+    /// holds it.
     /// </summary>
     public static class LevelProgressRecorder
     {
@@ -57,9 +60,20 @@ namespace HoldTheHill.Features.Progression
 
             Queen queen = s_run.Queen;
             float hillLeft = queen != null && queen.MaxHealth > 0 ? (float)(queen.CurrentHealth / queen.MaxHealth) : 0f;
+            LevelRecord before = SaveStore.Data.FindLevel(levelId);
+            bool firstWin = before == null || !before.completed;
             if (SaveStore.Data.RecordWin(levelId, hillLeft))
             {
                 SaveStore.Save();
+            }
+
+            if (TutorialPhase.IsTutorialLevel(levelId))
+            {
+                ColonyGrowth.Refresh();
+            }
+            else if (firstWin)
+            {
+                ColonyGrowth.Grow();
             }
         }
     }

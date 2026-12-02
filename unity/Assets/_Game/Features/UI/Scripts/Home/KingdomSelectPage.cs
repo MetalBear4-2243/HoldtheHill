@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using HoldTheHill.Features.Kingdoms;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace HoldTheHill.Features.UI
+{
+    /// <summary>
+    /// The kingdom page on the home screen. Every kingdom has a tile: the three starters on top, the
+    /// rest below, locked ones as silhouettes. The detail panel shows the clicked kingdom: its
+    /// wordmark, crest and trait line with Choose, or the locked hint. Opens after the tutorial phase
+    /// (see <see cref="ColonyGrowth"/>); <see cref="HomeScreen"/> shows and hides it.
+    /// </summary>
+    public class KingdomSelectPage : MonoBehaviour
+    {
+        [SerializeField] private List<KingdomTile> _tiles = new List<KingdomTile>();
+
+        [Header("Detail panel")]
+        [SerializeField] private Image _wordmark;
+        [SerializeField] private Image _crest;
+        [SerializeField] private TMP_Text _name;
+        [SerializeField] private TMP_Text _trait;
+        [SerializeField] private GameObject _lock;
+        [SerializeField] private Button _choose;
+        [SerializeField] private TMP_Text _chooseLabel;
+        [SerializeField] private Button _back;
+
+        private static readonly Color SilhouetteTint = new Color(0f, 0f, 0f, 0.85f);
+
+        private KingdomData _selected;
+
+        /// <summary>The player chose a kingdom, with its id.</summary>
+        public event Action<string> Chosen;
+
+        /// <summary>The player pressed Back.</summary>
+        public event Action BackPressed;
+
+        private void OnEnable()
+        {
+            foreach (KingdomTile tile in _tiles)
+            {
+                tile.Clicked += Select;
+            }
+
+            _choose.onClick.AddListener(ChooseSelected);
+            _back.onClick.AddListener(HandleBack);
+
+            ColonyGrowth.Refresh();
+            KingdomData start = FindTile(ColonyGrowth.Chosen)?.Kingdom ?? FirstUnlocked();
+            Select(start);
+        }
+
+        private void OnDisable()
+        {
+            foreach (KingdomTile tile in _tiles)
+            {
+                tile.Clicked -= Select;
+            }
+
+            _choose.onClick.RemoveListener(ChooseSelected);
+            _back.onClick.RemoveListener(HandleBack);
+
+            // The "New" tags have been seen once the page closes.
+            ColonyGrowth.MarkAllSeen();
+        }
+
+        private void Select(KingdomData kingdom)
+        {
+            _selected = kingdom;
+            Redraw();
+
+            if (EventSystem.current != null && _choose.interactable)
+            {
+                EventSystem.current.SetSelectedGameObject(_choose.gameObject);
+            }
+        }
+
+        private void Redraw()
+        {
+            string chosen = ColonyGrowth.Chosen;
+            foreach (KingdomTile tile in _tiles)
+            {
+                if (tile.Kingdom == null)
+                {
+                    continue;
+                }
+
+                string id = tile.Kingdom.Id;
+                tile.Show(ColonyGrowth.IsUnlocked(id), ColonyGrowth.IsNew(id), tile.Kingdom == _selected, id == chosen);
+            }
+
+            if (_selected == null)
+            {
+                return;
+            }
+
+            bool unlocked = ColonyGrowth.IsUnlocked(_selected.Id);
+            bool isChosen = _selected.Id == chosen;
+            _wordmark.sprite = _selected.Wordmark;
+            _wordmark.gameObject.SetActive(unlocked && _selected.Wordmark != null);
+            _crest.sprite = _selected.Crest;
+            _crest.color = unlocked ? Color.white : SilhouetteTint;
+            _name.text = _selected.DisplayName;
+            _trait.text = unlocked ? _selected.Trait : UiStrings.LockedHint;
+            _lock.SetActive(!unlocked);
+            _choose.interactable = unlocked;
+            _chooseLabel.text = !unlocked ? UiStrings.Locked : isChosen ? UiStrings.Chosen : UiStrings.Choose;
+        }
+
+        private void ChooseSelected()
+        {
+            if (_selected == null || !ColonyGrowth.Choose(_selected.Id))
+            {
+                return;
+            }
+
+            Redraw();
+            Chosen?.Invoke(_selected.Id);
+        }
+
+        private void HandleBack()
+        {
+            BackPressed?.Invoke();
+        }
+
+        private KingdomTile FindTile(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return null;
+            }
+
+            foreach (KingdomTile tile in _tiles)
+            {
+                if (tile.Kingdom != null && tile.Kingdom.Id == id)
+                {
+                    return tile;
+                }
+            }
+
+            return null;
+        }
+
+        private KingdomData FirstUnlocked()
+        {
+            foreach (KingdomTile tile in _tiles)
+            {
+                if (tile.Kingdom != null && ColonyGrowth.IsUnlocked(tile.Kingdom.Id))
+                {
+                    return tile.Kingdom;
+                }
+            }
+
+            return _tiles.Count > 0 ? _tiles[0].Kingdom : null;
+        }
+    }
+}

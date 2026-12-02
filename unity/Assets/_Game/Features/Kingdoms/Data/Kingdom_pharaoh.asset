@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4919bcf4ee3573a4394ea7cc719051b3, type: 3}
+  m_Name: Kingdom_pharaoh
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomData
+  _id: pharaoh
+  _trait: 'Dynasty: a colony of many queens; their curse spreads from one enemy to the next.'
+  _crest: {fileID: 21300000, guid: 5b77f5cf55faaef4ab8b5947ff4ab88e, type: 3}
+  _crestSmall: {fileID: 21300000, guid: 3ada8ed22f08fb14bb2b2f790a1209c0, type: 3}
+  _wordmark: {fileID: 21300000, guid: 5affd4a5765f1b74ca85a721c074abe3, type: 3}
