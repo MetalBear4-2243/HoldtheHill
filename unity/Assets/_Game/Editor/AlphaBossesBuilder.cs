@@ -32,7 +32,7 @@ namespace HoldTheHill.EditorTools
 
         private static readonly (string id, string waves, string boss)[] Levels =
         {
-            ("L00_TutorialHill", $"{WaveDataFolder}/L00_TutorialHill_Waves.asset", CentipedePath),
+            // L00 is Boot Camp B1 First Dig now, with no boss; the Centipede moves to B4 (docs/TUTORIAL_PLAN.md).
             ("L01_Meadow", $"{WaveDataFolder}/L01_Meadow_Waves.asset", QueenMantisPath),
         };
 

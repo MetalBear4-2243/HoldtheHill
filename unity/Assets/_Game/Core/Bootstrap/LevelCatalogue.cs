@@ -30,7 +30,9 @@ namespace HoldTheHill.Core
     {
         public static readonly IReadOnlyList<LevelInfo> All = new[]
         {
-            new LevelInfo("L00_TutorialHill", "Tutorial Hill", showsControlsHelp: true),
+            // Boot Camp B1. The id stays so old saves still count it as won. The Queen's lessons teach
+            // the keys now, so the F1 box stays shut until asked for (docs/TUTORIAL_PLAN.md).
+            new LevelInfo("L00_TutorialHill", "First Dig"),
             new LevelInfo("L01_Meadow", "Meadow"),
         };
 

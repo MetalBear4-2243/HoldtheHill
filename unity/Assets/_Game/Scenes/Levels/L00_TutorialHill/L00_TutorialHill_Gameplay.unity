@@ -192,14 +192,6 @@ MonoBehaviour:
     Prefab: {fileID: 2237086629921735221, guid: 15267746cc01eaf4b81c7afef0f65e67, type: 3}
   - Data: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     Prefab: {fileID: 4765609885644046121, guid: 8925cef9ac51fb342901818f4fcccce5, type: 3}
-  - Data: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
-    Prefab: {fileID: 1681274514025101029, guid: d27a3f265c9304e4291f644dc9e3aa88, type: 3}
-  - Data: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
-    Prefab: {fileID: 7333962735893383698, guid: b720628080511c64fbda8a9fab28e93a, type: 3}
-  - Data: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
-    Prefab: {fileID: 4314983547922285816, guid: 1ce2686849838f34592faa43bba26739, type: 3}
-  - Data: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
-    Prefab: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
   _sellRefund: 0.75
   _actions: {fileID: -944628639613478452, guid: 333f2a6034804908bf9f41289bd5a047, type: 3}
   _freeCellColor: {r: 1, g: 1, b: 1, a: 0.35}
@@ -902,6 +894,53 @@ Transform:
   - {fileID: 383073859}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1780923872
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1780923874}
+  - component: {fileID: 1780923873}
+  m_Layer: 0
+  m_Name: Tutorial
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1780923873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1780923872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 453f074be1dfaf644b3a4bf344707091, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Tutorial.TutorialRunner
+  _script: {fileID: 11400000, guid: 8fd1c9401c01a974886ee108a2b58602, type: 2}
+  _run: {fileID: 947532755}
+  _worldCamera: {fileID: 519420031}
+--- !u!4 &1780923874
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1780923872}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1981618193
 GameObject:
   m_ObjectHideFlags: 0
@@ -980,7 +1019,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e851d01b7d3f4da0acb75ede197d10c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Economy.HoneydewWallet
-  _startingHoneydew: 300
+  _startingHoneydew: 200
 --- !u!114 &2087705355
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1117,3 +1156,4 @@ SceneRoots:
   - {fileID: 2129309807}
   - {fileID: 2146985033}
   - {fileID: 1981618195}
+  - {fileID: 1780923874}
