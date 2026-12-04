@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_MantisSpawn
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 0
+  _displayName: Mantis Spawn
+  _icon: {fileID: 1965472627, guid: 1f456aa16e07b4b45b59a6a1efedbf5a, type: 3}
+  _description: The Queen Mantis's young. She brings them in and raises fallen ones.
+  _personality: 
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+  _health: 12
+  _damage: 5
+  _speed: 1.7
