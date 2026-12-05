@@ -684,6 +684,7 @@ namespace HoldTheHill.Tests
                 SkillNodeCard card = Object.Instantiate(built.gameObject, screen.transform, false).GetComponent<SkillNodeCard>();
                 var description = (TMP_Text)new SerializedObject(card).FindProperty("_description").objectReferenceValue;
                 var bad = new List<string>();
+                var tooLong = new List<string>();
                 foreach (SkillNodeData node in nodes)
                 {
                     card.Show(node, "Tree", Color.white, NodeState.Available, true, "", null, null);
@@ -697,11 +698,15 @@ namespace HoldTheHill.Tests
 
                     if (node.DisplayName == "Founding Swarm")
                     {
-                        Assert.LessOrEqual(info.lineCount, 3, "Founding Swarm reads in 3 lines or fewer");
+                        if (info.lineCount > 3)
+                        {
+                            tooLong.Add(node.Id + " has " + info.lineCount + " lines");
+                        }
                     }
                 }
 
                 Assert.IsEmpty(bad, "descriptions that end on a lone short word: " + string.Join(" | ", bad));
+                Assert.IsEmpty(tooLong, "Founding Swarm reads in 3 lines or fewer: " + string.Join(" | ", tooLong));
             }
             finally
             {

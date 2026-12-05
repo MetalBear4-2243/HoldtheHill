@@ -22,7 +22,7 @@ namespace HoldTheHill.Features.UI
         // sits between the status and the button, which is pinned to the card's bottom. Distances are card
         // units from the top of the card's body (the frame's child, inset by BodyInset on every side). The
         // effect box grows with its text from one line up to MaxDescriptionHeight; longer text shrinks to
-        // fit (TMP auto size). With the tallest box the status ends exactly ButtonGap above the button.
+        // fit (TMP auto size). With the tallest box the status ends 18 units above the button.
         public const float CardHeight = 640f;
         public const float BodyInset = 3f;
         public const float DescriptionTop = 241f;

@@ -91,7 +91,7 @@ namespace HoldTheHill.EditorTools
         private const string EconomyCapstoneId = "economy.8";
         private const float BarHeight = 84f;
         private static readonly Vector2 CardPosition = new Vector2(760f, -40f);
-        private static readonly Vector2 CardSize = new Vector2(360f, 640f);
+        private static readonly Vector2 CardSize = new Vector2(360f, SkillNodeCard.CardHeight);
 
         // The card's drop: its top edge this far below the card's top.
         private const float CardDropTop = 74f;
