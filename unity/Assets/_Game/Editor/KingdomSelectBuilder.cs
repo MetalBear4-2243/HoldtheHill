@@ -69,11 +69,13 @@ namespace HoldTheHill.EditorTools
             }
 
             KingdomUiKitBuilder.Build();
+            KingdomQueenArtBuilder.Build();
             WireHome();
             WireUiScene();
             KingdomThemeBuilder.DressShopPrefabs();
+            HudLayoutBuilder.Build();
             AssetDatabase.SaveAssets();
-            Debug.Log("Kingdom select built: Home has the kingdom page, UI has the HUD badge, the result line and the kingdom UI kits.");
+            Debug.Log("Kingdom select built: Home has the kingdom page, UI has the HUD badge, the result line, the kingdom UI kits and the battle layout.");
         }
 
         // ---- Home -----------------------------------------------------------------------------

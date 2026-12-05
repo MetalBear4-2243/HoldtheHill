@@ -28,7 +28,15 @@ namespace HoldTheHill.Features.Kingdoms
         [Tooltip("The kingdom's UI kit (pieces and fonts) the battle UI wears once it is chosen. Set by Build UI Kits.")]
         [SerializeField] private KingdomUiKit _uiKit;
 
+        [Header("Queen (96 px, shown in the HUD's queen corner; set by Build Queen Portraits)")]
+        [SerializeField] private QueenClip _queenIdle;
+        [SerializeField] private QueenClip _queenTalk;
+        [SerializeField] private QueenClip _queenHurt;
+
         public string Id => _id;
+        public QueenClip QueenIdle => _queenIdle;
+        public QueenClip QueenTalk => _queenTalk;
+        public QueenClip QueenHurt => _queenHurt;
         public KingdomUiKit UiKit => _uiKit;
         public string Trait => _trait;
         public Sprite Crest => _crest;
@@ -40,5 +48,15 @@ namespace HoldTheHill.Features.Kingdoms
 
         /// <summary>True when the catalogue opens it from the start.</summary>
         public bool IsStarter => KingdomCatalogue.TryFind(_id, out KingdomInfo info) && info.IsStarter;
+
+#if UNITY_EDITOR
+        /// <summary>Builder only: the queen's three animations.</summary>
+        public void SetQueenForBuilder(QueenClip idle, QueenClip talk, QueenClip hurt)
+        {
+            _queenIdle = idle;
+            _queenTalk = talk;
+            _queenHurt = hurt;
+        }
+#endif
     }
 }

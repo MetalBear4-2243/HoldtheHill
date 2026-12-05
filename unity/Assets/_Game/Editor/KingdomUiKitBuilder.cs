@@ -161,6 +161,12 @@ namespace HoldTheHill.EditorTools
             return Regex.Replace(slot.ToString(), "(?<!^)([A-Z])", "_$1").ToLowerInvariant();
         }
 
+        /// <summary>Cuts a one-row sheet of <paramref name="frames"/> frames, each w x h, into point-filtered 1 ppu sprites.</summary>
+        internal static Sprite[] CutRow(string path, int w, int h, int frames)
+        {
+            return CutStrip(path, new PieceRow { name = Path.GetFileNameWithoutExtension(path), canvas = new[] { w, h }, frames = frames });
+        }
+
         // A piece PNG is one row of frames, each canvas[0] x canvas[1], left to right.
         private static Sprite[] CutStrip(string path, PieceRow row)
         {
@@ -171,6 +177,8 @@ namespace HoldTheHill.EditorTools
                 return new Sprite[0];
             }
 
+            importer.GetSourceTextureWidthAndHeight(out int sourceWidth, out int sourceHeight);
+            int needed = Mathf.NextPowerOfTwo(Mathf.Max(sourceWidth, sourceHeight));
             if (importer.textureType != TextureImporterType.Sprite
                 || importer.spriteImportMode != SpriteImportMode.Multiple
                 || !Mathf.Approximately(importer.spritePixelsPerUnit, 1f)
@@ -178,8 +186,11 @@ namespace HoldTheHill.EditorTools
                 || importer.textureCompression != TextureImporterCompression.Uncompressed
                 || importer.mipmapEnabled
                 || !importer.alphaIsTransparency
-                || importer.wrapMode != TextureWrapMode.Clamp)
+                || importer.wrapMode != TextureWrapMode.Clamp
+                || importer.maxTextureSize < needed)
             {
+                // Long strips (the 24-frame queen sheets are 2304 px) must not be shrunk to the 2048 default.
+                importer.maxTextureSize = Mathf.Max(importer.maxTextureSize, needed);
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Multiple;
                 importer.spritePixelsPerUnit = 1f;

@@ -14,6 +14,11 @@ namespace HoldTheHill.Features.UI
         public const string Victory = "The hill is held!";
         public const string Defeat = "The Queen has fallen";
 
+        // Top bar buttons (plain ASCII: the kit fonts carry printable ASCII only).
+        public const string SpeedFormat = "{0}x";
+        public const string PauseButton = "II";
+        public const string HelpButton = "?";
+
         // Tower card, for the selected standing tower.
         public const string TowerLevelFormat = "Level {0} / {1}";
         public const string UpgradeFormat = "Upgrade  {0}";
