@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df44d562b6a28e44ebe225dec6ac025b, type: 3}
+  m_Name: winter.2
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
+  Id: winter.2
+  DisplayName: Lingering Frost
+  Description: Slow duration +{value}%
+  Cost: 3
+  Requires:
+  - {fileID: 11400000, guid: bf7d497dc305e614f8a5333f44b3d8f1, type: 2}
+  Effects:
+  - Stat: 7
+    Op: 1
+    Value: 10
+    TowerId: 
+  Perk: 0
+  Icon: {fileID: 0}
+  SkyPosition: {x: 405, y: 226}

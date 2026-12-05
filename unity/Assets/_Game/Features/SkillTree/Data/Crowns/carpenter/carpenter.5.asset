@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df44d562b6a28e44ebe225dec6ac025b, type: 3}
+  m_Name: carpenter.5
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
+  Id: carpenter.5
+  DisplayName: Chain Reaction
+  Description: A mine that goes off sets off any other mine within 1 cell, after a 0.15 second delay.
+  Cost: 5
+  Requires:
+  - {fileID: 11400000, guid: 76839e3c57f5a5b4e89891052237fa76, type: 2}
+  Effects: []
+  Perk: 4
+  Icon: {fileID: 0}
+  SkyPosition: {x: 195, y: 226}

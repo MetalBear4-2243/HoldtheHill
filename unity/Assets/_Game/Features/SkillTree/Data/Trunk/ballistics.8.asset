@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df44d562b6a28e44ebe225dec6ac025b, type: 3}
+  m_Name: ballistics.8
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
+  Id: ballistics.8
+  DisplayName: Founding Swarm
+  Description: Start each run with one free Ant tower placement.
+  Cost: 6
+  Requires:
+  - {fileID: 11400000, guid: b69a26be30a42f141b6c18228f261b3d, type: 2}
+  Effects: []
+  Perk: 1
+  Icon: {fileID: 0}
+  SkyPosition: {x: 496, y: 692}

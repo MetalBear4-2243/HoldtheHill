@@ -13,3 +13,4 @@
 - unity/Assets/_Game/Features/UI/Scripts/Hud/ResultPanel.cs: optional amber and breakdown labels
 - unity/Assets/_Game/Features/UI/Scripts/Hud/UiStrings.cs: amber result strings
 - unity/Assets/_Game/Features/DebugTools/Scripts/DevConsole.cs: Amber +10, Amber +100 and Reset tree buttons
+- unity/Assets/_Game/Scenes/Bootstrap.unity: gains a SkillTreeBootstrap object (catalogue assigned) from SkillTreeDataBuilder; after any Alpha builder rerun of Bootstrap, rerun Tools/Hold the Hill/Skill Tree/Build Tree Data
