@@ -63,7 +63,9 @@ namespace HoldTheHill.EditorTools
         private static readonly Color ButtonFill = new Color(0.07f, 0.07f, 0.09f, 1f);
         private static readonly Color ButtonFillHover = new Color(0.18f, 0.13f, 0.08f, 1f);
         private static readonly Color ButtonFillPressed = new Color(0.32f, 0.2f, 0.07f, 1f);
-        private static readonly Color ButtonFillDisabled = new Color(0.07f, 0.07f, 0.09f, 0.6f);
+        // Opaque and darker than normal, so the amber outline under it never shows through; the page fades
+        // the outline and the label instead (SkillTreePage.ShowButtonState).
+        private static readonly Color ButtonFillDisabled = new Color(0.035f, 0.035f, 0.045f, 1f);
         private const float ButtonOutline = 2f;
         private static readonly Color DarkButtonText = new Color(0.12f, 0.08f, 0.04f, 1f);
 
@@ -841,11 +843,32 @@ namespace HoldTheHill.EditorTools
             return button;
         }
 
-        // The sky's outermost pixel columns and bottom row, stretched outward from the box's left, right and
-        // bottom edges. Children of the box, so they scale with it and their colours meet the sky's edge
-        // pixels exactly. Only one pair ever shows: the box always fits one axis of the screen exactly.
+        // The sky's three flat colours, sampled from sky_full.png in rows with no dither: black (rows 0-71 and
+        // the ground), the night blue (rows 144-451) and the horizon purple (the band above the ground).
+        internal static readonly Color SkyBlack = new Color32(0, 0, 0, 255);
+        internal static readonly Color SkyNight = new Color32(13, 38, 86, 255);
+        internal static readonly Color SkyHorizon = new Color32(40, 36, 92, 255);
+
+        // Where the side bands change, in art rows from the top. The two dithered blends are cut at their
+        // middle rows (72-120 black to blue, 452-500 blue to purple). The ground starts where each edge's
+        // painted ground turns solid black, which is two rows lower on the right.
+        internal const int SkyNightFromRow = 96;
+        internal const int SkyHorizonFromRow = 476;
+        internal const int SkyGroundFromRowLeft = 519;
+        internal const int SkyGroundFromRowRight = 521;
+        private const int SkyRows = 540;
+
+        // The margin beside and below the sky. At the sides: solid bands of the sky's own flat colours (its
+        // outer columns are dithered, so stretching them would draw stripes). Below: the sky's bottom row,
+        // which is plain black ground, stretched down. All are children of the box, so they scale with it
+        // and line up with the painted rows. Only one pair ever shows: the box always fits one axis exactly.
         private static void BuildEdgeFills(RectTransform box, Sprite sky, int layer)
         {
+            float halfX = B.ReferenceResolution.x / 2f;
+            float halfY = B.ReferenceResolution.y / 2f;
+            SideBands(box, "Edge Fill Left", -halfX - EdgeFillReach / 2f, SkyGroundFromRowLeft, layer);
+            SideBands(box, "Edge Fill Right", halfX + EdgeFillReach / 2f, SkyGroundFromRowRight, layer);
+
             if (sky == null)
             {
                 return;
@@ -853,19 +876,29 @@ namespace HoldTheHill.EditorTools
 
             Texture2D texture = sky.texture;
             Rect r = sky.textureRect;
-            float w = texture.width;
-            float h = texture.height;
-            float halfX = B.ReferenceResolution.x / 2f;
-            float halfY = B.ReferenceResolution.y / 2f;
-
-            // Zero-width UV rects sample one pixel column or row (point filtered) at its centre.
-            var leftColumn = new Rect((r.xMin + 0.5f) / w, r.yMin / h, 0f, r.height / h);
-            var rightColumn = new Rect((r.xMax - 0.5f) / w, r.yMin / h, 0f, r.height / h);
-            var bottomRow = new Rect(r.xMin / w, (r.yMin + 0.5f) / h, r.width / w, 0f);
-
-            EdgeFill(box, "Edge Fill Left", texture, leftColumn, new Vector2(-halfX - EdgeFillReach / 2f, 0f), new Vector2(EdgeFillReach, B.ReferenceResolution.y), layer);
-            EdgeFill(box, "Edge Fill Right", texture, rightColumn, new Vector2(halfX + EdgeFillReach / 2f, 0f), new Vector2(EdgeFillReach, B.ReferenceResolution.y), layer);
+            // A zero-height UV rect samples one pixel row (point filtered) at its centre.
+            var bottomRow = new Rect(r.xMin / texture.width, (r.yMin + 0.5f) / texture.height, r.width / texture.width, 0f);
             EdgeFill(box, "Edge Fill Bottom", texture, bottomRow, new Vector2(0f, -halfY - EdgeFillReach / 2f), new Vector2(B.ReferenceResolution.x, EdgeFillReach), layer);
+        }
+
+        // One side's stack, top to bottom: black, night blue, horizon purple, ground black. Each band is a
+        // plain Image (no sprite) spanning the art rows given, at 2 units a row.
+        private static void SideBands(RectTransform box, string name, float centreX, int groundFromRow, int layer)
+        {
+            RectTransform side = K.NewRect(box, name, layer, new Vector2(centreX, 0f), new Vector2(EdgeFillReach, B.ReferenceResolution.y));
+            Band(side, "Top", SkyBlack, 0, SkyNightFromRow, layer);
+            Band(side, "Night", SkyNight, SkyNightFromRow, SkyHorizonFromRow, layer);
+            Band(side, "Horizon", SkyHorizon, SkyHorizonFromRow, groundFromRow, layer);
+            Band(side, "Ground", SkyBlack, groundFromRow, SkyRows, layer);
+        }
+
+        private static void Band(RectTransform side, string name, Color colour, int fromRow, int toRow, int layer)
+        {
+            Image band = B.MakeImage(side, name, colour, layer);
+            band.raycastTarget = false;
+            float top = B.ReferenceResolution.y / 2f - fromRow * 2f;
+            float height = (toRow - fromRow) * 2f;
+            B.Anchor(band.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, top - height / 2f), new Vector2(EdgeFillReach, height));
         }
 
         private static void EdgeFill(Transform box, string name, Texture2D texture, Rect uv, Vector2 position, Vector2 size, int layer)

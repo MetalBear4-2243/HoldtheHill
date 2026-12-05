@@ -275,16 +275,11 @@ namespace HoldTheHill.Tests
                     }
                 }
 
-                // The margin is the sky's own edge pixels: one column each side, the bottom row below.
-                foreach (string name in new[] { "Edge Fill Left", "Edge Fill Right", "Edge Fill Bottom" })
-                {
-                    Transform fillObject = content.Find(name);
-                    Assert.IsNotNull(fillObject, name);
-                    var fill = fillObject.GetComponent<RawImage>();
-                    Assert.IsNotNull(fill, name);
-                    Assert.AreEqual(sky.GetComponent<Image>().sprite.texture, fill.texture, name);
-                    Assert.Less(fill.transform.GetSiblingIndex(), sky.GetSiblingIndex(), name + " is behind the sky");
-                }
+                // Below the sky: its bottom row (plain black ground) stretched down, behind the sky.
+                Transform bottom = content.Find("Edge Fill Bottom");
+                Assert.IsNotNull(bottom);
+                Assert.AreEqual(sky.GetComponent<Image>().sprite.texture, bottom.GetComponent<RawImage>().texture);
+                Assert.Less(bottom.GetSiblingIndex(), sky.GetSiblingIndex(), "bottom fill is behind the sky");
             }
             finally
             {
@@ -293,6 +288,110 @@ namespace HoldTheHill.Tests
                     EditorSceneManager.CloseScene(scene, true);
                 }
             }
+        }
+
+        [Test]
+        public void SideMarginsAreSolidBandsOfTheSkysFlatColoursLinedUpWithItsRows()
+        {
+            // A readable copy of the sky art, to compare against what the fills show.
+            var art = new Texture2D(2, 2);
+            Assert.IsTrue(art.LoadImage(System.IO.File.ReadAllBytes(ArtFolder + "/Sky/sky_full.png")));
+            Assert.AreEqual(960, art.width);
+            Assert.AreEqual(540, art.height);
+
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            try
+            {
+                RectTransform content = ContentOf(scene);
+                Transform sky = content.Find("Sky");
+                var colours = new[] { "Top", "Night", "Horizon", "Ground" };
+                foreach ((string side, int edgeColumn) in new[] { ("Edge Fill Left", 0), ("Edge Fill Right", 959) })
+                {
+                    Transform fill = content.Find(side);
+                    Assert.IsNotNull(fill, side);
+                    Assert.Less(fill.GetSiblingIndex(), sky.GetSiblingIndex(), side + " is behind the sky");
+                    Assert.AreEqual(0, fill.GetComponentsInChildren<RawImage>(true).Length, side + " stretches no texture column");
+
+                    Image[] bands = fill.GetComponentsInChildren<Image>(true);
+                    Assert.AreEqual(colours.Length, bands.Length, side);
+                    float expectedTop = 540f;
+                    for (int i = 0; i < bands.Length; i++)
+                    {
+                        Image band = bands[i];
+                        Assert.AreEqual(colours[i], band.name, side);
+                        Assert.IsNull(band.sprite, $"{side} {band.name} is a solid colour");
+
+                        // Bands stack edge to edge down the full 1080, on whole art rows (2 units each).
+                        RectTransform rect = band.rectTransform;
+                        float top = rect.anchoredPosition.y + rect.sizeDelta.y / 2f;
+                        float bottomEdge = rect.anchoredPosition.y - rect.sizeDelta.y / 2f;
+                        Assert.AreEqual(expectedTop, top, 0.001f, $"{side} {band.name} top");
+                        Assert.AreEqual(0f, (540f - top) % 2f, 0.001f, $"{side} {band.name} on an art row");
+                        expectedTop = bottomEdge;
+
+                        // Its colour is the sky's most common pixel over the same rows in the 12 columns at that
+                        // edge: the flat colour the dither there blends around.
+                        int fromRow = Mathf.RoundToInt((540f - top) / 2f);
+                        int toRow = Mathf.RoundToInt((540f - bottomEdge) / 2f);
+                        Color32 painted = MostCommon(art, edgeColumn == 0 ? 0 : 948, 12, fromRow, toRow);
+                        Assert.AreEqual(painted, (Color32)band.color, $"{side} {band.name} matches the sky in rows {fromRow}-{toRow}");
+                    }
+
+                    Assert.AreEqual(-540f, expectedTop, 0.001f, side + " reaches the bottom");
+
+                    // The ground band starts where this edge's painted ground turns solid black, so there is
+                    // no step at the seam: every row from there down is black in the outer columns.
+                    RectTransform ground = bands[bands.Length - 1].rectTransform;
+                    int groundRow = Mathf.RoundToInt((540f - (ground.anchoredPosition.y + ground.sizeDelta.y / 2f)) / 2f);
+                    int inner = edgeColumn == 0 ? 4 : 955;
+                    for (int x = Mathf.Min(inner, edgeColumn); x <= Mathf.Max(inner, edgeColumn); x++)
+                    {
+                        Assert.AreEqual(new Color32(0, 0, 0, 255), (Color32)art.GetPixel(x, 539 - groundRow), $"{side} ground row {groundRow} column {x}");
+                    }
+
+                    bool skyAboveIsNotAllBlack = false;
+                    for (int x = Mathf.Min(inner, edgeColumn); x <= Mathf.Max(inner, edgeColumn); x++)
+                    {
+                        skyAboveIsNotAllBlack |= !((Color32)art.GetPixel(x, 539 - (groundRow - 2))).Equals(new Color32(0, 0, 0, 255));
+                    }
+
+                    Assert.IsTrue(skyAboveIsNotAllBlack, $"{side} ground starts no higher than the painted ground");
+                }
+
+                // Both sides use the same colours.
+                Image[] left = content.Find("Edge Fill Left").GetComponentsInChildren<Image>(true);
+                Image[] right = content.Find("Edge Fill Right").GetComponentsInChildren<Image>(true);
+                for (int i = 0; i < left.Length; i++)
+                {
+                    Assert.AreEqual(left[i].color, right[i].color, left[i].name);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(art);
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        // The most common colour in a block of the art; rows count from the top.
+        private static Color32 MostCommon(Texture2D art, int fromColumn, int columns, int fromRow, int toRow)
+        {
+            var counts = new System.Collections.Generic.Dictionary<Color32, int>();
+            for (int row = fromRow; row < toRow; row++)
+            {
+                for (int x = fromColumn; x < fromColumn + columns; x++)
+                {
+                    Color32 c = art.GetPixel(x, art.height - 1 - row);
+                    counts.TryGetValue(c, out int n);
+                    counts[c] = n + 1;
+                }
+            }
+
+            return counts.OrderByDescending(pair => pair.Value).First().Key;
         }
 
         // The canvas size for a screen under the page's CanvasScaler (1920x1080, match 0.5).
@@ -387,28 +486,49 @@ namespace HoldTheHill.Tests
                 Assert.AreEqual(new Vector2(96f, 96f), frame.rectTransform.sizeDelta, "the drop at 2x");
                 Assert.AreEqual(new Vector2(48f, 48f), icon.rectTransform.sizeDelta, "the creature at 2x");
 
+                SkillTreePage page = All<SkillTreePage>(scene).Single();
                 SkillNodeView[] views = All<SkillNodeView>(scene);
-                SkillNodeView root = views.Single(v => v.Node.Requires.Count == 0);
+                SkillNodeView root = views.Single(v => v.IsRoot);
                 SkillNodeView first = views.First(v => v.Node.Id == "ballistics.1");
                 SkillNodeView other = views.First(v => v.Node.Id == "economy.1");
 
-                foreach ((SkillNodeView view, NodeState state) in new[] { (first, NodeState.Available), (other, NodeState.Locked), (first, NodeState.Owned) })
+                // The page fills the card from a save: fresh (root open, the rest locked), then with the
+                // root and ballistics.1 owned.
+                SaveData fresh = SaveData.CreateNew();
+                SaveData bought = SaveData.CreateNew();
+                bought.amber = 100;
+                Assert.IsTrue(SkillTreeRule.Buy(bought, root.Node));
+                Assert.IsTrue(SkillTreeRule.Buy(bought, first.Node));
+
+                foreach ((SkillNodeView view, SaveData data) in new[] { (first, fresh), (other, fresh), (first, bought), (other, bought) })
                 {
-                    card.Show(view.Node, "Trunk", Color.white, state, false, "", view.StillFrame(state), view.StillIcon(state));
-                    Assert.AreSame(view.StillFrame(state), frame.sprite, $"{view.Node.Id} {state} frame");
-                    Assert.IsNotNull(frame.sprite, $"{view.Node.Id} {state} frame");
-                    Assert.IsTrue(frame.enabled);
-                    Assert.AreSame(view.StillIcon(state), icon.sprite, $"{view.Node.Id} {state} icon");
-                    Assert.IsNotNull(icon.sprite, $"{view.Node.Id} {state} icon");
-                    Assert.IsTrue(icon.enabled);
+                    NodeState state = NodeStates.StateOf(data, view.Node);
+                    page.ShowCard(view, data);
+                    string label = $"{view.Node.Id} {state}";
+                    Assert.IsTrue(card.gameObject.activeSelf, label);
+                    Assert.AreSame(view.StillFrame(state), frame.sprite, label + " frame");
+                    Assert.IsNotNull(frame.sprite, label + " frame");
+                    Assert.IsTrue(frame.enabled, label);
+                    Assert.AreSame(view.StillIcon(state), icon.sprite, label + " icon");
+                    Assert.IsNotNull(icon.sprite, label + " icon");
+                    Assert.IsTrue(icon.enabled, label);
                 }
 
-                Assert.AreNotSame(first.StillIcon(NodeState.Available), other.StillIcon(NodeState.Available), "different nodes, different creatures");
+                // Owning ballistics.1 changed what the card shows for it.
+                Assert.AreEqual(NodeState.Locked, NodeStates.StateOf(fresh, first.Node));
+                Assert.AreEqual(NodeState.Owned, NodeStates.StateOf(bought, first.Node));
+                Assert.AreNotSame(first.StillIcon(NodeState.Locked), first.StillIcon(NodeState.Owned));
+                Assert.AreNotSame(first.StillIcon(NodeState.Owned), other.StillIcon(NodeState.Owned), "different nodes, different creatures");
 
                 // The root gem has its Queen painted in: the card shows the gem and no separate creature.
-                card.Show(root.Node, "Trunk", Color.white, NodeState.Owned, false, "", root.StillFrame(NodeState.Owned), root.StillIcon(NodeState.Owned));
+                page.ShowCard(root, bought);
+                Assert.AreSame(root.StillFrame(NodeState.Owned), frame.sprite);
                 Assert.IsNotNull(frame.sprite);
                 Assert.IsFalse(icon.enabled, "no creature over the root gem");
+
+                // Nothing selected hides the card.
+                page.ShowCard(null, fresh);
+                Assert.IsFalse(card.gameObject.activeSelf);
             }
             finally
             {
@@ -436,7 +556,25 @@ namespace HoldTheHill.Tests
                     Assert.Greater(outline.color.r, 0.8f, field + " outline is amber");
                     Assert.Less(button.colors.normalColor.grayscale, 0.15f, field + " fill is dark");
                     Assert.Greater(button.colors.highlightedColor.grayscale, button.colors.normalColor.grayscale, field + " hover is visible");
-                    Assert.Less(button.colors.disabledColor.a, 1f, field + " disabled fades");
+                    // Disabled: the fill stays opaque and goes darker, so the amber outline under it never shows.
+                    Assert.AreEqual(1f, button.colors.disabledColor.a, field + " disabled fill is opaque");
+                    Assert.AreEqual(1f, button.colors.normalColor.a, field + " normal fill is opaque");
+                    Assert.LessOrEqual(button.colors.disabledColor.grayscale, button.colors.normalColor.grayscale, field + " disabled is no brighter than normal");
+                    Assert.Less(button.colors.disabledColor.grayscale, button.colors.highlightedColor.grayscale, field + " disabled is darker than hover");
+                    Assert.AreEqual(1f, fill.color.a, field + " fill base is opaque");
+
+                    // The page fades the outline and the label while the button is off, and restores them.
+                    TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
+                    bool was = button.interactable;
+                    button.interactable = false;
+                    SkillTreePage.ShowButtonState(button);
+                    Assert.Less(outline.color.a, 0.5f, field + " outline fades when disabled");
+                    Assert.Less(text.color.a, 0.5f, field + " label fades when disabled");
+                    button.interactable = true;
+                    SkillTreePage.ShowButtonState(button);
+                    Assert.AreEqual(1f, outline.color.a, field + " outline back");
+                    Assert.AreEqual(1f, text.color.a, field + " label back");
+                    button.interactable = was;
                     Assert.Greater(button.GetComponentInChildren<TMP_Text>(true).color.grayscale, 0.8f, field + " text is cream");
                     Assert.Less(fill.transform.GetSiblingIndex(), button.GetComponentInChildren<TMP_Text>(true).transform.GetSiblingIndex(), field + " text over its fill");
                 }

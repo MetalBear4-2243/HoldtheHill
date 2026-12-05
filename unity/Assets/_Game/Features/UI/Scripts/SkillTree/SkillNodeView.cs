@@ -135,13 +135,16 @@ namespace HoldTheHill.Features.UI
         }
 
         /// <summary>
-        /// The creature this node shows over its drop in <paramref name="state"/>, or null when the node has
-        /// no icon slot (the root gem, whose Queen is painted into the frame).
+        /// The creature this node shows over its drop in <paramref name="state"/>, or null for the root gem
+        /// (the node with no requirement), whose Queen is painted into the frame.
         /// </summary>
         public Sprite StillIcon(NodeState state)
         {
-            return _icon != null && _icon.gameObject.activeSelf ? IconFor(state) : null;
+            return IsRoot ? null : IconFor(state);
         }
+
+        /// <summary>The Queen root gem: the one node with no requirement.</summary>
+        public bool IsRoot => _node != null && (_node.Requires == null || _node.Requires.Count == 0);
 
         public void SetSelected(bool selected)
         {

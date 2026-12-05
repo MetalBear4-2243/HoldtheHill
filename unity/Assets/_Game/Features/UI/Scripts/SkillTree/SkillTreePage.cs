@@ -60,10 +60,9 @@ namespace HoldTheHill.Features.UI
         private const float AnyMinDot = 0.55f;
         private static readonly Vector2 ReferenceCentre = new Vector2(960f, 540f);
 
-        private const float DisabledLabelAlpha = 0.45f;
+        private const float DisabledFade = 0.4f;
         private const string AntsSuffix = " Ants";
 
-        private TMP_Text _refundAllLabel;
         private SkillNodeView _selected;
         private SkillNodeView _hovered;
         private int _shownAmber = -1;
@@ -73,11 +72,6 @@ namespace HoldTheHill.Features.UI
         public event Action BackPressed;
 
         private SkillTreeCatalogue Catalogue => SkillTreeCatalogue.Current != null ? SkillTreeCatalogue.Current : _catalogue;
-
-        private void Awake()
-        {
-            _refundAllLabel = _refundAll != null ? _refundAll.GetComponentInChildren<TMP_Text>(true) : null;
-        }
 
         private void OnEnable()
         {
@@ -249,26 +243,29 @@ namespace HoldTheHill.Features.UI
 
             _shownAmber = amber;
             _refundAll.interactable = data != null && data.ownedNodes != null && data.ownedNodes.Count > 0;
-            if (_refundAllLabel != null)
-            {
-                // The fill fades through the button's colour states; the cream label fades with it.
-                Color label = _refundAllLabel.color;
-                label.a = _refundAll.interactable ? 1f : DisabledLabelAlpha;
-                _refundAllLabel.color = label;
-            }
+            ShowButtonState(_refundAll);
+            ShowButtonState(_back);
             ShowCard();
         }
 
         private void ShowCard()
         {
-            SkillNodeView view = _hovered != null ? _hovered : _selected;
+            ShowCard(_hovered != null ? _hovered : _selected, SaveStore.Data);
+        }
+
+        /// <summary>
+        /// Fills the card for <paramref name="view"/> (null hides it) as <paramref name="data"/> stands:
+        /// the node's drop and creature for its state, its text, and whether the button acts. The page
+        /// calls it with the hovered or selected node and the save; tests call it with their own data.
+        /// </summary>
+        public void ShowCard(SkillNodeView view, SaveData data)
+        {
             if (view == null || view.Node == null)
             {
-                _card.Show(null, "", Color.white, NodeState.Locked, false, "");
+                _card.Show(null, "", Color.white, NodeState.Locked, false, "", null, null);
                 return;
             }
 
-            SaveData data = SaveStore.Data;
             SkillTreeCatalogue catalogue = Catalogue;
             SkillNodeData node = view.Node;
             NodeState state = NodeStates.StateOf(data, node);
@@ -285,7 +282,7 @@ namespace HoldTheHill.Features.UI
                     if (!canAct)
                     {
                         SkillNodeData blocker = SkillTreeRule.RefundBlocker(data, catalogue, node);
-                        reason = NodeStates.NeededByText(catalogue, blocker, ChosenKingdom);
+                        reason = NodeStates.NeededByText(catalogue, blocker, SkillTreeStats.ActiveKingdom(data));
                     }
 
                     break;
@@ -318,6 +315,35 @@ namespace HoldTheHill.Features.UI
             }
 
             return tree.DisplayName;
+        }
+
+        /// <summary>
+        /// A top-bar button's outline (its own Image) and label fade while it is disabled. Its fill dims
+        /// through the button's colour states, so it stays opaque and the outline never shows through.
+        /// </summary>
+        public static void ShowButtonState(Button button)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            float alpha = button.interactable ? 1f : DisabledFade;
+            var outline = button.GetComponent<Image>();
+            if (outline != null && outline != button.targetGraphic)
+            {
+                Color colour = outline.color;
+                colour.a = alpha;
+                outline.color = colour;
+            }
+
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                Color colour = label.color;
+                colour.a = alpha;
+                label.color = colour;
+            }
         }
 
         // ---- Selection ------------------------------------------------------------------------

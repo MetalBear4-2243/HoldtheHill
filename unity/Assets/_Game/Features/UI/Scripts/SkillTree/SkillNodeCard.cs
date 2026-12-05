@@ -52,7 +52,7 @@ namespace HoldTheHill.Features.UI
         /// <paramref name="icon"/> are the node's own sprites for its state (null hides each).
         /// </summary>
         public void Show(SkillNodeData node, string treeName, Color treeColour, NodeState state, bool canAct, string reason,
-            Sprite frame = null, Sprite icon = null)
+            Sprite frame, Sprite icon)
         {
             if (node == null)
             {
