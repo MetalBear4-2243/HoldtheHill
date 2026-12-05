@@ -53,6 +53,7 @@ namespace HoldTheHill.Features.UI
         private bool _selected;
         private float _fillTime = -1f;
         private float _pulseStart;
+        private bool _settled;
 
         public SkillNodeData Node => _node;
         public Selectable Selectable => _selectable;
@@ -143,6 +144,21 @@ namespace HoldTheHill.Features.UI
 
         private void Update()
         {
+            // Idle (no pulse, no fill, not selected): nothing moves, so write nothing. The last
+            // ApplyMotion, from Show, SetSelected or the frame the motion ended, left the rest look.
+            bool moving = _state == NodeState.Affordable || _fillTime >= 0f || _selected;
+            if (!moving)
+            {
+                if (!_settled)
+                {
+                    ApplyMotion();
+                    _settled = true;
+                }
+
+                return;
+            }
+
+            _settled = false;
             if (_fillTime >= 0f)
             {
                 _fillTime += Time.unscaledDeltaTime;

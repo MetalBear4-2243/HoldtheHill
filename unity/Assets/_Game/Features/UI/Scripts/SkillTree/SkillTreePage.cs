@@ -107,6 +107,20 @@ namespace HoldTheHill.Features.UI
             _refundAll.onClick.RemoveListener(RefundAll);
             _back.onClick.RemoveListener(HandleBack);
             _card.ActionPressed -= HandleCardAction;
+
+            // Leave no hidden node holding the keyboard focus for the next page.
+            EventSystem events = EventSystem.current;
+            if (events != null && events.currentSelectedGameObject != null
+                && events.currentSelectedGameObject.transform.IsChildOf(transform))
+            {
+                events.SetSelectedGameObject(null);
+            }
+
+            if (_selected != null)
+            {
+                _selected.SetSelected(false);
+                _selected = null;
+            }
         }
 
         private void Update()
@@ -235,7 +249,7 @@ namespace HoldTheHill.Features.UI
                     canAct = SkillTreeRule.CanRefund(data, catalogue, node);
                     if (!canAct)
                     {
-                        SkillNodeData blocker = BlockerOf(data, catalogue, node);
+                        SkillNodeData blocker = SkillTreeRule.RefundBlocker(data, catalogue, node);
                         reason = blocker != null ? string.Format(UiStrings.NeededByFormat, blocker.DisplayName) : "";
                     }
 
@@ -249,8 +263,8 @@ namespace HoldTheHill.Features.UI
                     break;
                 default:
                     canAct = false;
-                    SkillNodeData needed = node.Requires != null && node.Requires.Count > 0 ? node.Requires[0] : null;
-                    reason = needed != null ? string.Format(UiStrings.NeedsFormat, needed.DisplayName) : "";
+                    string needed = RequirementNames(node);
+                    reason = needed.Length > 0 ? string.Format(UiStrings.NeedsFormat, needed) : "";
                     break;
             }
 
@@ -284,7 +298,11 @@ namespace HoldTheHill.Features.UI
                     continue;
                 }
 
-                root ??= node;
+                if (root == null)
+                {
+                    root = node;
+                }
+
                 NodeState state = NodeStates.StateOf(data, node.Node);
                 if (state == NodeState.Affordable || state == NodeState.Available)
                 {
@@ -520,39 +538,24 @@ namespace HoldTheHill.Features.UI
             return null;
         }
 
-        /// <summary>An owned node that needs <paramref name="node"/> as its only owned requirement, or null.</summary>
-        private static SkillNodeData BlockerOf(SaveData data, SkillTreeCatalogue catalogue, SkillNodeData node)
+        // Every requirement's name, joined with " or ": owning any one of them opens the node.
+        private static string RequirementNames(SkillNodeData node)
         {
-            if (data == null || data.ownedNodes == null || catalogue == null)
+            if (node.Requires == null)
             {
-                return null;
+                return "";
             }
 
-            foreach (string id in data.ownedNodes)
+            var names = new List<string>();
+            foreach (SkillNodeData requirement in node.Requires)
             {
-                SkillNodeData other = catalogue.FindNode(id);
-                if (other == null || other == node || other.Requires == null || !other.Requires.Contains(node))
+                if (requirement != null)
                 {
-                    continue;
-                }
-
-                bool anotherOwned = false;
-                foreach (SkillNodeData requirement in other.Requires)
-                {
-                    if (requirement != node && SkillTreeRule.IsOwned(data, requirement))
-                    {
-                        anotherOwned = true;
-                        break;
-                    }
-                }
-
-                if (!anotherOwned)
-                {
-                    return other;
+                    names.Add(requirement.DisplayName);
                 }
             }
 
-            return null;
+            return string.Join(UiStrings.OrSeparator, names);
         }
     }
 }

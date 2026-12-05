@@ -139,6 +139,15 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void RefundBlocker_NamesTheOnlyOwnedDependent()
+        {
+            Assert.AreEqual(_a, SkillTreeRule.RefundBlocker(Save(0, "root", "a"), _catalogue, _root));
+            Assert.IsNull(SkillTreeRule.RefundBlocker(Save(0, "root", "a", "b", "join"), _catalogue, _a));
+            Assert.AreEqual(_join, SkillTreeRule.RefundBlocker(Save(0, "root", "b", "join"), _catalogue, _b));
+            Assert.IsNull(SkillTreeRule.RefundBlocker(Save(0, "root"), _catalogue, _root));
+        }
+
+        [Test]
         public void Refund_NotOwned_Refused()
         {
             Assert.IsFalse(SkillTreeRule.CanRefund(Save(0), _catalogue, _a));

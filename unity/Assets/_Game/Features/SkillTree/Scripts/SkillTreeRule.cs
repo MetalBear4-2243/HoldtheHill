@@ -59,6 +59,20 @@ namespace HoldTheHill.Features.SkillTree
                 return false;
             }
 
+            return RefundBlocker(data, catalogue, node) == null;
+        }
+
+        /// <summary>
+        /// An owned node that needs <paramref name="node"/> as its only owned requirement (so blocks its
+        /// refund), or null when nothing does.
+        /// </summary>
+        public static SkillNodeData RefundBlocker(SaveData data, SkillTreeCatalogue catalogue, SkillNodeData node)
+        {
+            if (data == null || data.ownedNodes == null || catalogue == null || node == null)
+            {
+                return null;
+            }
+
             foreach (string id in data.ownedNodes)
             {
                 SkillNodeData other = catalogue.FindNode(id);
@@ -79,11 +93,11 @@ namespace HoldTheHill.Features.SkillTree
 
                 if (!anotherOwned)
                 {
-                    return false;
+                    return other;
                 }
             }
 
-            return true;
+            return null;
         }
 
         /// <summary>Gives the node's amber back and removes it. False when refused.</summary>

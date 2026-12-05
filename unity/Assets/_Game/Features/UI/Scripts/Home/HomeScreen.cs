@@ -130,6 +130,11 @@ namespace HoldTheHill.Features.UI
 
         private void ShowSkillTreeFromTitle()
         {
+            if (_skillTreePage == null)
+            {
+                return;
+            }
+
             _skillTreeReturn = _titlePage;
             ShowPage(_skillTreePage.gameObject);
         }

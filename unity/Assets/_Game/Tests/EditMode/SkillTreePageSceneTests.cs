@@ -42,6 +42,7 @@ namespace HoldTheHill.Tests
         [Test]
         public void HomeSceneHasOneSkillTreePageWiredToTheHomeScreen()
         {
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
             Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
             try
             {
@@ -69,13 +70,18 @@ namespace HoldTheHill.Tests
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                // A scene the user already had open stays open.
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
             }
         }
 
         [Test]
         public void UiSceneHasOneRunPerksAndTheResultAmberLabels()
         {
+            bool wasLoaded = SceneManager.GetSceneByPath(UiScenePath).isLoaded;
             Scene scene = EditorSceneManager.OpenScene(UiScenePath, OpenSceneMode.Additive);
             try
             {
@@ -89,7 +95,11 @@ namespace HoldTheHill.Tests
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                // A scene the user already had open stays open.
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
             }
         }
     }

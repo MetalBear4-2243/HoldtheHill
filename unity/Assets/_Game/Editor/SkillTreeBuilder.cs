@@ -102,8 +102,19 @@ namespace HoldTheHill.EditorTools
         /// </summary>
         internal static Sprite LoadArt(string name)
         {
-            var real = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/" + name + ".png");
-            return real != null ? real : AssetDatabase.LoadAssetAtPath<Sprite>(SkillTreePlaceholderArt.PathOf(name));
+            string path = ArtFolder + "/" + name + ".png";
+            var real = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (real != null)
+            {
+                return real;
+            }
+
+            if (AssetDatabase.LoadMainAssetAtPath(path) != null)
+            {
+                Debug.LogWarning($"{path} exists but holds no Sprite (import it as a Sprite); using the placeholder.");
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(SkillTreePlaceholderArt.PathOf(name));
         }
 
         private static Art LoadAllArt()
@@ -222,7 +233,11 @@ namespace HoldTheHill.EditorTools
                     continue;
                 }
 
-                pattern ??= crown;
+                if (pattern == null)
+                {
+                    pattern = crown;
+                }
+
                 RectTransform group = Layer(sky2, "Crown " + crown.Id, layer);
                 BuildTree(group, crown.Nodes, crown.BranchColour, art, layer, nodes);
                 crownGroups.Add(group.gameObject);

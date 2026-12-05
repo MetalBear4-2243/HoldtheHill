@@ -103,6 +103,7 @@ namespace HoldTheHill.Features.UI
         public const string Owned = "Owned";
         public const string NotEnoughAmber = "Not enough amber";
         public const string NeedsFormat = "Needs {0}";
+        public const string OrSeparator = " or ";
         public const string NeededByFormat = "Needed by {0}";
         public const string AmountPointsFormat = "{0} points";
     }
