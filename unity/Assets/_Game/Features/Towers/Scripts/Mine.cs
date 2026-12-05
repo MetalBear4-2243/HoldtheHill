@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -24,6 +25,8 @@ namespace HoldTheHill.Features.Towers
         private static readonly List<BasicEnemy> s_blastBuffer = new List<BasicEnemy>();
 
         private double _damage;
+        private string _towerId;
+        private bool _exploded;
 
         /// <summary>Raised when the mine goes off. The layer uses it to count its mines.</summary>
         public event System.Action<Mine> Exploded;
@@ -31,7 +34,27 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Arms the mine with the damage it will deal. Called by the layer.</summary>
         public void Arm(double damage)
         {
+            Arm(damage, null);
+        }
+
+        /// <summary>Arms the mine and remembers which tower laid it, so its blast radius reads that tower's stats.</summary>
+        public void Arm(double damage, string towerId)
+        {
             _damage = damage;
+            _towerId = towerId;
+        }
+
+        /// <summary>Sets the mine off after <paramref name="delay"/> seconds (0 means now). It never goes off twice.</summary>
+        public void Detonate(float delay)
+        {
+            if (delay <= 0f)
+            {
+                Explode();
+            }
+            else
+            {
+                Invoke(nameof(Explode), delay);
+            }
         }
 
         private void Update()
@@ -62,8 +85,15 @@ namespace HoldTheHill.Features.Towers
 
         private void Explode()
         {
+            if (_exploded)
+            {
+                return;
+            }
+
+            _exploded = true;
             Vector3 here = transform.position;
-            float radiusSqr = _blastRadius * _blastRadius;
+            float blastRadius = Stats.Get(StatId.MineBlastRadius, _blastRadius, _towerId);
+            float radiusSqr = blastRadius * blastRadius;
             s_blastBuffer.Clear();
 
             IReadOnlyList<BasicEnemy> enemies = EnemyRegistry.All;

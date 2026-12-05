@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 
@@ -86,7 +87,9 @@ namespace HoldTheHill.Features.Towers
 
             if (addsStack)
             {
-                PoisonStacks.AddStack(enemy, _tower.Damage * _damagePerStackShare, _tickInterval, _seconds, _maxStacks,
+                string id = _tower.TowerId;
+                PoisonStacks.AddStack(enemy, _tower.Damage * _damagePerStackShare * Stats.Get(StatId.PoisonDamage, 1f, id),
+                    _tickInterval, Stats.Get(StatId.PoisonDuration, _seconds, id), _maxStacks,
                     _overlayFrames, _overlayFrameSeconds);
             }
         }

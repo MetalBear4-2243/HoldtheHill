@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -83,7 +84,8 @@ namespace HoldTheHill.Features.Towers
             // Not a child of the tower: an upgrade scales the tower, which would push its mines off the path.
             Mine mine = Instantiate(_minePrefab, spot, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(mine.gameObject, gameObject.scene);
-            mine.Arm(_tower.Damage);
+            string id = _tower.TowerId;
+            mine.Arm(Stats.Get(StatId.MineDamage, _tower.Damage, id), id);
             mine.Exploded += HandleExploded;
             _mines.Add(mine);
             _tower.ReportAbilityUsed();
