@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Economy;
 using HoldTheHill.Features.Enemies;
@@ -262,7 +263,19 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Honeydew the player would get back for selling <paramref name="tower"/> now.</summary>
         public int SellValue(Tower tower)
         {
-            return tower != null ? TowerSellRule.Refund(tower.HoneydewSpent, _sellRefund) : 0;
+            return tower != null ? TowerSellRule.Refund(tower.HoneydewSpent, RefundFraction(_sellRefund)) : 0;
+        }
+
+        /// <summary>The Honeydew a card costs now: the shop price through the stat book. The card label, the affordability check, the charge and the spent record all use this.</summary>
+        public static int BuildCost(TowerData data)
+        {
+            return data != null ? Stats.GetInt(StatId.TowerBuildCost, data.honeydewCost, data.name) : 0;
+        }
+
+        /// <summary>The share of Honeydew a sale gives back, from the serialized value through the stat book, kept between 0 and 1.</summary>
+        public static float RefundFraction(float serialized)
+        {
+            return Mathf.Clamp01(Stats.Get(StatId.SellRefund, serialized));
         }
 
         /// <summary>
@@ -359,7 +372,7 @@ namespace HoldTheHill.Features.Towers
             if (armed)
             {
                 Offer armedOffer = _offers[_selected];
-                cost = armedOffer.Data != null ? armedOffer.Data.honeydewCost : 0;
+                cost = BuildCost(armedOffer.Data);
                 // Off the map (under the HUD bands or beside the shop list) there is no cell to build on.
                 bool onMap = _buildArea.Contains(cell);
                 blocked = !onMap || standing != null || IsOnPath(cell);
@@ -427,7 +440,7 @@ namespace HoldTheHill.Features.Towers
             Tower tower = Instantiate(offer.Prefab, CellToWorld(cell), Quaternion.identity, transform);
             tower.Cell = cell;
             tower.ShopData = offer.Data;
-            tower.HoneydewSpent = offer.Data != null ? offer.Data.honeydewCost : 0;
+            tower.HoneydewSpent = BuildCost(offer.Data);
             tower.Removed += HandleTowerRemoved;
             _towers.Add(cell, tower);
             TowerPlaced?.Invoke(tower);

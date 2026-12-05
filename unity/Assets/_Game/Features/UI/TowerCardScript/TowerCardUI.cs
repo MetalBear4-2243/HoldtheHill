@@ -53,7 +53,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         // 2. Overwrite the default UI with the real data
         if (iconDisplay != null) iconDisplay.sprite = data.towerIcon;
         if (nameDisplay != null) nameDisplay.text = data.towerName;
-        if (costDisplay != null) costDisplay.text = data.honeydewCost.ToString();
+        if (costDisplay != null) costDisplay.text = TowerPlacer.BuildCost(data).ToString();
     }
 
     void Start()

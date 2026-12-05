@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.Events;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 
 namespace HoldTheHill.Features.GameFlow
@@ -53,6 +54,7 @@ namespace HoldTheHill.Features.GameFlow
 
         protected virtual void Awake()
         {
+            _maxHealth = Stats.Get(StatId.QueenMaxHealth, (float)_maxHealth);
             _currentHealth = _maxHealth;
         }
 

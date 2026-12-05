@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Stats;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Economy
@@ -41,7 +42,7 @@ namespace HoldTheHill.Features.Economy
 
         private void Pay(int completedWaveNumber)
         {
-            _wallet.Honeydew.Earn(_honeydewPerWave);
+            _wallet.Honeydew.Earn(Stats.GetInt(StatId.WaveReward, _honeydewPerWave));
         }
     }
 }

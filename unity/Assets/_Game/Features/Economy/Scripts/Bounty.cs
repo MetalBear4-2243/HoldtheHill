@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 
@@ -19,7 +20,7 @@ namespace HoldTheHill.Features.Economy
         private HoneydewWallet _wallet;
 
         /// <summary>Honeydew paid on death.</summary>
-        public int Amount => _honeydew;
+        public int Amount => Stats.GetInt(StatId.Bounty, _honeydew);
 
         private void Awake()
         {
@@ -50,7 +51,7 @@ namespace HoldTheHill.Features.Economy
             FindWallet();
             if (_wallet != null)
             {
-                _wallet.Honeydew.Earn(_honeydew);
+                _wallet.Honeydew.Earn(Amount);
             }
         }
 
