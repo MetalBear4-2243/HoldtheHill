@@ -43,6 +43,14 @@ namespace HoldTheHill.Core.Save
         /// <summary>How many times the colony has grown since the tutorial; each step opens a kingdom.</summary>
         public int colonyGrowth;
 
+        // ---- Skill tree (version 3) ----
+
+        /// <summary>Amber the player has earned and not spent.</summary>
+        public int amber;
+
+        /// <summary>Ids of the skill tree nodes the player has bought.</summary>
+        public List<string> ownedNodes = new List<string>();
+
         /// <summary>Fresh data for a new player, at the current layout version.</summary>
         public static SaveData CreateNew() => new SaveData { version = SaveMigrations.CurrentVersion };
 

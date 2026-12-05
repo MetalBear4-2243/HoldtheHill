@@ -5,6 +5,7 @@ using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.SkillTree;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -92,6 +93,7 @@ namespace HoldTheHill.Features.DebugTools
             DrawLevelButtons();
             DrawSaveAndLogButtons();
             DrawKingdomButtons();
+            DrawAmberButtons();
             DrawLog();
             GUILayout.EndArea();
         }
@@ -197,6 +199,31 @@ namespace HoldTheHill.Features.DebugTools
             GUI.enabled = true;
             if (GUILayout.Button("Reset kingdoms")) ColonyGrowth.ResetForDev();
             GUILayout.EndHorizontal();
+        }
+
+        // Skill tree: top up amber to try the tree, or refund everything and start over.
+        private void DrawAmberButtons()
+        {
+            SaveData data = SaveStore.Data;
+            GUILayout.Label($"Amber: {data.amber}, {data.ownedNodes?.Count ?? 0} node(s) owned");
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Amber +10")) AddAmber(10);
+            if (GUILayout.Button("Amber +100")) AddAmber(100);
+            if (GUILayout.Button("Reset tree"))
+            {
+                SkillTreeRule.RefundAll(data, SkillTreeCatalogue.Current);
+                data.amber = 0;
+                SaveStore.Save();
+                SkillTreeStats.Refresh();
+            }
+
+            GUILayout.EndHorizontal();
+        }
+
+        private static void AddAmber(int amount)
+        {
+            SaveStore.Data.amber += amount;
+            SaveStore.Save();
         }
 
         private void DrawLog()

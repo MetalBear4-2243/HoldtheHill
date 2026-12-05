@@ -6,3 +6,10 @@
 - unity/Assets/_Game/Features/UI/TowerCardScript/TowerCardUI.cs: cost label uses TowerPlacer.BuildCost
 - unity/Assets/_Game/Features/Economy/Scripts/Bounty.cs, WaveReward.cs, HoneydewWallet.cs: bounty, wave reward and starting honeydew read through Stats
 - unity/Assets/_Game/Features/GameFlow/Scripts/Queen.cs: max health reads through Stats in Awake
+- unity/Assets/_Game/Core/Bootstrap/LevelCatalogue.cs: LevelInfo.IsBossLevel and LevelCatalogue.IsBossLevel(id); Meadow is a boss level
+- unity/Assets/_Game/Core/Save/SaveData.cs: save v3 fields amber and ownedNodes
+- unity/Assets/_Game/Core/Save/SaveMigrations.cs: CurrentVersion 3; step 2 to 3 back-pays first-win and boss amber for completed levels
+- unity/Assets/_Game/Features/Progression/Scripts/LevelProgressRecorder.cs: pays amber on both outcomes (counts waves cleared), exposes LastPayout and PayoutRecorded
+- unity/Assets/_Game/Features/UI/Scripts/Hud/ResultPanel.cs: optional amber and breakdown labels
+- unity/Assets/_Game/Features/UI/Scripts/Hud/UiStrings.cs: amber result strings
+- unity/Assets/_Game/Features/DebugTools/Scripts/DevConsole.cs: Amber +10, Amber +100 and Reset tree buttons

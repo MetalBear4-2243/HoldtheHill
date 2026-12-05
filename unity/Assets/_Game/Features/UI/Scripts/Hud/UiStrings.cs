@@ -14,6 +14,13 @@ namespace HoldTheHill.Features.UI
         public const string Victory = "The hill is held!";
         public const string Defeat = "The Queen has fallen";
 
+        // Result panel amber line, and its breakdown (parts that paid nothing are left out).
+        public const string AmberEarnedFormat = "+{0} amber";
+        public const string AmberWavesFormat = "waves +{0}";
+        public const string AmberWinFormat = "win +{0}";
+        public const string AmberFirstWinFormat = "first win +{0}";
+        public const string AmberBossFormat = "boss +{0}";
+
         // Tower card, for the selected standing tower.
         public const string TowerLevelFormat = "Level {0} / {1}";
         public const string UpgradeFormat = "Upgrade  {0}";

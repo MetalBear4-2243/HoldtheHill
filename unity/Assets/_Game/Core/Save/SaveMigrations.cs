@@ -1,3 +1,5 @@
+using HoldTheHill.Core;
+
 namespace HoldTheHill.Core.Save
 {
     /// <summary>
@@ -7,7 +9,7 @@ namespace HoldTheHill.Core.Save
     public static class SaveMigrations
     {
         /// <summary>The layout this build writes.</summary>
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         /// <summary>
         /// Upgrades <paramref name="data"/> in place, one version at a time. Returns false (and
@@ -35,6 +37,13 @@ namespace HoldTheHill.Core.Save
                         data.version = 2;
                         break;
 
+                    // 2 to 3: the skill tree. Every level already won is paid its first-win (and
+                    // boss) amber once, so an old save does not start behind.
+                    case 2:
+                        BackPayAmber(data);
+                        data.version = 3;
+                        break;
+
                     default:
                         // A gap in the steps: no way to upgrade from here.
                         return false;
@@ -46,7 +55,25 @@ namespace HoldTheHill.Core.Save
             data.unlockedKingdoms ??= new System.Collections.Generic.List<string>();
             data.newKingdoms ??= new System.Collections.Generic.List<string>();
             data.kingdomOrder ??= new System.Collections.Generic.List<string>();
+            data.ownedNodes ??= new System.Collections.Generic.List<string>();
             return true;
+        }
+
+        private static void BackPayAmber(SaveData data)
+        {
+            if (data.levels == null)
+            {
+                return;
+            }
+
+            foreach (LevelRecord record in data.levels)
+            {
+                if (record != null && record.completed)
+                {
+                    AmberBreakdown pay = AmberPayout.For(0, true, true, LevelCatalogue.IsBossLevel(record.id));
+                    data.amber += pay.FirstWin + pay.Boss;
+                }
+            }
         }
     }
 }

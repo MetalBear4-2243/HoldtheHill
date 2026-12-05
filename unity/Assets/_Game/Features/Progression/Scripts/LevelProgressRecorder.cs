@@ -1,8 +1,11 @@
+using System;
 using HoldTheHill.Core;
 using HoldTheHill.Core.Save;
+using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Kingdoms;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace HoldTheHill.Features.Progression
 {
@@ -16,12 +19,24 @@ namespace HoldTheHill.Features.Progression
     public static class LevelProgressRecorder
     {
         private static LevelRun s_run;
+        private static EnemySpawner s_spawner;
+        private static int s_wavesCleared;
+
+        /// <summary>What the last finished run paid in amber (all zero before any run ends).</summary>
+        public static AmberBreakdown LastPayout { get; private set; }
+
+        /// <summary>Raised after a run's amber is added to the save, with what it paid.</summary>
+        public static event Action<AmberBreakdown> PayoutRecorded;
 
         // After LevelRun clears its events (SubsystemRegistration), before any scene wakes up.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install()
         {
             s_run = null;
+            s_spawner = null;
+            s_wavesCleared = 0;
+            LastPayout = default;
+            PayoutRecorded = null;
             LevelRun.Started -= HandleRunStarted;
             LevelRun.Ended -= HandleRunEnded;
             LevelRun.Started += HandleRunStarted;
@@ -32,7 +47,20 @@ namespace HoldTheHill.Features.Progression
         {
             HandleRunEnded(s_run);
             s_run = run;
+            s_wavesCleared = 0;
+            LastPayout = default;
             run.Finished += HandleRunFinished;
+            s_spawner = run.Spawner;
+            if (s_spawner != null)
+            {
+                s_spawner.onWaveCleared ??= new UnityEvent<int>();
+                s_spawner.onWaveCleared.AddListener(HandleWaveCleared);
+            }
+        }
+
+        private static void HandleWaveCleared(int wave)
+        {
+            s_wavesCleared++;
         }
 
         private static void HandleRunEnded(LevelRun run)
@@ -40,31 +68,62 @@ namespace HoldTheHill.Features.Progression
             if (run != null && run == s_run)
             {
                 run.Finished -= HandleRunFinished;
+                if (s_spawner != null && s_spawner.onWaveCleared != null)
+                {
+                    s_spawner.onWaveCleared.RemoveListener(HandleWaveCleared);
+                }
+
+                s_spawner = null;
                 s_run = null;
             }
         }
 
         private static void HandleRunFinished(RunOutcome outcome)
         {
-            if (outcome != RunOutcome.Won || s_run == null)
+            if (s_run == null || (outcome != RunOutcome.Won && outcome != RunOutcome.Lost))
             {
                 return;
             }
 
+            bool won = outcome == RunOutcome.Won;
             string levelId = SceneLoader.Current != null ? SceneLoader.Current.OpenLevelId : null;
-            if (string.IsNullOrEmpty(levelId))
+            if (won && string.IsNullOrEmpty(levelId))
             {
                 Debug.LogWarning("A level was won, but no SceneLoader knows which one, so it was not saved.");
                 return;
             }
 
-            Queen queen = s_run.Queen;
-            float hillLeft = queen != null && queen.MaxHealth > 0 ? (float)(queen.CurrentHealth / queen.MaxHealth) : 0f;
-            LevelRecord before = SaveStore.Data.FindLevel(levelId);
-            bool firstWin = before == null || !before.completed;
-            if (SaveStore.Data.RecordWin(levelId, hillLeft))
+            SaveData data = SaveStore.Data;
+            bool firstWin = false;
+            bool changed = false;
+            if (won)
+            {
+                Queen queen = s_run.Queen;
+                float hillLeft = queen != null && queen.MaxHealth > 0 ? (float)(queen.CurrentHealth / queen.MaxHealth) : 0f;
+                LevelRecord before = data.FindLevel(levelId);
+                firstWin = before == null || !before.completed;
+                changed = data.RecordWin(levelId, hillLeft);
+            }
+
+            // Every run pays, win or lose.
+            AmberBreakdown payout = AmberPayout.For(s_wavesCleared, won, firstWin, won && LevelCatalogue.IsBossLevel(levelId));
+            if (payout.Total > 0)
+            {
+                data.amber += payout.Total;
+                changed = true;
+            }
+
+            if (changed)
             {
                 SaveStore.Save();
+            }
+
+            LastPayout = payout;
+            PayoutRecorded?.Invoke(payout);
+
+            if (!won)
+            {
+                return;
             }
 
             if (TutorialPhase.IsTutorialLevel(levelId))
