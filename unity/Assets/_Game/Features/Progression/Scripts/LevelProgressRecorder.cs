@@ -94,24 +94,15 @@ namespace HoldTheHill.Features.Progression
             }
 
             SaveData data = SaveStore.Data;
-            bool firstWin = false;
-            bool changed = false;
+            float hillLeft = 0f;
             if (won)
             {
                 Queen queen = s_run.Queen;
-                float hillLeft = queen != null && queen.MaxHealth > 0 ? (float)(queen.CurrentHealth / queen.MaxHealth) : 0f;
-                LevelRecord before = data.FindLevel(levelId);
-                firstWin = before == null || !before.completed;
-                changed = data.RecordWin(levelId, hillLeft);
+                hillLeft = queen != null && queen.MaxHealth > 0 ? (float)(queen.CurrentHealth / queen.MaxHealth) : 0f;
             }
 
-            // Every run pays, win or lose.
-            AmberBreakdown payout = AmberPayout.For(s_wavesCleared, won, firstWin, won && LevelCatalogue.IsBossLevel(levelId));
-            if (payout.Total > 0)
-            {
-                data.amber += payout.Total;
-                changed = true;
-            }
+            AmberBreakdown payout = Settle(data, levelId, won, s_wavesCleared, won && LevelCatalogue.IsBossLevel(levelId),
+                hillLeft, out bool firstWin, out bool changed);
 
             if (changed)
             {
@@ -134,6 +125,41 @@ namespace HoldTheHill.Features.Progression
             {
                 ColonyGrowth.Grow();
             }
+        }
+
+        /// <summary>
+        /// Writes a finished run into <paramref name="data"/> and returns what it paid; the caller saves.
+        /// A win records the level (first-win is read before the win is recorded); every run pays amber,
+        /// win or lose. A win with no level id records and pays nothing; a loss with none still pays its waves.
+        /// </summary>
+        /// <param name="firstWin">True when this win is the level's first.</param>
+        /// <param name="changed">True when <paramref name="data"/> changed and needs saving.</param>
+        public static AmberBreakdown Settle(SaveData data, string levelId, bool won, int wavesCleared, bool bossLevel,
+            float hillLeft, out bool firstWin, out bool changed)
+        {
+            firstWin = false;
+            changed = false;
+            if (data == null || (won && string.IsNullOrEmpty(levelId)))
+            {
+                return default;
+            }
+
+            if (won)
+            {
+                LevelRecord before = data.FindLevel(levelId);
+                firstWin = before == null || !before.completed;
+                changed = data.RecordWin(levelId, hillLeft);
+            }
+
+            // Every run pays, win or lose.
+            AmberBreakdown payout = AmberPayout.For(wavesCleared, won, firstWin, bossLevel);
+            if (payout.Total > 0)
+            {
+                data.amber += payout.Total;
+                changed = true;
+            }
+
+            return payout;
         }
     }
 }
