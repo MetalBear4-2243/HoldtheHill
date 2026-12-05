@@ -257,8 +257,17 @@ namespace HoldTheHill.Tests
                 Assert.IsNotNull(sky, "the sky is a direct child of the box");
                 Assert.IsNotNull(bar, "the top bar is a direct child of the box");
                 Assert.IsNotNull(content.Find("Card"), "the card is a direct child of the box");
-                Assert.AreEqual(new Vector2(1920f, 1080f), sky.rect.size);
+                // The sky is 2560 wide in box units (the 1280x540 art at 2x), centred on the box, so its
+                // middle 1920 is the box exactly.
+                Assert.AreEqual(new Vector2(2560f, 1080f), sky.rect.size);
                 Assert.AreEqual(Vector2.zero, sky.anchoredPosition);
+                Assert.AreEqual(new Vector2(0.5f, 0.5f), sky.pivot);
+                Sprite skySprite = sky.GetComponent<Image>().sprite;
+                Assert.IsNotNull(skySprite);
+                Assert.AreEqual(new Rect(0f, 0f, 1280f, 540f), skySprite.rect, "one full sprite over the whole wide texture");
+                Assert.AreEqual(1280, skySprite.texture.width);
+                Assert.AreEqual(540, skySprite.texture.height);
+                Assert.AreEqual(FilterMode.Point, skySprite.texture.filterMode);
 
                 Assert.AreEqual(new Vector2(0.5f, 1f), bar.anchorMin);
                 Assert.AreEqual(new Vector2(0.5f, 1f), bar.pivot);
@@ -296,7 +305,7 @@ namespace HoldTheHill.Tests
             // A readable copy of the sky art, to compare against what the fills show.
             var art = new Texture2D(2, 2);
             Assert.IsTrue(art.LoadImage(System.IO.File.ReadAllBytes(ArtFolder + "/Sky/sky_full.png")));
-            Assert.AreEqual(960, art.width);
+            Assert.AreEqual(1280, art.width);
             Assert.AreEqual(540, art.height);
 
             bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
@@ -306,12 +315,18 @@ namespace HoldTheHill.Tests
                 RectTransform content = ContentOf(scene);
                 Transform sky = content.Find("Sky");
                 var colours = new[] { "Top", "Night", "Horizon", "Ground" };
-                foreach ((string side, int edgeColumn) in new[] { ("Edge Fill Left", 0), ("Edge Fill Right", 959) })
+                foreach ((string side, int edgeColumn) in new[] { ("Edge Fill Left", 0), ("Edge Fill Right", 1279) })
                 {
                     Transform fill = content.Find(side);
                     Assert.IsNotNull(fill, side);
                     Assert.Less(fill.GetSiblingIndex(), sky.GetSiblingIndex(), side + " is behind the sky");
                     Assert.AreEqual(0, fill.GetComponentsInChildren<RawImage>(true).Length, side + " stretches no texture column");
+
+                    // The bands start only past the 2560-wide sky (screens wider than 21.3:9).
+                    var fillRect = (RectTransform)fill;
+                    float skyHalf = ((RectTransform)sky).rect.width / 2f;
+                    float inner = edgeColumn == 0 ? fillRect.anchoredPosition.x + fillRect.rect.width / 2f : fillRect.anchoredPosition.x - fillRect.rect.width / 2f;
+                    Assert.AreEqual(edgeColumn == 0 ? -skyHalf : skyHalf, inner, 0.001f, side + " starts at the sky's edge");
 
                     Image[] bands = fill.GetComponentsInChildren<Image>(true);
                     Assert.AreEqual(colours.Length, bands.Length, side);
@@ -334,7 +349,7 @@ namespace HoldTheHill.Tests
                         // edge: the flat colour the dither there blends around.
                         int fromRow = Mathf.RoundToInt((540f - top) / 2f);
                         int toRow = Mathf.RoundToInt((540f - bottomEdge) / 2f);
-                        Color32 painted = MostCommon(art, edgeColumn == 0 ? 0 : 948, 12, fromRow, toRow);
+                        Color32 painted = MostCommon(art, edgeColumn == 0 ? 0 : art.width - 12, 12, fromRow, toRow);
                         Assert.AreEqual(painted, (Color32)band.color, $"{side} {band.name} matches the sky in rows {fromRow}-{toRow}");
                     }
 
@@ -344,14 +359,14 @@ namespace HoldTheHill.Tests
                     // no step at the seam: every row from there down is black in the outer columns.
                     RectTransform ground = bands[bands.Length - 1].rectTransform;
                     int groundRow = Mathf.RoundToInt((540f - (ground.anchoredPosition.y + ground.sizeDelta.y / 2f)) / 2f);
-                    int inner = edgeColumn == 0 ? 4 : 955;
-                    for (int x = Mathf.Min(inner, edgeColumn); x <= Mathf.Max(inner, edgeColumn); x++)
+                    int innerColumn = edgeColumn == 0 ? 4 : art.width - 5;
+                    for (int x = Mathf.Min(innerColumn, edgeColumn); x <= Mathf.Max(innerColumn, edgeColumn); x++)
                     {
                         Assert.AreEqual(new Color32(0, 0, 0, 255), (Color32)art.GetPixel(x, 539 - groundRow), $"{side} ground row {groundRow} column {x}");
                     }
 
                     bool skyAboveIsNotAllBlack = false;
-                    for (int x = Mathf.Min(inner, edgeColumn); x <= Mathf.Max(inner, edgeColumn); x++)
+                    for (int x = Mathf.Min(innerColumn, edgeColumn); x <= Mathf.Max(innerColumn, edgeColumn); x++)
                     {
                         skyAboveIsNotAllBlack |= !((Color32)art.GetPixel(x, 539 - (groundRow - 2))).Equals(new Color32(0, 0, 0, 255));
                     }
@@ -401,7 +416,8 @@ namespace HoldTheHill.Tests
             return new Vector2(width / scale, height / scale);
         }
 
-        // Screen size, the box's expected scale in canvas units, the sky's expected size in screen pixels.
+        // Screen size, the box's expected scale in canvas units, and the expected screen-pixel size of the
+        // sky's 1920x1080 middle (the box): the picture the nodes sit on.
         [TestCase(1920f, 1080f, 1f, 1920f, 1080f)]
         [TestCase(1440f, 1080f, 0.8660254f, 1440f, 810f)]
         [TestCase(2560f, 1080f, 0.8660254f, 1920f, 1080f)]
@@ -427,11 +443,15 @@ namespace HoldTheHill.Tests
                 Assert.AreEqual(boxScale, copy.localScale.y, 1e-4f);
 
                 Rect room = WorldRect(parent);
-                Rect sky = WorldRect((RectTransform)copy.Find("Sky"));
+                Rect wide = WorldRect((RectTransform)copy.Find("Sky"));
+                // The sky's middle three quarters (1920 of 2560) line up with the box.
+                Rect sky = Rect.MinMaxRect(wide.xMin + wide.width / 8f, wide.yMin, wide.xMax - wide.width / 8f, wide.yMax);
+                Assert.AreEqual(WorldRect(copy).xMin, sky.xMin, 0.01f, "the sky's centre section starts at the box");
+                Assert.AreEqual(WorldRect(copy).xMax, sky.xMax, 0.01f, "the sky's centre section ends at the box");
                 Rect bar = WorldRect((RectTransform)copy.Find("Top Bar"));
                 const float eps = 0.01f;
 
-                // Nothing of the sky is cut off, and it is pinned to the top.
+                // Nothing of the sky's centre section is cut off, and it is pinned to the top.
                 Assert.GreaterOrEqual(sky.xMin, room.xMin - eps);
                 Assert.LessOrEqual(sky.xMax, room.xMax + eps);
                 Assert.GreaterOrEqual(sky.yMin, room.yMin - eps);
@@ -441,7 +461,16 @@ namespace HoldTheHill.Tests
                 Assert.AreEqual(skyWidthPx, sky.width * screenPerCanvas, 0.5f);
                 Assert.AreEqual(skyHeightPx, sky.height * screenPerCanvas, 0.5f);
 
-                // Each node keeps its spot on the sky picture: the same fraction of the sky's size.
+                // Up to 21.3:9 the painted sky reaches both screen edges (no side bands show); at 21:9 it
+                // just fills the width.
+                Assert.LessOrEqual(wide.xMin, room.xMin + eps, "painted sky reaches the left edge");
+                Assert.GreaterOrEqual(wide.xMax, room.xMax - eps, "painted sky reaches the right edge");
+                if (Mathf.Approximately(width / height, 2560f / 1080f))
+                {
+                    Assert.AreEqual(room.width, wide.width, eps, "at 21:9 the 2560 sky is exactly the screen width");
+                }
+
+                // Each node keeps its spot on the sky picture: the same fraction of the centre section's size.
                 foreach (SkillNodeView view in copy.GetComponentsInChildren<SkillNodeView>(true))
                 {
                     Vector3 centre = view.transform.position;
@@ -537,6 +566,107 @@ namespace HoldTheHill.Tests
                     EditorSceneManager.CloseScene(scene, true);
                 }
             }
+        }
+
+        // ---- Card spacing (task 13) -------------------------------------------------------------
+
+        [Test]
+        public void CardStacksCostAndButtonUnderTheEffectTextWithoutOverlap()
+        {
+            var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
+            Assert.IsNotNull(catalogue);
+            var nodes = catalogue.Trunk.Nodes.Concat(catalogue.Crowns.SelectMany(c => c.Nodes)).ToList();
+            SkillNodeData longest = nodes.OrderByDescending(n => SkillNodeCard.FormatDescription(n).Length).First();
+            SkillNodeData oneLine = nodes.First(n => n.Id == "economy.1");
+
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            // The page sits inactive in the saved scene, so its text never wakes and lays nothing out. A copy
+            // of the built card under an active canvas does (TMP runs in edit mode); the scene is untouched.
+            var screen = new GameObject("Test Canvas", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SkillNodeCard built = All<SkillNodeCard>(scene).Single();
+                SkillNodeCard card = Object.Instantiate(built.gameObject, screen.transform, false).GetComponent<SkillNodeCard>();
+                var so = new SerializedObject(card);
+                var description = (TMP_Text)so.FindProperty("_description").objectReferenceValue;
+                Assert.IsTrue(description.transform.IsChildOf(card.transform), "the copy's own text");
+                var costRow = (RectTransform)so.FindProperty("_costRow").objectReferenceValue;
+                var status = (TMP_Text)so.FindProperty("_status").objectReferenceValue;
+                var action = (Button)so.FindProperty("_action").objectReferenceValue;
+                Assert.IsNotNull(costRow, "card _costRow");
+                var frame = (RectTransform)card.transform;
+
+                // The card keeps its top where the 640-unit card's top was (box y 280) and grows down.
+                Assert.AreEqual(new Vector2(0.5f, 1f), frame.pivot);
+                Assert.AreEqual(280f, frame.anchoredPosition.y, 0.001f);
+
+                foreach (SkillNodeData node in nodes)
+                {
+                    string label = node.Id;
+                    card.Show(node, "Tree", Color.white, NodeState.Available, true, node == oneLine ? "" : "Buy the one before it first",
+                        null, null);
+                    Render(description);
+
+                    // Top edges and heights, in units below the body's top (everything is top-pinned).
+                    float descTop = Top(description.rectTransform), descBottom = descTop + description.rectTransform.sizeDelta.y;
+                    float costTop = Top(costRow), costBottom = costTop + costRow.sizeDelta.y;
+                    float statusTop = Top(status.rectTransform), statusBottom = statusTop + status.rectTransform.sizeDelta.y;
+                    var button = (RectTransform)action.transform;
+                    float buttonTop = Top(button), buttonBottom = buttonTop + button.sizeDelta.y;
+
+                    Assert.AreEqual(SkillNodeCard.DescriptionTop, descTop, 0.001f, label);
+                    Assert.LessOrEqual(description.rectTransform.sizeDelta.y, SkillNodeCard.MaxDescriptionHeight, label);
+                    Assert.AreEqual(0f, description.rectTransform.sizeDelta.y % 2f, 0.001f, label + " whole art pixels");
+                    Assert.IsFalse(description.isTextOverflowing, label + " text fits its box");
+                    Assert.LessOrEqual(description.textBounds.size.y, description.rectTransform.sizeDelta.y + 0.5f, label + " text inside its box");
+                    Assert.LessOrEqual(descBottom, costTop, label + " cost under the text");
+                    Assert.LessOrEqual(costBottom, statusTop, label + " status under the cost");
+                    Assert.LessOrEqual(statusBottom, buttonTop, label + " button under the status");
+                    float bodyHeight = frame.sizeDelta.y - 2f * SkillNodeCard.BodyInset;
+                    Assert.LessOrEqual(buttonBottom, bodyHeight, label + " button inside the card");
+                    Assert.LessOrEqual(frame.sizeDelta.y, 640f, label + " never taller than the old card");
+                }
+
+                // The longest description in the catalogue wraps to three lines or more and still fits.
+                card.Show(longest, "Tree", Color.white, NodeState.Available, true, "Buy the one before it first", null, null);
+                Render(description);
+                Assert.GreaterOrEqual(description.textInfo.lineCount, 3, longest.Id + ": " + SkillNodeCard.FormatDescription(longest));
+                Assert.AreEqual(SkillNodeCard.MaxDescriptionHeight, description.rectTransform.sizeDelta.y, 0.001f, "the longest text gets the tallest box");
+                Assert.IsFalse(description.isTextOverflowing, longest.Id);
+
+                // A one-line effect: the cost sits just under it, with no big empty gap (it was about 120).
+                card.Show(oneLine, "Tree", Color.white, NodeState.Owned, true, "", null, null);
+                Render(description);
+                Assert.AreEqual(1, description.textInfo.lineCount, "economy.1 is one line");
+                Assert.AreEqual(SkillNodeCard.MinDescriptionHeight, description.rectTransform.sizeDelta.y, 0.001f);
+                Assert.LessOrEqual(Top(costRow) - (SkillNodeCard.DescriptionTop + description.textBounds.size.y), 24f,
+                    "cost close under a one-line effect");
+                Assert.Less(frame.sizeDelta.y, 640f, "the card ends under its button");
+            }
+            finally
+            {
+                Object.DestroyImmediate(screen);
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        // Lays the text out as it would draw (auto size included).
+        private static void Render(TMP_Text text)
+        {
+            text.ForceMeshUpdate(true, true);
+            Assert.Greater(text.textInfo.characterCount, 0, text.name + " laid out");
+        }
+
+        // A top-pinned card child's top edge, in units below the card body's top.
+        private static float Top(RectTransform rect)
+        {
+            Assert.AreEqual(new Vector2(0.5f, 1f), rect.anchorMin, rect.name + " pinned to the top");
+            Assert.AreEqual(1f, rect.pivot.y, rect.name + " pivot on its top edge");
+            return -rect.anchoredPosition.y;
         }
 
         [Test]

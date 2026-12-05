@@ -52,6 +52,11 @@ namespace HoldTheHill.EditorTools
         // and a portrait one below.
         private const float EdgeFillReach = 1920f;
 
+        // The sky art is 1280x540 and shows at 2x: 2560x1080, centred on the 1920x1080 box. Its middle 960
+        // columns are the box (the nodes' sky), and the 320 units each side are more painted sky, off
+        // screen at 16:9 and filling the sides at 21:9.
+        internal static readonly Vector2 SkySize = new Vector2(2560f, 1080f);
+
         private static readonly Color Amber = new Color(0.91f, 0.64f, 0.24f, 1f);
         private static readonly Color Cream = new Color(1f, 0.93f, 0.78f, 1f);
         private static readonly Color BodyText = new Color(0.88f, 0.89f, 0.94f, 1f);
@@ -315,16 +320,17 @@ namespace HoldTheHill.EditorTools
 
             // One 1920x1080 box holds the sky, the nodes, the card and the top bar, so the sky art and the
             // nodes always scale together. The box is pinned to the top of the screen and shrinks evenly to
-            // fit (UiFitBox, never grows): at 1920x1080 it is exactly the 960x540 sky at 2x, at 4:3 the
-            // spare height is below the ground, at 21:9 the spare width is at the sides. That margin is
-            // filled with the sky's own edge pixels stretched outward (EdgeFill), so there is no seam.
+            // fit (UiFitBox, never grows): at 1920x1080 it shows exactly the sky's middle 960x540 at 2x. The
+            // sky is wider than the box (SkySize, 2560): at 21:9 its painted sides fill the spare width. At
+            // 4:3 the spare height below the ground is the sky's bottom row stretched down; anything wider
+            // than the sky (past 21.3:9) gets solid side bands of its flat colours (BuildEdgeFills).
             RectTransform content = K.NewRect(pageRoot, ContentName, layer, Vector2.zero, B.ReferenceResolution);
             B.Anchor(content, new Vector2(0.5f, 1f), Vector2.zero, B.ReferenceResolution);
             content.gameObject.AddComponent<UiFitBox>();
 
             BuildEdgeFills(content, art.Sky, layer);
 
-            Image sky = K.Picture(content, "Sky", art.Sky, Vector2.zero, B.ReferenceResolution, layer);
+            Image sky = K.Picture(content, "Sky", art.Sky, Vector2.zero, SkySize, layer);
             sky.preserveAspect = false;
 
             // ---- Constellations ----
@@ -610,62 +616,79 @@ namespace HoldTheHill.EditorTools
             Image frame = B.MakeImage(content, "Card", new Color(Amber.r, Amber.g, Amber.b, 0.75f), layer);
             frame.sprite = art.Panel;
             frame.type = Image.Type.Sliced;
+            // Pivot on the top edge: the card fits its height to the effect text (SkillNodeCard) and keeps
+            // its top where the 640-unit card's top was.
             B.Anchor(frame.rectTransform, new Vector2(0.5f, 0.5f), CardPosition, CardSize);
+            frame.rectTransform.pivot = new Vector2(0.5f, 1f);
+            frame.rectTransform.anchoredPosition = CardPosition + new Vector2(0f, CardSize.y / 2f);
 
             Image body = B.MakeImage(frame.transform, "Body", CardColor, layer);
             body.sprite = art.Panel;
             body.type = Image.Type.Sliced;
-            B.Stretch(body.rectTransform, new Vector2(3f, 3f));
+            B.Stretch(body.rectTransform, Vector2.one * SkillNodeCard.BodyInset);
             Transform c = body.transform;
 
-            float top = CardSize.y / 2f;
-            Image accent = K.Picture(c, "Accent", art.Line, new Vector2(0f, top - 22f), new Vector2(CardSize.x - 60f, 4f), layer);
+            // Everything is pinned to the top of the card, so the card can end under its button. The top
+            // half is fixed; the effect line, cost, status and button stack under the text (SkillNodeCard).
+            Image accent = K.Picture(c, "Accent", art.Line, Vector2.zero, new Vector2(CardSize.x - 60f, 4f), layer);
             accent.preserveAspect = false;
+            PinTop(accent.rectTransform, 22f);
 
             // Top to bottom as in the mock: tree, the node's drop with its creature (2x), name, divider,
             // effect line, cost, status, button. Positions are even, so the 2x pixels stay whole blocks.
-            TextMeshProUGUI tree = K.Text(c, "Tree", "", 22, TextAlignmentOptions.Center, new Vector2(0f, top - 50f), new Vector2(320f, 30f), layer);
+            TextMeshProUGUI tree = K.Text(c, "Tree", "", 22, TextAlignmentOptions.Center, Vector2.zero, new Vector2(320f, 30f), layer);
             tree.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
             tree.characterSpacing = 8f;
+            PinTop(tree.rectTransform, 50f);
 
-            Vector2 dropCentre = new Vector2(0f, top - CardDropTop - NodeSize / 2f);
-            Image nodeFrame = K.Picture(c, "Node Frame", null, dropCentre, new Vector2(NodeSize, NodeSize), layer);
+            float dropCentre = CardDropTop + NodeSize / 2f;
+            Image nodeFrame = K.Picture(c, "Node Frame", null, Vector2.zero, new Vector2(NodeSize, NodeSize), layer);
             nodeFrame.preserveAspect = true;
-            Image nodeIcon = K.Picture(c, "Node Icon", null, dropCentre + IconOffset, Vector2.one * IconSize, layer);
+            PinTop(nodeFrame.rectTransform, dropCentre);
+            Image nodeIcon = K.Picture(c, "Node Icon", null, IconOffset, Vector2.one * IconSize, layer);
             nodeIcon.preserveAspect = false;
+            PinTop(nodeIcon.rectTransform, dropCentre - IconOffset.y);
 
-            TextMeshProUGUI name = K.Text(c, "Name", "", 36, TextAlignmentOptions.Center, new Vector2(0f, top - 196f), new Vector2(320f, 52f), layer);
+            TextMeshProUGUI name = K.Text(c, "Name", "", 36, TextAlignmentOptions.Center, Vector2.zero, new Vector2(320f, 52f), layer);
             name.fontStyle = FontStyles.Bold;
             name.color = Cream;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.enableAutoSizing = true;
             name.fontSizeMin = 24;
             name.fontSizeMax = 36;
+            PinTop(name.rectTransform, 196f);
 
-            Image divider = K.Picture(c, "Divider", art.Line, new Vector2(0f, top - 232f), new Vector2(260f, 3f), layer);
+            Image divider = K.Picture(c, "Divider", art.Line, Vector2.zero, new Vector2(260f, 3f), layer);
             divider.preserveAspect = false;
             divider.color = new Color(Amber.r, Amber.g, Amber.b, 0.35f);
+            PinTop(divider.rectTransform, 232f);
 
-            // 152 units tall: the longest effect lines (the capstone perks) shrink to fit, down to 18.
-            TextMeshProUGUI description = K.Text(c, "Description", "", 27, TextAlignmentOptions.Top, new Vector2(0f, 0f), new Vector2(316f, 152f), layer);
+            // Up to 152 units tall: the longest effect lines (the capstone perks) shrink to fit, down to 18.
+            // The card sets its height to the text's; it is built at the tallest.
+            TextMeshProUGUI description = K.Text(c, "Description", "", 27, TextAlignmentOptions.Top, Vector2.zero,
+                new Vector2(316f, SkillNodeCard.MaxDescriptionHeight), layer);
             description.textWrappingMode = TextWrappingModes.Normal;
             description.color = BodyText;
             description.lineSpacing = 6f;
             description.enableAutoSizing = true;
             description.fontSizeMin = 18;
             description.fontSizeMax = 27;
+            float y = PinTopEdge(description.rectTransform, SkillNodeCard.DescriptionTop) + SkillNodeCard.CostGap;
 
-            RectTransform costRow = K.NewRect(c, "Cost", layer, new Vector2(0f, -100f), new Vector2(300f, 48f));
+            RectTransform costRow = K.NewRect(c, "Cost", layer, Vector2.zero, new Vector2(300f, 48f));
+            y = PinTopEdge(costRow, y);
             Image costDrop = K.Picture(costRow, "Drop", art.AmberDrop, new Vector2(-72f, 0f), new Vector2(34f, 34f), layer);
             costDrop.color = Amber;
             TextMeshProUGUI cost = K.Text(costRow, "Text", "", 32, TextAlignmentOptions.MidlineLeft, new Vector2(40f, 0f), new Vector2(190f, 48f), layer);
             cost.color = Amber;
             cost.fontStyle = FontStyles.Bold;
 
-            TextMeshProUGUI status = K.Text(c, "Status", "", 24, TextAlignmentOptions.Center, new Vector2(0f, -152f), new Vector2(316f, 56f), layer);
+            TextMeshProUGUI status = K.Text(c, "Status", "", 24, TextAlignmentOptions.Center, Vector2.zero, new Vector2(316f, 56f), layer);
             status.textWrappingMode = TextWrappingModes.Normal;
+            y = PinTopEdge(status.rectTransform, y) + SkillNodeCard.ButtonGap;
 
-            Button action = MakeButton(c, "Action", UiStrings.Buy, new Vector2(0f, -236f), new Vector2(300f, 76f), Amber, layer);
+            Button action = MakeButton(c, "Action", UiStrings.Buy, Vector2.zero, new Vector2(300f, 76f), Amber, layer);
+            PinTopEdge((RectTransform)action.transform, y);
 
             SkillNodeCard card = frame.gameObject.AddComponent<SkillNodeCard>();
             var so = new SerializedObject(card);
@@ -676,11 +699,32 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_nodeIcon").objectReferenceValue = nodeIcon;
             so.FindProperty("_description").objectReferenceValue = description;
             so.FindProperty("_cost").objectReferenceValue = cost;
+            so.FindProperty("_costRow").objectReferenceValue = costRow;
             so.FindProperty("_status").objectReferenceValue = status;
             so.FindProperty("_action").objectReferenceValue = action;
             so.FindProperty("_actionLabel").objectReferenceValue = action.GetComponentInChildren<TMP_Text>(true);
             so.ApplyModifiedPropertiesWithoutUndo();
             return card;
+        }
+
+        // Pins a card body child by its centre, this far below the card's top edge (the body starts
+        // BodyInset lower), so the card's height can change without moving it.
+        private static void PinTop(RectTransform rect, float centreFromCardTop)
+        {
+            rect.anchorMin = new Vector2(0.5f, 1f);
+            rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -(centreFromCardTop - SkillNodeCard.BodyInset));
+        }
+
+        // Pins a card body child by its top edge, this far below the body's top; returns its bottom.
+        private static float PinTopEdge(RectTransform rect, float topFromBodyTop)
+        {
+            rect.anchorMin = new Vector2(0.5f, 1f);
+            rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -topFromBodyTop);
+            return topFromBodyTop + rect.sizeDelta.y;
         }
 
         // ---- UI scene -------------------------------------------------------------------------
@@ -851,21 +895,21 @@ namespace HoldTheHill.EditorTools
 
         // Where the side bands change, in art rows from the top. The two dithered blends are cut at their
         // middle rows (72-120 black to blue, 452-500 blue to purple). The ground starts where each edge's
-        // painted ground turns solid black, which is two rows lower on the right.
+        // painted ground (the 1280-wide sky's outer columns) turns solid black: row 533 left, 534 right.
         internal const int SkyNightFromRow = 96;
         internal const int SkyHorizonFromRow = 476;
-        internal const int SkyGroundFromRowLeft = 519;
-        internal const int SkyGroundFromRowRight = 521;
+        internal const int SkyGroundFromRowLeft = 533;
+        internal const int SkyGroundFromRowRight = 534;
         private const int SkyRows = 540;
 
-        // The margin beside and below the sky. At the sides: solid bands of the sky's own flat colours (its
-        // outer columns are dithered, so stretching them would draw stripes). Below: the sky's bottom row,
-        // which is plain black ground, stretched down. All are children of the box, so they scale with it
-        // and line up with the painted rows. Only one pair ever shows: the box always fits one axis exactly.
+        // The margin beside and below the sky. At the sides, past the 2560-wide sky (only on screens wider than
+        // 21.3:9): solid bands of the sky's own flat colours (its outer columns are dithered, so stretching
+        // them would draw stripes). Below: the sky's bottom row, which is plain black ground, stretched down.
+        // All are children of the box, so they scale with it and line up with the painted rows.
         private static void BuildEdgeFills(RectTransform box, Sprite sky, int layer)
         {
-            float halfX = B.ReferenceResolution.x / 2f;
-            float halfY = B.ReferenceResolution.y / 2f;
+            float halfX = SkySize.x / 2f;
+            float halfY = SkySize.y / 2f;
             SideBands(box, "Edge Fill Left", -halfX - EdgeFillReach / 2f, SkyGroundFromRowLeft, layer);
             SideBands(box, "Edge Fill Right", halfX + EdgeFillReach / 2f, SkyGroundFromRowRight, layer);
 
@@ -878,7 +922,7 @@ namespace HoldTheHill.EditorTools
             Rect r = sky.textureRect;
             // A zero-height UV rect samples one pixel row (point filtered) at its centre.
             var bottomRow = new Rect(r.xMin / texture.width, (r.yMin + 0.5f) / texture.height, r.width / texture.width, 0f);
-            EdgeFill(box, "Edge Fill Bottom", texture, bottomRow, new Vector2(0f, -halfY - EdgeFillReach / 2f), new Vector2(B.ReferenceResolution.x, EdgeFillReach), layer);
+            EdgeFill(box, "Edge Fill Bottom", texture, bottomRow, new Vector2(0f, -halfY - EdgeFillReach / 2f), new Vector2(SkySize.x, EdgeFillReach), layer);
         }
 
         // One side's stack, top to bottom: black, night blue, horizon purple, ground black. Each band is a

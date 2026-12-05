@@ -17,6 +17,19 @@ namespace HoldTheHill.Features.UI
     {
         private const string ValueToken = "{value}";
 
+        // The lower half of the card stacks under the effect line, so a one-line effect has no gap under
+        // it and the card ends under its button. Distances are card units from the top of the card's
+        // body (the frame's child, inset by BodyInset on every side). The effect box grows with its text
+        // from one line up to MaxDescriptionHeight; longer text shrinks to fit (TMP auto size). With the
+        // tallest effect box the card is 640 units, its old fixed size.
+        public const float BodyInset = 3f;
+        public const float DescriptionTop = 241f;
+        public const float MinDescriptionHeight = 40f;
+        public const float MaxDescriptionHeight = 152f;
+        public const float CostGap = 8f;
+        public const float ButtonGap = 18f;
+        public const float BottomPadding = 35f;
+
         [SerializeField] private Image _accent;
         [SerializeField] private TMP_Text _tree;
         [SerializeField] private TMP_Text _name;
@@ -26,6 +39,8 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private Image _nodeIcon;
         [SerializeField] private TMP_Text _description;
         [SerializeField] private TMP_Text _cost;
+        [Tooltip("The cost row (drop and amount), placed under the effect line.")]
+        [SerializeField] private RectTransform _costRow;
         [SerializeField] private TMP_Text _status;
         [SerializeField] private Button _action;
         [SerializeField] private TMP_Text _actionLabel;
@@ -84,6 +99,37 @@ namespace HoldTheHill.Features.UI
                 _status.text = reason ?? "";
                 _status.color = ReasonColour;
             }
+
+            FitToText();
+        }
+
+        /// <summary>
+        /// Sizes the effect box to its text (one line up to <see cref="MaxDescriptionHeight"/>, in whole
+        /// 2-unit steps), stacks the cost, status and button under it, and ends the card under the button.
+        /// The card's top stays put (the frame's pivot is its top edge).
+        /// </summary>
+        private void FitToText()
+        {
+            RectTransform text = _description.rectTransform;
+            float wanted = _description.GetPreferredValues(text.rect.width, 0f).y;
+            float height = Mathf.Ceil(Mathf.Clamp(wanted, MinDescriptionHeight, MaxDescriptionHeight) / 2f) * 2f;
+            text.sizeDelta = new Vector2(text.sizeDelta.x, height);
+            text.anchoredPosition = new Vector2(text.anchoredPosition.x, -DescriptionTop);
+
+            float y = DescriptionTop + height + CostGap;
+            y = PlaceBelow(_costRow, y);
+            y = PlaceBelow(_status.rectTransform, y);
+            y = PlaceBelow((RectTransform)_action.transform, y + ButtonGap);
+
+            var card = (RectTransform)transform;
+            card.sizeDelta = new Vector2(card.sizeDelta.x, y + BottomPadding + 2f * BodyInset);
+        }
+
+        // Puts a top-pinned rect's top edge this far below the body's top; returns where its bottom is.
+        private static float PlaceBelow(RectTransform rect, float top)
+        {
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -top);
+            return top + rect.sizeDelta.y;
         }
 
         private static void SetSprite(Image image, Sprite sprite)
