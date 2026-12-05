@@ -28,6 +28,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private Image _background;
     private Color _normalTint = Color.white;
     private bool _showingSelected;
+    private int _shownCost = -1;
 
     void Awake()
     {
@@ -54,6 +55,23 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (iconDisplay != null) iconDisplay.sprite = data.towerIcon;
         if (nameDisplay != null) nameDisplay.text = data.towerName;
         if (costDisplay != null) costDisplay.text = TowerPlacer.BuildCost(data).ToString();
+        _shownCost = TowerPlacer.BuildCost(data);
+    }
+
+    // The price changes while a free build token is held (Founding Swarm): the Ant card reads 0 until it is used.
+    void RefreshCost()
+    {
+        if (costDisplay == null || towerData == null || towerPlacer == null)
+        {
+            return;
+        }
+
+        int cost = towerPlacer.CostNow(towerData);
+        if (cost != _shownCost)
+        {
+            _shownCost = cost;
+            costDisplay.text = cost.ToString();
+        }
     }
 
     void Start()
@@ -76,6 +94,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     // number key, or still in hand after a build. A placer read per card per frame, nothing more.
     void Update()
     {
+        RefreshCost();
         bool selected = IsPicked();
         if (selected == _showingSelected)
         {

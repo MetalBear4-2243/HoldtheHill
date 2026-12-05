@@ -1,11 +1,11 @@
 # Teammate files changed on nilly/skill-tree (need owner OK before PR)
-- unity/Assets/_Game/Features/Towers/Scripts/Tower.cs: Range, Damage, ConeDegrees and NextUpgradeCost read through Stats; new TowerId; attack/targeting use them
+- unity/Assets/_Game/Features/Towers/Scripts/Tower.cs: Range, Damage, ConeDegrees and NextUpgradeCost read through Stats; new TowerId; attack/targeting use them; new HitAny event and RaiseHitAny (melee hits and shots), shots launched with the tower as source
 - unity/Assets/_Game/Features/Towers/Scripts/TowerTempo.cs: FireRateFactor is backed by the frenzy source in Stats (same API)
-- unity/Assets/_Game/Features/Towers/Scripts/SlowAura.cs, PoisonOnHits.cs, MineLayer.cs, Mine.cs: slow strength/duration, poison damage/duration, mine damage and blast radius read through Stats; Mine gets Arm(damage, towerId) and Detonate(delay)
-- unity/Assets/_Game/Features/Towers/Scripts/TowerPlacer.cs: new BuildCost(TowerData) and RefundFraction used by the card, affordability, charge, spent record and sell value
-- unity/Assets/_Game/Features/UI/TowerCardScript/TowerCardUI.cs: cost label uses TowerPlacer.BuildCost
+- unity/Assets/_Game/Features/Towers/Scripts/SlowAura.cs, PoisonOnHits.cs, MineLayer.cs, Mine.cs: slow strength/duration, poison damage/duration, mine damage and blast radius read through Stats; Mine gets Arm(damage, towerId), Detonate(delay), static AnyExploded and Live (Chain Reaction)
+- unity/Assets/_Game/Features/Towers/Scripts/TowerPlacer.cs: new BuildCost(TowerData) and RefundFraction used by the card, affordability, charge, spent record and sell value; free build token (FreeBuildTokens, PlacementCost, UsesFreeToken, CostNow, CellSize) for Founding Swarm
+- unity/Assets/_Game/Features/UI/TowerCardScript/TowerCardUI.cs: cost label uses TowerPlacer.BuildCost and follows the free build token (Ant reads 0)
 - unity/Assets/_Game/Features/Economy/Scripts/Bounty.cs, WaveReward.cs, HoneydewWallet.cs: bounty, wave reward and starting honeydew read through Stats
-- unity/Assets/_Game/Features/GameFlow/Scripts/Queen.cs: max health reads through Stats in Awake
+- unity/Assets/_Game/Features/GameFlow/Scripts/Queen.cs: max health reads through Stats in Awake; SecondChanceArmed holds the hill once at 25% health
 - unity/Assets/_Game/Core/Bootstrap/LevelCatalogue.cs: LevelInfo.IsBossLevel and LevelCatalogue.IsBossLevel(id); Meadow is a boss level
 - unity/Assets/_Game/Core/Save/SaveData.cs: save v3 fields amber and ownedNodes
 - unity/Assets/_Game/Core/Save/SaveMigrations.cs: CurrentVersion 3; step 2 to 3 back-pays first-win and boss amber for completed levels
@@ -14,3 +14,4 @@
 - unity/Assets/_Game/Features/UI/Scripts/Hud/UiStrings.cs: amber result strings
 - unity/Assets/_Game/Features/DebugTools/Scripts/DevConsole.cs: Amber +10, Amber +100 and Reset tree buttons
 - unity/Assets/_Game/Scenes/Bootstrap.unity: gains a SkillTreeBootstrap object (catalogue assigned) from SkillTreeDataBuilder; after any Alpha builder rerun of Bootstrap, rerun Tools/Hold the Hill/Skill Tree/Build Tree Data
+- unity/Assets/_Game/Features/Towers/Scripts/Projectile.cs: new Launch(target, damage, Tower source) overload that reports each hit and splash victim to the source tower; the old Launch forwards with null

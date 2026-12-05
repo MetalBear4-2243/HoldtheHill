@@ -44,6 +44,7 @@ namespace HoldTheHill.Features.Towers
 
         private BasicEnemy _target;
         private double _damage;
+        private Tower _source;
         private Vector3 _direction;
         private float _age;
 
@@ -59,6 +60,16 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Aims the shot. Called by the tower right after it is spawned.</summary>
         public void Launch(BasicEnemy target, double damage)
         {
+            Launch(target, damage, null);
+        }
+
+        /// <summary>
+        /// Aims the shot and remembers the tower that fired it: each enemy the shot damages is then
+        /// reported to <paramref name="source"/> through <see cref="Tower.RaiseHitAny"/>.
+        /// </summary>
+        public void Launch(BasicEnemy target, double damage, Tower source)
+        {
+            _source = source;
             _target = target;
             _damage = damage;
             _age = 0f;
@@ -110,6 +121,7 @@ namespace HoldTheHill.Features.Towers
                 if (distance <= _hitRadius + step)
                 {
                     _target.TakeDamage(_damage);
+                    ReportHit(_target);
 
                     // A fast shot counts its hit up to a step early; show it on the target, not in the air short of it.
                     LeaveHitEffect(HitPoint(transform.position, targetPosition, _hitRadius));
@@ -186,6 +198,16 @@ namespace HoldTheHill.Features.Towers
             for (int i = 0; i < s_splashBuffer.Count; i++)
             {
                 s_splashBuffer[i].TakeDamage(_damage);
+                ReportHit(s_splashBuffer[i]);
+            }
+        }
+
+        // Tells the tower that fired the shot, when there is one and the shot did real damage.
+        private void ReportHit(BasicEnemy enemy)
+        {
+            if (_source != null && _damage > 0.0)
+            {
+                _source.RaiseHitAny(enemy);
             }
         }
 

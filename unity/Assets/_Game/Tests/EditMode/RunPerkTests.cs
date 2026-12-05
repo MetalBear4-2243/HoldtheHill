@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using HoldTheHill.Core.Save;
+using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.SkillTree;
+using HoldTheHill.Features.Towers;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace HoldTheHill.Tests
+{
+    /// <summary>The skill tree's run perks: the free Ant token, Second Chance, burn, chill and the mine chain.</summary>
+    public class RunPerkTests
+    {
+        private const string DataFolder = "Assets/_Game/Features/Towers/Data/";
+
+        private readonly List<GameObject> _made = new List<GameObject>();
+
+        [TearDown]
+        public void Clean()
+        {
+            foreach (GameObject go in _made)
+            {
+                if (go != null)
+                {
+                    Object.DestroyImmediate(go);
+                }
+            }
+
+            _made.Clear();
+        }
+
+        private T Make<T>(string name, Vector3 at = default) where T : Component
+        {
+            var go = new GameObject(name);
+            go.transform.position = at;
+            _made.Add(go);
+            return go.AddComponent<T>();
+        }
+
+        private static TowerData Load(string name)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<TowerData>(DataFolder + name + ".asset");
+            Assert.That(data, Is.Not.Null, name + " asset is missing.");
+            return data;
+        }
+
+        [Test]
+        public void FoundingSwarm_TokenMakesAntFreeAndRefundZero()
+        {
+            TowerData ant = Load("Ant");
+
+            Assert.AreEqual(0, TowerPlacer.PlacementCost(ant, 1));
+            Assert.IsTrue(TowerPlacer.UsesFreeToken(ant, 1));
+            Assert.AreEqual(TowerPlacer.BuildCost(ant), TowerPlacer.PlacementCost(ant, 0), "No token: the normal price.");
+            Assert.Greater(TowerPlacer.BuildCost(ant), 0);
+
+            // The free tower is recorded as costing 0, so the sale refunds 0.
+            Assert.AreEqual(0, TowerSellRule.Refund(0, TowerPlacer.RefundFraction(0.75f)));
+        }
+
+        [Test]
+        public void FoundingSwarm_TokenNotUsedByOtherTowers()
+        {
+            foreach (string name in new[] { "FireAnt", "CarpenterAnt", "SapAnt", "CrazyAnt", "BulletAnt" })
+            {
+                TowerData data = Load(name);
+                Assert.AreEqual(TowerPlacer.BuildCost(data), TowerPlacer.PlacementCost(data, 1), name);
+                Assert.IsFalse(TowerPlacer.UsesFreeToken(data, 1), name);
+            }
+
+            Assert.AreEqual(0, TowerPlacer.PlacementCost(null, 1));
+        }
+
+        [Test]
+        public void SecondChance_HoldsOnceAt25Percent()
+        {
+            var queen = Make<Queen>("Queen");
+            queen.SetMaxHealth(100.0, resetCurrentHealth: true);
+            queen.SecondChanceArmed = true;
+
+            queen.TakeDamage(500.0);
+
+            Assert.IsFalse(queen.IsGameOver);
+            Assert.AreEqual(25.0, queen.CurrentHealth, 1e-9);
+            Assert.IsFalse(queen.SecondChanceArmed, "It holds only once.");
+
+            queen.TakeDamage(500.0);
+
+            Assert.IsTrue(queen.IsGameOver);
+            Assert.AreEqual(0.0, queen.CurrentHealth);
+        }
+
+        [Test]
+        public void SecondChance_NotArmed_LethalHitEndsTheRun()
+        {
+            var queen = Make<Queen>("Queen");
+            queen.SetMaxHealth(100.0, resetCurrentHealth: true);
+
+            queen.TakeDamage(100.0);
+
+            Assert.IsTrue(queen.IsGameOver);
+        }
+
+        [Test]
+        public void SecondChance_SurvivableHit_KeepsTheChance()
+        {
+            var queen = Make<Queen>("Queen");
+            queen.SetMaxHealth(100.0, resetCurrentHealth: true);
+            queen.SecondChanceArmed = true;
+
+            queen.TakeDamage(40.0);
+
+            Assert.AreEqual(60.0, queen.CurrentHealth, 1e-9);
+            Assert.IsTrue(queen.SecondChanceArmed);
+        }
+
+        [Test]
+        public void ChillStacks_FreezeAtFive()
+        {
+            Assert.IsFalse(ChillStacks.ShouldFreeze(4));
+            Assert.IsTrue(ChillStacks.ShouldFreeze(5));
+            Assert.AreEqual(0.98f, ChillStacks.SlowFor(1), 1e-5f);
+            Assert.AreEqual(0.90f, ChillStacks.SlowFor(5), 1e-5f);
+        }
+
+        [Test]
+        public void ChillStacks_FifthHitFreezesAndClearsStacks()
+        {
+            var enemy = Make<BasicEnemy>("Enemy");
+
+            for (int i = 1; i <= 4; i++)
+            {
+                ChillStacks.AddStack(enemy);
+                Assert.AreEqual(i, enemy.GetComponent<ChillStacks>().Stacks);
+                Assert.AreEqual(ChillStacks.SlowFor(i), enemy.SpeedMultiplier, 1e-5f);
+            }
+
+            ChillStacks.AddStack(enemy);
+
+            ChillStacks chill = enemy.GetComponent<ChillStacks>();
+            Assert.IsTrue(chill.IsFrozen);
+            Assert.AreEqual(0, chill.Stacks);
+            Assert.AreEqual(0f, enemy.SpeedMultiplier);
+
+            // A frozen enemy takes no new stacks.
+            ChillStacks.AddStack(enemy);
+            Assert.AreEqual(0, chill.Stacks);
+        }
+
+        [Test]
+        public void BurnOnHit_Rolls()
+        {
+            Assert.IsTrue(BurnOnHit.Rolls(0f));
+            Assert.IsTrue(BurnOnHit.Rolls(0.149f));
+            Assert.IsFalse(BurnOnHit.Rolls(0.15f));
+            Assert.IsFalse(BurnOnHit.Rolls(0.9f));
+        }
+
+        [Test]
+        public void MineChain_NeighboursWithinOneCell()
+        {
+            Mine origin = Make<Mine>("Origin", Vector3.zero);
+            Mine right = Make<Mine>("Right", new Vector3(1f, 0f, 0f));
+            Mine diagonal = Make<Mine>("Diagonal", new Vector3(1f, -1f, 0f));
+            Mine far = Make<Mine>("Far", new Vector3(2f, 0f, 0f));
+            Mine slightlyFar = Make<Mine>("SlightlyFar", new Vector3(0f, 1.2f, 0f));
+            var all = new List<Mine> { origin, right, diagonal, far, slightlyFar };
+
+            var found = new List<Mine>(MineChain.Neighbours(origin, all, 1f));
+
+            CollectionAssert.AreEquivalent(new[] { right, diagonal }, found);
+            Assert.IsFalse(found.Contains(origin));
+        }
+
+        [Test]
+        public void RunPerks_WithNoSaveOrCatalogue_HasNoPerks()
+        {
+            Assert.AreEqual(0, RunPerks.Resolve(null, null, "").Count);
+            Assert.AreEqual(0, RunPerks.Resolve(new SaveData(), null, "").Count);
+        }
+
+        [Test]
+        public void RunPerks_NoPerks_SubscribesToNothing()
+        {
+            RunPerks perks = Make<RunPerks>("Perks");
+            Tower tower = Make<Tower>("Tower");
+
+            perks.Activate(new RunPerk[0], null, null);
+
+            Assert.AreEqual(0, perks.HookedTowers);
+            Assert.AreEqual(0, perks.Active.Count);
+            Assert.IsNotNull(tower);
+        }
+
+        [Test]
+        public void RunPerks_SecondChance_ArmsAndDisarmsTheQueen()
+        {
+            RunPerks perks = Make<RunPerks>("Perks");
+            var queen = Make<Queen>("Queen");
+
+            perks.Activate(new[] { RunPerk.SecondChance }, null, queen);
+            Assert.IsTrue(queen.SecondChanceArmed);
+
+            perks.Deactivate();
+            Assert.IsFalse(queen.SecondChanceArmed);
+        }
+    }
+}

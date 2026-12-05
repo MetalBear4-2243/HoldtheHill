@@ -43,6 +43,15 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Current health value as a double.</summary>
         public double CurrentHealth => _currentHealth;
 
+        /// <summary>Share of maximum health the hill holds at when Second Chance saves it.</summary>
+        public const double SecondChanceHealthShare = 0.25;
+
+        /// <summary>
+        /// Second Chance (skill tree): while true, the next blow that would end the run leaves the hill at
+        /// a quarter of its maximum health instead, and this goes back to false. Set by the run's perks.
+        /// </summary>
+        public bool SecondChanceArmed { get; set; }
+
         /// <summary>True if health has depleted to 0 or below and the Game Over event has fired.</summary>
         public bool IsGameOver => _isGameOver;
 
@@ -108,6 +117,12 @@ namespace HoldTheHill.Features.GameFlow
             }
 
             _currentHealth -= damageAmount;
+            if (_currentHealth <= 0.0 && SecondChanceArmed)
+            {
+                SecondChanceArmed = false;
+                _currentHealth = _maxHealth * SecondChanceHealthShare;
+            }
+
             if (_currentHealth <= 0.0)
             {
                 _currentHealth = 0.0;

@@ -72,6 +72,9 @@ namespace HoldTheHill.Features.Towers
 
         private const int SelectKeys = 6;
 
+        // The TowerData asset a free build token pays for.
+        private const string FreeTokenTower = "Ant";
+
         // Which grid cell holds which tower.
         private readonly Dictionary<Vector2Int, Tower> _towers = new Dictionary<Vector2Int, Tower>();
         private readonly InputAction[] _selectActions = new InputAction[SelectKeys];
@@ -98,6 +101,21 @@ namespace HoldTheHill.Features.Towers
 
         /// <summary>The standing tower the card shows, or null.</summary>
         public Tower SelectedTower => _selectedTower;
+
+        /// <summary>
+        /// Free builds in hand (Founding Swarm sets it to 1 at the start of a run). The next Ant built
+        /// costs 0 and takes one. Selling a tower never gives a token back.
+        /// </summary>
+        public int FreeBuildTokens { get; set; }
+
+        /// <summary>One grid cell's size in world units; Chain Reaction measures "1 cell" with it.</summary>
+        public float CellSize => _cellSize;
+
+        /// <summary>What <paramref name="data"/> costs this player now, free build token included. The card label reads it.</summary>
+        public int CostNow(TowerData data)
+        {
+            return PlacementCost(data, FreeBuildTokens);
+        }
 
         /// <summary>The wallet towers and upgrades are paid from.</summary>
         public HoneydewWallet Wallet => _wallet;
@@ -272,6 +290,21 @@ namespace HoldTheHill.Features.Towers
             return data != null ? Stats.GetInt(StatId.TowerBuildCost, data.honeydewCost, data.name) : 0;
         }
 
+        /// <summary>
+        /// The Honeydew a card costs while <paramref name="freeTokens"/> free builds are held: 0 for the
+        /// Ant when a token is held (Founding Swarm), otherwise <see cref="BuildCost"/>.
+        /// </summary>
+        public static int PlacementCost(TowerData data, int freeTokens)
+        {
+            return UsesFreeToken(data, freeTokens) ? 0 : BuildCost(data);
+        }
+
+        /// <summary>True when building <paramref name="data"/> would use up a free build token: the Ant, with a token held.</summary>
+        public static bool UsesFreeToken(TowerData data, int freeTokens)
+        {
+            return freeTokens > 0 && data != null && data.name == FreeTokenTower;
+        }
+
         /// <summary>The share of Honeydew a sale gives back, from the serialized value through the stat book, kept between 0 and 1.</summary>
         public static float RefundFraction(float serialized)
         {
@@ -372,7 +405,7 @@ namespace HoldTheHill.Features.Towers
             if (armed)
             {
                 Offer armedOffer = _offers[_selected];
-                cost = BuildCost(armedOffer.Data);
+                cost = CostNow(armedOffer.Data);
                 // Off the map (under the HUD bands or beside the shop list) there is no cell to build on.
                 bool onMap = _buildArea.Contains(cell);
                 blocked = !onMap || standing != null || IsOnPath(cell);
@@ -401,7 +434,7 @@ namespace HoldTheHill.Features.Towers
                 case TowerClickRule.Outcome.Build:
                     if (_wallet == null || _wallet.Honeydew.TrySpend(cost))
                     {
-                        PlaceTower(_offers[_selected], cell);
+                        PlaceTower(_offers[_selected], cell, cost);
                     }
                     break;
             }
@@ -435,12 +468,18 @@ namespace HoldTheHill.Features.Towers
             return _path != null && _path.Blocks(CellToWorld(cell), _cellSize);
         }
 
-        private void PlaceTower(Offer offer, Vector2Int cell)
+        private void PlaceTower(Offer offer, Vector2Int cell, int paid)
         {
+            // A free build uses its token up for good; HoneydewSpent is 0, so selling it refunds 0.
+            if (UsesFreeToken(offer.Data, FreeBuildTokens))
+            {
+                FreeBuildTokens--;
+            }
+
             Tower tower = Instantiate(offer.Prefab, CellToWorld(cell), Quaternion.identity, transform);
             tower.Cell = cell;
             tower.ShopData = offer.Data;
-            tower.HoneydewSpent = BuildCost(offer.Data);
+            tower.HoneydewSpent = paid;
             tower.Removed += HandleTowerRemoved;
             _towers.Add(cell, tower);
             TowerPlaced?.Invoke(tower);

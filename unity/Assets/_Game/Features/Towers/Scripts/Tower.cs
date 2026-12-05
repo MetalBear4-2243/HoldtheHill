@@ -92,6 +92,13 @@ namespace HoldTheHill.Features.Towers
         public event Action<BasicEnemy> HitEnemy;
 
         /// <summary>
+        /// Raised for every enemy this tower hits with real damage: a melee hit (next to <see cref="HitEnemy"/>),
+        /// a straight shot's hit and each victim of a lobbed shot's splash. The skill tree's on-hit
+        /// perks (burn, chill) listen. Raised after the damage, so the enemy may already be dead.
+        /// </summary>
+        public event Action<BasicEnemy> HitAny;
+
+        /// <summary>
         /// Raised when a tower that works through an ability uses it: the Carpenter Ant lays a mine,
         /// the Sap Ant's aura slows someone. The attack animation plays once for it.
         /// </summary>
@@ -386,6 +393,7 @@ namespace HoldTheHill.Features.Towers
                     if (damage > 0f)
                     {
                         HitEnemy?.Invoke(enemy);
+                        HitAny?.Invoke(enemy);
                     }
                 }
 
@@ -394,7 +402,7 @@ namespace HoldTheHill.Features.Towers
             }
 
             Projectile shot = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.identity);
-            shot.Launch(target, damage);
+            shot.Launch(target, damage, this);
             Attacked?.Invoke();
         }
 
@@ -418,6 +426,12 @@ namespace HoldTheHill.Features.Towers
             }
 
             return Vector2.Angle(forward, toPoint) <= coneDegrees * 0.5f;
+        }
+
+        /// <summary>A shot this tower fired hit <paramref name="enemy"/>: raises <see cref="HitAny"/>.</summary>
+        public void RaiseHitAny(BasicEnemy enemy)
+        {
+            HitAny?.Invoke(enemy);
         }
 
         /// <summary>The tower's ability (mine layer, slow aura) tells the tower it acted, for the animation.</summary>

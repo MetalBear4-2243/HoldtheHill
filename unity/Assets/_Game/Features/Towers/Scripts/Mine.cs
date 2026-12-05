@@ -28,8 +28,36 @@ namespace HoldTheHill.Features.Towers
         private string _towerId;
         private bool _exploded;
 
+        private static readonly List<Mine> s_live = new List<Mine>();
+
         /// <summary>Raised when the mine goes off. The layer uses it to count its mines.</summary>
         public event System.Action<Mine> Exploded;
+
+        /// <summary>Raised when any mine goes off, after its own <see cref="Exploded"/>. Chain Reaction listens.</summary>
+        public static event System.Action<Mine> AnyExploded;
+
+        /// <summary>Every mine lying armed in the level right now (enabled and not yet gone off).</summary>
+        public static IReadOnlyList<Mine> Live => s_live;
+
+        private void OnEnable()
+        {
+            if (!s_live.Contains(this))
+            {
+                s_live.Add(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            s_live.Remove(this);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            s_live.Clear();
+            AnyExploded = null;
+        }
 
         /// <summary>Arms the mine with the damage it will deal. Called by the layer.</summary>
         public void Arm(double damage)
@@ -120,6 +148,7 @@ namespace HoldTheHill.Features.Towers
             }
 
             Exploded?.Invoke(this);
+            AnyExploded?.Invoke(this);
             Destroy(gameObject);
         }
 
