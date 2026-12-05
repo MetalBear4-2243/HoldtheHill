@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 
@@ -97,16 +98,16 @@ namespace HoldTheHill.Features.Towers
         public event Action AbilityUsed;
 
         /// <summary>How far this tower can reach, in world units.</summary>
-        public float Range => _range;
+        public float Range => Stats.Get(StatId.TowerRange, _range, TowerId);
 
         /// <summary>Damage dealt per hit.</summary>
-        public float Damage => _damage;
+        public float Damage => Stats.Get(StatId.TowerDamage, _damage, TowerId);
 
         /// <summary>Seconds between attacks.</summary>
         public float FireInterval => _fireInterval;
 
         /// <summary>Melee only: how wide the swing is, in degrees, pointed at the target. 0 is all round.</summary>
-        public float ConeDegrees => _coneDegrees;
+        public float ConeDegrees => Mathf.Min(360f, Stats.Get(StatId.FlameCone, _coneDegrees, TowerId));
 
         /// <summary>Seconds until the tower may attack again; zero when it is ready.</summary>
         public float CooldownRemaining => Mathf.Max(0f, _cooldown);
@@ -116,6 +117,9 @@ namespace HoldTheHill.Features.Towers
 
         /// <summary>The shop entry this tower was bought from, for its name on the card. Set by the placer.</summary>
         public TowerData ShopData { get; set; }
+
+        /// <summary>The TowerData asset name (for example "FireAnt"), the key tree modifiers target; null when not bought from the shop.</summary>
+        public string TowerId => ShopData != null ? ShopData.name : null;
 
         /// <summary>Every Honeydew paid for this tower so far: the build price plus each upgrade. The placer keeps it.</summary>
         public int HoneydewSpent { get; set; }
@@ -184,7 +188,7 @@ namespace HoldTheHill.Features.Towers
         /// </summary>
         public bool UsesTargeting => Attacks;
 
-        private bool Attacks => AttacksOnItsOwn(_hasAbility, _damage, _projectilePrefab != null);
+        private bool Attacks => AttacksOnItsOwn(_hasAbility, Damage, _projectilePrefab != null);
 
         /// <summary>
         /// The attack rule: a tower with an <see cref="ITowerAbility"/> (a mine layer or a slow aura) does
@@ -321,7 +325,7 @@ namespace HoldTheHill.Features.Towers
             _candidates.Clear();
 
             Vector3 here = transform.position;
-            float rangeSqr = _range * _range;
+            float rangeSqr = Range * Range;
             bool reachesFlying = ReachesFlying;
             IReadOnlyList<BasicEnemy> enemies = EnemyRegistry.All;
 
@@ -361,7 +365,7 @@ namespace HoldTheHill.Features.Towers
         private void Attack(BasicEnemy target)
         {
             // A missing tower goes through the motions; its hits carry no damage.
-            float damage = _condition.HitsLand ? _damage : 0f;
+            float damage = _condition.HitsLand ? Damage : 0f;
 
             if (_projectilePrefab == null)
             {
@@ -373,7 +377,7 @@ namespace HoldTheHill.Features.Towers
                 for (int i = 0; i < _inRange.Count; i++)
                 {
                     BasicEnemy enemy = _inRange[i];
-                    if (enemy == null || enemy.IsDead || !InCone(here, aim, enemy.transform.position, _coneDegrees))
+                    if (enemy == null || enemy.IsDead || !InCone(here, aim, enemy.transform.position, ConeDegrees))
                     {
                         continue;
                     }

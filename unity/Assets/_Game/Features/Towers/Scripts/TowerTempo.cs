@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Stats;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Towers
@@ -9,13 +10,21 @@ namespace HoldTheHill.Features.Towers
     /// </summary>
     public static class TowerTempo
     {
-        private static float s_fireRateFactor = 1f;
-
         /// <summary>Multiplier on every tower's fire rate. Never below 1.</summary>
         public static float FireRateFactor
         {
-            get => s_fireRateFactor;
-            set => s_fireRateFactor = Mathf.Max(1f, value);
+            get => Mathf.Max(1f, Stats.Get(StatId.TowerFireRate, 1f));
+            set
+            {
+                if (value > 1f)
+                {
+                    Stats.Set(Stats.SourceFrenzy, new[] { new StatModifier(StatId.TowerFireRate, ModOp.Multiply, value) });
+                }
+                else
+                {
+                    Stats.Remove(Stats.SourceFrenzy);
+                }
+            }
         }
 
         /// <summary>
@@ -32,13 +41,6 @@ namespace HoldTheHill.Features.Towers
         {
             float late = Mathf.Clamp(-cooldown, 0f, Mathf.Max(0f, deltaTime));
             return interval / Mathf.Max(1f, fireRateFactor) - late;
-        }
-
-        // Domain reload is on, but clearing keeps Play mode safe if that ever changes.
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics()
-        {
-            s_fireRateFactor = 1f;
         }
     }
 }
