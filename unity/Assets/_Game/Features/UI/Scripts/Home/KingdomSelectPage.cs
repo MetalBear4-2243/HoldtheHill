@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Kingdoms;
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,11 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private TMP_Text _chooseLabel;
         [SerializeField] private Button _back;
 
+        [Header("Amber")]
+        [Tooltip("Optional: a small amber counter that opens Amber Sky.")]
+        [SerializeField] private Button _amberButton;
+        [SerializeField] private TMP_Text _amberLabel;
+
         private static readonly Color SilhouetteTint = new Color(0f, 0f, 0f, 0.85f);
 
         private KingdomData _selected;
@@ -38,6 +44,9 @@ namespace HoldTheHill.Features.UI
         /// <summary>The player pressed Back.</summary>
         public event Action BackPressed;
 
+        /// <summary>The player pressed the amber counter (opens Amber Sky).</summary>
+        public event Action AmberPressed;
+
         private void OnEnable()
         {
             foreach (KingdomTile tile in _tiles)
@@ -47,6 +56,15 @@ namespace HoldTheHill.Features.UI
 
             _choose.onClick.AddListener(ChooseSelected);
             _back.onClick.AddListener(HandleBack);
+            if (_amberButton != null)
+            {
+                _amberButton.onClick.AddListener(HandleAmber);
+            }
+
+            if (_amberLabel != null)
+            {
+                _amberLabel.text = string.Format(UiStrings.AmberCountFormat, SaveStore.Data != null ? SaveStore.Data.amber : 0);
+            }
 
             ColonyGrowth.Refresh();
             KingdomData start = FindTile(ColonyGrowth.Chosen)?.Kingdom ?? FirstUnlocked();
@@ -62,6 +80,10 @@ namespace HoldTheHill.Features.UI
 
             _choose.onClick.RemoveListener(ChooseSelected);
             _back.onClick.RemoveListener(HandleBack);
+            if (_amberButton != null)
+            {
+                _amberButton.onClick.RemoveListener(HandleAmber);
+            }
 
             // The "New" tags have been seen once the page closes.
             ColonyGrowth.MarkAllSeen();
@@ -124,6 +146,11 @@ namespace HoldTheHill.Features.UI
         private void HandleBack()
         {
             BackPressed?.Invoke();
+        }
+
+        private void HandleAmber()
+        {
+            AmberPressed?.Invoke();
         }
 
         private KingdomTile FindTile(string id)

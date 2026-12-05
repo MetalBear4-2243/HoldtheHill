@@ -15,3 +15,6 @@
 - unity/Assets/_Game/Features/DebugTools/Scripts/DevConsole.cs: Amber +10, Amber +100 and Reset tree buttons
 - unity/Assets/_Game/Scenes/Bootstrap.unity: gains a SkillTreeBootstrap object (catalogue assigned) from SkillTreeDataBuilder; after any Alpha builder rerun of Bootstrap, rerun Tools/Hold the Hill/Skill Tree/Build Tree Data
 - unity/Assets/_Game/Features/Towers/Scripts/Projectile.cs: new Launch(target, damage, Tower source) overload that reports each hit and splash victim to the source tower; the old Launch forwards with null
+- unity/Assets/_Game/Scenes/Home.unity: gains the "Skill Tree Page" (Amber Sky), the title page's Amber Sky button and amber counter (SkillTreeBuilder), and the kingdom page's amber counter (KingdomSelectBuilder); Quit moves down one row to -320
+- unity/Assets/_Game/Scenes/UI.unity: gains a "Run Perks" object (RunPerks) under the canvas and the result panel's "Amber Earned" and "Amber Breakdown" lines, assigned to ResultPanel _amber and _amberBreakdown (SkillTreeBuilder)
+- Rerun order: after any rerun of Tools/Hold the Hill/Alpha (home and levels, or run frame) or Kingdoms/Build Kingdom Select, rerun Tools/Hold the Hill/Skill Tree/Build Amber Sky Page; after any Alpha rerun of Bootstrap, also rerun Skill Tree/Build Tree Data

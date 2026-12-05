@@ -92,5 +92,18 @@ namespace HoldTheHill.Features.UI
         public const string LeadingFormat = "Leading the {0}";
         public const string NewKingdomsFormat = "{0} new kingdom(s) have joined your colony!";
         public const string KingdomJoinedFormat = "{0} have joined your colony!";
+
+        // Amber Sky, the skill tree page. Node names and effect lines come from each SkillNodeData.
+        public const string AmberSky = "Amber Sky";
+        public const string RefundAll = "Refund all";
+        public const string Buy = "Set in amber";
+        public const string Refund = "Refund";
+        public const string AmberCountFormat = "{0} amber";
+        public const string UnchartedCrown = "Uncharted";
+        public const string Owned = "Owned";
+        public const string NotEnoughAmber = "Not enough amber";
+        public const string NeedsFormat = "Needs {0}";
+        public const string NeededByFormat = "Needed by {0}";
+        public const string AmountPointsFormat = "{0} points";
     }
 }

@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Kingdoms;
 using TMPro;
 using UnityEngine;
@@ -14,6 +15,8 @@ namespace HoldTheHill.Features.UI
     /// The kingdom page opens once the tutorial phase is won (<see cref="ColonyGrowth"/>): the title
     /// page then shows a Kingdom button and the chosen kingdom, and Play goes to the kingdom page
     /// first while no kingdom is chosen.
+    /// Amber Sky (the skill tree page) opens from its title page button and from the kingdom page's
+    /// amber counter; Back returns to whichever page opened it.
     /// </remarks>
     public class HomeScreen : MonoBehaviour
     {
@@ -44,6 +47,19 @@ namespace HoldTheHill.Features.UI
 
         [SerializeField] private KingdomRoster _roster;
 
+        [Header("Amber Sky")]
+        [Tooltip("The skill tree page. Optional: without it the home screen works as before.")]
+        [SerializeField] private SkillTreePage _skillTreePage;
+
+        [Tooltip("Opens the skill tree page from the title page.")]
+        [SerializeField] private Button _skillTreeButton;
+
+        [Tooltip("On the title page, beside the Amber Sky button: the amber to spend.")]
+        [SerializeField] private TMP_Text _amberCounter;
+
+        // The page Amber Sky goes back to: the title page or the kingdom page.
+        private GameObject _skillTreeReturn;
+
         // Play went to the kingdom page because no kingdom was chosen: choosing one goes on to the levels.
         private bool _continueToLevels;
 
@@ -61,6 +77,17 @@ namespace HoldTheHill.Features.UI
             {
                 _kingdomPage.Chosen += HandleKingdomChosen;
                 _kingdomPage.BackPressed += ShowTitle;
+                _kingdomPage.AmberPressed += ShowSkillTreeFromKingdoms;
+            }
+
+            if (_skillTreeButton != null)
+            {
+                _skillTreeButton.onClick.AddListener(ShowSkillTreeFromTitle);
+            }
+
+            if (_skillTreePage != null)
+            {
+                _skillTreePage.BackPressed += HandleSkillTreeBack;
             }
 
             ShowTitle();
@@ -80,6 +107,17 @@ namespace HoldTheHill.Features.UI
             {
                 _kingdomPage.Chosen -= HandleKingdomChosen;
                 _kingdomPage.BackPressed -= ShowTitle;
+                _kingdomPage.AmberPressed -= ShowSkillTreeFromKingdoms;
+            }
+
+            if (_skillTreeButton != null)
+            {
+                _skillTreeButton.onClick.RemoveListener(ShowSkillTreeFromTitle);
+            }
+
+            if (_skillTreePage != null)
+            {
+                _skillTreePage.BackPressed -= HandleSkillTreeBack;
             }
         }
 
@@ -87,6 +125,44 @@ namespace HoldTheHill.Features.UI
         {
             ShowPage(_titlePage);
             RefreshKingdomTitle();
+            RefreshAmberCounter();
+        }
+
+        private void ShowSkillTreeFromTitle()
+        {
+            _skillTreeReturn = _titlePage;
+            ShowPage(_skillTreePage.gameObject);
+        }
+
+        private void ShowSkillTreeFromKingdoms()
+        {
+            if (_skillTreePage == null)
+            {
+                return;
+            }
+
+            _skillTreeReturn = _kingdomPage.gameObject;
+            ShowPage(_skillTreePage.gameObject);
+        }
+
+        private void HandleSkillTreeBack()
+        {
+            if (_kingdomPage != null && _skillTreeReturn == _kingdomPage.gameObject)
+            {
+                ShowPage(_kingdomPage.gameObject);
+            }
+            else
+            {
+                ShowTitle();
+            }
+        }
+
+        private void RefreshAmberCounter()
+        {
+            if (_amberCounter != null)
+            {
+                _amberCounter.text = string.Format(UiStrings.AmberCountFormat, SaveStore.Data != null ? SaveStore.Data.amber : 0);
+            }
         }
 
         private void ShowLevelSelect()
@@ -132,6 +208,11 @@ namespace HoldTheHill.Features.UI
             if (_kingdomPage != null)
             {
                 _kingdomPage.gameObject.SetActive(page == _kingdomPage.gameObject);
+            }
+
+            if (_skillTreePage != null)
+            {
+                _skillTreePage.gameObject.SetActive(page == _skillTreePage.gameObject);
             }
         }
 

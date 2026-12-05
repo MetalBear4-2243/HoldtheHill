@@ -42,6 +42,8 @@ namespace HoldTheHill.EditorTools
         private static readonly Color NewTagColor = new Color(0.98f, 0.82f, 0.3f, 1f);
         private static readonly Color NoticeColor = new Color(1f, 0.88f, 0.45f, 1f);
         private static readonly Color HintColor = new Color(0.8f, 0.8f, 0.84f, 1f);
+        private static readonly Color AmberColor = new Color(0.91f, 0.64f, 0.24f, 1f);
+        private static readonly Vector2 AmberButtonSize = new Vector2(240f, 56f);
 
         private const float LeftColumnX = -330f;
         private static readonly Vector2 StarterTileSize = new Vector2(300f, 230f);
@@ -107,11 +109,11 @@ namespace HoldTheHill.EditorTools
             DestroyChild(titlePage.transform, LeadingName);
             DestroyChild(titlePage.transform, NoticeName);
 
-            // Title page: Play, then Kingdom, then Quit (moved down one row).
+            // Title page: Play, then Kingdom, a row for Amber Sky (SkillTreeBuilder), then Quit.
             Button kingdomButton = B.MakeButton(titlePage.transform, KingdomButtonName, UiStrings.Kingdom, layer);
             B.Anchor((RectTransform)kingdomButton.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), B.MenuButtonSize);
             kingdomButton.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
-            B.Anchor((RectTransform)quit.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -220f), B.MenuButtonSize);
+            B.Anchor((RectTransform)quit.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -320f), B.MenuButtonSize);
 
             RectTransform leading = NewRect(titlePage.transform, LeadingName, layer, new Vector2(0f, 80f), new Vector2(1200f, 64f));
             var row = leading.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -126,7 +128,7 @@ namespace HoldTheHill.EditorTools
             leadingName.textWrappingMode = TextWrappingModes.NoWrap;
             leadingName.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            TextMeshProUGUI notice = Text(titlePage.transform, NoticeName, "", 36, TextAlignmentOptions.Center, new Vector2(0f, -330f), new Vector2(1400f, 56f), layer);
+            TextMeshProUGUI notice = Text(titlePage.transform, NoticeName, "", 36, TextAlignmentOptions.Center, new Vector2(0f, -430f), new Vector2(1400f, 56f), layer);
             notice.color = NoticeColor;
 
             KingdomSelectPage page = BuildPage(root, roster, padlock, layer);
@@ -205,6 +207,13 @@ namespace HoldTheHill.EditorTools
             Button back = B.MakeButton(p, "Back", UiStrings.Back, layer);
             B.Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -350f), B.MenuButtonSize);
 
+            // Above the detail panel: the amber to spend, which opens Amber Sky.
+            Button amber = B.MakeButton(page, "Amber", string.Format(UiStrings.AmberCountFormat, 0), layer);
+            ((Image)amber.targetGraphic).color = AmberColor;
+            B.Anchor((RectTransform)amber.transform, new Vector2(0.5f, 0.5f), new Vector2(620f, 480f), AmberButtonSize);
+            TMP_Text amberLabel = amber.GetComponentInChildren<TMP_Text>(true);
+            amberLabel.fontStyle = FontStyles.Bold;
+
             KingdomSelectPage component = pageRoot.gameObject.AddComponent<KingdomSelectPage>();
             var so = new SerializedObject(component);
             SerializedProperty list = so.FindProperty("_tiles");
@@ -222,6 +231,8 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_choose").objectReferenceValue = choose;
             so.FindProperty("_chooseLabel").objectReferenceValue = choose.GetComponentInChildren<TMP_Text>(true);
             so.FindProperty("_back").objectReferenceValue = back;
+            so.FindProperty("_amberButton").objectReferenceValue = amber;
+            so.FindProperty("_amberLabel").objectReferenceValue = amberLabel;
             so.ApplyModifiedPropertiesWithoutUndo();
             return component;
         }
@@ -355,7 +366,7 @@ namespace HoldTheHill.EditorTools
 
         // ---- Helpers --------------------------------------------------------------------------
 
-        private static void DestroyChild(Transform parent, string name)
+        internal static void DestroyChild(Transform parent, string name)
         {
             Transform child = parent.Find(name);
             while (child != null)
@@ -365,7 +376,7 @@ namespace HoldTheHill.EditorTools
             }
         }
 
-        private static RectTransform NewRect(Transform parent, string name, int layer, Vector2 position, Vector2 size)
+        internal static RectTransform NewRect(Transform parent, string name, int layer, Vector2 position, Vector2 size)
         {
             var go = new GameObject(name, typeof(RectTransform)) { layer = layer };
             go.transform.SetParent(parent, false);
@@ -374,7 +385,7 @@ namespace HoldTheHill.EditorTools
             return rect;
         }
 
-        private static Image Picture(Transform parent, string name, Sprite sprite, Vector2 position, Vector2 size, int layer)
+        internal static Image Picture(Transform parent, string name, Sprite sprite, Vector2 position, Vector2 size, int layer)
         {
             Image image = B.MakeImage(parent, name, Color.white, layer);
             image.sprite = sprite;
@@ -384,7 +395,7 @@ namespace HoldTheHill.EditorTools
             return image;
         }
 
-        private static TextMeshProUGUI Text(Transform parent, string name, string content, int size, TextAlignmentOptions alignment,
+        internal static TextMeshProUGUI Text(Transform parent, string name, string content, int size, TextAlignmentOptions alignment,
             Vector2 position, Vector2 box, int layer)
         {
             TextMeshProUGUI text = B.MakeText(parent, name, content, size, alignment, layer);
