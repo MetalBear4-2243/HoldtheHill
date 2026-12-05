@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2075933351364814077}
   - component: {fileID: 4102829934799902060}
   - component: {fileID: 6966852700008280314}
+  - component: {fileID: 2953590989853075344}
   m_Layer: 5
   m_Name: DescriptionBox
   m_TagString: Untagged
@@ -76,6 +77,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2953590989853075344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 291515541609361235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 39
+  _animate: 1
 --- !u!1 &378055430670254022
 GameObject:
   m_ObjectHideFlags: 0
@@ -87,6 +102,7 @@ GameObject:
   - component: {fileID: 997381130347147814}
   - component: {fileID: 8195830698185055910}
   - component: {fileID: 768110394854520548}
+  - component: {fileID: 246604411737500227}
   m_Layer: 5
   m_Name: towerName
   m_TagString: Untagged
@@ -213,6 +229,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &246604411737500227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 378055430670254022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0340a76af7fb80049830395c357e37b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitText
+  _role: 0
+  _useKitColour: 1
+  _colourFrom: 24
 --- !u!1 &1118832968565164143
 GameObject:
   m_ObjectHideFlags: 0
@@ -224,6 +255,7 @@ GameObject:
   - component: {fileID: 910380609563690343}
   - component: {fileID: 8316331041880700151}
   - component: {fileID: 5725381831817320773}
+  - component: {fileID: 3702354982866649367}
   m_Layer: 5
   m_Name: realcost
   m_TagString: Untagged
@@ -350,6 +382,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3702354982866649367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118832968565164143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0340a76af7fb80049830395c357e37b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitText
+  _role: 0
+  _useKitColour: 1
+  _colourFrom: 24
 --- !u!1 &1394373813351131614
 GameObject:
   m_ObjectHideFlags: 0
@@ -361,6 +408,7 @@ GameObject:
   - component: {fileID: 7972356699011087049}
   - component: {fileID: 8519338483927689846}
   - component: {fileID: 5008977270659569794}
+  - component: {fileID: 2643802686361136908}
   m_Layer: 5
   m_Name: TowerIconPad
   m_TagString: Untagged
@@ -425,6 +473,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2643802686361136908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394373813351131614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 18
+  _animate: 1
 --- !u!1 &2517790728881998623
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,6 +631,7 @@ GameObject:
   - component: {fileID: 3158245267907606855}
   - component: {fileID: 3173412527352017671}
   - component: {fileID: 6589031120502181900}
+  - component: {fileID: 6920237959944152000}
   m_Layer: 5
   m_Name: descriptionText
   m_TagString: Untagged
@@ -695,6 +758,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6920237959944152000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5367635502482711643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0340a76af7fb80049830395c357e37b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitText
+  _role: 0
+  _useKitColour: 1
+  _colourFrom: 39
 --- !u!1 &6455947401838862379
 GameObject:
   m_ObjectHideFlags: 0
@@ -782,6 +860,7 @@ GameObject:
   - component: {fileID: 5176563198491722113}
   - component: {fileID: 3580316393815323023}
   - component: {fileID: 7187946565303972550}
+  - component: {fileID: 8589970631274114419}
   m_Layer: 5
   m_Name: TowerCardBase
   m_TagString: Untagged
@@ -873,6 +952,20 @@ MonoBehaviour:
   selectedTint: {r: 0, g: 1, b: 0, a: 1}
   tooltipPanel: {fileID: 291515541609361235}
   tooltipText: {fileID: 6589031120502181900}
+--- !u!114 &8589970631274114419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7147593459635625576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 24
+  _animate: 1
 --- !u!1 &8681879251867374930
 GameObject:
   m_ObjectHideFlags: 0

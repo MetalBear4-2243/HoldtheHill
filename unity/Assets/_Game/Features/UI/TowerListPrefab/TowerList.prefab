@@ -114,6 +114,7 @@ GameObject:
   - component: {fileID: 2537939700634181922}
   - component: {fileID: 3703704513453580761}
   - component: {fileID: 2460081265098171383}
+  - component: {fileID: 8215655895395080619}
   m_Layer: 5
   m_Name: TowerListBackground
   m_TagString: Untagged
@@ -178,6 +179,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8215655895395080619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3630325801172366633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 24
+  _animate: 1
 --- !u!1 &4544670180288793537
 GameObject:
   m_ObjectHideFlags: 0
@@ -417,6 +432,7 @@ GameObject:
   - component: {fileID: 6195917682725558685}
   - component: {fileID: 1849182994516381672}
   - component: {fileID: 8002571761804215059}
+  - component: {fileID: 1272423748329220055}
   m_Layer: 5
   m_Name: BalanceBox
   m_TagString: Untagged
@@ -481,6 +497,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1272423748329220055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7403055724786695506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 25
+  _animate: 1
 --- !u!1 &8156864331333500459
 GameObject:
   m_ObjectHideFlags: 0
@@ -690,6 +720,7 @@ GameObject:
   - component: {fileID: 575292290955293629}
   - component: {fileID: 4347971669464254321}
   - component: {fileID: 4182071428881877993}
+  - component: {fileID: 4502506471886833890}
   m_Layer: 5
   m_Name: BalanceAmount
   m_TagString: Untagged
@@ -816,6 +847,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4502506471886833890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8855291012221253689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0340a76af7fb80049830395c357e37b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitText
+  _role: 0
+  _useKitColour: 1
+  _colourFrom: 25
 --- !u!1 &9152485329423062934
 GameObject:
   m_ObjectHideFlags: 0

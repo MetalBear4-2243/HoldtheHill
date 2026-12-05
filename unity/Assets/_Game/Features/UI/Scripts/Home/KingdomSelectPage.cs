@@ -28,6 +28,11 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private TMP_Text _chooseLabel;
         [SerializeField] private Button _back;
 
+        [Tooltip("Dresses the detail panel in the selected kingdom's UI kit (the plain kit while it is locked).")]
+        [SerializeField] private KitScope _detailKit;
+
+        [SerializeField] private KingdomRoster _roster;
+
         private static readonly Color SilhouetteTint = new Color(0f, 0f, 0f, 0.85f);
 
         private KingdomData _selected;
@@ -108,6 +113,12 @@ namespace HoldTheHill.Features.UI
             _lock.SetActive(!unlocked);
             _choose.interactable = unlocked;
             _chooseLabel.text = !unlocked ? UiStrings.Locked : isChosen ? UiStrings.Chosen : UiStrings.Choose;
+
+            // A preview of the battle UI the kingdom brings; a locked one keeps its look a surprise.
+            if (_detailKit != null)
+            {
+                _detailKit.Show(unlocked ? _selected.UiKit : _roster != null ? _roster.PlainKit : null);
+            }
         }
 
         private void ChooseSelected()

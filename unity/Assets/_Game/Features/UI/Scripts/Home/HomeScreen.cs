@@ -31,8 +31,11 @@ namespace HoldTheHill.Features.UI
         [Tooltip("The kingdom page. Optional: without it the home screen works as before.")]
         [SerializeField] private KingdomSelectPage _kingdomPage;
 
-        [Tooltip("Opens the kingdom page from the title page. Hidden until the tutorial phase is won.")]
+        [Tooltip("Opens the kingdom page from the title page. Shown locked (padlock, not clickable) until the tutorial phase is won.")]
         [SerializeField] private Button _kingdomButton;
+
+        [Tooltip("The padlock on the Kingdom button, shown while it is locked.")]
+        [SerializeField] private GameObject _kingdomButtonLock;
 
         [Tooltip("On the title page: the chosen kingdom's crest and name.")]
         [SerializeField] private GameObject _leading;
@@ -145,7 +148,13 @@ namespace HoldTheHill.Features.UI
 
             ColonyGrowth.Refresh();
             bool open = ColonyGrowth.KingdomsOpen;
-            _kingdomButton.gameObject.SetActive(open);
+            // Always shown, so the player knows kingdoms exist; locked until the tutorial is won.
+            _kingdomButton.gameObject.SetActive(true);
+            _kingdomButton.interactable = open;
+            if (_kingdomButtonLock != null)
+            {
+                _kingdomButtonLock.SetActive(!open);
+            }
 
             KingdomData chosen = ColonyGrowth.HasChosen && _roster != null ? _roster.Find(ColonyGrowth.Chosen) : null;
             _leading.SetActive(chosen != null);
@@ -156,7 +165,11 @@ namespace HoldTheHill.Features.UI
             }
 
             string notice = "";
-            if (open && !ColonyGrowth.HasChosen)
+            if (!open)
+            {
+                notice = UiStrings.KingdomButtonLockedHint;
+            }
+            else if (!ColonyGrowth.HasChosen)
             {
                 notice = UiStrings.ChooseKingdomToast;
             }

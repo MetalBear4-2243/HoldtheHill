@@ -25,7 +25,11 @@ namespace HoldTheHill.Features.Kingdoms
         [Tooltip("The 200x40 wordmark (first frame) from the kingdom's UI kit.")]
         [SerializeField] private Sprite _wordmark;
 
+        [Tooltip("The kingdom's UI kit (pieces and fonts) the battle UI wears once it is chosen. Set by Build UI Kits.")]
+        [SerializeField] private KingdomUiKit _uiKit;
+
         public string Id => _id;
+        public KingdomUiKit UiKit => _uiKit;
         public string Trait => _trait;
         public Sprite Crest => _crest;
         public Sprite CrestSmall => _crestSmall;

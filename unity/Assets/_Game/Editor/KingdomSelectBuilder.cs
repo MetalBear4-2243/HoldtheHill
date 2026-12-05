@@ -33,7 +33,7 @@ namespace HoldTheHill.EditorTools
         private const string LeadingName = "Leading";
         private const string NoticeName = "Kingdom Notice";
         private const string BadgeName = "Kingdom Badge";
-        private const string UnlockLineName = "Kingdom Joined";
+        internal const string UnlockLineName = "Kingdom Joined";
 
         private static readonly Color PanelColor = new Color(0.05f, 0.08f, 0.06f, 0.92f);
         private static readonly Color TileColor = new Color(0.13f, 0.18f, 0.14f, 1f);
@@ -68,10 +68,12 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
+            KingdomUiKitBuilder.Build();
             WireHome();
             WireUiScene();
+            KingdomThemeBuilder.DressShopPrefabs();
             AssetDatabase.SaveAssets();
-            Debug.Log("Kingdom select built: Home has the kingdom page, UI has the HUD badge and the result line.");
+            Debug.Log("Kingdom select built: Home has the kingdom page, UI has the HUD badge, the result line and the kingdom UI kits.");
         }
 
         // ---- Home -----------------------------------------------------------------------------
@@ -112,6 +114,10 @@ namespace HoldTheHill.EditorTools
             B.Anchor((RectTransform)kingdomButton.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), B.MenuButtonSize);
             kingdomButton.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
             B.Anchor((RectTransform)quit.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -220f), B.MenuButtonSize);
+            // Padlock at the button's left end, shown until the tutorial is won (never colour alone, rule 22).
+            Image kingdomLock = Picture(kingdomButton.transform, "Lock", padlock,
+                new Vector2(-B.MenuButtonSize.x * 0.5f + 40f, 0f), new Vector2(48f, 46f), layer);
+            kingdomLock.raycastTarget = false;
 
             RectTransform leading = NewRect(titlePage.transform, LeadingName, layer, new Vector2(0f, 80f), new Vector2(1200f, 64f));
             var row = leading.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -133,6 +139,7 @@ namespace HoldTheHill.EditorTools
 
             screenSo.FindProperty("_kingdomPage").objectReferenceValue = page;
             screenSo.FindProperty("_kingdomButton").objectReferenceValue = kingdomButton;
+            screenSo.FindProperty("_kingdomButtonLock").objectReferenceValue = kingdomLock.gameObject;
             screenSo.FindProperty("_leading").objectReferenceValue = leading.gameObject;
             screenSo.FindProperty("_leadingCrest").objectReferenceValue = leadingCrest;
             screenSo.FindProperty("_leadingName").objectReferenceValue = leadingName;
@@ -140,7 +147,6 @@ namespace HoldTheHill.EditorTools
             screenSo.FindProperty("_roster").objectReferenceValue = roster;
             screenSo.ApplyModifiedPropertiesWithoutUndo();
 
-            kingdomButton.gameObject.SetActive(false);
             leading.gameObject.SetActive(false);
             notice.gameObject.SetActive(false);
             page.gameObject.SetActive(false);
@@ -205,6 +211,14 @@ namespace HoldTheHill.EditorTools
             Button back = B.MakeButton(p, "Back", UiStrings.Back, layer);
             B.Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -350f), B.MenuButtonSize);
 
+            // The detail panel previews the selected kingdom's UI kit (KingdomSelectPage sets the scope).
+            KitScope detailKit = panel.gameObject.AddComponent<KitScope>();
+            KitDressing.Image(panel, KitSlot.Panel);
+            KitDressing.Text(name, KitText.Role.Title, KitSlot.Panel);
+            KitDressing.Text(trait, KitText.Role.Body, KitSlot.Panel);
+            KitDressing.Button(choose);
+            KitDressing.Button(back);
+
             KingdomSelectPage component = pageRoot.gameObject.AddComponent<KingdomSelectPage>();
             var so = new SerializedObject(component);
             SerializedProperty list = so.FindProperty("_tiles");
@@ -222,6 +236,8 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_choose").objectReferenceValue = choose;
             so.FindProperty("_chooseLabel").objectReferenceValue = choose.GetComponentInChildren<TMP_Text>(true);
             so.FindProperty("_back").objectReferenceValue = back;
+            so.FindProperty("_detailKit").objectReferenceValue = detailKit;
+            so.FindProperty("_roster").objectReferenceValue = roster;
             so.ApplyModifiedPropertiesWithoutUndo();
             return component;
         }
@@ -347,6 +363,8 @@ namespace HoldTheHill.EditorTools
             noticeSo.FindProperty("_line").objectReferenceValue = line;
             noticeSo.ApplyModifiedPropertiesWithoutUndo();
             line.gameObject.SetActive(false);
+
+            KingdomThemeBuilder.DressUiScene(canvas, roster);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
