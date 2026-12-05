@@ -35,11 +35,11 @@ namespace HoldTheHill.EditorTools
         private const string TowerListPrefabPath = "Assets/_Game/Features/UI/TowerListPrefab/TowerList.prefab";
         private const string TowerCardPrefabPath = "Assets/_Game/Features/UI/TowerCardAssets/TowerCardBase.prefab";
 
-        internal const float TopBarHeight = 72f;
+        internal const float TopBarHeight = 104f;
         internal const float BottomBarHeight = 216f;
 
         // The camera fit's bands, as parts of the screen height: the bars plus a little air.
-        internal const float CameraTopBand = 0.075f;
+        internal const float CameraTopBand = 0.105f;
         internal const float CameraBottomBand = 0.21f;
         internal const float CameraRightBand = 0f;
 
@@ -49,7 +49,12 @@ namespace HoldTheHill.EditorTools
         private const string RunButtonsName = "Run Buttons";
 
         private const float Gap = 12f;
-        private const float QueenBarScale = 0.8f;
+        private const float QueenBarScale = 1f;
+        // Top bar text (Nilly 12-04: the first pass at 36 was too small to read). Kit labels round to 10 px steps.
+        private const float TopTextSize = 48f;
+        private const float TopLabelSize = 40f;
+        private const float QueenLabelSize = 30f;
+        private const float BadgeCrestSize = 64f;
         private const float QueenFrameSize = 208f;
         private const float QueenArtSize = 192f;
         private const float SpeechWidth = 364f;
@@ -60,7 +65,7 @@ namespace HoldTheHill.EditorTools
         private const int DescriptionSortingOrder = 20;
         // Keeps the cards clear of the bar's frame (some kits hang icicles or flames off it).
         private const float ShopInset = 12f;
-        private static readonly Vector2 TopButtonSize = new Vector2(112f, 56f);
+        private static readonly Vector2 TopButtonSize = new Vector2(104f, 80f);
 
         private static readonly Color BarColor = new Color(0.06f, 0.08f, 0.07f, 0.88f);
         private static readonly Color FrameColor = new Color(0.14f, 0.18f, 0.15f, 1f);
@@ -303,7 +308,7 @@ namespace HoldTheHill.EditorTools
             QueenHealthBar health = B.FindInScene<QueenHealthBar>(ui);
             if (health != null)
             {
-                // The team's bar art is 480x40; shown at 0.8 so the top bar also fits a 5:4 screen.
+                // The team's bar art is 480x40, shown at its own size.
                 var rect = (RectTransform)health.transform;
                 rect.localScale = new Vector3(QueenBarScale, QueenBarScale, 1f);
                 B.Anchor(rect, new Vector2(0f, 1f), new Vector2(16f, -(TopBarHeight - rect.sizeDelta.y * QueenBarScale) / 2f), rect.sizeDelta);
@@ -315,17 +320,45 @@ namespace HoldTheHill.EditorTools
                     if (label.TryGetComponent(out TMP_Text text))
                     {
                         text.alignment = TextAlignmentOptions.Center;
+                        text.enableAutoSizing = false;
+                        text.fontSize = QueenLabelSize;
                     }
                 }
             }
 
-            TopLeftText(B.FindInScene<HoneydewLabel>(ui), 424f, new Vector2(280f, 48f));
-            TopLeftText(B.FindInScene<WaveLabel>(ui), 704f, new Vector2(220f, 48f));
+            TopLeftText(B.FindInScene<HoneydewLabel>(ui), 528f, new Vector2(340f, 64f));
+            TopLeftText(B.FindInScene<WaveLabel>(ui), 884f, new Vector2(280f, 64f));
 
+            // The kingdom takes what is left before the buttons; on a narrow screen its name shrinks, then cuts.
+            float buttonsWidth = 3f * TopButtonSize.x + 2f * 8f + 2f * Gap;
             ChosenKingdomBadge badge = B.FindInScene<ChosenKingdomBadge>(ui);
             if (badge != null)
             {
-                TopLeft((RectTransform)badge.transform, 936f, new Vector2(400f, 48f));
+                var rect = (RectTransform)badge.transform;
+                rect.anchorMin = new Vector2(0f, 1f);
+                rect.anchorMax = new Vector2(1f, 1f);
+                rect.pivot = new Vector2(0f, 1f);
+                rect.offsetMin = new Vector2(1180f, -(TopBarHeight + BadgeCrestSize) / 2f);
+                rect.offsetMax = new Vector2(-buttonsWidth, -(TopBarHeight - BadgeCrestSize) / 2f);
+                var badgeSo = new SerializedObject(badge);
+                if (badgeSo.FindProperty("_crest").objectReferenceValue is Image crest)
+                {
+                    B.Anchor(crest.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(BadgeCrestSize, BadgeCrestSize));
+                }
+
+                if (badgeSo.FindProperty("_name").objectReferenceValue is TMP_Text name)
+                {
+                    name.rectTransform.anchorMin = Vector2.zero;
+                    name.rectTransform.anchorMax = Vector2.one;
+                    name.rectTransform.pivot = new Vector2(0f, 0.5f);
+                    name.rectTransform.offsetMin = new Vector2(BadgeCrestSize + 12f, 0f);
+                    name.rectTransform.offsetMax = Vector2.zero;
+                    name.enableAutoSizing = true;
+                    name.fontSizeMin = 20f;
+                    name.fontSizeMax = TopLabelSize;
+                    name.textWrappingMode = TextWrappingModes.NoWrap;
+                    name.overflowMode = TextOverflowModes.Ellipsis;
+                }
             }
 
             // Right end: speed, help, pause (pause in the corner, where players look for it).
@@ -353,6 +386,7 @@ namespace HoldTheHill.EditorTools
         {
             Button button = B.MakeButton(group, name, label, layer);
             B.Anchor((RectTransform)button.transform, new Vector2(0f, 0.5f), new Vector2(index * (TopButtonSize.x + 8f), 0f), TopButtonSize);
+            button.GetComponentInChildren<TMP_Text>(true).fontSize = TopLabelSize;
             KitDressing.Button(button);
             return button;
         }
@@ -374,6 +408,8 @@ namespace HoldTheHill.EditorTools
             B.Anchor(portrait.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(QueenArtSize, QueenArtSize));
             portrait.raycastTarget = false;
             portrait.preserveAspect = true;
+            // The queen art faces right (east); a quarter turn counter-clockwise points her head north.
+            portrait.rectTransform.localEulerAngles = new Vector3(0f, 0f, 90f);
 
             Image speech = B.MakeImage(corner.transform, "Speech Box", SpeechColor, layer);
             B.Anchor(speech.rectTransform, Vector2.zero, new Vector2(QueenFrameSize + 8f, 0f), new Vector2(SpeechWidth, QueenFrameSize));
@@ -532,6 +568,8 @@ namespace HoldTheHill.EditorTools
             if (label.TryGetComponent(out TMP_Text text))
             {
                 text.alignment = TextAlignmentOptions.MidlineLeft;
+                text.enableAutoSizing = false;
+                text.fontSize = TopTextSize;
             }
         }
 
