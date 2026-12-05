@@ -54,7 +54,13 @@ namespace HoldTheHill.Features.GameFlow
 
         protected virtual void Awake()
         {
-            _maxHealth = Stats.Get(StatId.QueenMaxHealth, (float)_maxHealth);
+            // Written only when a modifier changed it, so the serialized double stays exact otherwise.
+            float modified = Stats.Get(StatId.QueenMaxHealth, (float)_maxHealth);
+            if (modified != (float)_maxHealth)
+            {
+                _maxHealth = modified;
+            }
+
             _currentHealth = _maxHealth;
         }
 

@@ -131,7 +131,7 @@ namespace HoldTheHill.Features.Towers
         public int MaxLevel => 1 + _upgrades.Length;
 
         /// <summary>Honeydew for the next level, or 0 at the last level.</summary>
-        public int NextUpgradeCost => Stats.GetInt(StatId.TowerUpgradeCost, Level < MaxLevel ? _upgrades[Level - 1].Cost : 0, TowerId);
+        public int NextUpgradeCost => Level < MaxLevel ? Stats.GetInt(StatId.TowerUpgradeCost, _upgrades[Level - 1].Cost, TowerId) : 0;
 
         /// <summary>Which enemy this tower prefers to attack. Set from the tower card.</summary>
         public TargetingPriority Priority
