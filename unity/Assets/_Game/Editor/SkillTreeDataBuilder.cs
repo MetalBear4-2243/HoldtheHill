@@ -131,7 +131,7 @@ namespace HoldTheHill.EditorTools
                 Stat("Long Sight", 4, "Tower range +{value}%", StatId.TowerRange, ModOp.Percent, 5f),
                 Stat("Battle Rhythm", 4, "Tower fire rate +{value}%", StatId.TowerFireRate, ModOp.Percent, 5f),
                 Stat("Veteran Bite", 5, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 10f),
-                Capstone("Founding Swarm", 6, "Start each run with one free Ant tower placement.", RunPerk.FoundingSwarm),
+                Capstone("Founding Swarm", 6, "Start each run with one free Ant tower placement: the next Ant tower costs 0.", RunPerk.FoundingSwarm),
             };
         }
 
@@ -200,7 +200,7 @@ namespace HoldTheHill.EditorTools
                 Stat("Lingering Frost", 3, "Slow duration +{value}%", StatId.SlowDuration, ModOp.Percent, 10f),
                 Stat("Sap Reach", 3, "Sap Ant range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "SapAnt"),
                 Stat("Cold Fangs", 4, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 3f),
-                Capstone("Deep Frost", 5, "Every hit adds a chill stack (2% slow, up to 5). At 5 stacks the enemy freezes for 1 second. Bosses are immune to the freeze.", RunPerk.DeepFrost),
+                Capstone("Deep Frost", 5, "Every hit adds one chill stack (2% slow, up to 5). At 5 stacks the enemy freezes for 1 second, then the stacks clear. Bosses are immune to the freeze but not the slow.", RunPerk.DeepFrost),
             };
         }
 

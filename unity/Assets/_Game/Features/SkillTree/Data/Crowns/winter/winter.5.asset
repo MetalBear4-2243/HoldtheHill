@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: winter.5
   DisplayName: Deep Frost
-  Description: Every hit adds a chill stack (2% slow, up to 5). At 5 stacks the enemy freezes for 1 second. Bosses are immune to the freeze.
+  Description: Every hit adds one chill stack (2% slow, up to 5). At 5 stacks the enemy freezes for 1 second, then the stacks clear. Bosses are immune to the freeze but not the slow.
   Cost: 5
   Requires:
   - {fileID: 11400000, guid: 345bdbbae7b97d44388b45e44c9b7c7e, type: 2}

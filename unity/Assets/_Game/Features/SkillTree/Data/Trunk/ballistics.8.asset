@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: ballistics.8
   DisplayName: Founding Swarm
-  Description: Start each run with one free Ant tower placement.
+  Description: 'Start each run with one free Ant tower placement: the next Ant tower costs 0.'
   Cost: 6
   Requires:
   - {fileID: 11400000, guid: b69a26be30a42f141b6c18228f261b3d, type: 2}
