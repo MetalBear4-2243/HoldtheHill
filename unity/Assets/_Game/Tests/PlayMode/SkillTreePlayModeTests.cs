@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Linq;
 using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Combat;
 using HoldTheHill.Features.Enemies;
@@ -82,11 +83,7 @@ namespace HoldTheHill.Tests
             foreach (string name in new[] { "Tower_Ant", "Tower_FireAnt", "Tower_CarpenterAnt" })
             {
                 string path = Towers + name + ".prefab";
-                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
-                {
-                    continue;
-                }
-
+                Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>(path), Is.Not.Null, path + " is missing.");
                 Tower tower = Object.Instantiate(Prefab(path)).GetComponent<Tower>();
                 yield return null;
 
@@ -192,18 +189,41 @@ namespace HoldTheHill.Tests
             RunPerks perks = new GameObject("Perks").AddComponent<RunPerks>();
             yield return null;
 
-            perks.Activate(new[] { RunPerk.DeepFrost }, null, null);
-            Assert.AreEqual(1, perks.HookedTowers);
+            try
+            {
+                perks.Activate(new[] { RunPerk.DeepFrost }, null, null);
+                Assert.AreEqual(1, perks.HookedTowers);
 
+                tower.RaiseHitAny(enemy);
+                Assert.AreEqual(1, enemy.GetComponent<ChillStacks>().Stacks);
+
+                perks.Deactivate();
+                Assert.AreEqual(0, perks.HookedTowers);
+
+                BasicEnemy other = Object.Instantiate(Prefab(Enemies + "Enemy_Basic.prefab"), new Vector3(50f, 2f), Quaternion.identity).GetComponent<BasicEnemy>();
+                tower.RaiseHitAny(other);
+                Assert.IsNull(other.GetComponent<ChillStacks>(), "No hook after Deactivate.");
+            }
+            finally
+            {
+                perks.Deactivate();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RunPerks_NoPerks_LeavesARegisteredTowerUnhooked()
+        {
+            Tower tower = Object.Instantiate(Prefab(Towers + "Tower_Ant.prefab")).GetComponent<Tower>();
+            BasicEnemy enemy = Object.Instantiate(Prefab(Enemies + "Enemy_Basic.prefab"), new Vector3(50f, 0f), Quaternion.identity).GetComponent<BasicEnemy>();
+            RunPerks perks = new GameObject("Perks").AddComponent<RunPerks>();
+            yield return null;
+            Assert.IsTrue(TowerRegistry.All.Contains(tower), "The tower is registered.");
+
+            perks.Activate(new RunPerk[0], null, null);
             tower.RaiseHitAny(enemy);
-            Assert.AreEqual(1, enemy.GetComponent<ChillStacks>().Stacks);
 
-            perks.Deactivate();
             Assert.AreEqual(0, perks.HookedTowers);
-
-            BasicEnemy other = Object.Instantiate(Prefab(Enemies + "Enemy_Basic.prefab"), new Vector3(50f, 2f), Quaternion.identity).GetComponent<BasicEnemy>();
-            tower.RaiseHitAny(other);
-            Assert.IsNull(other.GetComponent<ChillStacks>(), "No hook after Deactivate.");
+            Assert.IsNull(enemy.GetComponent<ChillStacks>());
         }
 
         [UnityTest]
@@ -213,14 +233,20 @@ namespace HoldTheHill.Tests
             RunPerks perks = new GameObject("Perks").AddComponent<RunPerks>();
             yield return null;
 
-            perks.Activate(new[] { RunPerk.Wildfire }, null, null);
-            Assert.AreEqual(1, perks.HookedTowers);
+            try
+            {
+                perks.Activate(new[] { RunPerk.Wildfire }, null, null);
+                Assert.AreEqual(1, perks.HookedTowers);
 
-            tower.Remove();
-            yield return null;
+                tower.Remove();
+                yield return null;
 
-            Assert.AreEqual(0, perks.HookedTowers);
-            perks.Deactivate();
+                Assert.AreEqual(0, perks.HookedTowers);
+            }
+            finally
+            {
+                perks.Deactivate();
+            }
         }
 
         [UnityTest]
@@ -258,18 +284,24 @@ namespace HoldTheHill.Tests
             Mine far = Object.Instantiate(Prefab(Towers + "Mine_Carpenter.prefab"), new Vector3(5f, 0f), Quaternion.identity).GetComponent<Mine>();
             RunPerks perks = new GameObject("Perks").AddComponent<RunPerks>();
             yield return null;
-            perks.Activate(new[] { RunPerk.ChainReaction }, null, null);
-
-            mines[0].Detonate(0f);
-            yield return WaitSeconds(1.0f);
-
-            for (int i = 0; i < counts.Length; i++)
+            try
             {
-                Assert.AreEqual(1, counts[i], "Mine " + i + " should go off exactly once.");
-            }
+                perks.Activate(new[] { RunPerk.ChainReaction }, null, null);
 
-            Assert.IsTrue(far != null, "A mine more than a cell away is left alone.");
-            perks.Deactivate();
+                mines[0].Detonate(0f);
+                yield return WaitSeconds(1.0f);
+
+                for (int i = 0; i < counts.Length; i++)
+                {
+                    Assert.AreEqual(1, counts[i], "Mine " + i + " should go off exactly once.");
+                }
+
+                Assert.IsTrue(far != null, "A mine more than a cell away is left alone.");
+            }
+            finally
+            {
+                perks.Deactivate();
+            }
         }
 
         [UnityTest]

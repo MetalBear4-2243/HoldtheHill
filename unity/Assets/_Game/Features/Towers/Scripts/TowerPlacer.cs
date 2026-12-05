@@ -299,6 +299,21 @@ namespace HoldTheHill.Features.Towers
             return UsesFreeToken(data, freeTokens) ? 0 : BuildCost(data);
         }
 
+        /// <summary>
+        /// The bookkeeping of one placement: uses up a free build token when the tower is the Ant and one is
+        /// held, and returns the Honeydew to record as spent on the tower (<paramref name="paid"/>, so 0 for a
+        /// free build and a sale then refunds 0).
+        /// </summary>
+        public static int RecordPlacement(TowerData data, ref int tokens, int paid)
+        {
+            if (UsesFreeToken(data, tokens))
+            {
+                tokens--;
+            }
+
+            return paid;
+        }
+
         /// <summary>True when building <paramref name="data"/> would use up a free build token: the Ant, with a token held.</summary>
         public static bool UsesFreeToken(TowerData data, int freeTokens)
         {
@@ -471,15 +486,14 @@ namespace HoldTheHill.Features.Towers
         private void PlaceTower(Offer offer, Vector2Int cell, int paid)
         {
             // A free build uses its token up for good; HoneydewSpent is 0, so selling it refunds 0.
-            if (UsesFreeToken(offer.Data, FreeBuildTokens))
-            {
-                FreeBuildTokens--;
-            }
+            int tokens = FreeBuildTokens;
+            int spent = RecordPlacement(offer.Data, ref tokens, paid);
+            FreeBuildTokens = tokens;
 
             Tower tower = Instantiate(offer.Prefab, CellToWorld(cell), Quaternion.identity, transform);
             tower.Cell = cell;
             tower.ShopData = offer.Data;
-            tower.HoneydewSpent = paid;
+            tower.HoneydewSpent = spent;
             tower.Removed += HandleTowerRemoved;
             _towers.Add(cell, tower);
             TowerPlaced?.Invoke(tower);

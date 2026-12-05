@@ -47,6 +47,13 @@ namespace HoldTheHill.Features.SkillTree
             return perks;
         }
 
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            // Whatever the run did, a static Mine.AnyExploded delegate must not outlive this object.
+            Deactivate();
+        }
+
         protected override void Bind(LevelRun run)
         {
             SaveData data = SaveStore.Data;

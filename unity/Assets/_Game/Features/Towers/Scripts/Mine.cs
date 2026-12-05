@@ -36,7 +36,7 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Raised when any mine goes off, after its own <see cref="Exploded"/>. Chain Reaction listens.</summary>
         public static event System.Action<Mine> AnyExploded;
 
-        /// <summary>Every mine lying armed in the level right now (enabled and not yet gone off).</summary>
+        /// <summary>Every enabled mine. A mine that is going off stays listed until it is destroyed, just after its Exploded events.</summary>
         public static IReadOnlyList<Mine> Live => s_live;
 
         private void OnEnable()

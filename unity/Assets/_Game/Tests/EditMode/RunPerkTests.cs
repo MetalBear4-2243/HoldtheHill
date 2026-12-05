@@ -50,14 +50,40 @@ namespace HoldTheHill.Tests
         public void FoundingSwarm_TokenMakesAntFreeAndRefundZero()
         {
             TowerData ant = Load("Ant");
-
-            Assert.AreEqual(0, TowerPlacer.PlacementCost(ant, 1));
-            Assert.IsTrue(TowerPlacer.UsesFreeToken(ant, 1));
-            Assert.AreEqual(TowerPlacer.BuildCost(ant), TowerPlacer.PlacementCost(ant, 0), "No token: the normal price.");
+            int tokens = 1;
+            float fraction = TowerPlacer.RefundFraction(0.75f);
+            Assert.AreEqual(0, TowerPlacer.PlacementCost(ant, tokens));
             Assert.Greater(TowerPlacer.BuildCost(ant), 0);
 
-            // The free tower is recorded as costing 0, so the sale refunds 0.
-            Assert.AreEqual(0, TowerSellRule.Refund(0, TowerPlacer.RefundFraction(0.75f)));
+            // Place the free Ant: the token is used and the spent record is 0.
+            int paid = TowerPlacer.PlacementCost(ant, tokens);
+            int spent = TowerPlacer.RecordPlacement(ant, ref tokens, paid);
+
+            Assert.AreEqual(0, tokens);
+            Assert.AreEqual(0, spent);
+            Assert.AreEqual(0, TowerSellRule.Refund(spent, fraction), "Selling the free Ant refunds nothing.");
+
+            // The token stays spent: the next Ant costs full price, and so would refund something.
+            Assert.AreEqual(TowerPlacer.BuildCost(ant), TowerPlacer.PlacementCost(ant, tokens));
+            int secondPaid = TowerPlacer.PlacementCost(ant, tokens);
+            int secondSpent = TowerPlacer.RecordPlacement(ant, ref tokens, secondPaid);
+            Assert.AreEqual(TowerPlacer.BuildCost(ant), secondSpent);
+            Assert.Greater(TowerSellRule.Refund(secondSpent, fraction), 0);
+            Assert.AreEqual(0, tokens);
+        }
+
+        [Test]
+        public void FoundingSwarm_NonAntBuild_KeepsTheTokenAndPaysFull()
+        {
+            TowerData fire = Load("FireAnt");
+            int tokens = 1;
+
+            int paid = TowerPlacer.PlacementCost(fire, tokens);
+            int spent = TowerPlacer.RecordPlacement(fire, ref tokens, paid);
+
+            Assert.AreEqual(1, tokens);
+            Assert.AreEqual(TowerPlacer.BuildCost(fire), paid);
+            Assert.AreEqual(TowerPlacer.BuildCost(fire), spent);
         }
 
         [Test]
@@ -179,19 +205,6 @@ namespace HoldTheHill.Tests
         {
             Assert.AreEqual(0, RunPerks.Resolve(null, null, "").Count);
             Assert.AreEqual(0, RunPerks.Resolve(new SaveData(), null, "").Count);
-        }
-
-        [Test]
-        public void RunPerks_NoPerks_SubscribesToNothing()
-        {
-            RunPerks perks = Make<RunPerks>("Perks");
-            Tower tower = Make<Tower>("Tower");
-
-            perks.Activate(new RunPerk[0], null, null);
-
-            Assert.AreEqual(0, perks.HookedTowers);
-            Assert.AreEqual(0, perks.Active.Count);
-            Assert.IsNotNull(tower);
         }
 
         [Test]
