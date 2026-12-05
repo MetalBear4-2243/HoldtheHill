@@ -10,13 +10,15 @@ using UnityEngine.UI;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// One amber drop on the sky: its outline, fill, glow and icon, the lines up to its requirements,
-    /// and its motion (a slow pulse while affordable, a fill when bought). Selecting it (keys, stick or
-    /// click) or hovering it tells the page; Submit or a double click asks to buy it; Cancel asks to go back.
+    /// One amber drop on the sky: its frame and creature for its state, the lines up to its requirements,
+    /// and its motion (the 4-frame halo while affordable, the 6-frame fill when bought). Selecting it (keys,
+    /// stick or click) or hovering it tells the page; Submit or a double click asks to buy it; Cancel asks to
+    /// go back.
     /// </summary>
     /// <remarks>
-    /// Sits on the same object as its <see cref="Selectable"/>, so uGUI navigation lands here. Motion
-    /// runs on unscaled time, so a paused or slowed game never freezes the menu.
+    /// Sits on the same object as its <see cref="Selectable"/>, so uGUI navigation lands here. Every sprite
+    /// is assigned by the skill tree builder. Motion swaps whole frames on unscaled time and never scales
+    /// the art, so the 2x pixels stay square and a paused game never freezes the menu.
     /// </remarks>
     public class SkillNodeView : MonoBehaviour, ISelectHandler, IPointerEnterHandler, IPointerExitHandler,
         IPointerClickHandler, ISubmitHandler, ICancelHandler
@@ -24,35 +26,41 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private SkillNodeData _node;
         [SerializeField] private Selectable _selectable;
 
-        [Tooltip("Holds the drawn parts; scaled by the pulse so the hit area stays put.")]
-        [SerializeField] private RectTransform _body;
-        [SerializeField] private Image _glow;
-        [SerializeField] private Image _ring;
-        [SerializeField] private Image _fill;
+        [SerializeField] private Image _frame;
         [SerializeField] private Image _icon;
-        [SerializeField] private Image _selection;
+        [Tooltip("The gold corner brackets shown while the node holds the keyboard and controller selection.")]
+        [SerializeField] private Image _focus;
+        [Tooltip("Shown inside the drop only when there is no creature to show.")]
         [SerializeField] private TMP_Text _cost;
 
-        [Tooltip("Owned and available colour: amber on the trunk, the kingdom's colour in a crown.")]
-        [SerializeField] private Color _colour = new Color(0.91f, 0.64f, 0.24f, 1f);
+        [SerializeField] private NodeFrameSet _frames = new NodeFrameSet();
+
+        [Tooltip("The brown silhouette shown on available nodes. Owned nodes show the node's Icon.")]
+        [SerializeField] private Sprite _iconAvailable;
+        [Tooltip("The faint indigo ghost shown on locked nodes.")]
+        [SerializeField] private Sprite _iconLocked;
 
         [Tooltip("One line per entry of the node's Requires, in the same order.")]
         [SerializeField] private List<Image> _lines = new List<Image>();
+        [Tooltip("Line texture once both ends are owned: amber on the trunk, the kingdom's colour in a crown.")]
+        [SerializeField] private Sprite _lineLit;
+        [Tooltip("The dark dashed line.")]
+        [SerializeField] private Sprite _lineUnlit;
 
-        private static readonly Color LockedRing = new Color(0.42f, 0.50f, 0.66f, 0.55f);
         private static readonly Color LockedText = new Color(0.55f, 0.62f, 0.75f, 0.7f);
-        private static readonly Color DarkLine = new Color(0.32f, 0.38f, 0.55f, 0.35f);
         private static readonly Color AvailableText = new Color(1f, 0.93f, 0.8f, 1f);
 
-        private const float PulsePeriod = 1.2f;
-        private const float PulseScale = 0.06f;
+        private const float PulseFrameSeconds = 0.3f;
         private const float FillSeconds = 0.35f;
-        private const float FlashSeconds = 0.6f;
+
+        // The fill shows the silhouette until the amber is this far up, then the creature in colour.
+        private const int FillColourFrame = 3;
 
         private NodeState _state = NodeState.Locked;
         private bool _selected;
         private float _fillTime = -1f;
         private float _pulseStart;
+        private int _shownFrame = -1;
         private bool _settled;
 
         public SkillNodeData Node => _node;
@@ -90,29 +98,17 @@ namespace HoldTheHill.Features.UI
             bool owned = state == NodeState.Owned;
             bool open = state != NodeState.Locked;
 
-            _ring.color = owned ? Brighter(_colour) : open ? WithAlpha(_colour, state == NodeState.Affordable ? 1f : 0.7f) : LockedRing;
-            _fill.enabled = true;
-            if (_fillTime < 0f)
+            Sprite icon = IconFor(state);
+            if (_cost != null)
             {
-                _fill.fillAmount = 1f;
+                _cost.gameObject.SetActive(!owned && icon == null);
+                if (_node != null)
+                {
+                    _cost.text = _node.Cost.ToString();
+                }
+
+                _cost.color = open ? AvailableText : LockedText;
             }
-
-            _fill.color = owned ? _colour : state == NodeState.Affordable ? WithAlpha(_colour, 0.22f) : open ? WithAlpha(_colour, 0.1f) : new Color(0f, 0f, 0f, 0.35f);
-            _glow.enabled = owned || state == NodeState.Affordable;
-
-            Sprite icon = _node != null ? _node.Icon : null;
-            _icon.sprite = icon;
-            _icon.enabled = icon != null;
-            _icon.color = owned ? Color.white : open ? new Color(1f, 1f, 1f, 0.75f) : new Color(1f, 1f, 1f, 0.3f);
-
-            // The cost sits inside the drop until it is bought (and when there is no creature to show).
-            _cost.gameObject.SetActive(!owned && icon == null);
-            if (_node != null)
-            {
-                _cost.text = _node.Cost.ToString();
-            }
-
-            _cost.color = open ? AvailableText : LockedText;
 
             for (int i = 0; i < _lines.Count; i++)
             {
@@ -122,10 +118,11 @@ namespace HoldTheHill.Features.UI
                 }
 
                 SkillNodeData parent = _node != null && _node.Requires != null && i < _node.Requires.Count ? _node.Requires[i] : null;
-                bool parentOwned = SkillTreeRule.IsOwned(data, parent);
-                _lines[i].color = owned && parentOwned ? _colour : parentOwned ? WithAlpha(_colour, 0.4f) : DarkLine;
+                bool lit = owned && SkillTreeRule.IsOwned(data, parent);
+                _lines[i].sprite = lit ? _lineLit : _lineUnlit;
             }
 
+            _shownFrame = -1;
             ApplyMotion();
         }
 
@@ -135,11 +132,17 @@ namespace HoldTheHill.Features.UI
             ApplyMotion();
         }
 
-        /// <summary>The "set in amber" fill: the drop fills from the bottom and flashes.</summary>
+        /// <summary>The "set in amber" fill: amber rises from the bottom, then the owned frame.</summary>
         public void PlayFill()
         {
+            if (_frames.Fill == null || _frames.Fill.Length == 0)
+            {
+                return;
+            }
+
             _fillTime = 0f;
-            _fill.fillAmount = 0f;
+            _shownFrame = -1;
+            ApplyMotion();
         }
 
         private void Update()
@@ -162,63 +165,106 @@ namespace HoldTheHill.Features.UI
             if (_fillTime >= 0f)
             {
                 _fillTime += Time.unscaledDeltaTime;
-                if (_fillTime >= FlashSeconds)
+                if (_fillTime >= FillSeconds)
                 {
                     _fillTime = -1f;
+                    _shownFrame = -1;
                 }
             }
 
             ApplyMotion();
         }
 
+        // Frame numbers: 0 the state's still frame, 10+ a pulse frame, 20+ a fill frame. A frame is
+        // written only when its number changes.
         private void ApplyMotion()
         {
-            if (_body == null)
-            {
-                return;
-            }
-
-            float now = Time.unscaledTime;
-            float scale = 1f;
-            if (_state == NodeState.Affordable)
-            {
-                // 1 -> 1.06 -> 1 every 1.2 s, eased at both ends.
-                float phase = (now - _pulseStart) / PulsePeriod * Mathf.PI * 2f;
-                scale = 1f + PulseScale * 0.5f * (1f - Mathf.Cos(phase));
-            }
-
-            float flash = 0f;
+            int frame = 0;
             if (_fillTime >= 0f)
             {
-                float t = Mathf.Clamp01(_fillTime / FillSeconds);
-                _fill.fillAmount = 1f - (1f - t) * (1f - t);
-                flash = 1f - Mathf.Clamp01(_fillTime / FlashSeconds);
-                scale += 0.12f * flash;
+                int last = _frames.Fill.Length - 1;
+                frame = 20 + Mathf.Min(last, (int)(_fillTime / FillSeconds * _frames.Fill.Length));
             }
-            else if (_fill != null)
+            else if (_state == NodeState.Affordable && _frames.Pulse != null && _frames.Pulse.Length > 0)
             {
-                _fill.fillAmount = 1f;
-            }
-
-            _body.localScale = new Vector3(scale, scale, 1f);
-
-            if (_glow != null)
-            {
-                float glowAlpha = _state == NodeState.Owned ? 0.55f : 0.25f + 0.15f * (scale - 1f) / PulseScale;
-                _glow.color = WithAlpha(_colour, Mathf.Clamp01(glowAlpha + 0.45f * flash));
-                _glow.enabled = _state == NodeState.Owned || _state == NodeState.Affordable || flash > 0f;
-                float glowScale = 1f + 0.5f * flash;
-                _glow.rectTransform.localScale = new Vector3(glowScale, glowScale, 1f);
+                int index = (int)((Time.unscaledTime - _pulseStart) / PulseFrameSeconds) % _frames.Pulse.Length;
+                frame = 10 + index;
             }
 
-            if (_selection != null)
+            if (frame != _shownFrame)
             {
-                _selection.enabled = _selected;
+                _shownFrame = frame;
+                DrawFrame(frame);
+            }
+
+            if (_focus != null)
+            {
+                _focus.enabled = _selected;
                 if (_selected)
                 {
-                    float breathe = 0.75f + 0.25f * Mathf.Sin(now * 4f);
-                    _selection.color = new Color(1f, 0.97f, 0.88f, breathe);
+                    float breathe = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 4f);
+                    _focus.color = new Color(1f, 1f, 1f, breathe);
                 }
+            }
+        }
+
+        private void DrawFrame(int frame)
+        {
+            Sprite sprite;
+            Sprite icon;
+            if (frame >= 20)
+            {
+                int index = frame - 20;
+                sprite = _frames.Fill[index];
+                icon = index >= FillColourFrame ? IconFor(NodeState.Owned) : IconFor(NodeState.Available);
+            }
+            else if (frame >= 10)
+            {
+                sprite = _frames.Pulse[frame - 10];
+                icon = IconFor(_state);
+            }
+            else
+            {
+                sprite = FrameFor(_state);
+                icon = IconFor(_state);
+            }
+
+            if (_frame != null)
+            {
+                _frame.sprite = sprite;
+                _frame.enabled = sprite != null;
+            }
+
+            if (_icon != null)
+            {
+                _icon.sprite = icon;
+                _icon.enabled = icon != null;
+            }
+        }
+
+        private Sprite FrameFor(NodeState state)
+        {
+            switch (state)
+            {
+                case NodeState.Owned:
+                    return _frames.Owned;
+                case NodeState.Locked:
+                    return _frames.Locked;
+                default:
+                    return _frames.Available;
+            }
+        }
+
+        private Sprite IconFor(NodeState state)
+        {
+            switch (state)
+            {
+                case NodeState.Owned:
+                    return _node != null ? _node.Icon : null;
+                case NodeState.Locked:
+                    return _iconLocked;
+                default:
+                    return _iconAvailable;
             }
         }
 
@@ -253,17 +299,6 @@ namespace HoldTheHill.Features.UI
         public void OnCancel(BaseEventData eventData)
         {
             BackRequested?.Invoke(this);
-        }
-
-        private static Color WithAlpha(Color colour, float alpha)
-        {
-            colour.a = alpha;
-            return colour;
-        }
-
-        private static Color Brighter(Color colour)
-        {
-            return new Color(Mathf.Lerp(colour.r, 1f, 0.45f), Mathf.Lerp(colour.g, 1f, 0.45f), Mathf.Lerp(colour.b, 1f, 0.45f), 1f);
         }
     }
 }

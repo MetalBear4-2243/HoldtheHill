@@ -14,6 +14,7 @@ namespace HoldTheHill.EditorTools
     /// the catalogue asset, and adds a SkillTreeBootstrap holding the catalogue to Bootstrap.unity.
     /// Safe to run repeatedly: existing assets are updated in place so their GUIDs stay stable, and the
     /// Bootstrap object is found before it is created. Rerun it after any Alpha builder rerun of Bootstrap.
+    /// Each node's Icon is the full-colour <c>Features/SkillTree/Art/Icons/&lt;id&gt;.png</c>.
     /// </summary>
     internal static class SkillTreeDataBuilder
     {
@@ -27,9 +28,7 @@ namespace HoldTheHill.EditorTools
         private const string RootId = "trunk.root";
 
         // Everything is positioned in a 1920 x 1080 reference space.
-        private static readonly Vector2 RootSky = new Vector2(960f, 140f);
-        private static readonly Vector2 CrownCentre = new Vector2(300f, 260f);
-        private const float CrownRadius = 110f;
+        private static readonly Vector2 RootSky = new Vector2(960f, 192f);
 
         private static readonly Color BallisticsColour = new Color(0.90f, 0.35f, 0.15f);
         private static readonly Color ControlColour = new Color(0.95f, 0.72f, 0.15f);
@@ -205,40 +204,61 @@ namespace HoldTheHill.EditorTools
         }
 
         // ---------- sky positions ----------
+        // The page shows the art at 2x: 48 px drops drawn at 96, the root gem at 192, over the 2x sky.
+        // Every position is even, so each art pixel lands on a whole 2x2 block. The layout keeps 132 px
+        // or more between node centres, no line longer than 360 px, clear of the top bar (84 px) and of
+        // the side card (x 1540-1900, y 260-900). Checked by SkillTreeDataTests.
 
-        // Ballistics: a lightning zigzag striking down-left from the root.
+        // Ballistics: a lightning bolt striking down-left from the root, under the crown, in steep and
+        // flat strokes.
+        private static readonly Vector2[] BallisticsSky =
+        {
+            new Vector2(830f, 320f), new Vector2(800f, 452f), new Vector2(694f, 540f), new Vector2(612f, 648f),
+            new Vector2(480f, 676f), new Vector2(418f, 796f), new Vector2(286f, 824f), new Vector2(226f, 944f),
+        };
+
+        // Control: a snake running straight down from the root, swinging 108 px right and back.
+        private static readonly Vector2[] ControlSky =
+        {
+            new Vector2(960f, 372f), new Vector2(1068f, 452f), new Vector2(960f, 532f), new Vector2(1068f, 612f),
+            new Vector2(960f, 692f), new Vector2(1068f, 772f), new Vector2(960f, 852f), new Vector2(1068f, 932f),
+        };
+
+        // Economy: a honeycomb cell just right of the root (radius 140 round 1316, 330), walked clockwise
+        // from its upper-left corner, then its centre, then the capstone out to the lower right.
+        private static readonly Vector2[] EconomySky =
+        {
+            new Vector2(1194f, 260f), new Vector2(1316f, 190f), new Vector2(1438f, 260f), new Vector2(1438f, 400f),
+            new Vector2(1316f, 470f), new Vector2(1194f, 400f), new Vector2(1316f, 330f), new Vector2(1448f, 558f),
+        };
+
+        // Crowns (one patch, only the chosen one shows): a pentagon of radius 130 round (560, 280), left of
+        // the root. Node 1 is the upper-right corner, nearest the root; the chain runs clockwise and ends
+        // at the top point, the capstone. The crest sits in the middle, the name under it.
+        private static readonly Vector2[] CrownSky =
+        {
+            new Vector2(684f, 240f), new Vector2(636f, 386f), new Vector2(484f, 386f), new Vector2(436f, 240f),
+            new Vector2(560f, 150f),
+        };
+
         private static Vector2 BallisticsPosition(int n)
         {
-            var along = new Vector2(-0.6f, 0.8f);
-            var across = new Vector2(0.8f, 0.6f);
-            float side = n % 2 == 1 ? 40f : -40f;
-            return RootSky + along * (90f * n) + across * side;
+            return BallisticsSky[n - 1];
         }
 
-        // Control: a snake wave running straight down.
         private static Vector2 ControlPosition(int n)
         {
-            float x = 80f * Mathf.Round(Mathf.Sin(n * Mathf.PI / 2f));
-            return new Vector2(RootSky.x + x, RootSky.y + 100f * n);
+            return ControlSky[n - 1];
         }
 
-        // Economy: a honeycomb hexagon down-right, then the centre cell, then the capstone below.
         private static Vector2 EconomyPosition(int n)
         {
-            var centre = new Vector2(1380f, 520f);
-            if (n <= 6)
-            {
-                float angle = (-150f + 60f * (n - 1)) * Mathf.Deg2Rad;
-                return centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 120f;
-            }
-
-            return n == 7 ? centre : centre + new Vector2(0f, 260f);
+            return EconomySky[n - 1];
         }
 
         private static Vector2 CrownPosition(int n)
         {
-            float angle = (-90f + 72f * (n - 1)) * Mathf.Deg2Rad;
-            return CrownCentre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * CrownRadius;
+            return CrownSky[n - 1];
         }
 
         // ---------- asset writing ----------
@@ -250,7 +270,7 @@ namespace HoldTheHill.EditorTools
             for (int i = 0; i < defs.Length; i++)
             {
                 int n = i + 1;
-                SkillNodeData node = WriteNode(folder, prefix + "." + n, defs[i], new List<SkillNodeData> { previous }, Round(position(n)));
+                SkillNodeData node = WriteNode(folder, prefix + "." + n, defs[i], new List<SkillNodeData> { previous }, position(n));
                 nodes.Add(node);
                 previous = node;
             }
@@ -265,11 +285,6 @@ namespace HoldTheHill.EditorTools
             return WriteTree(folder + "/Crown_" + id + ".asset", id, displayName, colour, nodes);
         }
 
-        private static Vector2 Round(Vector2 v)
-        {
-            return new Vector2(Mathf.Round(v.x), Mathf.Round(v.y));
-        }
-
         private static SkillNodeData WriteNode(string folder, string id, NodeDef def, List<SkillNodeData> requires, Vector2 sky)
         {
             SkillNodeData node = LoadOrCreate<SkillNodeData>(folder + "/" + id + ".asset");
@@ -281,6 +296,12 @@ namespace HoldTheHill.EditorTools
             node.Effects = new List<StatModifierSpec>(def.Effects);
             node.Perk = def.Perk;
             node.SkyPosition = sky;
+            node.Icon = SkillTreeArt.LoadSprite(SkillTreeArt.IconPath(id));
+            if (node.Icon == null)
+            {
+                Debug.LogWarning($"No icon for {id} at {SkillTreeArt.IconPath(id)}; the node shows its cost instead.");
+            }
+
             EditorUtility.SetDirty(node);
             return node;
         }

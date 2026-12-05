@@ -15,6 +15,7 @@ namespace HoldTheHill.Tests
         private const string HomeScenePath = "Assets/_Game/Scenes/Home.unity";
         private const string UiScenePath = "Assets/_Game/Scenes/UI.unity";
         private const string CataloguePath = "Assets/_Game/Features/SkillTree/Data/SkillTreeCatalogue.asset";
+        private const string ArtFolder = "Assets/_Game/Features/SkillTree/Art";
 
         private SceneSetup[] _setup;
 
@@ -75,6 +76,65 @@ namespace HoldTheHill.Tests
                 {
                     EditorSceneManager.CloseScene(scene, true);
                 }
+            }
+        }
+
+        [Test]
+        public void EveryNodeViewHasASpriteForEveryStateSlot()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            try
+            {
+                SkillNodeView[] views = All<SkillNodeView>(scene);
+                Assert.AreEqual(40, views.Length, "25 trunk nodes and 3 crowns of 5");
+                foreach (SkillNodeView view in views)
+                {
+                    var so = new SerializedObject(view);
+                    string id = view.Node != null ? view.Node.Id : view.name;
+                    bool isRoot = view.Node != null && view.Node.Requires.Count == 0;
+                    SerializedProperty frames = so.FindProperty("_frames");
+                    foreach (string slot in new[] { "Locked", "Available", "Owned" })
+                    {
+                        Assert.IsNotNull(frames.FindPropertyRelative(slot).objectReferenceValue, $"{id} {slot}");
+                    }
+
+                    AssertSprites(frames.FindPropertyRelative("Pulse"), 4, id + " Pulse");
+                    // The root gem goes straight to Owned when bought; every drop has the 6-frame fill.
+                    AssertSprites(frames.FindPropertyRelative("Fill"), isRoot ? 0 : 6, id + " Fill");
+
+                    foreach (string slot in new[] { "_frame", "_focus", "_lineLit", "_lineUnlit" })
+                    {
+                        Assert.IsNotNull(so.FindProperty(slot).objectReferenceValue, $"{id} {slot}");
+                    }
+
+                    if (!isRoot)
+                    {
+                        Assert.IsNotNull(so.FindProperty("_icon").objectReferenceValue, $"{id} _icon");
+                        Assert.IsNotNull(so.FindProperty("_iconAvailable").objectReferenceValue, $"{id} _iconAvailable");
+                        Assert.IsNotNull(so.FindProperty("_iconLocked").objectReferenceValue, $"{id} _iconLocked");
+                    }
+
+                    // The approved art, not a placeholder.
+                    string owned = AssetDatabase.GetAssetPath(frames.FindPropertyRelative("Owned").objectReferenceValue);
+                    StringAssert.StartsWith(isRoot ? ArtFolder + "/Root/" : ArtFolder + "/Nodes/", owned, id);
+                }
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        private static void AssertSprites(SerializedProperty list, int count, string label)
+        {
+            Assert.AreEqual(count, list.arraySize, label);
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                Assert.IsNotNull(list.GetArrayElementAtIndex(i).objectReferenceValue, $"{label} {i}");
             }
         }
 

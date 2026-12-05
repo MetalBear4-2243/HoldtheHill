@@ -25,9 +25,11 @@ namespace HoldTheHill.EditorTools
     /// it made last time ("Skill Tree Page", "Amber Sky", "Amber Counter", "Amber Earned",
     /// "Amber Breakdown") and makes them again; RunPerks is found before it is made. Change this file,
     /// not the scenes. Rerun it after Build Tree Data, Build Kingdom Select, the Alpha home builder
-    /// or the Alpha run frame builder. Every sprite comes through <see cref="LoadArt"/>, so real art
-    /// dropped into <c>Features/SkillTree/Art/</c> replaces the placeholders on the next run.
-    /// Layout is for the 1920x1080 reference canvas; sky positions are measured from the top left.
+    /// or the Alpha run frame builder. The sky, nodes, icons and lines are the approved Amber Sky art
+    /// (<see cref="SkillTreeArt"/>), drawn at 2x: 48 px drops at 96, the root gem at 192, 4 px line
+    /// tiles at 8. Every sprite comes through <see cref="LoadArt"/>, which falls back to a generated
+    /// placeholder when a file is missing. Layout is for the 1920x1080 reference canvas; sky positions
+    /// are measured from the top left and are even, so every art pixel is a whole 2x2 block.
     /// </remarks>
     internal static class SkillTreeBuilder
     {
@@ -49,26 +51,41 @@ namespace HoldTheHill.EditorTools
         private static readonly Color Cream = new Color(1f, 0.93f, 0.78f, 1f);
         private static readonly Color BodyText = new Color(0.88f, 0.89f, 0.94f, 1f);
         private static readonly Color DimText = new Color(0.58f, 0.64f, 0.78f, 0.8f);
-        private static readonly Color DimRing = new Color(0.42f, 0.50f, 0.66f, 0.35f);
-        private static readonly Color DarkLine = new Color(0.32f, 0.38f, 0.55f, 0.35f);
         private static readonly Color BarColor = new Color(0.02f, 0.03f, 0.09f, 0.82f);
         private static readonly Color CardColor = new Color(0.04f, 0.06f, 0.14f, 0.95f);
         private static readonly Color QuietButton = new Color(0.86f, 0.84f, 0.78f, 1f);
         private static readonly Color DarkButtonText = new Color(0.12f, 0.08f, 0.04f, 1f);
 
         private static readonly Vector2 ReferenceCentre = new Vector2(960f, 540f);
-        private const float NodeSize = 48f;
-        private const float RootSize = 96f;
+        private const float NodeSize = 96f;
+        private const float RootSize = 192f;
         private const float HitPadding = 14f;
-        private const float LineThickness = 7f;
+
+        // The icon's top-left sits at (12, 17) in the 48 px frame, so at 2x its centre is 10 px below the
+        // frame's centre.
+        private static readonly Vector2 IconOffset = new Vector2(0f, -10f);
+        private const float IconSize = 48f;
+
+        // Line ends stop at the drop's edge: 22 art pixels from a node's centre, 44 from the root's.
+        private const float NodeLineInset = 44f;
+        private const float RootLineInset = 88f;
+        private const float LineThickness = 6f;
+        private const string EconomyCapstoneId = "economy.8";
         private const float BarHeight = 84f;
         private static readonly Vector2 CardPosition = new Vector2(760f, -40f);
         private static readonly Vector2 CardSize = new Vector2(360f, 640f);
 
         // The sprites the page uses, loaded through LoadArt after the scene opens.
-        private struct Art
+        private class Art
         {
-            public Sprite Sky, Moon, NodeRing, NodeFill, RootRing, RootFill, Glow, Line, AmberDrop, Panel;
+            public Sprite Sky, Line, AmberDrop, Panel, Focus, LineLit, LineUnlit;
+            public NodeFrameSet Root, Trunk, Cap;
+            public readonly Dictionary<string, NodeFrameSet> CrownTrunk = new Dictionary<string, NodeFrameSet>();
+            public readonly Dictionary<string, NodeFrameSet> CrownCap = new Dictionary<string, NodeFrameSet>();
+            public readonly Dictionary<string, Sprite> CrownLine = new Dictionary<string, Sprite>();
+
+            // Canvas units per sprite unit over two: the Tiled lines and Sliced focus ring at 2x.
+            public float ReferencePixelsPerUnit = 100f;
         }
 
         [MenuItem("Tools/Hold the Hill/Skill Tree/Build Amber Sky Page")]
@@ -97,41 +114,115 @@ namespace HoldTheHill.EditorTools
         }
 
         /// <summary>
-        /// The one art lookup: <c>Features/SkillTree/Art/&lt;name&gt;.png</c> when it exists (the approved
-        /// art), otherwise the generated placeholder of the same name.
+        /// The one art lookup: <c>Features/SkillTree/Art/&lt;relative&gt;.png</c> when it exists (the
+        /// approved art, imported as pixel art by <see cref="SkillTreeArt"/>), otherwise the generated
+        /// placeholder <paramref name="placeholder"/> (null for none), with a warning.
         /// </summary>
-        internal static Sprite LoadArt(string name)
+        internal static Sprite LoadArt(string relative, string placeholder)
         {
-            string path = ArtFolder + "/" + name + ".png";
-            var real = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            Sprite real = relative != null ? SkillTreeArt.LoadSprite(relative) : null;
             if (real != null)
             {
                 return real;
             }
 
-            if (AssetDatabase.LoadMainAssetAtPath(path) != null)
+            if (relative != null)
             {
-                Debug.LogWarning($"{path} exists but holds no Sprite (import it as a Sprite); using the placeholder.");
+                Debug.LogWarning($"No Amber Sky art at {ArtFolder}/{relative}.png; using the placeholder.");
             }
 
-            return AssetDatabase.LoadAssetAtPath<Sprite>(SkillTreePlaceholderArt.PathOf(name));
+            return placeholder != null ? AssetDatabase.LoadAssetAtPath<Sprite>(SkillTreePlaceholderArt.PathOf(placeholder)) : null;
         }
 
-        private static Art LoadAllArt()
+        private static Art LoadAllArt(float referencePixelsPerUnit, SkillTreeCatalogue catalogue)
         {
-            return new Art
+            var art = new Art
             {
-                Sky = LoadArt(SkillTreePlaceholderArt.Sky),
-                Moon = LoadArt(SkillTreePlaceholderArt.Moon),
-                NodeRing = LoadArt(SkillTreePlaceholderArt.NodeRing),
-                NodeFill = LoadArt(SkillTreePlaceholderArt.NodeFill),
-                RootRing = LoadArt(SkillTreePlaceholderArt.RootRing),
-                RootFill = LoadArt(SkillTreePlaceholderArt.RootFill),
-                Glow = LoadArt(SkillTreePlaceholderArt.Glow),
-                Line = LoadArt(SkillTreePlaceholderArt.Line),
-                AmberDrop = LoadArt(SkillTreePlaceholderArt.AmberDrop),
-                Panel = LoadArt(SkillTreePlaceholderArt.Panel),
+                Sky = LoadArt("Sky/sky_full", SkillTreePlaceholderArt.Sky),
+                Line = LoadArt(null, SkillTreePlaceholderArt.Line),
+                AmberDrop = LoadArt(null, SkillTreePlaceholderArt.AmberDrop),
+                Panel = LoadArt(null, SkillTreePlaceholderArt.Panel),
+                Focus = LoadArt("Nodes/node_focus", SkillTreePlaceholderArt.NodeRing),
+                LineLit = LoadArt("Lines/line_lit", SkillTreePlaceholderArt.Line),
+                LineUnlit = LoadArt("Lines/line_unlit", SkillTreePlaceholderArt.Line),
+                Root = LoadRootFrames(),
+                Trunk = LoadFrames("trunk", "trunk"),
+                Cap = LoadFrames("cap", "cap"),
+                ReferencePixelsPerUnit = referencePixelsPerUnit,
             };
+
+            foreach (SkillTreeData crown in catalogue.Crowns)
+            {
+                if (crown == null)
+                {
+                    continue;
+                }
+
+                art.CrownTrunk[crown.Id] = LoadFrames("trunk_" + crown.Id, "trunk");
+                art.CrownCap[crown.Id] = LoadFrames("cap_" + crown.Id, "cap");
+                art.CrownLine[crown.Id] = LoadArt("Lines/line_lit_" + crown.Id, SkillTreePlaceholderArt.Line);
+            }
+
+            return art;
+        }
+
+        // A drop's frames: Nodes/node_<set>_<state>. Crown sets have no locked frame of their own; they
+        // use the trunk or capstone one (<paramref name="lockedSet"/>).
+        private static NodeFrameSet LoadFrames(string set, string lockedSet)
+        {
+            string fallback = SkillTreePlaceholderArt.NodeFill;
+            var frames = new NodeFrameSet
+            {
+                Locked = LoadArt($"Nodes/node_{lockedSet}_locked", fallback),
+                Available = LoadArt($"Nodes/node_{set}_available", fallback),
+                Owned = LoadArt($"Nodes/node_{set}_owned", fallback),
+                Pulse = new Sprite[4],
+                Fill = new Sprite[6],
+            };
+
+            for (int i = 0; i < frames.Pulse.Length; i++)
+            {
+                frames.Pulse[i] = LoadArt($"Nodes/node_{set}_available_pulse{i}", fallback);
+            }
+
+            for (int i = 0; i < frames.Fill.Length; i++)
+            {
+                frames.Fill[i] = LoadArt($"Nodes/node_{set}_fill{i}", fallback);
+            }
+
+            return frames;
+        }
+
+        // The Queen root gem: owned, available and its pulse. It has no requirement, so it is never locked
+        // (Locked repeats Available), and a buy goes straight to Owned (no fill frames).
+        private static NodeFrameSet LoadRootFrames()
+        {
+            string fallback = SkillTreePlaceholderArt.RootFill;
+            Sprite available = LoadArt("Root/root_available", fallback);
+            var frames = new NodeFrameSet
+            {
+                Locked = available,
+                Available = available,
+                Owned = LoadArt("Root/root_owned", fallback),
+                Pulse = new Sprite[4],
+                Fill = new Sprite[0],
+            };
+
+            for (int i = 0; i < frames.Pulse.Length; i++)
+            {
+                frames.Pulse[i] = LoadArt($"Root/root_available_pulse{i}", fallback);
+            }
+
+            return frames;
+        }
+
+        /// <summary>
+        /// The capstone look (gold rim, cap and sparkles): every perk node, and Royal Guard, the end of the
+        /// Economy chain, which the art also draws as a capstone.
+        /// </summary>
+        internal static bool IsCapstone(SkillNodeData node)
+        {
+            return node.Perk != RunPerk.None || node.Id == EconomyCapstoneId;
         }
 
         // ---- Home -----------------------------------------------------------------------------
@@ -145,7 +236,6 @@ namespace HoldTheHill.EditorTools
             var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
             var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(KingdomDataBuilder.RosterPath);
             var unlockSound = AssetDatabase.LoadAssetAtPath<SoundEffectSO>(UnlockSoundPath);
-            Art art = LoadAllArt();
             if (catalogue == null || catalogue.Trunk == null)
             {
                 Debug.LogError($"No skill tree catalogue at {CataloguePath}; run Tools/Hold the Hill/Skill Tree/Build Tree Data first.");
@@ -165,6 +255,8 @@ namespace HoldTheHill.EditorTools
             }
 
             int layer = LayerMask.NameToLayer("UI");
+            CanvasScaler scaler = screen.GetComponentInParent<CanvasScaler>(true);
+            Art art = LoadAllArt(scaler != null ? scaler.referencePixelsPerUnit : 100f, catalogue);
             var screenSo = new SerializedObject(screen);
             var titlePage = (GameObject)screenSo.FindProperty("_titlePage").objectReferenceValue;
             var quit = (Button)screenSo.FindProperty("_quit").objectReferenceValue;
@@ -205,23 +297,25 @@ namespace HoldTheHill.EditorTools
         {
             RectTransform pageRoot = B.EnsureStretchedChild(root, PageName, layer);
 
-            // The sky fills the whole screen, behind the 1920x1080 box that shrinks to fit.
+            // The sky (its Moon and hill painted in) covers the whole screen at 16:9, behind the 1920x1080
+            // box that shrinks to fit; at 1920x1080 it is exactly the 960x540 art at 2x, under the nodes.
             Image sky = B.MakeImage(pageRoot, "Sky", Color.white, layer);
             sky.sprite = art.Sky;
+            sky.raycastTarget = false;
             B.Stretch(sky.rectTransform, Vector2.zero);
+            var cover = sky.gameObject.AddComponent<AspectRatioFitter>();
+            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            cover.aspectRatio = B.ReferenceResolution.x / B.ReferenceResolution.y;
 
             RectTransform content = K.NewRect(pageRoot, "Content", layer, Vector2.zero, B.ReferenceResolution);
             content.gameObject.AddComponent<UiFitBox>();
-
-            Image moon = K.Picture(content, "Moon", art.Moon, new Vector2(835f, 385f), new Vector2(160f, 160f), layer);
-            moon.color = new Color(1f, 1f, 1f, 0.42f);
 
             // ---- Constellations ----
             var nodes = new List<SkillNodeView>();
             RectTransform sky2 = Layer(content, "Constellations", layer);
 
             RectTransform trunk = Layer(sky2, "Trunk", layer);
-            BuildTree(trunk, catalogue.Trunk.Nodes, Amber, art, layer, nodes);
+            BuildTree(trunk, catalogue.Trunk.Nodes, null, art, layer, nodes);
 
             var crownGroups = new List<GameObject>();
             var crownIds = new List<string>();
@@ -239,7 +333,7 @@ namespace HoldTheHill.EditorTools
                 }
 
                 RectTransform group = Layer(sky2, "Crown " + crown.Id, layer);
-                BuildTree(group, crown.Nodes, crown.BranchColour, art, layer, nodes);
+                BuildTree(group, crown.Nodes, crown.Id, art, layer, nodes);
                 crownGroups.Add(group.gameObject);
                 crownIds.Add(crown.Id);
             }
@@ -248,9 +342,10 @@ namespace HoldTheHill.EditorTools
             float crownBottom = pattern != null ? Bottom(pattern.Nodes) : crownCentre.y - 110f;
             GameObject uncharted = BuildUncharted(sky2, pattern, crownCentre, art, layer);
 
-            Image crownCrest = K.Picture(sky2, "Crown Crest", null, crownCentre, new Vector2(72f, 72f), layer);
+            // The 32 px crest at 2x in the middle of the crown; its name clear of the lowest drops.
+            Image crownCrest = K.Picture(sky2, "Crown Crest", null, crownCentre, new Vector2(64f, 64f), layer);
             TextMeshProUGUI crownName = K.Text(sky2, "Crown Name", "", 30, TextAlignmentOptions.Center,
-                new Vector2(crownCentre.x, crownBottom - 52f), new Vector2(360f, 44f), layer);
+                new Vector2(crownCentre.x, crownBottom - 80f), new Vector2(360f, 44f), layer);
             crownName.fontStyle = FontStyles.Bold;
 
             // ---- Top bar ----
@@ -267,7 +362,7 @@ namespace HoldTheHill.EditorTools
             amberCount.color = Amber;
             amberCount.fontStyle = FontStyles.Bold;
 
-            Image kingdomCrest = K.Picture(bar.transform, "Kingdom Crest", null, new Vector2(-545f, 0f), new Vector2(56f, 56f), layer);
+            Image kingdomCrest = K.Picture(bar.transform, "Kingdom Crest", null, new Vector2(-544f, 0f), new Vector2(64f, 64f), layer);
 
             TextMeshProUGUI title = K.Text(bar.transform, "Title", UiStrings.AmberSky, 48, TextAlignmentOptions.Center, Vector2.zero, new Vector2(640f, 72f), layer);
             title.color = Cream;
@@ -319,7 +414,8 @@ namespace HoldTheHill.EditorTools
         }
 
         // One tree's lines (under its nodes) and nodes. The first node of the trunk is the root gem.
-        private static void BuildTree(RectTransform group, List<SkillNodeData> treeNodes, Color colour, Art art, int layer, List<SkillNodeView> views)
+        // <paramref name="crownId"/> is null for the trunk.
+        private static void BuildTree(RectTransform group, List<SkillNodeData> treeNodes, string crownId, Art art, int layer, List<SkillNodeView> views)
         {
             RectTransform lines = Layer(group, "Lines", layer);
             foreach (SkillNodeData node in treeNodes)
@@ -329,21 +425,25 @@ namespace HoldTheHill.EditorTools
                     continue;
                 }
 
-                bool isRoot = node.Requires == null || node.Requires.Count == 0;
+                bool isRoot = IsRoot(node);
                 var nodeLines = new List<Image>();
                 if (node.Requires != null)
                 {
                     foreach (SkillNodeData requirement in node.Requires)
                     {
-                        nodeLines.Add(requirement != null ? MakeLine(lines, node, requirement, art, DarkLine, layer) : null);
+                        nodeLines.Add(requirement != null ? MakeLine(lines, node, requirement, art.LineUnlit, art, layer) : null);
                     }
                 }
 
-                views.Add(MakeNode(group, node, colour, isRoot, nodeLines, art, layer));
+                NodeFrameSet frames = isRoot ? art.Root
+                    : crownId == null ? (IsCapstone(node) ? art.Cap : art.Trunk)
+                    : IsCapstone(node) ? art.CrownCap[crownId] : art.CrownTrunk[crownId];
+                Sprite lineLit = crownId == null ? art.LineLit : art.CrownLine[crownId];
+                views.Add(MakeNode(group, node, isRoot, frames, lineLit, nodeLines, art, layer));
             }
         }
 
-        private static SkillNodeView MakeNode(Transform parent, SkillNodeData node, Color colour, bool isRoot, List<Image> lines, Art art, int layer)
+        private static SkillNodeView MakeNode(Transform parent, SkillNodeData node, bool isRoot, NodeFrameSet frames, Sprite lineLit, List<Image> lines, Art art, int layer)
         {
             float size = isRoot ? RootSize : NodeSize;
             RectTransform rect = K.NewRect(parent, "Node " + node.Id, layer, SkyToLocal(node.SkyPosition), new Vector2(size + HitPadding, size + HitPadding));
@@ -356,65 +456,86 @@ namespace HoldTheHill.EditorTools
             selectable.targetGraphic = hit;
             selectable.navigation = new Navigation { mode = Navigation.Mode.None };
 
-            Image selection = K.Picture(rect, "Selection", isRoot ? art.RootRing : art.NodeRing, Vector2.zero, Vector2.one * size * 1.42f, layer);
-            selection.enabled = false;
+            Image frame = K.Picture(rect, "Frame", frames.Available, Vector2.zero, new Vector2(size, size), layer);
+            frame.preserveAspect = false;
 
-            RectTransform body = K.NewRect(rect, "Body", layer, Vector2.zero, new Vector2(size, size));
-            Image glow = K.Picture(body, "Glow", art.Glow, Vector2.zero, Vector2.one * size * 2.4f, layer);
-            glow.color = new Color(colour.r, colour.g, colour.b, 0.4f);
-            Image fill = K.Picture(body, "Fill", isRoot ? art.RootFill : art.NodeFill, Vector2.zero, new Vector2(size, size), layer);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Vertical;
-            fill.fillOrigin = (int)Image.OriginVertical.Bottom;
-            fill.color = new Color(0f, 0f, 0f, 0.35f);
-            Image ring = K.Picture(body, "Ring", isRoot ? art.RootRing : art.NodeRing, Vector2.zero, new Vector2(size, size), layer);
-            ring.color = DimRing;
-            Image icon = K.Picture(body, "Icon", null, Vector2.zero, Vector2.one * (isRoot ? 48f : 26f), layer);
+            Image icon = K.Picture(rect, "Icon", null, isRoot ? Vector2.zero : IconOffset, Vector2.one * IconSize, layer);
+            icon.preserveAspect = false;
             icon.enabled = false;
-            TextMeshProUGUI cost = K.Text(body, "Cost", node.Cost.ToString(), isRoot ? 34 : 22, TextAlignmentOptions.Center, Vector2.zero, new Vector2(size, size), layer);
+            if (isRoot)
+            {
+                // The Queen is painted into the gem's frames.
+                icon.gameObject.SetActive(false);
+            }
+
+            TextMeshProUGUI cost = K.Text(rect, "Cost", node.Cost.ToString(), isRoot ? 34 : 26, TextAlignmentOptions.Center, IconOffset, new Vector2(size, size), layer);
             cost.fontStyle = FontStyles.Bold;
+            cost.gameObject.SetActive(false);
+
+            // The focus brackets: 8 px corners kept at 2x by slicing, so they fit the drop and the gem alike.
+            Image focus = K.Picture(rect, "Focus", art.Focus, Vector2.zero, new Vector2(size, size), layer);
+            focus.preserveAspect = false;
+            focus.type = Image.Type.Sliced;
+            focus.fillCenter = false;
+            focus.pixelsPerUnitMultiplier = SkillTreeArt.TwoXMultiplier(art.Focus, art.ReferencePixelsPerUnit);
+            focus.enabled = false;
 
             var view = rect.gameObject.AddComponent<SkillNodeView>();
             var so = new SerializedObject(view);
             so.FindProperty("_node").objectReferenceValue = node;
             so.FindProperty("_selectable").objectReferenceValue = selectable;
-            so.FindProperty("_body").objectReferenceValue = body;
-            so.FindProperty("_glow").objectReferenceValue = glow;
-            so.FindProperty("_ring").objectReferenceValue = ring;
-            so.FindProperty("_fill").objectReferenceValue = fill;
+            so.FindProperty("_frame").objectReferenceValue = frame;
             so.FindProperty("_icon").objectReferenceValue = icon;
-            so.FindProperty("_selection").objectReferenceValue = selection;
+            so.FindProperty("_focus").objectReferenceValue = focus;
             so.FindProperty("_cost").objectReferenceValue = cost;
-            so.FindProperty("_colour").colorValue = colour;
+            SetFrames(so.FindProperty("_frames"), frames);
+            so.FindProperty("_iconAvailable").objectReferenceValue = isRoot ? null : SkillTreeArt.LoadSprite(SkillTreeArt.AvailableIconPath(node.Id));
+            so.FindProperty("_iconLocked").objectReferenceValue = isRoot ? null : SkillTreeArt.LoadSprite(SkillTreeArt.LockedIconPath(node.Id));
+            so.FindProperty("_lineLit").objectReferenceValue = lineLit;
+            so.FindProperty("_lineUnlit").objectReferenceValue = art.LineUnlit;
             SetList(so.FindProperty("_lines"), lines);
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }
 
-        // A stretched strip from a node's edge to its requirement's edge.
-        private static Image MakeLine(Transform parent, SkillNodeData from, SkillNodeData to, Art art, Color colour, int layer)
+        private static void SetFrames(SerializedProperty property, NodeFrameSet frames)
         {
-            return MakeLine(parent, $"Line {from.Id} to {to.Id}", from.SkyPosition, Radius(from), to.SkyPosition, Radius(to), art, colour, layer);
+            property.FindPropertyRelative(nameof(NodeFrameSet.Locked)).objectReferenceValue = frames.Locked;
+            property.FindPropertyRelative(nameof(NodeFrameSet.Available)).objectReferenceValue = frames.Available;
+            property.FindPropertyRelative(nameof(NodeFrameSet.Owned)).objectReferenceValue = frames.Owned;
+            SetList(property.FindPropertyRelative(nameof(NodeFrameSet.Pulse)), new List<Sprite>(frames.Pulse));
+            SetList(property.FindPropertyRelative(nameof(NodeFrameSet.Fill)), new List<Sprite>(frames.Fill));
         }
 
-        private static Image MakeLine(Transform parent, string name, Vector2 skyFrom, float insetFrom, Vector2 skyTo, float insetTo, Art art, Color colour, int layer)
+        // A tiled strip from a node's edge to its requirement's edge.
+        private static Image MakeLine(Transform parent, SkillNodeData from, SkillNodeData to, Sprite sprite, Art art, int layer)
+        {
+            return MakeLine(parent, $"Line {from.Id} to {to.Id}", from.SkyPosition, LineInset(from), to.SkyPosition, LineInset(to), sprite, art, layer);
+        }
+
+        // The texture repeats along the strip every 4 art pixels (8 canvas units at 2x) and fills its
+        // 6-unit height once. The centre and length are whole units, so straight lines stay crisp.
+        private static Image MakeLine(Transform parent, string name, Vector2 skyFrom, float insetFrom, Vector2 skyTo, float insetTo, Sprite sprite, Art art, int layer)
         {
             Vector2 a = SkyToLocal(skyFrom);
             Vector2 b = SkyToLocal(skyTo);
             Vector2 offset = b - a;
             float length = offset.magnitude;
             Vector2 direction = length > 0.001f ? offset / length : Vector2.right;
-            float shown = Mathf.Max(0f, length - insetFrom - insetTo);
+            float shown = Mathf.Round(Mathf.Max(0f, length - insetFrom - insetTo));
+            Vector2 centre = a + direction * (insetFrom + shown / 2f);
 
-            Image line = B.MakeImage(parent, name, colour, layer);
-            line.sprite = art.Line;
+            Image line = B.MakeImage(parent, name, Color.white, layer);
+            line.sprite = sprite;
             line.raycastTarget = false;
-            B.Anchor(line.rectTransform, new Vector2(0.5f, 0.5f), a + direction * (insetFrom + shown / 2f), new Vector2(shown, LineThickness));
+            line.type = Image.Type.Tiled;
+            line.pixelsPerUnitMultiplier = SkillTreeArt.TwoXMultiplier(sprite, art.ReferencePixelsPerUnit);
+            B.Anchor(line.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(Mathf.Round(centre.x), Mathf.Round(centre.y)), new Vector2(shown, LineThickness));
             line.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
             return line;
         }
 
-        // The dim stand-in for a crown: the crown shape as faint rings and lines, and "Uncharted".
+        // The dim stand-in for a crown: the crown shape as locked drops and dark lines, and "Uncharted".
         private static GameObject BuildUncharted(RectTransform parent, SkillTreeData pattern, Vector2 centre, Art art, int layer)
         {
             RectTransform group = Layer(parent, "Uncharted", layer);
@@ -432,7 +553,7 @@ namespace HoldTheHill.EditorTools
                     {
                         if (requirement != null)
                         {
-                            MakeLine(lines, node, requirement, art, DarkLine, layer);
+                            MakeLine(lines, node, requirement, art.LineUnlit, art, layer);
                         }
                     }
                 }
@@ -444,11 +565,9 @@ namespace HoldTheHill.EditorTools
                         continue;
                     }
 
-                    Vector2 position = SkyToLocal(node.SkyPosition);
-                    Image hollow = K.Picture(group, "Star " + node.Id, art.NodeFill, position, new Vector2(NodeSize, NodeSize), layer);
-                    hollow.color = new Color(0f, 0f, 0f, 0.35f);
-                    Image ring = K.Picture(group, "Ring " + node.Id, art.NodeRing, position, new Vector2(NodeSize, NodeSize), layer);
-                    ring.color = DimRing;
+                    NodeFrameSet frames = IsCapstone(node) ? art.Cap : art.Trunk;
+                    Image star = K.Picture(group, "Star " + node.Id, frames.Locked, SkyToLocal(node.SkyPosition), new Vector2(NodeSize, NodeSize), layer);
+                    star.preserveAspect = false;
                 }
             }
 
@@ -584,10 +703,14 @@ namespace HoldTheHill.EditorTools
             return new Vector2(sky.x - ReferenceCentre.x, ReferenceCentre.y - sky.y);
         }
 
-        private static float Radius(SkillNodeData node)
+        private static bool IsRoot(SkillNodeData node)
         {
-            bool isRoot = node.Requires == null || node.Requires.Count == 0;
-            return (isRoot ? RootSize : NodeSize) / 2f + 4f;
+            return node.Requires == null || node.Requires.Count == 0;
+        }
+
+        private static float LineInset(SkillNodeData node)
+        {
+            return IsRoot(node) ? RootLineInset : NodeLineInset;
         }
 
         private static Vector2 Centre(List<SkillNodeData> nodes)

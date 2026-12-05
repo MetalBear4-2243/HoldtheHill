@@ -162,13 +162,40 @@ namespace HoldTheHill.Tests
                     Assert.LessOrEqual(node.SkyPosition.y, 1080f, node.Id);
                 }
 
+                // The page draws the art at 2x (96 px drops): 132 px between centres leaves room for the
+                // lines between them, and even positions keep every art pixel a whole 2x2 block.
                 for (int i = 0; i < nodes.Count; i++)
                 {
+                    Assert.AreEqual(0f, nodes[i].SkyPosition.x % 2f, $"{nodes[i].Id} x is not even");
+                    Assert.AreEqual(0f, nodes[i].SkyPosition.y % 2f, $"{nodes[i].Id} y is not even");
                     for (int j = i + 1; j < nodes.Count; j++)
                     {
                         float distance = Vector2.Distance(nodes[i].SkyPosition, nodes[j].SkyPosition);
-                        Assert.GreaterOrEqual(distance, 60f, $"{nodes[i].Id} and {nodes[j].Id} are too close");
+                        Assert.GreaterOrEqual(distance, 132f, $"{nodes[i].Id} and {nodes[j].Id} are too close");
                     }
+                }
+
+                // No line from a node to its requirement runs longer than 360 px.
+                foreach (SkillNodeData node in nodes)
+                {
+                    foreach (SkillNodeData requirement in node.Requires)
+                    {
+                        float length = Vector2.Distance(node.SkyPosition, requirement.SkyPosition);
+                        Assert.LessOrEqual(length, 360f, $"the line from {node.Id} to {requirement.Id} is too long");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void EveryNodeHasAnIcon()
+        {
+            foreach (SkillTreeData tree in AllTrees())
+            {
+                foreach (SkillNodeData node in tree.Nodes)
+                {
+                    Assert.IsNotNull(node.Icon, $"{node.Id} has no Icon; rerun Build Tree Data");
+                    StringAssert.EndsWith("/Icons/" + node.Id + ".png", AssetDatabase.GetAssetPath(node.Icon), node.Id);
                 }
             }
         }
