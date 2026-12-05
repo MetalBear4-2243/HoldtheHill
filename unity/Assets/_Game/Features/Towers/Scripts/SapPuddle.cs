@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HoldTheHill.Core.Animation;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Combat;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
@@ -52,8 +53,38 @@ namespace HoldTheHill.Features.Towers
         private float _age;
         private float _untilNextTick;
 
-        /// <summary>Movement speed while in the sap.</summary>
-        public float SlowMultiplier => _slowMultiplier;
+        /// <summary>
+        /// Movement speed while in the sap, with the skill tree's slow strength applied to every tower's
+        /// sap (no tower id). Exactly the serialized value when no modifier is active.
+        /// </summary>
+        public float SlowMultiplier => SlowAura.ScaledMultiplier(_slowMultiplier, Stats.Get(StatId.SlowStrength, 1f));
+
+        /// <summary>
+        /// Seconds each application of the slow lasts: twice the tick, times the skill tree's slow
+        /// duration factor. Exactly twice the tick when no modifier is active.
+        /// </summary>
+        public float SlowSeconds
+        {
+            get
+            {
+                float seconds = _tickInterval * 2f;
+                float factor = Stats.Get(StatId.SlowDuration, 1f);
+                return factor == 1f ? seconds : seconds * factor;
+            }
+        }
+
+        /// <summary>The slow handed to each enemy in the puddle on a tick.</summary>
+        public StatusEffectData SlowEffect()
+        {
+            // Twice the tick, so the slow never flickers off between two applications; it wears off
+            // soon after an enemy walks out or the puddle goes.
+            return new StatusEffectData
+            {
+                EffectName = EffectName,
+                Duration = SlowSeconds,
+                SlowMultiplier = SlowMultiplier,
+            };
+        }
 
         private void Awake()
         {
@@ -120,14 +151,7 @@ namespace HoldTheHill.Features.Towers
 
         private void SlowEnemiesInside()
         {
-            // Twice the tick, so the slow never flickers off between two applications; it wears off
-            // soon after an enemy walks out or the puddle goes.
-            var effect = new StatusEffectData
-            {
-                EffectName = EffectName,
-                Duration = _tickInterval * 2f,
-                SlowMultiplier = _slowMultiplier,
-            };
+            StatusEffectData effect = SlowEffect();
 
             Vector3 here = transform.position;
             float radiusSqr = _radius * _radius;

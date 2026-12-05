@@ -31,9 +31,15 @@ namespace HoldTheHill.Features.Towers
 
         /// <summary>
         /// Scales how strong a slow is: 1 - (1 - base) x factor, kept between 0.05 (nearly stopped) and 1 (no slow).
+        /// A factor of exactly 1 returns the base untouched (no float drift when no modifier is active).
         /// </summary>
         public static float ScaledMultiplier(float baseMultiplier, float strengthFactor)
         {
+            if (strengthFactor == 1f)
+            {
+                return baseMultiplier;
+            }
+
             return Mathf.Clamp(1f - (1f - baseMultiplier) * strengthFactor, 0.05f, 1f);
         }
 

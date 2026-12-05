@@ -5,6 +5,11 @@ namespace HoldTheHill.Core.Stats
     {
         TowerDamage,
         TowerRange,
+        /// <summary>
+        /// Every tower's fire rate as one factor (TowerTempo.FireRateFactor). It is read with no tower id
+        /// and never goes below 1, so a per-tower or negative effect on it is silently dropped: author
+        /// only global, non-negative effects (SkillTreeDataTests checks the catalogue).
+        /// </summary>
         TowerFireRate,
         TowerBuildCost,
         TowerUpgradeCost,

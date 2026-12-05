@@ -3,7 +3,10 @@ using HoldTheHill.Core.Stats;
 
 namespace HoldTheHill.Features.SkillTree
 {
-    /// <summary>One stat change as authored on a node. A blank <see cref="TowerId"/> applies to all towers.</summary>
+    /// <summary>
+    /// One stat change as authored on a node. A blank <see cref="TowerId"/> applies to all towers.
+    /// <see cref="StatId.TowerFireRate"/> only takes global, non-negative effects (see its comment).
+    /// </summary>
     [Serializable]
     public struct StatModifierSpec
     {

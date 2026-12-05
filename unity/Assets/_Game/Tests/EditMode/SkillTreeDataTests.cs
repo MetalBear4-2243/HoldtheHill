@@ -1,7 +1,13 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using HoldTheHill.Core.Save;
 using HoldTheHill.Core.Stats;
+using HoldTheHill.Features.Economy;
+using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.SkillTree;
+using HoldTheHill.Features.Towers;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -167,9 +173,137 @@ namespace HoldTheHill.Tests
             }
         }
 
+        // Which component reads each stat in the game. A stat whose reader sits on no shipped prefab or
+        // scene changes nothing (the slow nodes once read through SlowAura, which no prefab carries).
+        private static readonly Dictionary<StatId, Type> Consumers = new Dictionary<StatId, Type>
+        {
+            { StatId.TowerDamage, typeof(Tower) },
+            { StatId.TowerRange, typeof(Tower) },
+            { StatId.TowerFireRate, typeof(Tower) },       // Tower divides its cooldown by TowerTempo.FireRateFactor
+            { StatId.TowerUpgradeCost, typeof(Tower) },
+            { StatId.FlameCone, typeof(Tower) },
+            { StatId.TowerBuildCost, typeof(TowerPlacer) },
+            { StatId.SellRefund, typeof(TowerPlacer) },
+            { StatId.SlowStrength, typeof(SapPuddle) },
+            { StatId.SlowDuration, typeof(SapPuddle) },
+            { StatId.PoisonDamage, typeof(PoisonOnHits) },
+            { StatId.PoisonDuration, typeof(PoisonOnHits) },
+            { StatId.MineDamage, typeof(MineLayer) },
+            { StatId.MineBlastRadius, typeof(Mine) },
+            { StatId.Bounty, typeof(Bounty) },
+            { StatId.WaveReward, typeof(WaveReward) },
+            { StatId.StartingHoneydew, typeof(HoneydewWallet) },
+            { StatId.QueenMaxHealth, typeof(Queen) },
+        };
+
+        [Test]
+        public void EveryNodeStatHasALiveConsumer()
+        {
+            HashSet<StatId> used = new HashSet<StatId>(AllNodes()
+                .Where(n => n.Effects != null)
+                .SelectMany(n => n.Effects)
+                .Select(e => e.Stat));
+            Assert.IsNotEmpty(used);
+
+            string[] prefabPaths = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Game/Features" })
+                .Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            string[] scenePaths = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/_Game/Scenes" })
+                .Select(AssetDatabase.GUIDToAssetPath).ToArray();
+
+            var failures = new List<string>();
+            foreach (StatId stat in used)
+            {
+                if (!Consumers.TryGetValue(stat, out Type consumer))
+                {
+                    failures.Add($"{stat}: no consumer listed in this test");
+                    continue;
+                }
+
+                if (!OnAnyPrefab(consumer, prefabPaths) && !InAnyScene(consumer, scenePaths))
+                {
+                    failures.Add($"{stat}: no shipped prefab or scene carries {consumer.Name}");
+                }
+            }
+
+            Assert.IsEmpty(failures, string.Join("\n", failures));
+        }
+
+        private static bool OnAnyPrefab(Type component, string[] prefabPaths)
+        {
+            foreach (string path in prefabPaths)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab != null && prefab.GetComponentsInChildren(component, true).Length > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Scenes are checked as text for the script's guid, so none needs opening.
+        private static bool InAnyScene(Type component, string[] scenePaths)
+        {
+            string guid = ScriptGuid(component);
+            if (string.IsNullOrEmpty(guid))
+            {
+                return false;
+            }
+
+            string needle = "guid: " + guid;
+            return scenePaths.Any(path => File.ReadAllText(path).Contains(needle));
+        }
+
+        private static string ScriptGuid(Type component)
+        {
+            foreach (string guid in AssetDatabase.FindAssets(component.Name + " t:MonoScript"))
+            {
+                var script = AssetDatabase.LoadAssetAtPath<MonoScript>(AssetDatabase.GUIDToAssetPath(guid));
+                if (script != null && script.GetClass() == component)
+                {
+                    return guid;
+                }
+            }
+
+            return null;
+        }
+
+        [Test]
+        public void DuplicateOwnedBallistics1_RefundsOnce_AndIsActiveOnce()
+        {
+            var data = new SaveData { ownedNodes = new List<string> { "ballistics.1", "ballistics.1" } };
+            int cost = _catalogue.FindNode("ballistics.1").Cost;
+
+            Assert.AreEqual(1, SkillTreeRule.ActiveNodes(data, _catalogue, "").Count());
+            Assert.AreEqual(cost, SkillTreeRule.RefundAll(data, _catalogue));
+            Assert.AreEqual(cost, data.amber);
+        }
+
+        [Test]
+        public void FireRateEffectsAreGlobalAndNonNegative()
+        {
+            // TowerTempo.FireRateFactor reads with no tower id and never goes below 1, so a scoped or
+            // negative fire rate effect would be dropped without a word (see StatId.TowerFireRate).
+            foreach (SkillNodeData node in AllNodes())
+            {
+                if (node.Effects == null)
+                {
+                    continue;
+                }
+
+                foreach (StatModifierSpec spec in node.Effects.Where(e => e.Stat == StatId.TowerFireRate))
+                {
+                    Assert.IsTrue(string.IsNullOrEmpty(spec.TowerId), $"{node.Id}: fire rate cannot be per tower");
+                    Assert.GreaterOrEqual(spec.Value, 0f, $"{node.Id}: fire rate cannot go below normal");
+                }
+            }
+        }
+
         [Test]
         public void BootstrapSceneHasSkillTreeBootstrapWithCatalogue()
         {
+            bool wasLoaded = SceneManager.GetSceneByPath(BootstrapScenePath).isLoaded;
             Scene scene = EditorSceneManager.OpenScene(BootstrapScenePath, OpenSceneMode.Additive);
             try
             {
@@ -184,7 +318,11 @@ namespace HoldTheHill.Tests
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                // A scene the user already had open stays open.
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
             }
         }
     }
