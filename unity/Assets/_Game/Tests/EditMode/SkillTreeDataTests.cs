@@ -188,6 +188,69 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void NoTwoTreeLinesCross()
+        {
+            // Each crown with the trunk, as only one crown shows. Lines that share a node meet there; any
+            // other two must not touch.
+            foreach (SkillTreeData crown in _catalogue.Crowns)
+            {
+                var lines = new List<(SkillNodeData From, SkillNodeData To)>();
+                foreach (SkillNodeData node in _catalogue.Trunk.Nodes.Concat(crown.Nodes))
+                {
+                    foreach (SkillNodeData requirement in node.Requires)
+                    {
+                        lines.Add((node, requirement));
+                    }
+                }
+
+                Assert.AreEqual(24 + 5, lines.Count, crown.Id);
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    for (int j = i + 1; j < lines.Count; j++)
+                    {
+                        var a = lines[i];
+                        var b = lines[j];
+                        if (a.From == b.From || a.From == b.To || a.To == b.From || a.To == b.To)
+                        {
+                            continue;
+                        }
+
+                        Assert.IsFalse(SegmentsTouch(a.From.SkyPosition, a.To.SkyPosition, b.From.SkyPosition, b.To.SkyPosition),
+                            $"the line {a.From.Id}-{a.To.Id} crosses {b.From.Id}-{b.To.Id}");
+                    }
+                }
+            }
+        }
+
+        // True when segments pq and rs meet anywhere, ends and collinear overlaps included.
+        private static bool SegmentsTouch(Vector2 p, Vector2 q, Vector2 r, Vector2 s)
+        {
+            double d1 = Cross(r, s, p);
+            double d2 = Cross(r, s, q);
+            double d3 = Cross(p, q, r);
+            double d4 = Cross(p, q, s);
+            if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0)))
+            {
+                return true;
+            }
+
+            return (d1 == 0 && OnSegment(r, s, p)) || (d2 == 0 && OnSegment(r, s, q))
+                   || (d3 == 0 && OnSegment(p, q, r)) || (d4 == 0 && OnSegment(p, q, s));
+        }
+
+        // The z of (b - a) x (c - a): which side of ab the point c is on.
+        private static double Cross(Vector2 a, Vector2 b, Vector2 c)
+        {
+            return ((double)b.x - a.x) * ((double)c.y - a.y) - ((double)b.y - a.y) * ((double)c.x - a.x);
+        }
+
+        // c is collinear with ab; is it between them?
+        private static bool OnSegment(Vector2 a, Vector2 b, Vector2 c)
+        {
+            return Mathf.Min(a.x, b.x) <= c.x && c.x <= Mathf.Max(a.x, b.x) && Mathf.Min(a.y, b.y) <= c.y && c.y <= Mathf.Max(a.y, b.y);
+        }
+
+        [Test]
         public void EveryNodeHasAnIcon()
         {
             foreach (SkillTreeData tree in AllTrees())

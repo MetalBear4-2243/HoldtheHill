@@ -207,7 +207,7 @@ namespace HoldTheHill.EditorTools
         // The page shows the art at 2x: 48 px drops drawn at 96, the root gem at 192, over the 2x sky.
         // Every position is even, so each art pixel lands on a whole 2x2 block. The layout keeps 132 px
         // or more between node centres, no line longer than 360 px, clear of the top bar (84 px) and of
-        // the side card (x 1540-1900, y 260-900). Checked by SkillTreeDataTests.
+        // the side card (x 1540-1900, y 260-900), and no two lines cross. Checked by SkillTreeDataTests.
 
         // Ballistics: a lightning bolt striking down-left from the root, under the crown, in steep and
         // flat strokes.
@@ -225,11 +225,13 @@ namespace HoldTheHill.EditorTools
         };
 
         // Economy: a honeycomb cell just right of the root (radius 140 round 1316, 330), walked clockwise
-        // from its upper-left corner, then its centre, then the capstone out to the lower right.
+        // from its lower-left corner, so the one side the chain leaves open faces down-left. Then its
+        // centre, then the Royal Guard capstone out through that open side, below the cell: no line
+        // crosses another (a capstone through any other side would cut a honeycomb edge).
         private static readonly Vector2[] EconomySky =
         {
-            new Vector2(1194f, 260f), new Vector2(1316f, 190f), new Vector2(1438f, 260f), new Vector2(1438f, 400f),
-            new Vector2(1316f, 470f), new Vector2(1194f, 400f), new Vector2(1316f, 330f), new Vector2(1448f, 558f),
+            new Vector2(1194f, 400f), new Vector2(1194f, 260f), new Vector2(1316f, 190f), new Vector2(1438f, 260f),
+            new Vector2(1438f, 400f), new Vector2(1316f, 470f), new Vector2(1316f, 330f), new Vector2(1200f, 560f),
         };
 
         // Crowns (one patch, only the chosen one shows): a pentagon of radius 130 round (560, 280), left of

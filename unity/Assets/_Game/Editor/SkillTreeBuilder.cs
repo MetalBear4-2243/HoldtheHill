@@ -338,7 +338,8 @@ namespace HoldTheHill.EditorTools
                 crownIds.Add(crown.Id);
             }
 
-            Vector2 crownCentre = pattern != null ? Centre(pattern.Nodes) : SkyToLocal(new Vector2(300f, 260f));
+            // Rounded to even units, so the 2x crest's pixels stay whole 2x2 blocks.
+            Vector2 crownCentre = Even(pattern != null ? Centre(pattern.Nodes) : SkyToLocal(new Vector2(300f, 260f)));
             float crownBottom = pattern != null ? Bottom(pattern.Nodes) : crownCentre.y - 110f;
             GameObject uncharted = BuildUncharted(sky2, pattern, crownCentre, art, layer);
 
@@ -468,9 +469,15 @@ namespace HoldTheHill.EditorTools
                 icon.gameObject.SetActive(false);
             }
 
-            TextMeshProUGUI cost = K.Text(rect, "Cost", node.Cost.ToString(), isRoot ? 34 : 26, TextAlignmentOptions.Center, IconOffset, new Vector2(size, size), layer);
-            cost.fontStyle = FontStyles.Bold;
-            cost.gameObject.SetActive(false);
+            // The cost number, a fallback for a drop whose icon is missing. The root gem gets none: the Queen
+            // is its art, and the card shows its cost.
+            TextMeshProUGUI cost = null;
+            if (!isRoot)
+            {
+                cost = K.Text(rect, "Cost", node.Cost.ToString(), 26, TextAlignmentOptions.Center, IconOffset, new Vector2(size, size), layer);
+                cost.fontStyle = FontStyles.Bold;
+                cost.gameObject.SetActive(false);
+            }
 
             // The focus brackets: 8 px corners kept at 2x by slicing, so they fit the drop and the gem alike.
             Image focus = K.Picture(rect, "Focus", art.Focus, Vector2.zero, new Vector2(size, size), layer);
@@ -489,8 +496,8 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_focus").objectReferenceValue = focus;
             so.FindProperty("_cost").objectReferenceValue = cost;
             SetFrames(so.FindProperty("_frames"), frames);
-            so.FindProperty("_iconAvailable").objectReferenceValue = isRoot ? null : SkillTreeArt.LoadSprite(SkillTreeArt.AvailableIconPath(node.Id));
-            so.FindProperty("_iconLocked").objectReferenceValue = isRoot ? null : SkillTreeArt.LoadSprite(SkillTreeArt.LockedIconPath(node.Id));
+            so.FindProperty("_iconAvailable").objectReferenceValue = isRoot ? null : LoadArt(SkillTreeArt.AvailableIconPath(node.Id), null);
+            so.FindProperty("_iconLocked").objectReferenceValue = isRoot ? null : LoadArt(SkillTreeArt.LockedIconPath(node.Id), null);
             so.FindProperty("_lineLit").objectReferenceValue = lineLit;
             so.FindProperty("_lineUnlit").objectReferenceValue = art.LineUnlit;
             SetList(so.FindProperty("_lines"), lines);
@@ -514,7 +521,8 @@ namespace HoldTheHill.EditorTools
         }
 
         // The texture repeats along the strip every 4 art pixels (8 canvas units at 2x) and fills its
-        // 6-unit height once. The centre and length are whole units, so straight lines stay crisp.
+        // 6-unit height once. The length is even and the centre whole, so a straight line's ends land on
+        // whole units and its pixels stay 2x2.
         private static Image MakeLine(Transform parent, string name, Vector2 skyFrom, float insetFrom, Vector2 skyTo, float insetTo, Sprite sprite, Art art, int layer)
         {
             Vector2 a = SkyToLocal(skyFrom);
@@ -522,7 +530,7 @@ namespace HoldTheHill.EditorTools
             Vector2 offset = b - a;
             float length = offset.magnitude;
             Vector2 direction = length > 0.001f ? offset / length : Vector2.right;
-            float shown = Mathf.Round(Mathf.Max(0f, length - insetFrom - insetTo));
+            float shown = Mathf.Round(Mathf.Max(0f, length - insetFrom - insetTo) / 2f) * 2f;
             Vector2 centre = a + direction * (insetFrom + shown / 2f);
 
             Image line = B.MakeImage(parent, name, Color.white, layer);
@@ -727,6 +735,12 @@ namespace HoldTheHill.EditorTools
             }
 
             return count > 0 ? sum / count : Vector2.zero;
+        }
+
+        // The nearest point with even coordinates.
+        private static Vector2 Even(Vector2 v)
+        {
+            return new Vector2(Mathf.Round(v.x / 2f) * 2f, Mathf.Round(v.y / 2f) * 2f);
         }
 
         private static float Bottom(List<SkillNodeData> nodes)

@@ -30,7 +30,7 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private Image _icon;
         [Tooltip("The gold corner brackets shown while the node holds the keyboard and controller selection.")]
         [SerializeField] private Image _focus;
-        [Tooltip("Shown inside the drop only when there is no creature to show.")]
+        [Tooltip("Shown inside the drop only when its icon slot has no creature to show. Unwired on the root gem.")]
         [SerializeField] private TMP_Text _cost;
 
         [SerializeField] private NodeFrameSet _frames = new NodeFrameSet();
@@ -98,10 +98,12 @@ namespace HoldTheHill.Features.UI
             bool owned = state == NodeState.Owned;
             bool open = state != NodeState.Locked;
 
-            Sprite icon = IconFor(state);
             if (_cost != null)
             {
-                _cost.gameObject.SetActive(!owned && icon == null);
+                // A fallback for a drop with an icon slot but no creature sprite. The root gem has its Queen
+                // painted in (its icon object is off), so it never shows a number over its art.
+                bool iconSlot = _icon != null && _icon.gameObject.activeSelf;
+                _cost.gameObject.SetActive(!owned && iconSlot && IconFor(state) == null);
                 if (_node != null)
                 {
                     _cost.text = _node.Cost.ToString();
@@ -202,8 +204,9 @@ namespace HoldTheHill.Features.UI
                 _focus.enabled = _selected;
                 if (_selected)
                 {
+                    // Through the renderer's alpha, so the breathing does not dirty the graphic every frame.
                     float breathe = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 4f);
-                    _focus.color = new Color(1f, 1f, 1f, breathe);
+                    _focus.canvasRenderer.SetAlpha(breathe);
                 }
             }
         }

@@ -1,7 +1,9 @@
 using System.Linq;
+using HoldTheHill.Core.Save;
 using HoldTheHill.Features.SkillTree;
 using HoldTheHill.Features.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -115,10 +117,43 @@ namespace HoldTheHill.Tests
                         Assert.IsNotNull(so.FindProperty("_iconLocked").objectReferenceValue, $"{id} _iconLocked");
                     }
 
-                    // The approved art, not a placeholder.
-                    string owned = AssetDatabase.GetAssetPath(frames.FindPropertyRelative("Owned").objectReferenceValue);
-                    StringAssert.StartsWith(isRoot ? ArtFolder + "/Root/" : ArtFolder + "/Nodes/", owned, id);
+                    // Every state slot is the approved art, not a placeholder.
+                    string frameFolder = isRoot ? ArtFolder + "/Root/" : ArtFolder + "/Nodes/";
+                    foreach (string slot in new[] { "Locked", "Available", "Owned" })
+                    {
+                        StringAssert.StartsWith(frameFolder, PathOf(frames.FindPropertyRelative(slot)), $"{id} {slot}");
+                    }
+
+                    foreach (string list in new[] { "Pulse", "Fill" })
+                    {
+                        SerializedProperty sprites = frames.FindPropertyRelative(list);
+                        for (int i = 0; i < sprites.arraySize; i++)
+                        {
+                            StringAssert.StartsWith(frameFolder, PathOf(sprites.GetArrayElementAtIndex(i)), $"{id} {list} {i}");
+                        }
+                    }
+
+                    StringAssert.StartsWith(ArtFolder + "/Lines/", PathOf(so.FindProperty("_lineLit")), id + " _lineLit");
+                    StringAssert.StartsWith(ArtFolder + "/Lines/", PathOf(so.FindProperty("_lineUnlit")), id + " _lineUnlit");
+                    if (!isRoot)
+                    {
+                        Assert.AreEqual($"{ArtFolder}/Icons/Available/{id}.png", PathOf(so.FindProperty("_iconAvailable")), id);
+                        Assert.AreEqual($"{ArtFolder}/Icons/Locked/{id}.png", PathOf(so.FindProperty("_iconLocked")), id);
+                    }
                 }
+
+                // Royal Guard ends the Economy chain with the capstone look, though it has no perk.
+                SerializedProperty royal = FramesOf(views, "economy.8");
+                Assert.AreEqual(ArtFolder + "/Nodes/node_cap_owned.png", PathOf(royal.FindPropertyRelative("Owned")));
+                Assert.AreEqual(ArtFolder + "/Nodes/node_cap_locked.png", PathOf(royal.FindPropertyRelative("Locked")));
+
+                // Crown drops have no locked frame of their own: they use the shared trunk one.
+                SerializedProperty fire = FramesOf(views, "fire.1");
+                Assert.AreEqual(ArtFolder + "/Nodes/node_trunk_locked.png", PathOf(fire.FindPropertyRelative("Locked")));
+                Assert.AreEqual(ArtFolder + "/Nodes/node_trunk_fire_available.png", PathOf(fire.FindPropertyRelative("Available")));
+                SerializedProperty wildfire = FramesOf(views, "fire.5");
+                Assert.AreEqual(ArtFolder + "/Nodes/node_cap_locked.png", PathOf(wildfire.FindPropertyRelative("Locked")));
+                Assert.AreEqual(ArtFolder + "/Nodes/node_cap_fire_owned.png", PathOf(wildfire.FindPropertyRelative("Owned")));
             }
             finally
             {
@@ -127,6 +162,52 @@ namespace HoldTheHill.Tests
                     EditorSceneManager.CloseScene(scene, true);
                 }
             }
+        }
+
+        [Test]
+        public void FreshSaveShowsNoCostTextOverAnyNode()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            try
+            {
+                SaveData data = SaveData.CreateNew();
+                SkillNodeView[] views = All<SkillNodeView>(scene);
+                Assert.AreEqual(40, views.Length);
+                foreach (SkillNodeView view in views)
+                {
+                    view.Show(NodeStates.StateOf(data, view.Node), data);
+                    var cost = (Component)new SerializedObject(view).FindProperty("_cost").objectReferenceValue;
+                    if (cost != null)
+                    {
+                        Assert.IsFalse(cost.gameObject.activeSelf, $"{view.Node.Id} shows its cost over its art");
+                    }
+                }
+
+                // The root gem, the one node open on a fresh save, has no cost text at all.
+                SkillNodeView root = views.Single(v => v.Node.Requires.Count == 0);
+                Assert.AreNotEqual(NodeState.Locked, root.State);
+                Assert.IsNull(root.GetComponentInChildren<TMP_Text>(true), "the root gem has no cost text");
+            }
+            finally
+            {
+                // Closed without saving, so the shown states never reach the scene file.
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        private static string PathOf(SerializedProperty property)
+        {
+            return AssetDatabase.GetAssetPath(property.objectReferenceValue);
+        }
+
+        private static SerializedProperty FramesOf(SkillNodeView[] views, string id)
+        {
+            SkillNodeView view = views.Single(v => v.Node != null && v.Node.Id == id);
+            return new SerializedObject(view).FindProperty("_frames");
         }
 
         private static void AssertSprites(SerializedProperty list, int count, string label)
