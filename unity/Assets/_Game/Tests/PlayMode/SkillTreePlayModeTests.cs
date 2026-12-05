@@ -326,6 +326,199 @@ namespace HoldTheHill.Tests
 
             Assert.IsTrue(second != null);
         }
+
+        // Mines go off by themselves when an enemy is within 0.35, so the test enemies stand 0.6 away: inside the 0.9 blast, outside the trigger.
+        private static Tower FarTower()
+        {
+            // Far from every enemy, so the tower never acts on its own.
+            return Object.Instantiate(Prefab(Towers + "Tower_CarpenterAnt.prefab"), new Vector3(100f, 0f), Quaternion.identity).GetComponent<Tower>();
+        }
+
+        private static BasicEnemy Basic(Vector3 at)
+        {
+            return Object.Instantiate(Prefab(Enemies + "Enemy_Basic.prefab"), at, Quaternion.identity).GetComponent<BasicEnemy>();
+        }
+
+        [UnityTest]
+        public IEnumerator Mine_Blast_RaisesHitAnyOncePerVictimOnItsSourceTower()
+        {
+            Tower tower = FarTower();
+            BasicEnemy a = Basic(new Vector3(0.6f, 0f));
+            BasicEnemy b = Basic(new Vector3(-0.6f, 0f));
+            BasicEnemy far = Basic(new Vector3(20f, 0f));
+            var hit = new System.Collections.Generic.List<BasicEnemy>();
+            tower.HitAny += e => hit.Add(e);
+            Mine mine = Object.Instantiate(Prefab(Towers + "Mine_Carpenter.prefab"), Vector3.zero, Quaternion.identity).GetComponent<Mine>();
+            mine.Arm(1.0, "CarpenterAnt", tower);
+            yield return null;
+
+            mine.Detonate(0f);
+
+            Assert.AreEqual(2, hit.Count);
+            CollectionAssert.Contains(hit, a);
+            CollectionAssert.Contains(hit, b);
+            CollectionAssert.DoesNotContain(hit, far);
+        }
+
+        [UnityTest]
+        public IEnumerator Mine_SourceDestroyed_RaisesNothingAndDoesNotThrow()
+        {
+            Tower tower = FarTower();
+            Basic(new Vector3(0.6f, 0f));
+            int hits = 0;
+            tower.HitAny += e => hits++;
+            Mine mine = Object.Instantiate(Prefab(Towers + "Mine_Carpenter.prefab"), Vector3.zero, Quaternion.identity).GetComponent<Mine>();
+            mine.Arm(1.0, "CarpenterAnt", tower);
+            yield return null;
+
+            Object.Destroy(tower.gameObject);
+            yield return null;
+            Assert.DoesNotThrow(() => mine.Detonate(0f));
+
+            Assert.AreEqual(0, hits);
+        }
+
+        [UnityTest]
+        public IEnumerator Mine_OldArm_RaisesNothing()
+        {
+            Tower tower = FarTower();
+            Basic(new Vector3(0.6f, 0f));
+            int hits = 0;
+            tower.HitAny += e => hits++;
+            Mine mine = Object.Instantiate(Prefab(Towers + "Mine_Carpenter.prefab"), Vector3.zero, Quaternion.identity).GetComponent<Mine>();
+            mine.Arm(1.0, "CarpenterAnt");
+            yield return null;
+
+            mine.Detonate(0f);
+
+            Assert.AreEqual(0, hits);
+        }
+
+        [UnityTest]
+        public IEnumerator ChainReaction_EachMinesVictimsAreHitsForThatMinesOwnTower()
+        {
+            Tower towerA = FarTower();
+            Tower towerB = FarTower();
+            BasicEnemy nearA = Basic(new Vector3(-0.6f, 0f));
+            BasicEnemy nearB = Basic(new Vector3(1.6f, 0f));
+            var hitsA = new System.Collections.Generic.List<BasicEnemy>();
+            var hitsB = new System.Collections.Generic.List<BasicEnemy>();
+            towerA.HitAny += e => hitsA.Add(e);
+            towerB.HitAny += e => hitsB.Add(e);
+            Mine first = Object.Instantiate(Prefab(Towers + "Mine_Carpenter.prefab"), Vector3.zero, Quaternion.identity).GetComponent<Mine>();
+            Mine second = Object.Instantiate(Prefab(Towers + "Mine_Carpenter.prefab"), new Vector3(1f, 0f), Quaternion.identity).GetComponent<Mine>();
+            first.Arm(1.0, "CarpenterAnt", towerA);
+            second.Arm(1.0, "CarpenterAnt", towerB);
+            RunPerks perks = new GameObject("Perks").AddComponent<RunPerks>();
+            yield return null;
+            try
+            {
+                perks.Activate(new[] { RunPerk.ChainReaction }, null, null);
+                first.Detonate(0f);
+                yield return WaitSeconds(1.0f);
+
+                CollectionAssert.Contains(hitsA, nearA);
+                CollectionAssert.Contains(hitsB, nearB);
+                Assert.IsTrue(second == null, "The second mine was set off.");
+            }
+            finally
+            {
+                perks.Deactivate();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SapPuddle_EnemyInside_CountsOncePerSecond()
+        {
+            Tower tower = FarTower();
+            BasicEnemy enemy = Basic(Vector3.zero);
+            var times = new System.Collections.Generic.List<float>();
+            tower.HitAny += e => { if (e == enemy) { times.Add(Time.time); } };
+            SapPuddle puddle = Object.Instantiate(Prefab(Towers + "Fx_SapPuddle.prefab"), Vector3.zero, Quaternion.identity).GetComponent<SapPuddle>();
+            puddle.SetSource(tower);
+            float start = Time.time;
+
+            yield return WaitSeconds(2.4f);
+
+            // Hits at about 0, 1 and 2 s: one per second, never one per 0.2 s tick.
+            Assert.AreEqual(3, times.Count);
+            Assert.AreEqual(0f, times[0] - start, 0.3f);
+            Assert.GreaterOrEqual(times[1] - times[0], 1f);
+            Assert.GreaterOrEqual(times[2] - times[1], 1f);
+        }
+
+        [UnityTest]
+        public IEnumerator SapPuddle_NoSource_RaisesNothing()
+        {
+            Tower tower = FarTower();
+            BasicEnemy enemy = Basic(Vector3.zero);
+            int hits = 0;
+            tower.HitAny += e => hits++;
+            Object.Instantiate(Prefab(Towers + "Fx_SapPuddle.prefab"), Vector3.zero, Quaternion.identity);
+
+            yield return WaitSeconds(1.3f);
+
+            Assert.AreEqual(0, hits);
+            Assert.IsTrue(enemy != null);
+        }
+
+        [UnityTest]
+        public IEnumerator SapPuddle_SourceDestroyed_RaisesNothingAndDoesNotThrow()
+        {
+            Tower tower = FarTower();
+            Basic(Vector3.zero);
+            int hits = 0;
+            tower.HitAny += e => hits++;
+            SapPuddle puddle = Object.Instantiate(Prefab(Towers + "Fx_SapPuddle.prefab"), Vector3.zero, Quaternion.identity).GetComponent<SapPuddle>();
+            puddle.SetSource(tower);
+            Object.Destroy(tower.gameObject);
+
+            yield return WaitSeconds(1.3f);
+
+            Assert.AreEqual(0, hits);
+        }
+
+        [UnityTest]
+        public IEnumerator SapPuddle_WithDeepFrost_ChillsAnEnemyInside()
+        {
+            Tower tower = FarTower();
+            BasicEnemy enemy = Basic(Vector3.zero);
+            RunPerks perks = new GameObject("Perks").AddComponent<RunPerks>();
+            yield return null;
+            try
+            {
+                perks.Activate(new[] { RunPerk.DeepFrost }, null, null);
+                SapPuddle puddle = Object.Instantiate(Prefab(Towers + "Fx_SapPuddle.prefab"), Vector3.zero, Quaternion.identity).GetComponent<SapPuddle>();
+                puddle.SetSource(tower);
+
+                yield return WaitSeconds(1.5f);
+
+                ChillStacks chill = enemy.GetComponent<ChillStacks>();
+                Assert.IsNotNull(chill);
+                Assert.GreaterOrEqual(chill.Stacks, 1);
+                Assert.LessOrEqual(chill.Stacks, 2, "one stack a second, not one per tick");
+            }
+            finally
+            {
+                perks.Deactivate();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SapGlob_PuddleItLeavesCountsForTheTowerThatFiredIt()
+        {
+            Tower tower = FarTower();
+            BasicEnemy enemy = Basic(Vector3.zero);
+            int hits = 0;
+            tower.HitAny += e => hits++;
+            yield return null;
+
+            Projectile glob = Object.Instantiate(Prefab(Towers + "Projectile_Sap.prefab"), new Vector3(-1f, 0f), Quaternion.identity).GetComponent<Projectile>();
+            glob.Launch(enemy, 0.0, tower);
+            yield return WaitSeconds(1.5f);
+
+            Assert.GreaterOrEqual(hits, 1, "the glob does 0 damage, so the puddle is the hit");
+        }
     }
 }
 #endif

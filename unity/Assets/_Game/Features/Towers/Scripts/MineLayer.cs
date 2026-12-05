@@ -85,7 +85,7 @@ namespace HoldTheHill.Features.Towers
             Mine mine = Instantiate(_minePrefab, spot, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(mine.gameObject, gameObject.scene);
             string id = _tower.TowerId;
-            mine.Arm(Stats.Get(StatId.MineDamage, _tower.Damage, id), id);
+            mine.Arm(Stats.Get(StatId.MineDamage, _tower.Damage, id), id, _tower);
             mine.Exploded += HandleExploded;
             _mines.Add(mine);
             _tower.ReportAbilityUsed();

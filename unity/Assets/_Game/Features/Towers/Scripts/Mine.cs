@@ -26,6 +26,7 @@ namespace HoldTheHill.Features.Towers
 
         private double _damage;
         private string _towerId;
+        private Tower _source;
         private bool _exploded;
 
         private static readonly List<Mine> s_live = new List<Mine>();
@@ -70,6 +71,17 @@ namespace HoldTheHill.Features.Towers
         {
             _damage = damage;
             _towerId = towerId;
+        }
+
+        /// <summary>
+        /// Arms the mine and remembers the tower that laid it: each enemy the blast damages is then
+        /// reported to <paramref name="source"/> through <see cref="Tower.RaiseHitAny"/>, unless the
+        /// tower is gone by then.
+        /// </summary>
+        public void Arm(double damage, string towerId, Tower source)
+        {
+            Arm(damage, towerId);
+            _source = source;
         }
 
         /// <summary>Sets the mine off after <paramref name="delay"/> seconds (0 means now). It never goes off twice.</summary>
@@ -138,6 +150,15 @@ namespace HoldTheHill.Features.Towers
             for (int i = 0; i < s_blastBuffer.Count; i++)
             {
                 s_blastBuffer[i].TakeDamage(_damage);
+            }
+
+            // A blast counts as a hit on each victim for the tower that laid the mine, if it still stands.
+            if (_source != null && _damage > 0.0)
+            {
+                for (int i = 0; i < s_blastBuffer.Count; i++)
+                {
+                    _source.RaiseHitAny(s_blastBuffer[i]);
+                }
             }
 
             // Kept in the mine's scene (the level's, where the layer put it), so it goes with the level.

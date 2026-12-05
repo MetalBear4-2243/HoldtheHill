@@ -168,6 +168,13 @@ namespace HoldTheHill.Features.Towers
 
             GameObject effect = Instantiate(_hitEffect, at, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(effect, gameObject.scene);
+
+            // The Sap Ant's puddle counts its enemies as hits for the tower that fired the glob.
+            SapPuddle puddle = effect.GetComponent<SapPuddle>();
+            if (puddle != null)
+            {
+                puddle.SetSource(_source);
+            }
         }
 
         // Damages every living enemy on the ground near the point; a splash on the ground misses

@@ -76,5 +76,17 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(0f, SapPuddle.FadeAlpha(4f, 4f, 0.6f), 1e-5f);
             Assert.AreEqual(1f, SapPuddle.FadeAlpha(3.9f, 4f, 0f), 1e-5f, "no fade: whole until it goes");
         }
+
+        [Test]
+        public void Puddle_CountsAHitOncePerSecondPerEnemy()
+        {
+            Assert.IsTrue(SapPuddle.ShouldCountHit(0f, -1f), "never counted: at once");
+            Assert.IsTrue(SapPuddle.ShouldCountHit(5.3f, -1f));
+            Assert.IsFalse(SapPuddle.ShouldCountHit(0.2f, 0f));
+            Assert.IsFalse(SapPuddle.ShouldCountHit(0.99f, 0f));
+            Assert.IsTrue(SapPuddle.ShouldCountHit(1f, 0f));
+            Assert.IsTrue(SapPuddle.ShouldCountHit(3.5f, 2.4f));
+            Assert.IsFalse(SapPuddle.ShouldCountHit(3.3f, 2.4f));
+        }
     }
 }

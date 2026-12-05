@@ -53,6 +53,36 @@ namespace HoldTheHill.Features.Towers
         private float _age;
         private float _untilNextTick;
 
+        // On-hit perks: the tower that fired the glob, and when each enemy in the puddle last counted as a hit.
+        private struct HitRecord
+        {
+            public float LastHit;
+            public int Tick;
+        }
+
+        /// <summary>Seconds between two counted hits on the same enemy standing in a puddle (ruling R14).</summary>
+        public const float HitCountInterval = 1f;
+
+        private readonly Dictionary<BasicEnemy, HitRecord> _hits = new Dictionary<BasicEnemy, HitRecord>();
+        private readonly List<BasicEnemy> _stale = new List<BasicEnemy>();
+        private Tower _source;
+        private int _tickNumber;
+
+        /// <summary>
+        /// Remembers the tower that fired the glob. An enemy in the puddle then counts as a hit on it
+        /// (<see cref="Tower.RaiseHitAny"/>), at most once per <see cref="HitCountInterval"/> per enemy.
+        /// </summary>
+        public void SetSource(Tower source)
+        {
+            _source = source;
+        }
+
+        /// <summary>The once-per-second rule: true for an enemy never counted (<paramref name="lastHit"/> below 0), or counted at least a second ago.</summary>
+        public static bool ShouldCountHit(float now, float lastHit)
+        {
+            return lastHit < 0f || now - lastHit >= HitCountInterval;
+        }
+
         /// <summary>
         /// Movement speed while in the sap, with the skill tree's slow strength applied to every tower's
         /// sap (no tower id). Exactly the serialized value when no modifier is active.
@@ -96,7 +126,13 @@ namespace HoldTheHill.Features.Towers
         {
             _age = 0f;
             _untilNextTick = 0f;
+            _hits.Clear();
             ShowSplat();
+        }
+
+        private void OnDisable()
+        {
+            _hits.Clear();
         }
 
         private void Update()
@@ -152,6 +188,8 @@ namespace HoldTheHill.Features.Towers
         private void SlowEnemiesInside()
         {
             StatusEffectData effect = SlowEffect();
+            bool counting = _source != null;
+            _tickNumber++;
 
             Vector3 here = transform.position;
             float radiusSqr = _radius * _radius;
@@ -173,6 +211,57 @@ namespace HoldTheHill.Features.Towers
 
                 enemy.ApplyStatusEffect(effect);
                 StatusOverlay.Show(enemy, OverlayKind, _overlayFrames, _overlayFrameSeconds, effect.Duration);
+
+                if (counting)
+                {
+                    CountHit(enemy);
+                }
+            }
+
+            if (counting)
+            {
+                ForgetEnemiesThatLeft();
+            }
+            else if (_hits.Count > 0)
+            {
+                _hits.Clear();
+            }
+        }
+
+        // An enemy in the puddle counts as a hit on the source tower, at most once a second.
+        private void CountHit(BasicEnemy enemy)
+        {
+            float now = Time.time;
+            float last = _hits.TryGetValue(enemy, out HitRecord record) ? record.LastHit : -1f;
+            if (ShouldCountHit(now, last))
+            {
+                last = now;
+                _source.RaiseHitAny(enemy);
+            }
+
+            _hits[enemy] = new HitRecord { LastHit = last, Tick = _tickNumber };
+        }
+
+        // Drops enemies not found inside on this tick (left, died or disabled): they count at once on re-entry.
+        private void ForgetEnemiesThatLeft()
+        {
+            if (_hits.Count == 0)
+            {
+                return;
+            }
+
+            _stale.Clear();
+            foreach (KeyValuePair<BasicEnemy, HitRecord> pair in _hits)
+            {
+                if (pair.Value.Tick != _tickNumber)
+                {
+                    _stale.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < _stale.Count; i++)
+            {
+                _hits.Remove(_stale[i]);
             }
         }
 
