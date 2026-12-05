@@ -21,6 +21,28 @@ namespace HoldTheHill.Features.SkillTree
             Current = null;
         }
 
+#if UNITY_EDITOR
+        /// <summary>Where the one catalogue asset lives (written by the skill tree data builder).</summary>
+        public const string EditorAssetPath = "Assets/_Game/Features/SkillTree/Data/SkillTreeCatalogue.asset";
+
+        // Editor only (carried item T4 Important 2): Play started straight in a level scene wakes the
+        // Queen and the wallet before Bootstrap loads, so without this they read their health and
+        // starting honeydew with no tree applied. Runs after the SubsystemRegistration resets and
+        // before any scene's Awake. SaveStore loads its file on first use, so Refresh can read it here.
+        // Builds never compile this; there the SkillTreeBootstrap in the Bootstrap scene sets Current.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void LoadInEditor()
+        {
+            if (Current != null)
+            {
+                return;
+            }
+
+            Current = UnityEditor.AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(EditorAssetPath);
+            SkillTreeStats.Refresh();
+        }
+#endif
+
         /// <summary>The crown for a kingdom id, or null when that kingdom has none.</summary>
         public SkillTreeData CrownFor(string kingdomId)
         {

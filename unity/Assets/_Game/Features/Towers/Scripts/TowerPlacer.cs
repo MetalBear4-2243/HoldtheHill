@@ -466,7 +466,9 @@ namespace HoldTheHill.Features.Towers
 
             if (_selected >= 0 && _preview.enabled && _offers[_selected].Prefab != null)
             {
-                _rangeRing.Show(_preview.transform.position, _offers[_selected].Prefab.Range);
+                // The prefab has no shop data, so ask it with the card's id: tower-only range bonuses show too.
+                Offer offer = _offers[_selected];
+                _rangeRing.Show(_preview.transform.position, offer.Prefab.RangeFor(offer.Data != null ? offer.Data.name : null));
             }
             else if (_selected < 0 && _selectedTower != null)
             {

@@ -105,7 +105,13 @@ namespace HoldTheHill.Features.Towers
         public event Action AbilityUsed;
 
         /// <summary>How far this tower can reach, in world units.</summary>
-        public float Range => Stats.Get(StatId.TowerRange, _range, TowerId);
+        public float Range => RangeFor(TowerId);
+
+        /// <summary>
+        /// This tower's reach as the tower <paramref name="towerId"/> would have it: the range preview
+        /// asks the prefab (which has no shop data yet) with the card's TowerData name.
+        /// </summary>
+        public float RangeFor(string towerId) => Stats.Get(StatId.TowerRange, _range, towerId);
 
         /// <summary>Damage dealt per hit.</summary>
         public float Damage => Stats.Get(StatId.TowerDamage, _damage, TowerId);

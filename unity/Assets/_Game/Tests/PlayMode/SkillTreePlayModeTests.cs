@@ -64,6 +64,16 @@ namespace HoldTheHill.Tests
             }
         }
 
+        [Test]
+        public void EditorPlay_CatalogueIsLoadedBeforeAnyScene()
+        {
+            // No test scene holds a SkillTreeBootstrap: the editor-only BeforeSceneLoad hook set it, so
+            // a level opened straight in the Editor gets its Queen health and starting honeydew bonuses.
+            var asset = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(SkillTreeCatalogue.EditorAssetPath);
+            Assert.IsNotNull(asset);
+            Assert.AreSame(asset, SkillTreeCatalogue.Current);
+        }
+
         [UnityTest]
         public IEnumerator SharpMandibles_RaisesDamageFivePercent()
         {
