@@ -153,11 +153,16 @@ namespace HoldTheHill.Features.Towers
             }
 
             // A blast counts as a hit on each victim for the tower that laid the mine, if it still stands.
+            // Raised after the damage, as Projectile does; an enemy the blast just killed is skipped.
+            // A HitAny handler must not set another mine off at once: that would reuse s_blastBuffer mid-loop.
             if (_source != null && _damage > 0.0)
             {
                 for (int i = 0; i < s_blastBuffer.Count; i++)
                 {
-                    _source.RaiseHitAny(s_blastBuffer[i]);
+                    if (!s_blastBuffer[i].IsDead)
+                    {
+                        _source.RaiseHitAny(s_blastBuffer[i]);
+                    }
                 }
             }
 

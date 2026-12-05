@@ -83,10 +83,12 @@ namespace HoldTheHill.Tests
             Assert.IsTrue(SapPuddle.ShouldCountHit(0f, -1f), "never counted: at once");
             Assert.IsTrue(SapPuddle.ShouldCountHit(5.3f, -1f));
             Assert.IsFalse(SapPuddle.ShouldCountHit(0.2f, 0f));
-            Assert.IsFalse(SapPuddle.ShouldCountHit(0.99f, 0f));
+            Assert.IsFalse(SapPuddle.ShouldCountHit(0.9f, 0f));
             Assert.IsTrue(SapPuddle.ShouldCountHit(1f, 0f));
             Assert.IsTrue(SapPuddle.ShouldCountHit(3.5f, 2.4f));
             Assert.IsFalse(SapPuddle.ShouldCountHit(3.3f, 2.4f));
+            Assert.IsTrue(SapPuddle.ShouldCountHit(0.99999994f, 0f), "five 0.2 s ticks can sum to a hair under a second");
+            Assert.IsFalse(SapPuddle.ShouldCountHit(0.98f, 0f), "but not a tick early");
         }
     }
 }

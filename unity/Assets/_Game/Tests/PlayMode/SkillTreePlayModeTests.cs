@@ -417,8 +417,12 @@ namespace HoldTheHill.Tests
                 first.Detonate(0f);
                 yield return WaitSeconds(1.0f);
 
+                Assert.AreEqual(1, hitsA.Count);
+                Assert.AreEqual(1, hitsB.Count);
                 CollectionAssert.Contains(hitsA, nearA);
+                CollectionAssert.DoesNotContain(hitsA, nearB);
                 CollectionAssert.Contains(hitsB, nearB);
+                CollectionAssert.DoesNotContain(hitsB, nearA);
                 Assert.IsTrue(second == null, "The second mine was set off.");
             }
             finally
@@ -438,13 +442,13 @@ namespace HoldTheHill.Tests
             puddle.SetSource(tower);
             float start = Time.time;
 
-            yield return WaitSeconds(2.4f);
+            yield return WaitSeconds(2.7f);
 
             // Hits at about 0, 1 and 2 s: one per second, never one per 0.2 s tick.
             Assert.AreEqual(3, times.Count);
             Assert.AreEqual(0f, times[0] - start, 0.3f);
-            Assert.GreaterOrEqual(times[1] - times[0], 1f);
-            Assert.GreaterOrEqual(times[2] - times[1], 1f);
+            Assert.GreaterOrEqual(times[1] - times[0], 0.99f);
+            Assert.GreaterOrEqual(times[2] - times[1], 0.99f);
         }
 
         [UnityTest]

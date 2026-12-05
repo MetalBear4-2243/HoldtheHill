@@ -63,6 +63,8 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Seconds between two counted hits on the same enemy standing in a puddle (ruling R14).</summary>
         public const float HitCountInterval = 1f;
 
+        private const float HitCountEpsilon = 0.01f;
+
         private readonly Dictionary<BasicEnemy, HitRecord> _hits = new Dictionary<BasicEnemy, HitRecord>();
         private readonly List<BasicEnemy> _stale = new List<BasicEnemy>();
         private Tower _source;
@@ -80,7 +82,8 @@ namespace HoldTheHill.Features.Towers
         /// <summary>The once-per-second rule: true for an enemy never counted (<paramref name="lastHit"/> below 0), or counted at least a second ago.</summary>
         public static bool ShouldCountHit(float now, float lastHit)
         {
-            return lastHit < 0f || now - lastHit >= HitCountInterval;
+            // A hair under the interval: five 0.2 s ticks can sum to 0.99999994, which must still count, not slip to the sixth tick.
+            return lastHit < 0f || now - lastHit >= HitCountInterval - HitCountEpsilon;
         }
 
         /// <summary>

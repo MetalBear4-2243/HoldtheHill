@@ -170,8 +170,7 @@ namespace HoldTheHill.Features.Towers
             SceneManager.MoveGameObjectToScene(effect, gameObject.scene);
 
             // The Sap Ant's puddle counts its enemies as hits for the tower that fired the glob.
-            SapPuddle puddle = effect.GetComponent<SapPuddle>();
-            if (puddle != null)
+            if (effect.TryGetComponent(out SapPuddle puddle))
             {
                 puddle.SetSource(_source);
             }
