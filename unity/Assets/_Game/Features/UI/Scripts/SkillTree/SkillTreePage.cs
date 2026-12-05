@@ -148,7 +148,7 @@ namespace HoldTheHill.Features.UI
 
         // ---- Crown ----------------------------------------------------------------------------
 
-        private string ChosenKingdom => ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "";
+        private string ChosenKingdom => SkillTreeStats.ActiveKingdom(SaveStore.Data);
 
         private void ShowCrown()
         {
@@ -250,7 +250,7 @@ namespace HoldTheHill.Features.UI
                     if (!canAct)
                     {
                         SkillNodeData blocker = SkillTreeRule.RefundBlocker(data, catalogue, node);
-                        reason = blocker != null ? string.Format(UiStrings.NeededByFormat, blocker.DisplayName) : "";
+                        reason = NodeStates.NeededByText(catalogue, blocker, ChosenKingdom);
                     }
 
                     break;

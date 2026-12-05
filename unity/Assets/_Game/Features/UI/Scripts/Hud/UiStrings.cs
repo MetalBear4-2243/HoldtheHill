@@ -105,6 +105,7 @@ namespace HoldTheHill.Features.UI
         public const string NeedsFormat = "Needs {0}";
         public const string OrSeparator = " or ";
         public const string NeededByFormat = "Needed by {0}";
+        public const string NeededByCrownFormat = "Needed by {0} ({1} crown)";
         public const string AmountPointsFormat = "{0} points";
     }
 }

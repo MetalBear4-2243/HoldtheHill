@@ -45,6 +45,57 @@ namespace HoldTheHill.Tests
             return new SaveData { amber = amber, ownedNodes = owned.ToList() };
         }
 
+        // ---- NodeStates.NeededByText ----
+
+        private T Make<T>() where T : ScriptableObject
+        {
+            var o = ScriptableObject.CreateInstance<T>();
+            _made.Add(o);
+            return o;
+        }
+
+        private SkillTreeCatalogue CatalogueWithFireCrown(SkillNodeData crownNode)
+        {
+            var trunk = Make<SkillTreeData>();
+            trunk.Id = "trunk";
+            trunk.DisplayName = "Trunk";
+            trunk.Nodes = new List<SkillNodeData> { _root, _child };
+
+            var fire = Make<SkillTreeData>();
+            fire.Id = "fire";
+            fire.DisplayName = "Fire";
+            fire.Nodes = new List<SkillNodeData> { crownNode };
+
+            var catalogue = Make<SkillTreeCatalogue>();
+            catalogue.Trunk = trunk;
+            catalogue.Crowns = new List<SkillTreeData> { fire };
+            return catalogue;
+        }
+
+        [Test]
+        public void NeededBy_HiddenCrownBlocker_NamesItsKingdom()
+        {
+            SkillNodeData searing = Node("fire.1", 2, _root);
+            searing.DisplayName = "Searing Bite";
+            SkillTreeCatalogue catalogue = CatalogueWithFireCrown(searing);
+
+            Assert.AreEqual("Needed by Searing Bite (Fire crown)", NodeStates.NeededByText(catalogue, searing, "winter"));
+            Assert.AreEqual("Needed by Searing Bite (Fire crown)", NodeStates.NeededByText(catalogue, searing, ""));
+        }
+
+        [Test]
+        public void NeededBy_ShownCrownOrTrunkBlocker_IsPlain()
+        {
+            SkillNodeData searing = Node("fire.1", 2, _root);
+            searing.DisplayName = "Searing Bite";
+            _child.DisplayName = "Keen Antennae";
+            SkillTreeCatalogue catalogue = CatalogueWithFireCrown(searing);
+
+            Assert.AreEqual("Needed by Searing Bite", NodeStates.NeededByText(catalogue, searing, "fire"));
+            Assert.AreEqual("Needed by Keen Antennae", NodeStates.NeededByText(catalogue, _child, "winter"));
+            Assert.AreEqual("", NodeStates.NeededByText(catalogue, null, "fire"));
+        }
+
         // ---- NodeStates.StateOf ----
 
         [Test]

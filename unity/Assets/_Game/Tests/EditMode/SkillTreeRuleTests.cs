@@ -200,6 +200,46 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void ActiveKingdom_OnlyAChosenOpenKingdomsCrownApplies()
+        {
+            _fireNode.Perk = RunPerk.Wildfire;
+            SaveData data = Save(0, "fireNode");
+
+            data.chosenKingdom = "fire";
+            data.unlockedKingdoms = new List<string>();
+            Assert.AreEqual("", SkillTreeStats.ActiveKingdom(data), "chosen but no longer open: no crown");
+            SkillTreeStats.Refresh(data, _catalogue, SkillTreeStats.ActiveKingdom(data));
+            Assert.AreEqual(100f, Stats.Get(StatId.TowerDamage, 100f), 1e-3f);
+            CollectionAssert.IsEmpty(RunPerks.Resolve(data, _catalogue, SkillTreeStats.ActiveKingdom(data)));
+
+            data.unlockedKingdoms.Add("fire");
+            Assert.AreEqual("fire", SkillTreeStats.ActiveKingdom(data));
+            SkillTreeStats.Refresh(data, _catalogue, SkillTreeStats.ActiveKingdom(data));
+            Assert.AreEqual(110f, Stats.Get(StatId.TowerDamage, 100f), 1e-3f);
+            CollectionAssert.AreEquivalent(new[] { RunPerk.Wildfire }, RunPerks.Resolve(data, _catalogue, SkillTreeStats.ActiveKingdom(data)));
+
+            data.chosenKingdom = null;
+            Assert.AreEqual("", SkillTreeStats.ActiveKingdom(data));
+            Assert.AreEqual("", SkillTreeStats.ActiveKingdom(null));
+        }
+
+        [Test]
+        public void DuplicateOwnedId_CountsOnce()
+        {
+            _a.Perk = RunPerk.FoundingSwarm;
+            _a.Effects.Add(new StatModifierSpec { Stat = StatId.TowerDamage, Op = ModOp.Percent, Value = 10 });
+            SaveData data = Save(0, "root", "a", "a");
+
+            Assert.AreEqual(2, SkillTreeRule.ActiveNodes(data, _catalogue, "").Count());
+            Assert.AreEqual(1, SkillTreeRule.ActivePerks(data, _catalogue, "").Count());
+            SkillTreeStats.Refresh(data, _catalogue, "");
+            Assert.AreEqual(110f, Stats.Get(StatId.TowerDamage, 100f), 1e-3f, "the bonus applies once");
+
+            Assert.AreEqual(1 + 3, SkillTreeRule.RefundAll(data, _catalogue));
+            Assert.AreEqual(4, data.amber);
+        }
+
+        [Test]
         public void Refresh_WritesActiveEffects_AndNoCatalogueClearsThem()
         {
             SaveData data = Save(0, "fireNode", "winterNode");

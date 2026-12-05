@@ -48,6 +48,20 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void DuplicateOwnedNodes_AreRemovedOnLoad_KeepingOrder()
+        {
+            var data = new SaveData
+            {
+                version = 3,
+                ownedNodes = new List<string> { "trunk.root", "ballistics.1", "ballistics.1", "trunk.root", "control.1" },
+            };
+
+            Assert.IsTrue(SaveMigrations.Upgrade(data));
+
+            CollectionAssert.AreEqual(new[] { "trunk.root", "ballistics.1", "control.1" }, data.ownedNodes);
+        }
+
+        [Test]
         public void V4_IsRefused()
         {
             var data = new SaveData { version = 4 };

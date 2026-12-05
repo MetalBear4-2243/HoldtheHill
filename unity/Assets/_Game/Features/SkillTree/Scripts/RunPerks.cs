@@ -57,8 +57,7 @@ namespace HoldTheHill.Features.SkillTree
         protected override void Bind(LevelRun run)
         {
             SaveData data = SaveStore.Data;
-            string kingdom = data != null ? ColonyGrowth.Chosen : "";
-            Activate(Resolve(data, SkillTreeCatalogue.Current, kingdom), run.Placer, run.Queen);
+            Activate(Resolve(data, SkillTreeCatalogue.Current, SkillTreeStats.ActiveKingdom(data)), run.Placer, run.Queen);
         }
 
         protected override void Unbind(LevelRun run)

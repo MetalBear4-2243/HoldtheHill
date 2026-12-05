@@ -113,7 +113,10 @@ namespace HoldTheHill.Features.SkillTree
             return true;
         }
 
-        /// <summary>Refunds every owned node and returns the amber given back (unknown ids refund nothing).</summary>
+        /// <summary>
+        /// Refunds every owned node and returns the amber given back (unknown ids refund nothing; an id
+        /// listed twice refunds once).
+        /// </summary>
         public static int RefundAll(SaveData data, SkillTreeCatalogue catalogue)
         {
             if (data == null || data.ownedNodes == null)
@@ -122,8 +125,14 @@ namespace HoldTheHill.Features.SkillTree
             }
 
             int total = 0;
+            var seen = new HashSet<string>();
             foreach (string id in data.ownedNodes)
             {
+                if (!seen.Add(id ?? ""))
+                {
+                    continue;
+                }
+
                 SkillNodeData node = catalogue != null ? catalogue.FindNode(id) : null;
                 if (node != null)
                 {
@@ -136,7 +145,10 @@ namespace HoldTheHill.Features.SkillTree
             return total;
         }
 
-        /// <summary>Owned trunk nodes plus the owned nodes of the chosen kingdom's crown. Unknown ids are skipped.</summary>
+        /// <summary>
+        /// Owned trunk nodes plus the owned nodes of the chosen kingdom's crown, each once. Unknown ids
+        /// are skipped.
+        /// </summary>
         public static IEnumerable<SkillNodeData> ActiveNodes(SaveData data, SkillTreeCatalogue catalogue, string kingdomId)
         {
             if (data == null || data.ownedNodes == null || catalogue == null)
@@ -145,10 +157,11 @@ namespace HoldTheHill.Features.SkillTree
             }
 
             SkillTreeData crown = catalogue.CrownFor(kingdomId);
+            var seen = new HashSet<string>();
             foreach (string id in data.ownedNodes)
             {
                 SkillNodeData node = catalogue.FindNode(id);
-                if (node == null)
+                if (node == null || !seen.Add(id))
                 {
                     continue;
                 }
@@ -160,6 +173,7 @@ namespace HoldTheHill.Features.SkillTree
             }
         }
 
+        /// <summary>The perks of <see cref="ActiveNodes"/>; a node owned twice gives its perk once.</summary>
         public static IEnumerable<RunPerk> ActivePerks(SaveData data, SkillTreeCatalogue catalogue, string kingdomId)
         {
             foreach (SkillNodeData node in ActiveNodes(data, catalogue, kingdomId))

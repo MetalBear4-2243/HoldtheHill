@@ -178,7 +178,12 @@ namespace HoldTheHill.Features.DebugTools
 
             GUILayout.Label($"Save v{save.Data.version}{(save.ReadOnly ? " (read-only)" : "")}: {completed} level(s) won");
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Reset save file")) save.ResetToNew();
+            if (GUILayout.Button("Reset save file"))
+            {
+                save.ResetToNew();
+                // The fresh save owns no nodes; drop the old tree bonuses with it.
+                SkillTreeStats.Refresh();
+            }
             if (GUILayout.Button("Open logs folder")) Application.OpenURL("file:///" + LogFile.Folder.Replace('\\', '/'));
             GUILayout.EndHorizontal();
         }
@@ -197,7 +202,12 @@ namespace HoldTheHill.Features.DebugTools
             if (GUILayout.Button("Grow +1")) ColonyGrowth.Grow();
             if (GUILayout.Button("Grow +16")) ColonyGrowth.Grow(16);
             GUI.enabled = true;
-            if (GUILayout.Button("Reset kingdoms")) ColonyGrowth.ResetForDev();
+            if (GUILayout.Button("Reset kingdoms"))
+            {
+                ColonyGrowth.ResetForDev();
+                // No kingdom is chosen now, so its crown's bonuses must go too.
+                SkillTreeStats.Refresh();
+            }
             GUILayout.EndHorizontal();
         }
 

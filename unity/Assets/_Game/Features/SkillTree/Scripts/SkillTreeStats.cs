@@ -22,7 +22,18 @@ namespace HoldTheHill.Features.SkillTree
             }
 
             SaveData data = SaveStore.Data;
-            Refresh(data, catalogue, data != null ? ColonyGrowth.Chosen : "");
+            Refresh(data, catalogue, ActiveKingdom(data));
+        }
+
+        /// <summary>
+        /// The one rule for whose crown applies, used by the stat book, the run perks and the Amber Sky
+        /// page: the chosen kingdom while it is chosen and still open (what <see cref="ColonyGrowth.HasChosen"/>
+        /// checks, here over any save), otherwise "" so no crown applies.
+        /// </summary>
+        public static string ActiveKingdom(SaveData data)
+        {
+            string chosen = data != null ? data.chosenKingdom : null;
+            return !string.IsNullOrEmpty(chosen) && KingdomUnlockRule.IsUnlocked(data, chosen) ? chosen : "";
         }
 
         public static void Refresh(SaveData data, SkillTreeCatalogue catalogue, string kingdomId)

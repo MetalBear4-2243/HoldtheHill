@@ -56,7 +56,15 @@ namespace HoldTheHill.Core.Save
             data.newKingdoms ??= new System.Collections.Generic.List<string>();
             data.kingdomOrder ??= new System.Collections.Generic.List<string>();
             data.ownedNodes ??= new System.Collections.Generic.List<string>();
+            RemoveDuplicateNodes(data);
             return true;
+        }
+
+        // A node id listed twice (a hand-edited or merged file) would pay and refund twice: keep the first.
+        private static void RemoveDuplicateNodes(SaveData data)
+        {
+            var seen = new System.Collections.Generic.HashSet<string>();
+            data.ownedNodes.RemoveAll(id => !seen.Add(id ?? ""));
         }
 
         private static void BackPayAmber(SaveData data)
