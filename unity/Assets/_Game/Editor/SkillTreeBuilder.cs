@@ -616,8 +616,8 @@ namespace HoldTheHill.EditorTools
             Image frame = B.MakeImage(content, "Card", new Color(Amber.r, Amber.g, Amber.b, 0.75f), layer);
             frame.sprite = art.Panel;
             frame.type = Image.Type.Sliced;
-            // Pivot on the top edge: the card fits its height to the effect text (SkillNodeCard) and keeps
-            // its top where the 640-unit card's top was.
+            // Pivot on the top edge, at the old 640-unit card's top. The card keeps that one height; the
+            // button is pinned to its bottom (SkillNodeCard).
             B.Anchor(frame.rectTransform, new Vector2(0.5f, 0.5f), CardPosition, CardSize);
             frame.rectTransform.pivot = new Vector2(0.5f, 1f);
             frame.rectTransform.anchoredPosition = CardPosition + new Vector2(0f, CardSize.y / 2f);
@@ -628,8 +628,8 @@ namespace HoldTheHill.EditorTools
             B.Stretch(body.rectTransform, Vector2.one * SkillNodeCard.BodyInset);
             Transform c = body.transform;
 
-            // Everything is pinned to the top of the card, so the card can end under its button. The top
-            // half is fixed; the effect line, cost, status and button stack under the text (SkillNodeCard).
+            // Everything but the button is pinned to the top of the card. The top half is fixed; the effect
+            // line, cost and status stack under the text (SkillNodeCard). The button sits on the bottom.
             Image accent = K.Picture(c, "Accent", art.Line, Vector2.zero, new Vector2(CardSize.x - 60f, 4f), layer);
             accent.preserveAspect = false;
             PinTop(accent.rectTransform, 22f);
@@ -664,7 +664,7 @@ namespace HoldTheHill.EditorTools
             PinTop(divider.rectTransform, 232f);
 
             // Up to 152 units tall: the longest effect lines (the capstone perks) shrink to fit, down to 18.
-            // The card sets its height to the text's; it is built at the tallest.
+            // The box is built at the tallest; the card sets it from the text.
             TextMeshProUGUI description = K.Text(c, "Description", "", 27, TextAlignmentOptions.Top, Vector2.zero,
                 new Vector2(316f, SkillNodeCard.MaxDescriptionHeight), layer);
             description.textWrappingMode = TextWrappingModes.Normal;
@@ -685,10 +685,14 @@ namespace HoldTheHill.EditorTools
 
             TextMeshProUGUI status = K.Text(c, "Status", "", 24, TextAlignmentOptions.Center, Vector2.zero, new Vector2(316f, 56f), layer);
             status.textWrappingMode = TextWrappingModes.Normal;
-            y = PinTopEdge(status.rectTransform, y) + SkillNodeCard.ButtonGap;
+            PinTopEdge(status.rectTransform, y);
 
             Button action = MakeButton(c, "Action", UiStrings.Buy, Vector2.zero, new Vector2(300f, 76f), Amber, layer);
-            PinTopEdge((RectTransform)action.transform, y);
+            var actionRect = (RectTransform)action.transform;
+            actionRect.anchorMin = new Vector2(0.5f, 0f);
+            actionRect.anchorMax = new Vector2(0.5f, 0f);
+            actionRect.pivot = new Vector2(0.5f, 0f);
+            actionRect.anchoredPosition = new Vector2(0f, SkillNodeCard.ButtonBottomInset);
 
             SkillNodeCard card = frame.gameObject.AddComponent<SkillNodeCard>();
             var so = new SerializedObject(card);

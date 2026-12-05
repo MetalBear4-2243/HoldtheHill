@@ -130,7 +130,7 @@ namespace HoldTheHill.EditorTools
                 Stat("Long Sight", 4, "Tower range +{value}%", StatId.TowerRange, ModOp.Percent, 5f),
                 Stat("Battle Rhythm", 4, "Tower fire rate +{value}%", StatId.TowerFireRate, ModOp.Percent, 5f),
                 Stat("Veteran Bite", 5, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 10f),
-                Capstone("Founding Swarm", 6, "Start each run with one free Ant tower placement: the next Ant tower costs 0.", RunPerk.FoundingSwarm),
+                Capstone("Founding Swarm", 6, "Start each run with one free Ant tower: your first Ant costs 0.", RunPerk.FoundingSwarm),
             };
         }
 

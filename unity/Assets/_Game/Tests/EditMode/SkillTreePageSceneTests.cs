@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HoldTheHill.Core.Save;
 using HoldTheHill.Features.SkillTree;
@@ -571,7 +572,7 @@ namespace HoldTheHill.Tests
         // ---- Card spacing (task 13) -------------------------------------------------------------
 
         [Test]
-        public void CardStacksCostAndButtonUnderTheEffectTextWithoutOverlap()
+        public void CardKeepsOneHeightWithTheButtonPinnedAndStacksTheTextAboveItWithoutOverlap()
         {
             var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
             Assert.IsNotNull(catalogue);
@@ -597,9 +598,16 @@ namespace HoldTheHill.Tests
                 Assert.IsNotNull(costRow, "card _costRow");
                 var frame = (RectTransform)card.transform;
 
-                // The card keeps its top where the 640-unit card's top was (box y 280) and grows down.
+                // The card keeps its top where the 640-unit card's top was (box y 280), at one fixed height.
                 Assert.AreEqual(new Vector2(0.5f, 1f), frame.pivot);
                 Assert.AreEqual(280f, frame.anchoredPosition.y, 0.001f);
+                Assert.AreEqual(SkillNodeCard.CardHeight, frame.sizeDelta.y, 0.001f, "built at the fixed height");
+                var firstButton = (RectTransform)action.transform;
+                Assert.AreEqual(new Vector2(0.5f, 0f), firstButton.anchorMin, "button pinned to the card's bottom");
+                Assert.AreEqual(new Vector2(0.5f, 0f), firstButton.pivot, "button pivot on its bottom edge");
+                float bodyHeight = frame.sizeDelta.y - 2f * SkillNodeCard.BodyInset;
+                float buttonY = firstButton.anchoredPosition.y;
+                Assert.AreEqual(SkillNodeCard.ButtonBottomInset, buttonY, 0.001f);
 
                 foreach (SkillNodeData node in nodes)
                 {
@@ -613,7 +621,8 @@ namespace HoldTheHill.Tests
                     float costTop = Top(costRow), costBottom = costTop + costRow.sizeDelta.y;
                     float statusTop = Top(status.rectTransform), statusBottom = statusTop + status.rectTransform.sizeDelta.y;
                     var button = (RectTransform)action.transform;
-                    float buttonTop = Top(button), buttonBottom = buttonTop + button.sizeDelta.y;
+                    float buttonBottom = bodyHeight - button.anchoredPosition.y;
+                    float buttonTop = buttonBottom - button.sizeDelta.y;
 
                     Assert.AreEqual(SkillNodeCard.DescriptionTop, descTop, 0.001f, label);
                     Assert.LessOrEqual(description.rectTransform.sizeDelta.y, SkillNodeCard.MaxDescriptionHeight, label);
@@ -623,9 +632,10 @@ namespace HoldTheHill.Tests
                     Assert.LessOrEqual(descBottom, costTop, label + " cost under the text");
                     Assert.LessOrEqual(costBottom, statusTop, label + " status under the cost");
                     Assert.LessOrEqual(statusBottom, buttonTop, label + " button under the status");
-                    float bodyHeight = frame.sizeDelta.y - 2f * SkillNodeCard.BodyInset;
-                    Assert.LessOrEqual(buttonBottom, bodyHeight, label + " button inside the card");
-                    Assert.LessOrEqual(frame.sizeDelta.y, 640f, label + " never taller than the old card");
+                    Assert.AreEqual(SkillNodeCard.CardHeight, frame.sizeDelta.y, 0.001f, label + " same frame height for every node");
+                    Assert.AreEqual(buttonY, button.anchoredPosition.y, 0.001f, label + " same button y for every node");
+                    Assert.AreEqual(280f, frame.anchoredPosition.y, 0.001f, label + " same card top");
+                    Assert.GreaterOrEqual(buttonTop, 0f, label + " button inside the card");
                 }
 
                 // The longest description in the catalogue wraps to three lines or more and still fits.
@@ -635,14 +645,63 @@ namespace HoldTheHill.Tests
                 Assert.AreEqual(SkillNodeCard.MaxDescriptionHeight, description.rectTransform.sizeDelta.y, 0.001f, "the longest text gets the tallest box");
                 Assert.IsFalse(description.isTextOverflowing, longest.Id);
 
-                // A one-line effect: the cost sits just under it, with no big empty gap (it was about 120).
+                // A one-line effect: the cost sits just under it, with no big empty gap (it was about 120); the
+                // spare room is between the status and the button, and the card does not shrink.
                 card.Show(oneLine, "Tree", Color.white, NodeState.Owned, true, "", null, null);
                 Render(description);
                 Assert.AreEqual(1, description.textInfo.lineCount, "economy.1 is one line");
                 Assert.AreEqual(SkillNodeCard.MinDescriptionHeight, description.rectTransform.sizeDelta.y, 0.001f);
                 Assert.LessOrEqual(Top(costRow) - (SkillNodeCard.DescriptionTop + description.textBounds.size.y), 24f,
                     "cost close under a one-line effect");
-                Assert.Less(frame.sizeDelta.y, 640f, "the card ends under its button");
+                Assert.AreEqual(SkillNodeCard.CardHeight, frame.sizeDelta.y, 0.001f, "the card keeps its height");
+                Assert.AreEqual(buttonY, ((RectTransform)action.transform).anchoredPosition.y, 0.001f, "the button stays put");
+                Assert.Greater(bodyHeight - buttonY - ((RectTransform)action.transform).sizeDelta.y
+                    - (Top(status.rectTransform) + status.rectTransform.sizeDelta.y), 20f, "spare room above the button");
+            }
+            finally
+            {
+                Object.DestroyImmediate(screen);
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        [Test]
+        public void NoCardDescriptionEndsOnALoneShortWord()
+        {
+            var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
+            Assert.IsNotNull(catalogue);
+            var nodes = catalogue.Trunk.Nodes.Concat(catalogue.Crowns.SelectMany(c => c.Nodes)).ToList();
+
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            var screen = new GameObject("Test Canvas", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                SkillNodeCard built = All<SkillNodeCard>(scene).Single();
+                SkillNodeCard card = Object.Instantiate(built.gameObject, screen.transform, false).GetComponent<SkillNodeCard>();
+                var description = (TMP_Text)new SerializedObject(card).FindProperty("_description").objectReferenceValue;
+                var bad = new List<string>();
+                foreach (SkillNodeData node in nodes)
+                {
+                    card.Show(node, "Tree", Color.white, NodeState.Available, true, "", null, null);
+                    Render(description);
+                    TMP_TextInfo info = description.textInfo;
+                    int last = info.lineCount - 1;
+                    if (last > 0 && info.lineInfo[last].visibleCharacterCount <= 3)
+                    {
+                        bad.Add(node.Id + " (" + info.lineCount + " lines): " + SkillNodeCard.FormatDescription(node));
+                    }
+
+                    if (node.DisplayName == "Founding Swarm")
+                    {
+                        Assert.LessOrEqual(info.lineCount, 3, "Founding Swarm reads in 3 lines or fewer");
+                    }
+                }
+
+                Assert.IsEmpty(bad, "descriptions that end on a lone short word: " + string.Join(" | ", bad));
             }
             finally
             {

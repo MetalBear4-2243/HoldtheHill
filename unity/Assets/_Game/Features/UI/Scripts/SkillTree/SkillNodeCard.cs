@@ -17,18 +17,19 @@ namespace HoldTheHill.Features.UI
     {
         private const string ValueToken = "{value}";
 
-        // The lower half of the card stacks under the effect line, so a one-line effect has no gap under
-        // it and the card ends under its button. Distances are card units from the top of the card's
-        // body (the frame's child, inset by BodyInset on every side). The effect box grows with its text
-        // from one line up to MaxDescriptionHeight; longer text shrinks to fit (TMP auto size). With the
-        // tallest effect box the card is 640 units, its old fixed size.
+        // The card keeps one height (CardHeight, the old fixed size) so its bottom edge never moves. The
+        // effect line, cost and status stack under the name, with no gap under the effect; any spare room
+        // sits between the status and the button, which is pinned to the card's bottom. Distances are card
+        // units from the top of the card's body (the frame's child, inset by BodyInset on every side). The
+        // effect box grows with its text from one line up to MaxDescriptionHeight; longer text shrinks to
+        // fit (TMP auto size). With the tallest box the status ends exactly ButtonGap above the button.
+        public const float CardHeight = 640f;
         public const float BodyInset = 3f;
         public const float DescriptionTop = 241f;
         public const float MinDescriptionHeight = 40f;
         public const float MaxDescriptionHeight = 152f;
         public const float CostGap = 8f;
-        public const float ButtonGap = 18f;
-        public const float BottomPadding = 35f;
+        public const float ButtonBottomInset = 35f;
 
         [SerializeField] private Image _accent;
         [SerializeField] private TMP_Text _tree;
@@ -105,8 +106,8 @@ namespace HoldTheHill.Features.UI
 
         /// <summary>
         /// Sizes the effect box to its text (one line up to <see cref="MaxDescriptionHeight"/>, in whole
-        /// 2-unit steps), stacks the cost, status and button under it, and ends the card under the button.
-        /// The card's top stays put (the frame's pivot is its top edge).
+        /// 2-unit steps) and stacks the cost and status under it. The card's height and its button, which
+        /// is pinned to the card's bottom, do not move.
         /// </summary>
         private void FitToText()
         {
@@ -118,11 +119,7 @@ namespace HoldTheHill.Features.UI
 
             float y = DescriptionTop + height + CostGap;
             y = PlaceBelow(_costRow, y);
-            y = PlaceBelow(_status.rectTransform, y);
-            y = PlaceBelow((RectTransform)_action.transform, y + ButtonGap);
-
-            var card = (RectTransform)transform;
-            card.sizeDelta = new Vector2(card.sizeDelta.x, y + BottomPadding + 2f * BodyInset);
+            PlaceBelow(_status.rectTransform, y);
         }
 
         // Puts a top-pinned rect's top edge this far below the body's top; returns where its bottom is.
