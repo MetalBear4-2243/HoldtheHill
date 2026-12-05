@@ -60,6 +60,10 @@ namespace HoldTheHill.Features.UI
         private const float AnyMinDot = 0.55f;
         private static readonly Vector2 ReferenceCentre = new Vector2(960f, 540f);
 
+        private const float DisabledLabelAlpha = 0.45f;
+        private const string AntsSuffix = " Ants";
+
+        private TMP_Text _refundAllLabel;
         private SkillNodeView _selected;
         private SkillNodeView _hovered;
         private int _shownAmber = -1;
@@ -69,6 +73,11 @@ namespace HoldTheHill.Features.UI
         public event Action BackPressed;
 
         private SkillTreeCatalogue Catalogue => SkillTreeCatalogue.Current != null ? SkillTreeCatalogue.Current : _catalogue;
+
+        private void Awake()
+        {
+            _refundAllLabel = _refundAll != null ? _refundAll.GetComponentInChildren<TMP_Text>(true) : null;
+        }
 
         private void OnEnable()
         {
@@ -187,7 +196,7 @@ namespace HoldTheHill.Features.UI
                 _crownName.gameObject.SetActive(shown);
                 if (shown)
                 {
-                    _crownName.text = data != null ? data.DisplayName : crown.DisplayName;
+                    _crownName.text = CrownTitle(crown.DisplayName, data != null ? data.DisplayName : null);
                     _crownName.color = crown.BranchColour;
                 }
             }
@@ -197,6 +206,25 @@ namespace HoldTheHill.Features.UI
                 _kingdomCrest.sprite = crest;
                 _kingdomCrest.gameObject.SetActive(crest != null);
             }
+        }
+
+        /// <summary>
+        /// The crown's label under its constellation, "Fire Crown": the crown's short name, or when it has
+        /// none the kingdom's name without " Ants" ("Carpenter Ants" gives "Carpenter").
+        /// </summary>
+        public static string CrownTitle(string crownName, string kingdomName)
+        {
+            string shortName = crownName;
+            if (string.IsNullOrEmpty(shortName))
+            {
+                shortName = kingdomName ?? "";
+                if (shortName.EndsWith(AntsSuffix, StringComparison.Ordinal))
+                {
+                    shortName = shortName.Substring(0, shortName.Length - AntsSuffix.Length);
+                }
+            }
+
+            return string.Format(UiStrings.CrownNameFormat, shortName);
         }
 
         // ---- Drawing --------------------------------------------------------------------------
@@ -221,6 +249,13 @@ namespace HoldTheHill.Features.UI
 
             _shownAmber = amber;
             _refundAll.interactable = data != null && data.ownedNodes != null && data.ownedNodes.Count > 0;
+            if (_refundAllLabel != null)
+            {
+                // The fill fades through the button's colour states; the cream label fades with it.
+                Color label = _refundAllLabel.color;
+                label.a = _refundAll.interactable ? 1f : DisabledLabelAlpha;
+                _refundAllLabel.color = label;
+            }
             ShowCard();
         }
 
@@ -268,7 +303,7 @@ namespace HoldTheHill.Features.UI
                     break;
             }
 
-            _card.Show(node, treeName, treeColour, state, canAct, reason);
+            _card.Show(node, treeName, treeColour, state, canAct, reason, view.StillFrame(state), view.StillIcon(state));
         }
 
         private string TreeTitle(SkillTreeData tree)

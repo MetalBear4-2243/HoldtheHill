@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace HoldTheHill.Tests
 {
@@ -217,6 +218,259 @@ namespace HoldTheHill.Tests
             {
                 Assert.IsNotNull(list.GetArrayElementAtIndex(i).objectReferenceValue, $"{label} {i}");
             }
+        }
+
+        // ---- Layout at any ratio (task 12) ----------------------------------------------------
+
+        private static RectTransform ContentOf(Scene scene)
+        {
+            SkillTreePage page = All<SkillTreePage>(scene).Single();
+            var content = (RectTransform)page.transform.Find("Content");
+            Assert.IsNotNull(content, "the page has its Content box");
+            return content;
+        }
+
+        [Test]
+        public void SkyNodesCardAndTopBarShareOneTopPinnedScaleBox()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            try
+            {
+                RectTransform content = ContentOf(scene);
+                SkillTreePage page = content.GetComponentInParent<SkillTreePage>(true);
+
+                // The one scaling component on the page is the box's UiFitBox; nothing else resizes the sky.
+                Assert.AreEqual(1, page.GetComponentsInChildren<UiFitBox>(true).Length);
+                Assert.IsNotNull(content.GetComponent<UiFitBox>());
+                Assert.AreEqual(0, page.GetComponentsInChildren<AspectRatioFitter>(true).Length, "no envelope fit on the sky");
+
+                // Pinned to the top edge of the screen.
+                Assert.AreEqual(new Vector2(0.5f, 1f), content.anchorMin);
+                Assert.AreEqual(new Vector2(0.5f, 1f), content.anchorMax);
+                Assert.AreEqual(new Vector2(0.5f, 1f), content.pivot);
+                Assert.AreEqual(Vector2.zero, content.anchoredPosition);
+                Assert.AreEqual(new Vector2(1920f, 1080f), content.sizeDelta);
+
+                var sky = (RectTransform)content.Find("Sky");
+                var bar = (RectTransform)content.Find("Top Bar");
+                Assert.IsNotNull(sky, "the sky is a direct child of the box");
+                Assert.IsNotNull(bar, "the top bar is a direct child of the box");
+                Assert.IsNotNull(content.Find("Card"), "the card is a direct child of the box");
+                Assert.AreEqual(new Vector2(1920f, 1080f), sky.rect.size);
+                Assert.AreEqual(Vector2.zero, sky.anchoredPosition);
+
+                Assert.AreEqual(new Vector2(0.5f, 1f), bar.anchorMin);
+                Assert.AreEqual(new Vector2(0.5f, 1f), bar.pivot);
+                Assert.AreEqual(Vector2.zero, bar.anchoredPosition);
+                Assert.GreaterOrEqual(bar.sizeDelta.x, 1920f * 2f, "the bar strip spans a 21:9 screen");
+
+                // Every node sits under the box with nothing scaled in between.
+                foreach (SkillNodeView view in page.GetComponentsInChildren<SkillNodeView>(true))
+                {
+                    for (Transform t = view.transform.parent; t != content; t = t.parent)
+                    {
+                        Assert.IsNotNull(t, $"{view.Node.Id} is not under the box");
+                        Assert.AreEqual(Vector3.one, t.localScale, $"{t.name} scales {view.Node.Id} apart from the sky");
+                    }
+                }
+
+                // The margin is the sky's own edge pixels: one column each side, the bottom row below.
+                foreach (string name in new[] { "Edge Fill Left", "Edge Fill Right", "Edge Fill Bottom" })
+                {
+                    Transform fillObject = content.Find(name);
+                    Assert.IsNotNull(fillObject, name);
+                    var fill = fillObject.GetComponent<RawImage>();
+                    Assert.IsNotNull(fill, name);
+                    Assert.AreEqual(sky.GetComponent<Image>().sprite.texture, fill.texture, name);
+                    Assert.Less(fill.transform.GetSiblingIndex(), sky.GetSiblingIndex(), name + " is behind the sky");
+                }
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        // The canvas size for a screen under the page's CanvasScaler (1920x1080, match 0.5).
+        private static Vector2 CanvasSize(float width, float height)
+        {
+            float scale = Mathf.Sqrt(width / 1920f * (height / 1080f));
+            return new Vector2(width / scale, height / scale);
+        }
+
+        // Screen size, the box's expected scale in canvas units, the sky's expected size in screen pixels.
+        [TestCase(1920f, 1080f, 1f, 1920f, 1080f)]
+        [TestCase(1440f, 1080f, 0.8660254f, 1440f, 810f)]
+        [TestCase(2560f, 1080f, 0.8660254f, 1920f, 1080f)]
+        [TestCase(1280f, 720f, 1f, 1280f, 720f)]
+        public void SkyFitsUncroppedAtTheTopAndNodesKeepTheirPlaceOnIt(float width, float height, float boxScale, float skyWidthPx, float skyHeightPx)
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            var screen = new GameObject("Test Screen", typeof(RectTransform));
+            try
+            {
+                Vector2 canvas = CanvasSize(width, height);
+                float screenPerCanvas = width / canvas.x;
+                var parent = (RectTransform)screen.transform;
+                parent.sizeDelta = canvas;
+
+                var copy = (RectTransform)Object.Instantiate(ContentOf(scene).gameObject, parent, false).transform;
+                var fit = copy.GetComponent<UiFitBox>();
+                fit.enabled = false;
+                fit.enabled = true; // OnEnable fits
+
+                Assert.AreEqual(boxScale, copy.localScale.x, 1e-4f);
+                Assert.AreEqual(boxScale, copy.localScale.y, 1e-4f);
+
+                Rect room = WorldRect(parent);
+                Rect sky = WorldRect((RectTransform)copy.Find("Sky"));
+                Rect bar = WorldRect((RectTransform)copy.Find("Top Bar"));
+                const float eps = 0.01f;
+
+                // Nothing of the sky is cut off, and it is pinned to the top.
+                Assert.GreaterOrEqual(sky.xMin, room.xMin - eps);
+                Assert.LessOrEqual(sky.xMax, room.xMax + eps);
+                Assert.GreaterOrEqual(sky.yMin, room.yMin - eps);
+                Assert.AreEqual(room.yMax, sky.yMax, eps, "sky top at the screen top");
+                Assert.AreEqual(room.yMax, bar.yMax, eps, "top bar at the screen top");
+                Assert.IsTrue(Mathf.Abs(sky.width - room.width) < eps || Mathf.Abs(sky.height - room.height) < eps, "fits one axis exactly");
+                Assert.AreEqual(skyWidthPx, sky.width * screenPerCanvas, 0.5f);
+                Assert.AreEqual(skyHeightPx, sky.height * screenPerCanvas, 0.5f);
+
+                // Each node keeps its spot on the sky picture: the same fraction of the sky's size.
+                foreach (SkillNodeView view in copy.GetComponentsInChildren<SkillNodeView>(true))
+                {
+                    Vector3 centre = view.transform.position;
+                    float u = (centre.x - sky.xMin) / sky.width;
+                    float v = (sky.yMax - centre.y) / sky.height;
+                    Assert.AreEqual(view.Node.SkyPosition.x / 1920f, u, 1e-4f, view.Node.Id);
+                    Assert.AreEqual(view.Node.SkyPosition.y / 1080f, v, 1e-4f, view.Node.Id);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(screen);
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        private static Rect WorldRect(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        // ---- Card icon, buttons and crown label (task 12) -------------------------------------
+
+        [Test]
+        public void CardShowsTheSelectedNodesDropAndCreature()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            try
+            {
+                SkillNodeCard card = All<SkillNodeCard>(scene).Single();
+                var so = new SerializedObject(card);
+                var frame = (Image)so.FindProperty("_nodeFrame").objectReferenceValue;
+                var icon = (Image)so.FindProperty("_nodeIcon").objectReferenceValue;
+                Assert.IsNotNull(frame, "card _nodeFrame");
+                Assert.IsNotNull(icon, "card _nodeIcon");
+                Assert.AreEqual(new Vector2(96f, 96f), frame.rectTransform.sizeDelta, "the drop at 2x");
+                Assert.AreEqual(new Vector2(48f, 48f), icon.rectTransform.sizeDelta, "the creature at 2x");
+
+                SkillNodeView[] views = All<SkillNodeView>(scene);
+                SkillNodeView root = views.Single(v => v.Node.Requires.Count == 0);
+                SkillNodeView first = views.First(v => v.Node.Id == "ballistics.1");
+                SkillNodeView other = views.First(v => v.Node.Id == "economy.1");
+
+                foreach ((SkillNodeView view, NodeState state) in new[] { (first, NodeState.Available), (other, NodeState.Locked), (first, NodeState.Owned) })
+                {
+                    card.Show(view.Node, "Trunk", Color.white, state, false, "", view.StillFrame(state), view.StillIcon(state));
+                    Assert.AreSame(view.StillFrame(state), frame.sprite, $"{view.Node.Id} {state} frame");
+                    Assert.IsNotNull(frame.sprite, $"{view.Node.Id} {state} frame");
+                    Assert.IsTrue(frame.enabled);
+                    Assert.AreSame(view.StillIcon(state), icon.sprite, $"{view.Node.Id} {state} icon");
+                    Assert.IsNotNull(icon.sprite, $"{view.Node.Id} {state} icon");
+                    Assert.IsTrue(icon.enabled);
+                }
+
+                Assert.AreNotSame(first.StillIcon(NodeState.Available), other.StillIcon(NodeState.Available), "different nodes, different creatures");
+
+                // The root gem has its Queen painted in: the card shows the gem and no separate creature.
+                card.Show(root.Node, "Trunk", Color.white, NodeState.Owned, false, "", root.StillFrame(NodeState.Owned), root.StillIcon(NodeState.Owned));
+                Assert.IsNotNull(frame.sprite);
+                Assert.IsFalse(icon.enabled, "no creature over the root gem");
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        [Test]
+        public void PageButtonsAreDarkWithAnAmberOutlineAndCreamText()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
+            Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var pageSo = new SerializedObject(All<SkillTreePage>(scene).Single());
+                foreach (string field in new[] { "_refundAll", "_back" })
+                {
+                    var button = (Button)pageSo.FindProperty(field).objectReferenceValue;
+                    var outline = button.GetComponent<Image>();
+                    var fill = (Image)button.targetGraphic;
+                    Assert.AreNotSame(outline, fill, field + " tints its fill, not its outline");
+                    Assert.Greater(outline.color.r, 0.8f, field + " outline is amber");
+                    Assert.Less(button.colors.normalColor.grayscale, 0.15f, field + " fill is dark");
+                    Assert.Greater(button.colors.highlightedColor.grayscale, button.colors.normalColor.grayscale, field + " hover is visible");
+                    Assert.Less(button.colors.disabledColor.a, 1f, field + " disabled fades");
+                    Assert.Greater(button.GetComponentInChildren<TMP_Text>(true).color.grayscale, 0.8f, field + " text is cream");
+                    Assert.Less(fill.transform.GetSiblingIndex(), button.GetComponentInChildren<TMP_Text>(true).transform.GetSiblingIndex(), field + " text over its fill");
+                }
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        [TestCase("Fire", "Fire Ants", "Fire Crown")]
+        [TestCase(null, "Carpenter Ants", "Carpenter Crown")]
+        [TestCase("", "Winter Ants", "Winter Crown")]
+        public void CrownLabelUsesTheCrownFormat(string crownName, string kingdomName, string expected)
+        {
+            Assert.AreEqual("{0} Crown", UiStrings.CrownNameFormat);
+            Assert.AreEqual(expected, SkillTreePage.CrownTitle(crownName, kingdomName));
+        }
+
+        [Test]
+        public void EveryCrownLabelReadsShortNameCrown()
+        {
+            var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
+            var labels = catalogue.Crowns.Where(c => c != null)
+                .Select(c => SkillTreePage.CrownTitle(c.DisplayName, KingdomCatalogueName(c.Id))).OrderBy(x => x).ToArray();
+            CollectionAssert.AreEqual(new[] { "Carpenter Crown", "Fire Crown", "Winter Crown" }, labels);
+        }
+
+        private static string KingdomCatalogueName(string id)
+        {
+            return HoldTheHill.Features.Kingdoms.KingdomCatalogue.NameOf(id);
         }
 
         [Test]

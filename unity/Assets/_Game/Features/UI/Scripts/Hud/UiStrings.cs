@@ -100,6 +100,7 @@ namespace HoldTheHill.Features.UI
         public const string Refund = "Refund";
         public const string AmberCountFormat = "{0} amber";
         public const string UnchartedCrown = "Uncharted";
+        public const string CrownNameFormat = "{0} Crown";
         public const string Owned = "Owned";
         public const string NotEnoughAmber = "Not enough amber";
         public const string NeedsFormat = "Needs {0}";

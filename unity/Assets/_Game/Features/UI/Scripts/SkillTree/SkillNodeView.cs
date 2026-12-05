@@ -128,6 +128,21 @@ namespace HoldTheHill.Features.UI
             ApplyMotion();
         }
 
+        /// <summary>The still drop frame this node shows in <paramref name="state"/> (the card copies it).</summary>
+        public Sprite StillFrame(NodeState state)
+        {
+            return FrameFor(state);
+        }
+
+        /// <summary>
+        /// The creature this node shows over its drop in <paramref name="state"/>, or null when the node has
+        /// no icon slot (the root gem, whose Queen is painted into the frame).
+        /// </summary>
+        public Sprite StillIcon(NodeState state)
+        {
+            return _icon != null && _icon.gameObject.activeSelf ? IconFor(state) : null;
+        }
+
         public void SetSelected(bool selected)
         {
             _selected = selected;

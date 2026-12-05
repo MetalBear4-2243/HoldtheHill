@@ -32,7 +32,7 @@ Owner = authors of the file's history up to 468643f6 (`git log 468643f6 --format
 | unity/Assets/_Game/Core/Save/SaveMigrations.cs | nilly-ctrl (3) | CurrentVersion 3; step 2 to 3 back-pays first-win and boss amber for completed levels; every upgrade drops duplicate owned node ids |
 | unity/Assets/_Game/Features/Progression/Scripts/LevelProgressRecorder.cs | nilly-ctrl (2) | pays amber on both outcomes (counts waves cleared) through the pure Settle(...); exposes LastPayout and PayoutRecorded |
 | unity/Assets/_Game/Features/UI/Scripts/Hud/ResultPanel.cs | nilly-ctrl (2) | optional amber and breakdown labels |
-| unity/Assets/_Game/Features/UI/Scripts/Hud/UiStrings.cs | nilly-ctrl (10) | amber result strings and Amber Sky strings (NeededByCrownFormat names a hidden crown) |
+| unity/Assets/_Game/Features/UI/Scripts/Hud/UiStrings.cs | nilly-ctrl (10) | amber result strings and Amber Sky strings (NeededByCrownFormat names a hidden crown; CrownNameFormat "{0} Crown") |
 | unity/Assets/_Game/Features/DebugTools/Scripts/DevConsole.cs | nilly-ctrl (2) | Amber +10, Amber +100 and Reset tree buttons; Reset save file and Reset kingdoms refresh the tree's stats |
 | unity/Assets/_Game/Features/UI/Scripts/Home/HomeScreen.cs | nilly-ctrl (2) | Amber Sky button, amber counter and the Skill Tree Page open/close |
 | unity/Assets/_Game/Features/UI/Scripts/Home/KingdomSelectPage.cs | nilly-ctrl (1) | amber counter on the kingdom page |

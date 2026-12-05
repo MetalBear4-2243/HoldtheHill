@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The side card on the Amber Sky page: the node's tree, name, effect line (with its value filled
+    /// The side card on the Amber Sky page: the node's tree, its drop and creature, name, effect line (with its value filled
     /// in), cost, why it cannot be bought or refunded, and one Set in amber / Refund button.
     /// <see cref="SkillTreePage"/> says what to show and does the buying.
     /// </summary>
@@ -20,6 +20,10 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private Image _accent;
         [SerializeField] private TMP_Text _tree;
         [SerializeField] private TMP_Text _name;
+        [Tooltip("The selected node's drop frame for its state, at 2x.")]
+        [SerializeField] private Image _nodeFrame;
+        [Tooltip("The selected node's creature over the drop. Hidden for the root gem, whose Queen is painted in.")]
+        [SerializeField] private Image _nodeIcon;
         [SerializeField] private TMP_Text _description;
         [SerializeField] private TMP_Text _cost;
         [SerializeField] private TMP_Text _status;
@@ -44,9 +48,11 @@ namespace HoldTheHill.Features.UI
 
         /// <summary>
         /// Shows one node. <paramref name="reason"/> is the line under the cost: why the button is off,
-        /// or empty. <paramref name="canAct"/> turns the button on.
+        /// or empty. <paramref name="canAct"/> turns the button on. <paramref name="frame"/> and
+        /// <paramref name="icon"/> are the node's own sprites for its state (null hides each).
         /// </summary>
-        public void Show(SkillNodeData node, string treeName, Color treeColour, NodeState state, bool canAct, string reason)
+        public void Show(SkillNodeData node, string treeName, Color treeColour, NodeState state, bool canAct, string reason,
+            Sprite frame = null, Sprite icon = null)
         {
             if (node == null)
             {
@@ -59,6 +65,8 @@ namespace HoldTheHill.Features.UI
             _tree.text = treeName;
             _tree.color = treeColour;
             _name.text = node.DisplayName;
+            SetSprite(_nodeFrame, frame);
+            SetSprite(_nodeIcon, icon);
             _description.text = FormatDescription(node);
             _cost.text = string.Format(UiStrings.AmberCountFormat, node.Cost);
 
@@ -76,6 +84,17 @@ namespace HoldTheHill.Features.UI
                 _status.text = reason ?? "";
                 _status.color = ReasonColour;
             }
+        }
+
+        private static void SetSprite(Image image, Sprite sprite)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            image.sprite = sprite;
+            image.enabled = sprite != null;
         }
 
         private void HandleAction()

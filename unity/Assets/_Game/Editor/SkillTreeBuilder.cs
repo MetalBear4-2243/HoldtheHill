@@ -46,6 +46,11 @@ namespace HoldTheHill.EditorTools
         private const string AmberLineName = "Amber Earned";
         private const string BreakdownLineName = "Amber Breakdown";
         private const string TrunkId = "trunk";
+        internal const string ContentName = "Content";
+
+        // How far the edge fills reach past the box, in its units: enough for a 32:9 screen at the sides
+        // and a portrait one below.
+        private const float EdgeFillReach = 1920f;
 
         private static readonly Color Amber = new Color(0.91f, 0.64f, 0.24f, 1f);
         private static readonly Color Cream = new Color(1f, 0.93f, 0.78f, 1f);
@@ -53,7 +58,13 @@ namespace HoldTheHill.EditorTools
         private static readonly Color DimText = new Color(0.58f, 0.64f, 0.78f, 0.8f);
         private static readonly Color BarColor = new Color(0.02f, 0.03f, 0.09f, 0.82f);
         private static readonly Color CardColor = new Color(0.04f, 0.06f, 0.14f, 0.95f);
-        private static readonly Color QuietButton = new Color(0.86f, 0.84f, 0.78f, 1f);
+        // The mock's dark buttons: near-black fill, amber outline, cream text. Hover warms the fill,
+        // pressing turns it brown, disabled fades it (and the page fades the label).
+        private static readonly Color ButtonFill = new Color(0.07f, 0.07f, 0.09f, 1f);
+        private static readonly Color ButtonFillHover = new Color(0.18f, 0.13f, 0.08f, 1f);
+        private static readonly Color ButtonFillPressed = new Color(0.32f, 0.2f, 0.07f, 1f);
+        private static readonly Color ButtonFillDisabled = new Color(0.07f, 0.07f, 0.09f, 0.6f);
+        private const float ButtonOutline = 2f;
         private static readonly Color DarkButtonText = new Color(0.12f, 0.08f, 0.04f, 1f);
 
         private static readonly Vector2 ReferenceCentre = new Vector2(960f, 540f);
@@ -74,6 +85,9 @@ namespace HoldTheHill.EditorTools
         private const float BarHeight = 84f;
         private static readonly Vector2 CardPosition = new Vector2(760f, -40f);
         private static readonly Vector2 CardSize = new Vector2(360f, 640f);
+
+        // The card's drop: its top edge this far below the card's top.
+        private const float CardDropTop = 74f;
 
         // The sprites the page uses, loaded through LoadArt after the scene opens.
         private class Art
@@ -297,18 +311,19 @@ namespace HoldTheHill.EditorTools
         {
             RectTransform pageRoot = B.EnsureStretchedChild(root, PageName, layer);
 
-            // The sky (its Moon and hill painted in) covers the whole screen at 16:9, behind the 1920x1080
-            // box that shrinks to fit; at 1920x1080 it is exactly the 960x540 art at 2x, under the nodes.
-            Image sky = B.MakeImage(pageRoot, "Sky", Color.white, layer);
-            sky.sprite = art.Sky;
-            sky.raycastTarget = false;
-            B.Stretch(sky.rectTransform, Vector2.zero);
-            var cover = sky.gameObject.AddComponent<AspectRatioFitter>();
-            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            cover.aspectRatio = B.ReferenceResolution.x / B.ReferenceResolution.y;
-
-            RectTransform content = K.NewRect(pageRoot, "Content", layer, Vector2.zero, B.ReferenceResolution);
+            // One 1920x1080 box holds the sky, the nodes, the card and the top bar, so the sky art and the
+            // nodes always scale together. The box is pinned to the top of the screen and shrinks evenly to
+            // fit (UiFitBox, never grows): at 1920x1080 it is exactly the 960x540 sky at 2x, at 4:3 the
+            // spare height is below the ground, at 21:9 the spare width is at the sides. That margin is
+            // filled with the sky's own edge pixels stretched outward (EdgeFill), so there is no seam.
+            RectTransform content = K.NewRect(pageRoot, ContentName, layer, Vector2.zero, B.ReferenceResolution);
+            B.Anchor(content, new Vector2(0.5f, 1f), Vector2.zero, B.ReferenceResolution);
             content.gameObject.AddComponent<UiFitBox>();
+
+            BuildEdgeFills(content, art.Sky, layer);
+
+            Image sky = K.Picture(content, "Sky", art.Sky, Vector2.zero, B.ReferenceResolution, layer);
+            sky.preserveAspect = false;
 
             // ---- Constellations ----
             var nodes = new List<SkillNodeView>();
@@ -351,8 +366,11 @@ namespace HoldTheHill.EditorTools
 
             // ---- Top bar ----
             Image bar = B.MakeImage(content, "Top Bar", BarColor, layer);
-            B.Anchor(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, ReferenceCentre.y - BarHeight / 2f), new Vector2(B.ReferenceResolution.x, BarHeight));
-            Image barEdge = K.Picture(bar.transform, "Edge", art.Line, new Vector2(0f, -BarHeight / 2f), new Vector2(B.ReferenceResolution.x, 3f), layer);
+            // Pinned to the box's top edge, which is the screen's. The strip runs far past the box's sides so it
+            // spans the whole screen at 21:9; its buttons and counter keep their 1920 positions.
+            float barWidth = B.ReferenceResolution.x + 2f * EdgeFillReach;
+            B.Anchor(bar.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(barWidth, BarHeight));
+            Image barEdge = K.Picture(bar.transform, "Edge", art.Line, new Vector2(0f, -BarHeight / 2f), new Vector2(barWidth, 3f), layer);
             barEdge.preserveAspect = false;
             barEdge.color = new Color(Amber.r, Amber.g, Amber.b, 0.45f);
 
@@ -370,8 +388,8 @@ namespace HoldTheHill.EditorTools
             title.fontStyle = FontStyles.Bold;
             title.characterSpacing = 6f;
 
-            Button refundAll = MakeButton(bar.transform, "Refund All", UiStrings.RefundAll, new Vector2(560f, 0f), new Vector2(260f, 60f), QuietButton, layer);
-            Button back = MakeButton(bar.transform, "Back", UiStrings.Back, new Vector2(830f, 0f), new Vector2(200f, 60f), QuietButton, layer);
+            Button refundAll = MakeOutlinedButton(bar.transform, "Refund All", UiStrings.RefundAll, new Vector2(560f, 0f), new Vector2(260f, 60f), layer);
+            Button back = MakeOutlinedButton(bar.transform, "Back", UiStrings.Back, new Vector2(830f, 0f), new Vector2(200f, 60f), layer);
 
             // ---- Card ----
             SkillNodeCard card = BuildCard(content, art, layer);
@@ -602,11 +620,19 @@ namespace HoldTheHill.EditorTools
             Image accent = K.Picture(c, "Accent", art.Line, new Vector2(0f, top - 22f), new Vector2(CardSize.x - 60f, 4f), layer);
             accent.preserveAspect = false;
 
+            // Top to bottom as in the mock: tree, the node's drop with its creature (2x), name, divider,
+            // effect line, cost, status, button. Positions are even, so the 2x pixels stay whole blocks.
             TextMeshProUGUI tree = K.Text(c, "Tree", "", 22, TextAlignmentOptions.Center, new Vector2(0f, top - 50f), new Vector2(320f, 30f), layer);
             tree.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
             tree.characterSpacing = 8f;
 
-            TextMeshProUGUI name = K.Text(c, "Name", "", 36, TextAlignmentOptions.Center, new Vector2(0f, top - 96f), new Vector2(320f, 52f), layer);
+            Vector2 dropCentre = new Vector2(0f, top - CardDropTop - NodeSize / 2f);
+            Image nodeFrame = K.Picture(c, "Node Frame", null, dropCentre, new Vector2(NodeSize, NodeSize), layer);
+            nodeFrame.preserveAspect = true;
+            Image nodeIcon = K.Picture(c, "Node Icon", null, dropCentre + IconOffset, Vector2.one * IconSize, layer);
+            nodeIcon.preserveAspect = false;
+
+            TextMeshProUGUI name = K.Text(c, "Name", "", 36, TextAlignmentOptions.Center, new Vector2(0f, top - 196f), new Vector2(320f, 52f), layer);
             name.fontStyle = FontStyles.Bold;
             name.color = Cream;
             name.textWrappingMode = TextWrappingModes.NoWrap;
@@ -614,32 +640,38 @@ namespace HoldTheHill.EditorTools
             name.fontSizeMin = 24;
             name.fontSizeMax = 36;
 
-            Image divider = K.Picture(c, "Divider", art.Line, new Vector2(0f, top - 134f), new Vector2(260f, 3f), layer);
+            Image divider = K.Picture(c, "Divider", art.Line, new Vector2(0f, top - 232f), new Vector2(260f, 3f), layer);
             divider.preserveAspect = false;
             divider.color = new Color(Amber.r, Amber.g, Amber.b, 0.35f);
 
-            TextMeshProUGUI description = K.Text(c, "Description", "", 27, TextAlignmentOptions.Top, new Vector2(0f, top - 240f), new Vector2(316f, 190f), layer);
+            // 152 units tall: the longest effect lines (the capstone perks) shrink to fit, down to 18.
+            TextMeshProUGUI description = K.Text(c, "Description", "", 27, TextAlignmentOptions.Top, new Vector2(0f, 0f), new Vector2(316f, 152f), layer);
             description.textWrappingMode = TextWrappingModes.Normal;
             description.color = BodyText;
             description.lineSpacing = 6f;
+            description.enableAutoSizing = true;
+            description.fontSizeMin = 18;
+            description.fontSizeMax = 27;
 
-            RectTransform costRow = K.NewRect(c, "Cost", layer, new Vector2(0f, -62f), new Vector2(300f, 48f));
+            RectTransform costRow = K.NewRect(c, "Cost", layer, new Vector2(0f, -100f), new Vector2(300f, 48f));
             Image costDrop = K.Picture(costRow, "Drop", art.AmberDrop, new Vector2(-72f, 0f), new Vector2(34f, 34f), layer);
             costDrop.color = Amber;
             TextMeshProUGUI cost = K.Text(costRow, "Text", "", 32, TextAlignmentOptions.MidlineLeft, new Vector2(40f, 0f), new Vector2(190f, 48f), layer);
             cost.color = Amber;
             cost.fontStyle = FontStyles.Bold;
 
-            TextMeshProUGUI status = K.Text(c, "Status", "", 24, TextAlignmentOptions.Center, new Vector2(0f, -128f), new Vector2(316f, 64f), layer);
+            TextMeshProUGUI status = K.Text(c, "Status", "", 24, TextAlignmentOptions.Center, new Vector2(0f, -152f), new Vector2(316f, 56f), layer);
             status.textWrappingMode = TextWrappingModes.Normal;
 
-            Button action = MakeButton(c, "Action", UiStrings.Buy, new Vector2(0f, -230f), new Vector2(300f, 76f), Amber, layer);
+            Button action = MakeButton(c, "Action", UiStrings.Buy, new Vector2(0f, -236f), new Vector2(300f, 76f), Amber, layer);
 
             SkillNodeCard card = frame.gameObject.AddComponent<SkillNodeCard>();
             var so = new SerializedObject(card);
             so.FindProperty("_accent").objectReferenceValue = accent;
             so.FindProperty("_tree").objectReferenceValue = tree;
             so.FindProperty("_name").objectReferenceValue = name;
+            so.FindProperty("_nodeFrame").objectReferenceValue = nodeFrame;
+            so.FindProperty("_nodeIcon").objectReferenceValue = nodeIcon;
             so.FindProperty("_description").objectReferenceValue = description;
             so.FindProperty("_cost").objectReferenceValue = cost;
             so.FindProperty("_status").objectReferenceValue = status;
@@ -774,6 +806,77 @@ namespace HoldTheHill.EditorTools
             text.color = DarkButtonText;
             text.fontStyle = FontStyles.Bold;
             return button;
+        }
+
+        // A dark button with an amber outline and cream text, as in the mock. The button's own Image is the
+        // amber outline (it takes the clicks); a plain child inset by the outline width is the fill, and
+        // the colour states tint that fill (its base colour is white, so the tint is the colour shown).
+        private static Button MakeOutlinedButton(Transform parent, string name, string label, Vector2 position, Vector2 size, int layer)
+        {
+            Button button = B.MakeButton(parent, name, label, layer);
+            var outline = (Image)button.targetGraphic;
+            outline.sprite = null;
+            outline.type = Image.Type.Simple;
+            outline.color = Amber;
+            B.Anchor((RectTransform)button.transform, new Vector2(0.5f, 0.5f), position, size);
+
+            Image fill = B.MakeImage(button.transform, "Fill", Color.white, layer);
+            fill.raycastTarget = false;
+            B.Stretch(fill.rectTransform, new Vector2(ButtonOutline, ButtonOutline));
+            fill.transform.SetSiblingIndex(0);
+
+            button.targetGraphic = fill;
+            ColorBlock colours = button.colors;
+            colours.normalColor = ButtonFill;
+            colours.highlightedColor = ButtonFillHover;
+            colours.selectedColor = ButtonFill;
+            colours.pressedColor = ButtonFillPressed;
+            colours.disabledColor = ButtonFillDisabled;
+            colours.colorMultiplier = 1f;
+            button.colors = colours;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+
+            TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
+            text.color = Cream;
+            return button;
+        }
+
+        // The sky's outermost pixel columns and bottom row, stretched outward from the box's left, right and
+        // bottom edges. Children of the box, so they scale with it and their colours meet the sky's edge
+        // pixels exactly. Only one pair ever shows: the box always fits one axis of the screen exactly.
+        private static void BuildEdgeFills(RectTransform box, Sprite sky, int layer)
+        {
+            if (sky == null)
+            {
+                return;
+            }
+
+            Texture2D texture = sky.texture;
+            Rect r = sky.textureRect;
+            float w = texture.width;
+            float h = texture.height;
+            float halfX = B.ReferenceResolution.x / 2f;
+            float halfY = B.ReferenceResolution.y / 2f;
+
+            // Zero-width UV rects sample one pixel column or row (point filtered) at its centre.
+            var leftColumn = new Rect((r.xMin + 0.5f) / w, r.yMin / h, 0f, r.height / h);
+            var rightColumn = new Rect((r.xMax - 0.5f) / w, r.yMin / h, 0f, r.height / h);
+            var bottomRow = new Rect(r.xMin / w, (r.yMin + 0.5f) / h, r.width / w, 0f);
+
+            EdgeFill(box, "Edge Fill Left", texture, leftColumn, new Vector2(-halfX - EdgeFillReach / 2f, 0f), new Vector2(EdgeFillReach, B.ReferenceResolution.y), layer);
+            EdgeFill(box, "Edge Fill Right", texture, rightColumn, new Vector2(halfX + EdgeFillReach / 2f, 0f), new Vector2(EdgeFillReach, B.ReferenceResolution.y), layer);
+            EdgeFill(box, "Edge Fill Bottom", texture, bottomRow, new Vector2(0f, -halfY - EdgeFillReach / 2f), new Vector2(B.ReferenceResolution.x, EdgeFillReach), layer);
+        }
+
+        private static void EdgeFill(Transform box, string name, Texture2D texture, Rect uv, Vector2 position, Vector2 size, int layer)
+        {
+            var go = new GameObject(name, typeof(RectTransform)) { layer = layer };
+            go.transform.SetParent(box, false);
+            var image = go.AddComponent<RawImage>();
+            image.texture = texture;
+            image.uvRect = uv;
+            image.raycastTarget = false;
+            B.Anchor(image.rectTransform, new Vector2(0.5f, 0.5f), position, size);
         }
 
         private static void SetList<T>(SerializedProperty list, List<T> items) where T : Object
