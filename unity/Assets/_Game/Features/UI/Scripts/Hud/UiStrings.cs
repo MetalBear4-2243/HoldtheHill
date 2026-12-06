@@ -44,7 +44,7 @@ namespace HoldTheHill.Features.UI
         public const string ControlsTitle = "Controls  (F1 hides this)";
         public static readonly string[] ControlsLines =
         {
-            "1-6 or click a card  pick a tower",
+            "1-8 or click a card  pick a tower",
             "Left click  build, or select a placed tower",
             "Right click  cancel",
             "Space  next wave",

@@ -62,6 +62,7 @@ namespace HoldTheHill.EditorTools
         private const float ShopLeft = 4f + QueenFrameSize + 8f + SpeechWidth + Gap;
         private const float ShopRight = RightColumnWidth + 2f * Gap;
         private const float CardSpacing = 8f;
+        private const float CardClusterScale = 0.6f;
         private const int DescriptionSortingOrder = 20;
         // Keeps the cards clear of the bar's frame (some kits hang icicles or flames off it).
         private const float ShopInset = 12f;
@@ -203,8 +204,15 @@ namespace HoldTheHill.EditorTools
                 }
 
                 // The cluster's three drops sit about (+48, -5) from its centre; this puts them left of the cost.
-                Place(t.Find("HoneydewCluster"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-78f, 35f), new Vector2(100f, 100f));
-                Place(t.Find("realcost"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(30f, 34f), new Vector2(88f, 32f));
+                // Eight towers share the bar since 12-06 (about 118 units a card), so the drops are drawn
+                // smaller and the cost sits closer.
+                Place(t.Find("HoneydewCluster"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-52f, 35f), new Vector2(100f, 100f));
+                if (t.Find("HoneydewCluster") is Transform cluster)
+                {
+                    cluster.localScale = Vector3.one * CardClusterScale;
+                }
+
+                Place(t.Find("realcost"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(24f, 34f), new Vector2(64f, 32f));
                 if (t.Find("realcost") is Transform cost && cost.TryGetComponent(out TMP_Text costText))
                 {
                     costText.alignment = TextAlignmentOptions.MidlineLeft;

@@ -75,7 +75,7 @@ namespace HoldTheHill.Features.Towers
             }
 
             // Same tempo as a tower's own cooldown, so the Swarm Frenzy speeds mine laying too.
-            _cooldown = _tower.FireInterval / TowerTempo.FireRateFactor;
+            _cooldown = _tower.FireInterval / _tower.FireRateFactor;
             Lay(_spots[Random.Range(0, _spots.Count)]);
         }
 

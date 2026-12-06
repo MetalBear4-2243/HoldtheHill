@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2237086629921735221}
   - component: {fileID: 7428891089044761407}
   - component: {fileID: 6833812700439228458}
+  - component: {fileID: 4559698343369656954}
   m_Layer: 0
   m_Name: Tower_Ant
   m_TagString: Untagged
@@ -170,3 +171,19 @@ MonoBehaviour:
   - {fileID: -43410036, guid: c8ba57472187f3d4694e71240951358c, type: 3}
   _frameSeconds: 0.06
   _hitFrame: 2
+--- !u!114 &4559698343369656954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2358994638204754421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30c2c2f65ccf28a4ab2399386c909966, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomTowerSkin
+  _roster: {fileID: 11400000, guid: e7dfbce8b1cc7504482654dd3ddfabbc, type: 2}
+  _tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
+  _idle: {fileID: 7428891089044761407}
+  _attack: {fileID: 6833812700439228458}

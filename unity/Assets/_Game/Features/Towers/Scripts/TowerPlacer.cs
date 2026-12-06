@@ -59,7 +59,7 @@ namespace HoldTheHill.Features.Towers
         [SerializeField, Range(0f, 1f)] private float _sellRefund = 0.75f;
 
         [Header("Input")]
-        [Tooltip("The game's actions asset. Uses its Gameplay map: Point, Place, Cancel, SelectTower1-6.")]
+        [Tooltip("The game's actions asset. Uses its Gameplay map: Point, Place, Cancel, SelectTower1-8.")]
         [SerializeField] private InputActionAsset _actions;
 
         [Header("Preview")]
@@ -70,7 +70,7 @@ namespace HoldTheHill.Features.Towers
         [Tooltip("The ring that shows how far the ghost or the selected tower reaches.")]
         [SerializeField] private Color _rangeColor = new Color(1f, 1f, 1f, 0.55f);
 
-        private const int SelectKeys = 6;
+        private const int SelectKeys = 8;
 
         // The TowerData asset a free build token pays for.
         private const string FreeTokenTower = "Ant";

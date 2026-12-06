@@ -8,7 +8,7 @@ namespace HoldTheHill.Features.UI
 {
     /// <summary>
     /// A small HUD badge with the chosen kingdom's crest and name, so the player sees which kingdom
-    /// they lead. Hidden while no kingdom is chosen. The kingdom does not change the towers yet.
+    /// they lead. Hidden while no kingdom is chosen. The towers wear its art (KingdomTowerSkin).
     /// </summary>
     public class ChosenKingdomBadge : LevelRunListener
     {

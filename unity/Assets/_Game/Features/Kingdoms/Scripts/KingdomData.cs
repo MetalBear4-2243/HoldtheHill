@@ -28,6 +28,9 @@ namespace HoldTheHill.Features.Kingdoms
         [Tooltip("The kingdom's UI kit (pieces and fonts) the battle UI wears once it is chosen. Set by Build UI Kits.")]
         [SerializeField] private KingdomUiKit _uiKit;
 
+        [Tooltip("The kingdom's towers: what each tower looks like on the map and its shop card once this kingdom is chosen. Set by Build Tower Art.")]
+        [SerializeField] private KingdomTowerArt _towerArt;
+
         [Header("Queen (96 px, shown in the HUD's queen corner; set by Build Queen Portraits)")]
         [SerializeField] private QueenClip _queenIdle;
         [SerializeField] private QueenClip _queenTalk;
@@ -38,6 +41,7 @@ namespace HoldTheHill.Features.Kingdoms
         public QueenClip QueenTalk => _queenTalk;
         public QueenClip QueenHurt => _queenHurt;
         public KingdomUiKit UiKit => _uiKit;
+        public KingdomTowerArt TowerArt => _towerArt;
         public string Trait => _trait;
         public Sprite Crest => _crest;
         public Sprite CrestSmall => _crestSmall;
@@ -56,6 +60,12 @@ namespace HoldTheHill.Features.Kingdoms
             _queenIdle = idle;
             _queenTalk = talk;
             _queenHurt = hurt;
+        }
+
+        /// <summary>Builder only: the kingdom's tower art.</summary>
+        public void SetTowerArtForBuilder(KingdomTowerArt towerArt)
+        {
+            _towerArt = towerArt;
         }
 #endif
     }

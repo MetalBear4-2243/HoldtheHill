@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4314983547922285816}
   - component: {fileID: 2308717287535249415}
   - component: {fileID: 6425677376421554270}
+  - component: {fileID: 8768238659234850435}
   m_Layer: 0
   m_Name: Tower_SapAnt
   m_TagString: Untagged
@@ -170,3 +171,19 @@ MonoBehaviour:
   - {fileID: 1011336983, guid: e3aaf7efcdea08d41bb2a8f93e76bc90, type: 3}
   _frameSeconds: 0.06
   _hitFrame: 2
+--- !u!114 &8768238659234850435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8073054547478975021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30c2c2f65ccf28a4ab2399386c909966, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomTowerSkin
+  _roster: {fileID: 11400000, guid: e7dfbce8b1cc7504482654dd3ddfabbc, type: 2}
+  _tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
+  _idle: {fileID: 2308717287535249415}
+  _attack: {fileID: 6425677376421554270}

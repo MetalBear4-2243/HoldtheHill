@@ -63,7 +63,11 @@ namespace HoldTheHill.EditorTools
             Shot,
             Lob,
             Slow,
-            Mines
+            Mines,
+            /// <summary>Melee in a narrow cone; hits are knocked back and stunned (the Trap-Jaw Ant's snap).</summary>
+            Snap,
+            /// <summary>No attack; its ring speeds up nearby towers (the Matabele Ant).</summary>
+            Rally
         }
 
         /// <summary>One of the GDD's six towers: its prefab, shop data and numbers for all three levels.</summary>
@@ -106,7 +110,11 @@ namespace HoldTheHill.EditorTools
             return new TowerUpgrade { Cost = cost, Range = range, Damage = damage, FireInterval = interval };
         }
 
-        /// <summary>The six towers of the GDD, in number-key and shop order, at the GDD costs.</summary>
+        /// <summary>
+        /// The six towers of the GDD, in number-key and shop order, at the GDD costs, then the two
+        /// added with the kingdom tower art (Nilly 2026-12-06: all eight art classes in use). The two
+        /// new ones' numbers are Claude's first draft, for her to tune.
+        /// </summary>
         internal static readonly TowerSpec[] Towers =
         {
             new TowerSpec("Tower_Ant", "Ant", "Ant", 75, new Color(0.55f, 0.35f, 0.15f), TowerKind.Melee,
@@ -121,7 +129,15 @@ namespace HoldTheHill.EditorTools
                 2f, 0f, 1f, Up(135, 2.4f, 0f, 1f), Up(200, 2.8f, 0f, 1f)),
             new TowerSpec("Tower_CarpenterAnt", "CarpenterAnt", "Carpenter Ant", 250, new Color(0.45f, 0.3f, 0.5f), TowerKind.Mines,
                 2.5f, 30f, 3f, Up(150, 2.8f, 45f, 2.5f), Up(225, 3.1f, 65f, 2f)),
+            new TowerSpec("Tower_TrapJawAnt", "TrapJawAnt", "Trap-Jaw Ant", 150, new Color(0.6f, 0.45f, 0.3f), TowerKind.Snap,
+                1.5f, 10f, 1.4f, Up(90, 1.6f, 15f, 1.3f), Up(135, 1.7f, 22f, 1.2f)),
+            // Damage is the rally strength in percent: 20 = towers in range fire 20% faster.
+            new TowerSpec("Tower_MatabeleAnt", "MatabeleAnt", "Matabele Ant", 275, new Color(0.35f, 0.3f, 0.25f), TowerKind.Rally,
+                2f, 20f, 2f, Up(165, 2.3f, 30f, 2f), Up(250, 2.6f, 40f, 2f)),
         };
+
+        /// <summary>The Trap-Jaw Ant's snap: how wide its cone is, in degrees.</summary>
+        internal const float SnapConeDegrees = 60f;
 
         [MenuItem("Tools/Hold the Hill/Alpha/Build Core Loop (Hill01)")]
         private static void Build()
@@ -289,6 +305,15 @@ namespace HoldTheHill.EditorTools
                     var layerSo = new SerializedObject(layer);
                     layerSo.FindProperty("_minePrefab").objectReferenceValue = mine;
                     layerSo.ApplyModifiedPropertiesWithoutUndo();
+                    break;
+                case TowerKind.Snap:
+                    go.AddComponent<SnapKnockback>();
+                    var snapSo = new SerializedObject(tower);
+                    snapSo.FindProperty("_coneDegrees").floatValue = SnapConeDegrees;
+                    snapSo.ApplyModifiedPropertiesWithoutUndo();
+                    break;
+                case TowerKind.Rally:
+                    go.AddComponent<RallyAura>();
                     break;
             }
 

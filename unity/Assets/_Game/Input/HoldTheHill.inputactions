@@ -87,6 +87,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "SelectTower7",
+                    "type": "Button",
+                    "id": "7e0ba8c6-ec43-4b3b-b779-45f8c1eb3afc",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SelectTower8",
+                    "type": "Button",
+                    "id": "5823ba6b-5942-435f-9da3-4f0d4a9412f0",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "NextWave",
                     "type": "Button",
                     "id": "cc067d8f-9a12-4412-a1ce-3d1fee9e9d3a",
@@ -238,6 +256,28 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "SelectTower6",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9397520c-bc5d-4f51-a5bd-4da9bdabf6cd",
+                    "path": "<Keyboard>/7",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SelectTower7",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1ba2b996-265c-4613-9846-65aa90d865ad",
+                    "path": "<Keyboard>/8",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SelectTower8",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

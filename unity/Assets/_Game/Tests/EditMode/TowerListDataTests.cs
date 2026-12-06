@@ -5,7 +5,7 @@ using UnityEditor;
 namespace HoldTheHill.Tests
 {
     /// <summary>
-    /// Checks Adam's TowerList prefab, not code: its shop cards are the game's six towers, in the
+    /// Checks Adam's TowerList prefab, not code: its shop cards are the game's eight towers, in the
     /// same order as the number keys, and none of the sandbox test towers that arm nothing.
     /// </summary>
     public class TowerListDataTests
@@ -20,10 +20,12 @@ namespace HoldTheHill.Tests
             "Assets/_Game/Features/Towers/Data/FireAnt.asset",
             "Assets/_Game/Features/Towers/Data/SapAnt.asset",
             "Assets/_Game/Features/Towers/Data/CarpenterAnt.asset",
+            "Assets/_Game/Features/Towers/Data/TrapJawAnt.asset",
+            "Assets/_Game/Features/Towers/Data/MatabeleAnt.asset",
         };
 
         [Test]
-        public void TheShopListsTheSixTowers_InNumberKeyOrder()
+        public void TheShopListsTheEightTowers_InNumberKeyOrder()
         {
             var shop = AssetDatabase.LoadAssetAtPath<TowerShopManager>(TowerListPrefab);
             Assert.That(shop, Is.Not.Null, "TowerList.prefab should carry a TowerShopManager.");

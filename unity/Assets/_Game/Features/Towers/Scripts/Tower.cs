@@ -64,6 +64,7 @@ namespace HoldTheHill.Features.Towers
         private readonly List<TargetPicker.Candidate> _candidates = new List<TargetPicker.Candidate>();
         private readonly List<BasicEnemy> _inRange = new List<BasicEnemy>();
         private readonly TowerCondition _condition = new TowerCondition();
+        private readonly TowerRally _rally = new TowerRally();
         private SpriteRenderer _sprite;
         private TowerStunRing _stunRing;
         private Color _baseColor = Color.white;
@@ -118,6 +119,15 @@ namespace HoldTheHill.Features.Towers
 
         /// <summary>Seconds between attacks.</summary>
         public float FireInterval => _fireInterval;
+
+        /// <summary>
+        /// How fast this tower fires now, as one factor: the game's tempo (Swarm Frenzy, the skill tree)
+        /// times a Matabele Ant's rally. 1 is normal, 2 is twice as fast.
+        /// </summary>
+        public float FireRateFactor => TowerTempo.FireRateFactor * _rally.Factor;
+
+        /// <summary>True while a Matabele Ant's ring speeds this tower up.</summary>
+        public bool IsRallied => _rally.Active;
 
         /// <summary>Melee only: how wide the swing is, in degrees, pointed at the target. 0 is all round.</summary>
         public float ConeDegrees => Mathf.Min(360f, Stats.Get(StatId.FlameCone, _coneDegrees, TowerId));
@@ -245,6 +255,8 @@ namespace HoldTheHill.Features.Towers
                 RefreshTint();
             }
 
+            _rally.Tick(Time.deltaTime);
+
             _cooldown -= Time.deltaTime;
 
             // The Sap Ant and the Carpenter Ant work through their ability, so they never look for a
@@ -261,8 +273,8 @@ namespace HoldTheHill.Features.Towers
                 return;
             }
 
-            // The tower attacks (Swarm Frenzy's tempo applies here; MineLayer applies it to mines).
-            _cooldown = TowerTempo.NextCooldown(_cooldown, _fireInterval, Time.deltaTime, TowerTempo.FireRateFactor);
+            // The tower attacks (Swarm Frenzy's tempo and a rally apply here; MineLayer applies them to mines).
+            _cooldown = TowerTempo.NextCooldown(_cooldown, _fireInterval, Time.deltaTime, FireRateFactor);
             Attack(CurrentTarget);
         }
 
@@ -277,6 +289,15 @@ namespace HoldTheHill.Features.Towers
             {
                 _stunRing = TowerStunRing.Attach(this, _sprite, _stunnedTint);
             }
+        }
+
+        /// <summary>
+        /// A Matabele Ant's ring reaches this tower: it fires <paramref name="factor"/> times as fast for
+        /// <paramref name="seconds"/>. Rallies do not stack; the strongest one on counts.
+        /// </summary>
+        public void Rally(float factor, float seconds)
+        {
+            _rally.Apply(factor, seconds);
         }
 
         /// <summary>A hazard makes the tower miss for <paramref name="seconds"/>: it fires, to no effect.</summary>
