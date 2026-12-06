@@ -139,11 +139,22 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         if (tooltipPanel != null && tooltipText != null && towerData != null)
         {
-            // Note: You will need to add a "public string description;" variable 
-            // to your TowerData.cs script if it doesn't have one already!
-            tooltipText.text = towerData.towerDescription; 
+            // The card shows only the tower and its cost (12-06), so the hover box names it first.
+            tooltipText.text = TooltipFor(towerData);
             tooltipPanel.SetActive(true);
         }
+    }
+
+    /// <summary>The hover box text: the tower's name as a bigger bold first line, then its description.</summary>
+    public static string TooltipFor(TowerData data)
+    {
+        if (data == null)
+        {
+            return string.Empty;
+        }
+
+        string name = $"<size=120%><b>{data.towerName}</b></size>";
+        return string.IsNullOrEmpty(data.towerDescription) ? name : name + "\n" + data.towerDescription;
     }
 
     public void OnPointerExit(PointerEventData eventData)

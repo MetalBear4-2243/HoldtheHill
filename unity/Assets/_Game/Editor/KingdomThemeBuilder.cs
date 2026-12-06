@@ -60,7 +60,7 @@ namespace HoldTheHill.EditorTools
                 {
                     if (text.GetComponentInParent<Button>(true) == null)
                     {
-                        KitDressing.Text(text, KitText.Role.Body, KitSlot.Panel);
+                        KitDressing.Text(text, KitText.Role.Small, KitSlot.Panel);
                     }
                 }
             }
@@ -70,7 +70,7 @@ namespace HoldTheHill.EditorTools
                 KitDressing.Image(help, KitSlot.Tooltip);
                 foreach (TMP_Text text in help.GetComponentsInChildren<TMP_Text>(true))
                 {
-                    KitDressing.Text(text, KitText.Role.Body, KitSlot.Tooltip);
+                    KitDressing.Text(text, KitText.Role.Small, KitSlot.Tooltip);
                 }
             }
 
@@ -151,11 +151,13 @@ namespace HoldTheHill.EditorTools
                     KitDressing.Image(background, KitSlot.Panel);
                 }
 
+                // Small text keeps the team font and takes the kit colour (Nilly 12-06: the pixel fonts
+                // were too hard to read small). The name is hidden on the card; it shows in the hover box.
                 foreach (string line in new[] { "towerName", "realcost" })
                 {
                     foreach (TMP_Text text in FindAll<TMP_Text>(root.transform, line))
                     {
-                        KitDressing.Text(text, KitText.Role.Body, KitSlot.Panel);
+                        KitDressing.Text(text, KitText.Role.Small, KitSlot.Panel);
                     }
                 }
 
@@ -169,7 +171,7 @@ namespace HoldTheHill.EditorTools
                     KitDressing.Image(image, KitSlot.Tooltip);
                     foreach (TMP_Text text in image.GetComponentsInChildren<TMP_Text>(true))
                     {
-                        KitDressing.Text(text, KitText.Role.Body, KitSlot.Tooltip);
+                        KitDressing.Text(text, KitText.Role.Small, KitSlot.Tooltip);
                     }
                 }
             });

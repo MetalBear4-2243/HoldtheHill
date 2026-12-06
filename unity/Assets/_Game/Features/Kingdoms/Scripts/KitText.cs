@@ -5,8 +5,9 @@ namespace HoldTheHill.Features.Kingdoms
 {
     /// <summary>
     /// Sets a text in the kit's title or body pixel font, at the nearest whole-pixel size to its own size, and
-    /// optionally in the text colour of the kit piece it sits on. With no kit it goes back to its own font,
-    /// size, style and colour.
+    /// optionally in the text colour of the kit piece it sits on. Small text keeps its own (team) font and takes
+    /// only the colour: the thin pixel fonts were too hard to read small (Nilly, 12-06). With no kit it goes back
+    /// to its own font, size, style and colour.
     /// </summary>
     [RequireComponent(typeof(TMP_Text))]
     public class KitText : KitElement
@@ -15,6 +16,9 @@ namespace HoldTheHill.Features.Kingdoms
         {
             Body,
             Title,
+
+            /// <summary>Small text (costs, hover boxes, the queen's speech, help): own font, kit colour.</summary>
+            Small,
         }
 
         [SerializeField] private Role _role = Role.Body;
@@ -38,6 +42,19 @@ namespace HoldTheHill.Features.Kingdoms
         protected override void ApplyKit(KingdomUiKit kit)
         {
             Capture();
+            if (kit != null && _role == Role.Small)
+            {
+                _themed = true;
+                _text.font = _originalFont;
+                _text.fontSharedMaterial = _originalMaterial;
+                _text.fontStyle = _originalStyle;
+                _text.fontSize = _originalSize;
+                _text.fontSizeMin = _originalSizeMin;
+                _text.fontSizeMax = _originalSizeMax;
+                _text.color = KitColour(kit);
+                return;
+            }
+
             TMP_FontAsset font = kit == null ? null : _role == Role.Title ? kit.TitleFont : kit.BodyFont;
             if (font == null)
             {
@@ -54,8 +71,13 @@ namespace HoldTheHill.Features.Kingdoms
             _text.fontSizeMin = PixelSize(_originalSizeMin);
             _text.fontSizeMax = PixelSize(_originalSizeMax);
 
+            _text.color = KitColour(kit);
+        }
+
+        private Color KitColour(KingdomUiKit kit)
+        {
             KitPiece piece = kit.Piece(_colourFrom);
-            _text.color = _useKitColour && piece != null && piece.HasText ? piece.Text : _originalColor;
+            return _useKitColour && piece != null && piece.HasText ? piece.Text : _originalColor;
         }
 
         /// <summary>The whole-pixel font size nearest to a size, never under two pixels per font pixel.</summary>

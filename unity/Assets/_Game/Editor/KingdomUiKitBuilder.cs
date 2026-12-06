@@ -24,6 +24,17 @@ namespace HoldTheHill.EditorTools
     internal static class KingdomUiKitBuilder
     {
         internal const string PlainId = "plain";
+
+        /// <summary>
+        /// The kits' shared pale yellow text (#fff19b) is white in the game: Nilly found the yellow hard to read
+        /// (12-06). The kit sources (ant-kingdoms/ui) keep their colours; every other colour is used as given.
+        /// </summary>
+        internal const string ReplacedTextColour = "#fff19b";
+
+        internal static string GameTextColour(string kitColour)
+        {
+            return string.Equals(kitColour, ReplacedTextColour, System.StringComparison.OrdinalIgnoreCase) ? "#ffffff" : kitColour;
+        }
         internal const string KitFolder = KingdomDataBuilder.DataFolder + "/UiKits";
         private const string FontFolder = KitFolder + "/Fonts";
         private const int FontSamplingSize = 10;
@@ -133,7 +144,7 @@ namespace HoldTheHill.EditorTools
                 Color text = Color.white;
                 if (hasText)
                 {
-                    ColorUtility.TryParseHtmlString(row.text, out text);
+                    ColorUtility.TryParseHtmlString(GameTextColour(row.text), out text);
                 }
 
                 pieces.Add(new KitPiece(frames, seconds, row.kind == "slice", hasText, text));

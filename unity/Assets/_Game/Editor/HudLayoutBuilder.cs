@@ -57,18 +57,19 @@ namespace HoldTheHill.EditorTools
         private const float BadgeCrestSize = 64f;
         private const float QueenFrameSize = 208f;
         private const float QueenArtSize = 192f;
-        // Speech box and card gap narrowed 12-06 (Nilly's pick) so eight cards are 132 wide: the
-        // widest kit fonts (acrobat, goo) draw "Carpenter" 130 wide at their 20 px floor. The right column
-        // stays 300 so "No power-up" keeps to one line in those fonts.
-        private const float SpeechWidth = 292f;
+        private const float SpeechWidth = 364f;
         private const float RightColumnWidth = 300f;
         private const float ShopLeft = 4f + QueenFrameSize + 8f + SpeechWidth + Gap;
         private const float ShopRight = RightColumnWidth + 2f * Gap;
-        private const float CardSpacing = 2f;
+        private const float CardSpacing = 8f;
         private const float CardClusterScale = 0.6f;
-        internal const float NameBottom = 48f;
-        internal const float NameTop = 96f;
-        private const float NameLineSpacing = -8f;
+        // Cards show the tower and its cost only since 12-06 (Nilly: the names were too hard to read);
+        // the name and description open in the hover box. The 32 px card art is drawn at 3x.
+        private const float CardIconPad = 112f;
+        private const float CardIconSize = 96f;
+        private const float CardCostSize = 30f;
+        private const float DescriptionTextSize = 24f;
+        private static readonly Vector2 DescriptionSize = new Vector2(300f, 150f);
         private const int DescriptionSortingOrder = 20;
         // Keeps the cards clear of the bar's frame (some kits hang icicles or flames off it).
         private const float ShopInset = 12f;
@@ -177,56 +178,37 @@ namespace HoldTheHill.EditorTools
 
             EditPrefab(TowerCardPrefabPath, root =>
             {
-                // A tall card: icon on top, name, then cost. The click Button covers the card; the
-                // description pops up above it.
+                // A tall card: a big icon on top, the cost below it. No name on the card since 12-06 (Nilly:
+                // the names were too hard to read); TowerCardUI puts the name and description in the hover
+                // box. The click Button covers the card; the hover box pops up above it.
                 Transform t = root.transform;
-                Place(t.Find("TowerIconPad"), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(92f, 92f));
-                Place(t.Find("TowerIconSprite"), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(76f, 76f));
+                Place(t.Find("TowerIconPad"), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(CardIconPad, CardIconPad));
+                Place(t.Find("TowerIconSprite"), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f - (CardIconPad - CardIconSize) / 2f), new Vector2(CardIconSize, CardIconSize));
                 if (t.Find("TowerIconSprite") is Transform icon && icon.TryGetComponent(out Image iconImage))
                 {
                     iconImage.preserveAspect = true;
                 }
 
-                if (t.Find("towerName") is RectTransform name)
+                if (t.Find("towerName") is Transform name)
                 {
-                    name.anchorMin = Vector2.zero;
-                    name.anchorMax = new Vector2(1f, 0f);
-                    name.pivot = new Vector2(0.5f, 0f);
-                    // Tall enough for two lines at the kit fonts' 20 px floor ("Carpenter / Ant",
-                    // "Trap-Jaw / Ant"); at 38 tall the second line was cut. It ends where the icon pad starts.
-                    name.offsetMin = new Vector2(1f, NameBottom);
-                    name.offsetMax = new Vector2(-1f, NameTop);
-                    if (name.TryGetComponent(out TMP_Text nameText))
-                    {
-                        nameText.alignment = TextAlignmentOptions.Center;
-                        // Two short lines when a name is long: the kit fonts have no ellipsis and stop
-                        // shrinking at their 20 px step; the team font shrinks first.
-                        nameText.enableAutoSizing = true;
-                        nameText.fontSizeMin = 16f;
-                        nameText.fontSizeMax = 22f;
-                        nameText.fontSize = 22f;
-                        nameText.lineSpacing = NameLineSpacing;
-                        nameText.textWrappingMode = TextWrappingModes.Normal;
-                        nameText.overflowMode = TextOverflowModes.Truncate;
-                        nameText.verticalAlignment = VerticalAlignmentOptions.Middle;
-                    }
+                    name.gameObject.SetActive(false);
                 }
 
                 // The cluster's three drops sit about (+48, -5) from its centre; this puts them left of the cost.
-                // Eight towers share the bar since 12-06 (about 132 units a card), so the drops are drawn
+                // Eight towers share the bar since 12-06 (about 118 units a card), so the drops are drawn
                 // smaller and the cost sits closer.
-                Place(t.Find("HoneydewCluster"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-52f, 35f), new Vector2(100f, 100f));
+                Place(t.Find("HoneydewCluster"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-50f, 48f), new Vector2(100f, 100f));
                 if (t.Find("HoneydewCluster") is Transform cluster)
                 {
                     cluster.localScale = Vector3.one * CardClusterScale;
                 }
 
-                Place(t.Find("realcost"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(24f, 34f), new Vector2(64f, 32f));
+                Place(t.Find("realcost"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(22f, 47f), new Vector2(68f, 40f));
                 if (t.Find("realcost") is Transform cost && cost.TryGetComponent(out TMP_Text costText))
                 {
                     costText.alignment = TextAlignmentOptions.MidlineLeft;
                     costText.enableAutoSizing = false;
-                    costText.fontSize = 24f;
+                    costText.fontSize = CardCostSize;
                 }
 
                 if (t.Find("Button") is RectTransform button)
@@ -237,7 +219,7 @@ namespace HoldTheHill.EditorTools
 
                 if (t.Find("DescriptionBox") is RectTransform box)
                 {
-                    Place(box, new Vector2(0.5f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(260f, 140f));
+                    Place(box, new Vector2(0.5f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(DescriptionSize.x, DescriptionSize.y));
                     box.SetAsLastSibling();
 
                     // Wider than a card, so it needs its own draw order or the next card covers it.
@@ -252,7 +234,18 @@ namespace HoldTheHill.EditorTools
                     {
                         if (child.name == "descriptionText")
                         {
-                            B.Stretch((RectTransform)child, new Vector2(12f, 10f));
+                            B.Stretch((RectTransform)child, new Vector2(16f, 12f));
+                            // The tower's name (a bigger first line) and its description, in the team font.
+                            if (child.TryGetComponent(out TMP_Text description))
+                            {
+                                description.richText = true;
+                                description.enableAutoSizing = true;
+                                description.fontSizeMin = 16f;
+                                description.fontSizeMax = DescriptionTextSize;
+                                description.fontSize = DescriptionTextSize;
+                                description.alignment = TextAlignmentOptions.TopLeft;
+                                description.textWrappingMode = TextWrappingModes.Normal;
+                            }
                         }
                     }
                 }
@@ -451,7 +444,7 @@ namespace HoldTheHill.EditorTools
                 line.alignment = TextAlignmentOptions.TopLeft;
                 line.textWrappingMode = TextWrappingModes.Normal;
                 line.overflowMode = TextOverflowModes.Ellipsis;
-                KitDressing.Text(line, KitText.Role.Body, KitSlot.Tooltip);
+                KitDressing.Text(line, KitText.Role.Small, KitSlot.Tooltip);
             }
             else
             {
