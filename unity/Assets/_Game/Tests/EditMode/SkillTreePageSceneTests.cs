@@ -574,12 +574,6 @@ namespace HoldTheHill.Tests
         [Test]
         public void CardKeepsOneHeightWithTheButtonPinnedAndStacksTheTextAboveItWithoutOverlap()
         {
-            var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
-            Assert.IsNotNull(catalogue);
-            var nodes = catalogue.Trunk.Nodes.Concat(catalogue.Crowns.SelectMany(c => c.Nodes)).ToList();
-            SkillNodeData longest = nodes.OrderByDescending(n => SkillNodeCard.FormatDescription(n).Length).First();
-            SkillNodeData oneLine = nodes.First(n => n.Id == "economy.1");
-
             bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
             Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
             // The page sits inactive in the saved scene, so its text never wakes and lays nothing out. A copy
@@ -587,6 +581,14 @@ namespace HoldTheHill.Tests
             var screen = new GameObject("Test Canvas", typeof(RectTransform), typeof(Canvas));
             try
             {
+                // Loaded after the scene opens: opening it can unload node assets only this test holds,
+                // and a destroyed node reads as null, so Show hides the card.
+                var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
+                Assert.IsNotNull(catalogue);
+                var nodes = catalogue.Trunk.Nodes.Concat(catalogue.Crowns.SelectMany(c => c.Nodes)).ToList();
+                SkillNodeData longest = nodes.OrderByDescending(n => SkillNodeCard.FormatDescription(n).Length).First();
+                SkillNodeData oneLine = nodes.First(n => n.Id == "economy.1");
+
                 SkillNodeCard built = All<SkillNodeCard>(scene).Single();
                 SkillNodeCard card = Object.Instantiate(built.gameObject, screen.transform, false).GetComponent<SkillNodeCard>();
                 var so = new SerializedObject(card);
@@ -671,15 +673,15 @@ namespace HoldTheHill.Tests
         [Test]
         public void NoCardDescriptionEndsOnALoneShortWord()
         {
-            var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
-            Assert.IsNotNull(catalogue);
-            var nodes = catalogue.Trunk.Nodes.Concat(catalogue.Crowns.SelectMany(c => c.Nodes)).ToList();
-
             bool wasLoaded = SceneManager.GetSceneByPath(HomeScenePath).isLoaded;
             Scene scene = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Additive);
             var screen = new GameObject("Test Canvas", typeof(RectTransform), typeof(Canvas));
             try
             {
+                // After the scene opens, as in the spacing test above.
+                var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
+                Assert.IsNotNull(catalogue);
+                var nodes = catalogue.Trunk.Nodes.Concat(catalogue.Crowns.SelectMany(c => c.Nodes)).ToList();
                 SkillNodeCard built = All<SkillNodeCard>(scene).Single();
                 SkillNodeCard card = Object.Instantiate(built.gameObject, screen.transform, false).GetComponent<SkillNodeCard>();
                 var description = (TMP_Text)new SerializedObject(card).FindProperty("_description").objectReferenceValue;

@@ -498,6 +498,11 @@ namespace HoldTheHill.Features.Towers
             tower.HoneydewSpent = spent;
             tower.Removed += HandleTowerRemoved;
             _towers.Add(cell, tower);
+            if (tower.TryGetComponent(out ITowerBuildStage stage))
+            {
+                tower.BeginBuild(stage.BuildSeconds);
+            }
+
             TowerPlaced?.Invoke(tower);
 
             // The ghost stays in hand for the next build. Opening the card now would put Upgrade

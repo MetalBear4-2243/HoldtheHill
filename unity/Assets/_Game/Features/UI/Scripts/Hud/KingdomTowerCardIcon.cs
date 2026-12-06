@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// Shows the chosen kingdom's 32 px picture of the tower on Adam's shop card
+    /// Shows the chosen kingdom's 64 px picture of the tower (the first idle frame) on Adam's shop card
     /// (<see cref="TowerCardUI"/>), so the card matches the tower on the map. With no kingdom
     /// chosen, or no kingdom art for the tower, the card keeps the tower's own icon.
     /// Sits on the card prefab beside TowerCardUI (set up by Build Tower Art).

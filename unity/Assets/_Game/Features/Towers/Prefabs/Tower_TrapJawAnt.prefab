@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 2656093522762816413}
   - component: {fileID: 3239406679840853329}
   - component: {fileID: 4120631461326385017}
+  - component: {fileID: 5805883058546334447}
+  - component: {fileID: 6343574659621185778}
   m_Layer: 0
   m_Name: Tower_TrapJawAnt
   m_TagString: Untagged
@@ -34,7 +36,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 3219266726982515479}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4334843991542234269
@@ -86,7 +89,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1000711810, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
+  m_Sprite: {fileID: 789930555, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -157,10 +160,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 4334843991542234269}
   _frames:
-  - {fileID: -1000711810, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: 1204562338, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: 1341664556, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: 459730884, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
+  - {fileID: 789930555, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: -767822970, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: -218088066, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: -1893364481, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
   _frameSeconds: 0.16
   _randomStart: 1
 --- !u!114 &3239406679840853329
@@ -178,12 +181,12 @@ MonoBehaviour:
   _renderer: {fileID: 4334843991542234269}
   _idle: {fileID: 2656093522762816413}
   _frames:
-  - {fileID: 1998772289, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: -124352662, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: 1578335514, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: 194189763, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: 1744754990, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
-  - {fileID: -1204163855, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
+  - {fileID: 987606477, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: -813497822, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: 1624144004, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: -1931051408, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: -1623358828, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
+  - {fileID: 465014232, guid: 52c429870f6e2d444ad0573fb3e7360c, type: 3}
   _frameSeconds: 0.095
   _hitFrame: 2
 --- !u!114 &4120631461326385017
@@ -202,3 +205,125 @@ MonoBehaviour:
   _tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
   _idle: {fileID: 2656093522762816413}
   _attack: {fileID: 3239406679840853329}
+--- !u!114 &5805883058546334447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3015263284468676122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc8608d572289f438cfca3d3850c6d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomTowerMound
+  _roster: {fileID: 11400000, guid: e7dfbce8b1cc7504482654dd3ddfabbc, type: 2}
+  _mound: {fileID: 2901265110904957876}
+  _towerRenderer: {fileID: 4334843991542234269}
+--- !u!114 &6343574659621185778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3015263284468676122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6380ea24cf4963d4da9373446e14c0ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomTowerFx
+  _roster: {fileID: 11400000, guid: e7dfbce8b1cc7504482654dd3ddfabbc, type: 2}
+  _tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
+  _impactOrderAbove: 20
+--- !u!1 &6137223922833600332
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3219266726982515479}
+  - component: {fileID: 2901265110904957876}
+  m_Layer: 0
+  m_Name: Mound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3219266726982515479
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137223922833600332}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1034315795224907044}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &2901265110904957876
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137223922833600332}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 9
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: -2003721384, guid: 86f4ea2d4a5386e4193747e08ab2438e, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []

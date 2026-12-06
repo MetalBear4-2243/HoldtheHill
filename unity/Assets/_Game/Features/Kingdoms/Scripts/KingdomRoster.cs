@@ -15,8 +15,12 @@ namespace HoldTheHill.Features.Kingdoms
         [Tooltip("The plain grey kit: the kingdom page previews it for a kingdom that is still locked. Set by Build UI Kits.")]
         [SerializeField] private KingdomUiKit _plainKit;
 
+        [Tooltip("The plain brown tower art, worn before a kingdom is chosen (Nilly 12-06). Set by Build Tower Art.")]
+        [SerializeField] private KingdomTowerArt _plainTowerArt;
+
         public IReadOnlyList<KingdomData> Kingdoms => _kingdoms;
         public KingdomUiKit PlainKit => _plainKit;
+        public KingdomTowerArt PlainTowerArt => _plainTowerArt;
 
         /// <summary>The kingdom with this id, or null.</summary>
         public KingdomData Find(string id)
@@ -37,6 +41,12 @@ namespace HoldTheHill.Features.Kingdoms
         public void SetKingdomsForBuilder(List<KingdomData> kingdoms)
         {
             _kingdoms = kingdoms;
+        }
+
+        /// <summary>Builder only: the plain brown tower art.</summary>
+        public void SetPlainTowerArtForBuilder(KingdomTowerArt art)
+        {
+            _plainTowerArt = art;
         }
 #endif
     }

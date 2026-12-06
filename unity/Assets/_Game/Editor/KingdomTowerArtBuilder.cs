@@ -16,16 +16,18 @@ using Object = UnityEngine.Object;
 namespace HoldTheHill.EditorTools
 {
     /// <summary>
-    /// Puts the ant-kingdom tower art in the game (Nilly 2026-12-06). Imports the sheets that
-    /// B:\Library\Tools\hth-kingdom-tower-art\prep.py copies into Features/Kingdoms/Art/&lt;k&gt;/towers
-    /// (64 px, the map) and towers/card (32 px, the shop card); makes one <see cref="KingdomTowerArt"/>
-    /// per kingdom and hangs it on the kingdom's <see cref="KingdomData"/>; gives all eight tower prefabs
-    /// a <see cref="KingdomTowerSkin"/> and the shop card a <see cref="KingdomTowerCardIcon"/>; makes the
-    /// two new towers (Trap-Jaw Ant, Matabele Ant) and puts them on offer in every level and the shop.
+    /// Puts the full ant-kingdom tower stack in the game (Nilly 2026-12-06). Imports the 64 px sheets that
+    /// B:\Library\Tools\hth-kingdom-tower-art\prep.py copies into Features/Kingdoms/Art/&lt;k&gt;: the
+    /// towers (idle, attack), their upgrades (path A: a1 at level 2, a2 at level 3), their attack effects
+    /// (travel, impact) and the kingdom's mound (build, idle). Makes one <see cref="KingdomTowerArt"/> per
+    /// kingdom plus the plain brown set used before a kingdom is chosen; gives all eight tower prefabs the
+    /// plain look as their own, a <see cref="KingdomTowerSkin"/>, a mound (<see cref="KingdomTowerMound"/>)
+    /// and the effects (<see cref="KingdomTowerFx"/>); gives the shop card a <see cref="KingdomTowerCardIcon"/>;
+    /// makes the two new towers (Trap-Jaw Ant, Matabele Ant) and puts them on offer in every level and the shop.
     /// </summary>
     /// <remarks>
-    /// Her mapping of art class to tower is <see cref="Map"/>. The new towers' own art (shown before a
-    /// kingdom is chosen) is the Fire kingdom's, as the queen corner does. Safe to run again: assets are
+    /// Her mapping of art class to tower is <see cref="Map"/>. The card picture is the first idle frame
+    /// (her pick: a still frame at 64 px until the icons are found). Safe to run again: assets are
     /// kept and their fields rewritten; offers and shop entries are only appended when missing.
     /// Run after Build Kingdom Data (the roster) and before Lay Out Battle Screen (the card sizes).
     /// Changes Adam's TowerCardBase prefab and UI scene list (teammate rule lifted 11-19; name them in the PR).
@@ -37,11 +39,14 @@ namespace HoldTheHill.EditorTools
         private const string CardPrefabPath = "Assets/_Game/Features/UI/TowerCardAssets/TowerCardBase.prefab";
         private const string TowerListPrefabPath = "Assets/_Game/Features/UI/TowerListPrefab/TowerList.prefab";
         private const string UiScenePath = "Assets/_Game/Scenes/UI.unity";
-        private const string DefaultKingdom = "fire";
+        /// <summary>The plain brown set's folder and file prefix (made by px64\kingdoms\plain\make_plain.py).</summary>
+        internal const string PlainId = "plain";
 
-        // 64 px frames at 64 per unit fill one grid cell, as the 32 px placeholders do at 32.
+        // 64 px frames at 64 per unit fill one grid cell.
         private const float MapPixelsPerUnit = 64f;
-        private const float CardPixelsPerUnit = 32f;
+
+        // Path A of the upgrade art: level 2, level 3.
+        private static readonly string[] UpgradeSteps = { "a1", "a2" };
 
         private static readonly string[] LevelScenes =
         {
@@ -126,19 +131,20 @@ namespace HoldTheHill.EditorTools
             AlphaCoreLoopBuilder.EnsureTowerAssets();
 
             int imported = 0;
-            foreach (KingdomInfo kingdom in KingdomCatalogue.All)
+            int wanted = 0;
+            foreach (string id in ArtIds())
             {
-                foreach (var (_, artClass) in Map)
+                foreach (string path in SheetPaths(id))
                 {
-                    imported += ImportSheet(MapSheetPath(kingdom.Id, artClass), MapPixelsPerUnit) ? 1 : 0;
-                    imported += ImportSheet(CardSheetPath(kingdom.Id, artClass), CardPixelsPerUnit) ? 1 : 0;
+                    wanted++;
+                    imported += ImportSheet(path, MapPixelsPerUnit) ? 1 : 0;
                 }
             }
 
-            Debug.Log($"Tower art: {imported} of {KingdomCatalogue.All.Count * Map.Length * 2} sheets imported and cut.");
+            Debug.Log($"Tower art: {imported} of {wanted} sheets imported and cut.");
 
             BuildKingdomArt();
-            DressNewTowers();
+            DressPlainLooks();
             DressPrefabs();
             AssetDatabase.SaveAssets();
 
@@ -155,8 +161,41 @@ namespace HoldTheHill.EditorTools
         private static string MapSheetPath(string kingdom, string artClass) =>
             $"{KingdomDataBuilder.ArtFolder}/{kingdom}/towers/{kingdom}_{artClass}.png";
 
-        private static string CardSheetPath(string kingdom, string artClass) =>
-            $"{KingdomDataBuilder.ArtFolder}/{kingdom}/towers/card/{kingdom}_{artClass}.png";
+        private static string UpgradeSheetPath(string kingdom, string artClass, string step) =>
+            $"{KingdomDataBuilder.ArtFolder}/{kingdom}/towers/upgrades/{kingdom}_{artClass}_{step}.png";
+
+        private static string FxSheetPath(string kingdom, string artClass) =>
+            $"{KingdomDataBuilder.ArtFolder}/{kingdom}/towers/fx/{kingdom}_{artClass}_fx.png";
+
+        private static string MoundSheetPath(string kingdom) =>
+            $"{KingdomDataBuilder.ArtFolder}/{kingdom}/mound/{kingdom}_mound.png";
+
+        // Every kingdom, then the plain set.
+        private static IEnumerable<string> ArtIds()
+        {
+            foreach (KingdomInfo kingdom in KingdomCatalogue.All)
+            {
+                yield return kingdom.Id;
+            }
+
+            yield return PlainId;
+        }
+
+        private static IEnumerable<string> SheetPaths(string id)
+        {
+            foreach (var (_, artClass) in Map)
+            {
+                yield return MapSheetPath(id, artClass);
+                foreach (string step in UpgradeSteps)
+                {
+                    yield return UpgradeSheetPath(id, artClass, step);
+                }
+
+                yield return FxSheetPath(id, artClass);
+            }
+
+            yield return MoundSheetPath(id);
+        }
 
         private static string DataPath(string data) => $"{TowerDataFolder}/{data}.asset";
 
@@ -291,68 +330,145 @@ namespace HoldTheHill.EditorTools
             }
         }
 
-        /// <summary>One tower's frames from a kingdom's sheets.</summary>
-        private class Look
-        {
-            public Sprite[] Idle;
-            public float IdleSeconds;
-            public Sprite[] Attack;
-            public float AttackSeconds;
-            public int HitFrame;
-            public Sprite Card;
-        }
+        private static Tag FindTag(Sheet sheet, string name) =>
+            sheet != null && sheet.meta?.frameTags != null ? Array.Find(sheet.meta.frameTags, t => t.name == name) : null;
 
-        private static Look LoadLook(string kingdom, string artClass)
+        // A tower sheet's idle and attack rows; null (with an error) when the sheet is broken.
+        private static KingdomTowerArt.Look LoadLook(string path)
         {
-            string mapPath = MapSheetPath(kingdom, artClass);
-            Sheet sheet = ReadSheet(mapPath);
-            Tag idleTag = sheet != null && sheet.meta?.frameTags != null ? Array.Find(sheet.meta.frameTags, t => t.name == "idle") : null;
-            Tag attackTag = sheet != null && sheet.meta?.frameTags != null ? Array.Find(sheet.meta.frameTags, t => t.name == "attack") : null;
+            Sheet sheet = ReadSheet(path);
+            Tag idleTag = FindTag(sheet, "idle");
+            Tag attackTag = FindTag(sheet, "attack");
             if (idleTag == null || attackTag == null)
             {
-                Debug.LogError($"{mapPath} has no idle or attack tag.");
+                Debug.LogError($"{path} has no idle or attack tag.");
                 return null;
             }
 
-            Dictionary<string, Sprite> sprites = SpritesByName(mapPath);
-            var look = new Look
+            Dictionary<string, Sprite> sprites = SpritesByName(path);
+            var look = new KingdomTowerArt.Look
             {
-                Idle = Row(sheet, idleTag, sprites, mapPath),
-                Attack = Row(sheet, attackTag, sprites, mapPath),
-                IdleSeconds = Mathf.Max(0.01f, sheet.frames[idleTag.from].duration / 1000f),
+                Idle = Row(sheet, idleTag, sprites, path),
+                Attack = Row(sheet, attackTag, sprites, path),
+                IdleFrameSeconds = Mathf.Max(0.01f, sheet.frames[idleTag.from].duration / 1000f),
             };
 
             // The attack row's times are uneven (wind-up, a short hit, a slower follow-through); the
             // flipbook plays one time per frame, so it gets the average, and the blow lands on the shortest.
-            int total = 0;
+            look.AttackFrameSeconds = AverageSeconds(sheet, attackTag);
             int shortest = attackTag.from;
             for (int i = attackTag.from; i <= attackTag.to; i++)
             {
-                total += sheet.frames[i].duration;
                 if (sheet.frames[i].duration < sheet.frames[shortest].duration)
                 {
                     shortest = i;
                 }
             }
 
-            look.AttackSeconds = Mathf.Max(0.01f, total / 1000f / (attackTag.to - attackTag.from + 1));
             look.HitFrame = shortest - attackTag.from;
-
-            string cardPath = CardSheetPath(kingdom, artClass);
-            Sheet cardSheet = ReadSheet(cardPath);
-            Dictionary<string, Sprite> cardSprites = SpritesByName(cardPath);
-            if (cardSheet != null && cardSheet.frames.Length > 0)
+            if (look.Idle == null || look.Attack == null || look.Idle.Length == 0)
             {
-                cardSprites.TryGetValue(cardSheet.frames[0].filename, out look.Card);
-            }
-
-            if (look.Idle == null || look.Attack == null || look.Card == null)
-            {
-                Debug.LogError($"{kingdom} {artClass}: frames are missing; the sheets were not cut.");
+                Debug.LogError($"{path}: frames are missing; the sheet was not cut.");
                 return null;
             }
 
             return look;
+        }
+
+        private static float AverageSeconds(Sheet sheet, Tag tag)
+        {
+            int total = 0;
+            for (int i = tag.from; i <= tag.to; i++)
+            {
+                total += sheet.frames[i].duration;
+            }
+
+            return Mathf.Max(0.01f, total / 1000f / (tag.to - tag.from + 1));
+        }
+
+        // One tower's whole look in one kingdom: base, path A upgrades and the attack effect.
+        private static KingdomTowerArt.Entry LoadEntry(string kingdom, string artClass, TowerData tower)
+        {
+            KingdomTowerArt.Look look = LoadLook(MapSheetPath(kingdom, artClass));
+            if (look == null)
+            {
+                return null;
+            }
+
+            var upgrades = new List<KingdomTowerArt.Look>();
+            foreach (string step in UpgradeSteps)
+            {
+                KingdomTowerArt.Look upgrade = LoadLook(UpgradeSheetPath(kingdom, artClass, step));
+                if (upgrade == null)
+                {
+                    break;
+                }
+
+                upgrades.Add(upgrade);
+            }
+
+            var entry = new KingdomTowerArt.Entry
+            {
+                Tower = tower,
+                ArtClass = artClass,
+                Idle = look.Idle,
+                IdleFrameSeconds = look.IdleFrameSeconds,
+                Attack = look.Attack,
+                AttackFrameSeconds = look.AttackFrameSeconds,
+                HitFrame = look.HitFrame,
+                Card = look.Idle[0],
+                Upgrades = upgrades.ToArray(),
+            };
+
+            // Melee classes have no travel row; Cleric's aura row is not used (the impact plays on her rally).
+            string fxPath = FxSheetPath(kingdom, artClass);
+            Sheet fx = ReadSheet(fxPath);
+            Dictionary<string, Sprite> fxSprites = SpritesByName(fxPath);
+            Tag travel = FindTag(fx, "travel");
+            Tag impact = FindTag(fx, "impact");
+            if (travel != null)
+            {
+                entry.Travel = Row(fx, travel, fxSprites, fxPath) ?? Array.Empty<Sprite>();
+                entry.TravelFrameSeconds = AverageSeconds(fx, travel);
+            }
+
+            if (impact != null)
+            {
+                entry.Impact = Row(fx, impact, fxSprites, fxPath) ?? Array.Empty<Sprite>();
+                entry.ImpactFrameSeconds = AverageSeconds(fx, impact);
+            }
+
+            return entry;
+        }
+
+        // The mound's build (each frame keeps its own time) and idle loop.
+        private static void LoadMound(string kingdom, KingdomTowerArt art)
+        {
+            string path = MoundSheetPath(kingdom);
+            Sheet sheet = ReadSheet(path);
+            Tag build = FindTag(sheet, "build");
+            Tag idle = FindTag(sheet, "idle");
+            if (build == null || idle == null)
+            {
+                Debug.LogError($"{path} has no build or idle tag.");
+                return;
+            }
+
+            Dictionary<string, Sprite> sprites = SpritesByName(path);
+            Sprite[] buildFrames = Row(sheet, build, sprites, path);
+            Sprite[] idleFrames = Row(sheet, idle, sprites, path);
+            if (buildFrames == null || idleFrames == null)
+            {
+                return;
+            }
+
+            var seconds = new float[buildFrames.Length];
+            for (int i = 0; i < seconds.Length; i++)
+            {
+                seconds[i] = Mathf.Max(0.01f, sheet.frames[build.from + i].duration / 1000f);
+            }
+
+            art.SetMoundForBuilder(buildFrames, seconds, idleFrames, AverageSeconds(sheet, idle));
         }
 
         private static Dictionary<string, Sprite> SpritesByName(string path)
@@ -386,16 +502,8 @@ namespace HoldTheHill.EditorTools
 
         // ---- Kingdom data ---------------------------------------------------------------------
 
-        private static void BuildKingdomArt()
+        private static TowerData[] LoadTowers()
         {
-            AlphaCoreLoopBuilder.EnsureFolder(TowerArtFolder);
-            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(KingdomDataBuilder.RosterPath);
-            if (roster == null)
-            {
-                Debug.LogError("No KingdomRoster; run Build Kingdom Data first.");
-                return;
-            }
-
             var towers = new TowerData[Map.Length];
             for (int i = 0; i < Map.Length; i++)
             {
@@ -406,6 +514,20 @@ namespace HoldTheHill.EditorTools
                 }
             }
 
+            return towers;
+        }
+
+        private static void BuildKingdomArt()
+        {
+            AlphaCoreLoopBuilder.EnsureFolder(TowerArtFolder);
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(KingdomDataBuilder.RosterPath);
+            if (roster == null)
+            {
+                Debug.LogError("No KingdomRoster; run Build Kingdom Data first.");
+                return;
+            }
+
+            TowerData[] towers = LoadTowers();
             foreach (KingdomData kingdom in roster.Kingdoms)
             {
                 if (kingdom == null)
@@ -413,69 +535,65 @@ namespace HoldTheHill.EditorTools
                     continue;
                 }
 
-                var entries = new List<KingdomTowerArt.Entry>();
-                for (int i = 0; i < Map.Length; i++)
-                {
-                    Look look = LoadLook(kingdom.Id, Map[i].ArtClass);
-                    if (look == null || towers[i] == null)
-                    {
-                        continue;
-                    }
-
-                    entries.Add(new KingdomTowerArt.Entry
-                    {
-                        Tower = towers[i],
-                        ArtClass = Map[i].ArtClass,
-                        Idle = look.Idle,
-                        IdleFrameSeconds = look.IdleSeconds,
-                        Attack = look.Attack,
-                        AttackFrameSeconds = look.AttackSeconds,
-                        HitFrame = look.HitFrame,
-                        Card = look.Card,
-                    });
-                }
-
-                string path = $"{TowerArtFolder}/TowerArt_{kingdom.Id}.asset";
-                var art = AssetDatabase.LoadAssetAtPath<KingdomTowerArt>(path);
-                if (art == null)
-                {
-                    art = ScriptableObject.CreateInstance<KingdomTowerArt>();
-                    AssetDatabase.CreateAsset(art, path);
-                }
-
-                art.SetForBuilder(kingdom.Id, entries);
-                EditorUtility.SetDirty(art);
-                kingdom.SetTowerArtForBuilder(art);
+                kingdom.SetTowerArtForBuilder(BuildArt(kingdom.Id, towers));
                 EditorUtility.SetDirty(kingdom);
             }
+
+            roster.SetPlainTowerArtForBuilder(BuildArt(PlainId, towers));
+            EditorUtility.SetDirty(roster);
+        }
+
+        private static KingdomTowerArt BuildArt(string id, TowerData[] towers)
+        {
+            var entries = new List<KingdomTowerArt.Entry>();
+            for (int i = 0; i < Map.Length; i++)
+            {
+                KingdomTowerArt.Entry entry = towers[i] != null ? LoadEntry(id, Map[i].ArtClass, towers[i]) : null;
+                if (entry != null)
+                {
+                    entries.Add(entry);
+                }
+            }
+
+            string path = $"{TowerArtFolder}/TowerArt_{id}.asset";
+            var art = AssetDatabase.LoadAssetAtPath<KingdomTowerArt>(path);
+            if (art == null)
+            {
+                art = ScriptableObject.CreateInstance<KingdomTowerArt>();
+                AssetDatabase.CreateAsset(art, path);
+            }
+
+            art.SetForBuilder(id, entries);
+            LoadMound(id, art);
+            EditorUtility.SetDirty(art);
+            return art;
         }
 
         // ---- Prefabs --------------------------------------------------------------------------
 
-        // The new towers have no older sheet, so their own look (before a kingdom is chosen) is Fire's;
-        // their shop data gets Fire's card picture and a description.
-        private static void DressNewTowers()
+        // Every tower's own look (before a kingdom is chosen, and in scenes without a roster) is the
+        // plain brown set (her pick 12-06: the old art goes); its shop icon is the plain card picture.
+        // The two new towers also get a description when they have none.
+        private static void DressPlainLooks()
         {
-            foreach (var (data, description) in NewTowers)
+            TowerData[] towers = LoadTowers();
+            for (int i = 0; i < Map.Length; i++)
             {
-                string artClass = Array.Find(Map, m => m.Data == data).ArtClass;
-                Look look = LoadLook(DefaultKingdom, artClass);
+                string data = Map[i].Data;
+                KingdomTowerArt.Entry look = towers[i] != null ? LoadEntry(PlainId, Map[i].ArtClass, towers[i]) : null;
                 if (look == null)
                 {
                     continue;
                 }
 
-                var towerData = AssetDatabase.LoadAssetAtPath<TowerData>(DataPath(data));
-                if (towerData != null)
+                towers[i].towerIcon = look.Card;
+                int fresh = Array.FindIndex(NewTowers, n => n.Data == data);
+                if (fresh >= 0 && string.IsNullOrEmpty(towers[i].towerDescription))
                 {
-                    towerData.towerIcon = look.Card;
-                    if (string.IsNullOrEmpty(towerData.towerDescription))
-                    {
-                        towerData.towerDescription = description;
-                    }
-
-                    EditorUtility.SetDirty(towerData);
+                    towers[i].towerDescription = NewTowers[fresh].Description;
                 }
+
+                EditorUtility.SetDirty(towers[i]);
 
                 EditPrefab(PrefabPath(data), root =>
                 {
@@ -486,14 +604,14 @@ namespace HoldTheHill.EditorTools
                     SpriteFlipbook idle = Ensure<SpriteFlipbook>(root);
                     var idleSo = new SerializedObject(idle);
                     idleSo.FindProperty("_renderer").objectReferenceValue = renderer;
-                    idleSo.FindProperty("_frameSeconds").floatValue = look.IdleSeconds;
+                    idleSo.FindProperty("_frameSeconds").floatValue = look.IdleFrameSeconds;
                     SetSprites(idleSo.FindProperty("_frames"), look.Idle);
                     idleSo.ApplyModifiedPropertiesWithoutUndo();
 
                     var attackSo = new SerializedObject(Ensure<TowerAttackAnimation>(root));
                     attackSo.FindProperty("_renderer").objectReferenceValue = renderer;
                     attackSo.FindProperty("_idle").objectReferenceValue = idle;
-                    attackSo.FindProperty("_frameSeconds").floatValue = look.AttackSeconds;
+                    attackSo.FindProperty("_frameSeconds").floatValue = look.AttackFrameSeconds;
                     attackSo.FindProperty("_hitFrame").intValue = look.HitFrame;
                     SetSprites(attackSo.FindProperty("_frames"), look.Attack);
                     attackSo.ApplyModifiedPropertiesWithoutUndo();
@@ -516,6 +634,34 @@ namespace HoldTheHill.EditorTools
                     so.FindProperty("_idle").objectReferenceValue = root.GetComponent<SpriteFlipbook>();
                     so.FindProperty("_attack").objectReferenceValue = root.GetComponent<TowerAttackAnimation>();
                     so.ApplyModifiedPropertiesWithoutUndo();
+
+                    // The mound: a child drawn just under the tower, on the same layer.
+                    var towerRenderer = root.GetComponent<SpriteRenderer>();
+                    Transform moundChild = root.transform.Find(MoundChildName);
+                    if (moundChild == null)
+                    {
+                        moundChild = new GameObject(MoundChildName, typeof(SpriteRenderer)).transform;
+                        moundChild.SetParent(root.transform, false);
+                    }
+
+                    moundChild.localPosition = Vector3.zero;
+                    var moundRenderer = moundChild.GetComponent<SpriteRenderer>();
+                    moundRenderer.sortingLayerID = towerRenderer.sortingLayerID;
+                    moundRenderer.sortingOrder = towerRenderer.sortingOrder - 1;
+                    moundRenderer.sprite = roster != null && roster.PlainTowerArt != null && roster.PlainTowerArt.MoundIdle.Count > 0
+                        ? roster.PlainTowerArt.MoundIdle[0]
+                        : null;
+
+                    var moundSo = new SerializedObject(Ensure<KingdomTowerMound>(root));
+                    moundSo.FindProperty("_roster").objectReferenceValue = roster;
+                    moundSo.FindProperty("_mound").objectReferenceValue = moundRenderer;
+                    moundSo.FindProperty("_towerRenderer").objectReferenceValue = towerRenderer;
+                    moundSo.ApplyModifiedPropertiesWithoutUndo();
+
+                    var fxSo = new SerializedObject(Ensure<KingdomTowerFx>(root));
+                    fxSo.FindProperty("_roster").objectReferenceValue = roster;
+                    fxSo.FindProperty("_tower").objectReferenceValue = towerData;
+                    fxSo.ApplyModifiedPropertiesWithoutUndo();
                 });
             }
 
@@ -527,6 +673,8 @@ namespace HoldTheHill.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             });
         }
+
+        private const string MoundChildName = "Mound";
 
         private static void SetSprites(SerializedProperty list, Sprite[] sprites)
         {
@@ -694,6 +842,18 @@ namespace HoldTheHill.EditorTools
                     int count = kingdom != null && kingdom.TowerArt != null ? kingdom.TowerArt.Towers.Count : -1;
                     text.Append($" {(kingdom != null ? kingdom.Id : "null")}={count}");
                 }
+
+                KingdomTowerArt plain = roster.PlainTowerArt;
+                text.Append(plain != null
+                    ? $"\n  plain={plain.Towers.Count}, mound {plain.MoundBuild.Count}+{plain.MoundIdle.Count} frames, build {plain.MoundBuildSeconds:0.00}s"
+                    : "\n  plain MISSING");
+                if (plain != null)
+                {
+                    foreach (KingdomTowerArt.Entry entry in plain.Towers)
+                    {
+                        text.Append($"\n    {entry.ArtClass}: upgrades {entry.Upgrades.Length}, travel {entry.Travel.Length}, impact {entry.Impact.Length}");
+                    }
+                }
             }
 
             foreach (var (data, artClass) in Map)
@@ -705,7 +865,9 @@ namespace HoldTheHill.EditorTools
                     : prefab.GetComponent<RallyAura>() != null ? "rally"
                     : prefab.GetComponent<SlowAura>() != null ? "slow"
                     : prefab.GetComponent<MineLayer>() != null ? "mines" : "attack";
-                text.Append($"\n  {data} ({artClass}): skin {(skin != null ? "yes" : "MISSING")}, {ability}");
+                bool mound = prefab != null && prefab.GetComponent<KingdomTowerMound>() != null && prefab.transform.Find(MoundChildName) != null;
+                bool fx = prefab != null && prefab.GetComponent<KingdomTowerFx>() != null;
+                text.Append($"\n  {data} ({artClass}): skin {(skin != null ? "yes" : "MISSING")}, mound {(mound ? "yes" : "MISSING")}, fx {(fx ? "yes" : "MISSING")}, {ability}");
             }
 
             var card = AssetDatabase.LoadAssetAtPath<GameObject>(CardPrefabPath);

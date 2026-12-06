@@ -5,9 +5,10 @@ using UnityEngine;
 namespace HoldTheHill.Features.Kingdoms
 {
     /// <summary>
-    /// Dresses a tower in the chosen kingdom's art: its idle loop and attack row come from the
-    /// kingdom's <see cref="KingdomTowerArt"/>. With no kingdom chosen, or no art for this tower, the
-    /// tower keeps the prefab's own frames. Follows a kingdom change while the tower stands.
+    /// Dresses a tower in the chosen kingdom's art, or the plain brown set before a kingdom is chosen:
+    /// its idle loop and attack row come from the <see cref="KingdomTowerArt"/>, and follow the tower's
+    /// level (level 2 wears upgrade A1, level 3 wears A2; Nilly 12-06). Follows a kingdom change while the
+    /// tower stands. The prefab's own frames are used only if no art is found at all.
     /// Set up by Tools > Hold the Hill > Kingdoms > Build Tower Art.
     /// </summary>
     [DisallowMultipleComponent]
@@ -26,18 +27,24 @@ namespace HoldTheHill.Features.Kingdoms
         [Tooltip("The attack row to swap. Empty means the one on this object.")]
         [SerializeField] private TowerAttackAnimation _attack;
 
+        private Tower _owner;
         private Sprite[] _ownIdle;
         private float _ownIdleSeconds;
         private Sprite[] _ownAttack;
         private float _ownAttackSeconds;
         private int _ownHitFrame;
         private KingdomTowerArt.Entry _shown;
+        private int _shownLevel;
 
-        /// <summary>The kingdom art the tower wears now, or null for its own.</summary>
+        /// <summary>The art the tower wears now, or null for its own.</summary>
         public KingdomTowerArt.Entry Shown => _shown;
+
+        /// <summary>The tower level the shown frames are for.</summary>
+        public int ShownLevel => _shownLevel;
 
         private void Awake()
         {
+            _owner = GetComponent<Tower>();
             if (_idle == null)
             {
                 _idle = GetComponent<SpriteFlipbook>();
@@ -65,12 +72,14 @@ namespace HoldTheHill.Features.Kingdoms
         private void OnEnable()
         {
             ColonyGrowth.KingdomChosen += HandleKingdomChosen;
+            _owner.Upgraded += HandleUpgraded;
             Refresh();
         }
 
         private void OnDisable()
         {
             ColonyGrowth.KingdomChosen -= HandleKingdomChosen;
+            _owner.Upgraded -= HandleUpgraded;
         }
 
         private void HandleKingdomChosen(string id)
@@ -78,38 +87,41 @@ namespace HoldTheHill.Features.Kingdoms
             Refresh();
         }
 
-        /// <summary>Puts on the chosen kingdom's art, or the tower's own when there is none.</summary>
+        private void HandleUpgraded(int level)
+        {
+            Refresh();
+        }
+
+        /// <summary>Puts on the art for the chosen kingdom and the tower's level.</summary>
         public void Refresh()
         {
             KingdomTowerArt.Entry entry = KingdomTowerLook.ForChosen(_roster, _tower);
-            if (entry == _shown)
+            int level = _owner != null ? _owner.Level : 1;
+            if (entry == _shown && level == _shownLevel)
             {
                 return;
             }
 
             _shown = entry;
+            _shownLevel = level;
+            Sprite[] idle = _ownIdle;
+            float idleSeconds = _ownIdleSeconds;
+            Sprite[] attack = _ownAttack;
+            float attackSeconds = _ownAttackSeconds;
+            int hitFrame = _ownHitFrame;
+            if (entry != null)
+            {
+                entry.LookAt(level, out idle, out idleSeconds, out attack, out attackSeconds, out hitFrame);
+            }
+
             if (_idle != null)
             {
-                if (entry != null)
-                {
-                    _idle.SetFrames(entry.Idle, entry.IdleFrameSeconds);
-                }
-                else
-                {
-                    _idle.SetFrames(_ownIdle, _ownIdleSeconds);
-                }
+                _idle.SetFrames(idle, idleSeconds);
             }
 
             if (_attack != null)
             {
-                if (entry != null)
-                {
-                    _attack.SetFrames(entry.Attack, entry.AttackFrameSeconds, entry.HitFrame);
-                }
-                else
-                {
-                    _attack.SetFrames(_ownAttack, _ownAttackSeconds, _ownHitFrame);
-                }
+                _attack.SetFrames(attack, attackSeconds, hitFrame);
             }
         }
     }

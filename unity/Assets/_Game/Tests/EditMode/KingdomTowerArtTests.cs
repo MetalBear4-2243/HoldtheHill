@@ -10,9 +10,10 @@ using UnityEngine;
 namespace HoldTheHill.Tests
 {
     /// <summary>
-    /// The kingdom tower art (Build Tower Art): every kingdom has art for all eight towers in Nilly's
-    /// mapping, imported as pixel art, and every tower prefab and the shop card can wear it. Plus the
-    /// rules of the two new towers (Trap-Jaw snap, Matabele rally).
+    /// The kingdom tower art (Build Tower Art): every kingdom, and the plain brown set used before one is
+    /// chosen, has the full stack for all eight towers in Nilly's mapping (towers, path A upgrades, attack
+    /// effects, the mound), imported as pixel art, and every tower prefab and the shop card can wear it.
+    /// Plus the rules of the two new towers (Trap-Jaw snap, Matabele rally).
     /// </summary>
     public class KingdomTowerArtTests
     {
@@ -42,37 +43,66 @@ namespace HoldTheHill.Tests
             {
                 Assert.That(kingdom.TowerArt, Is.Not.Null, $"{kingdom.Id} has no tower art; run Build Tower Art.");
                 Assert.That(kingdom.TowerArt.KingdomId, Is.EqualTo(kingdom.Id));
-                foreach (var (data, artClass) in Mapping)
-                {
-                    var tower = AssetDatabase.LoadAssetAtPath<TowerData>($"{TowerDataFolder}/{data}.asset");
-                    Assert.That(tower, Is.Not.Null, $"{data}.asset is missing.");
-                    KingdomTowerArt.Entry entry = kingdom.TowerArt.Find(tower);
-                    Assert.That(entry, Is.Not.Null, $"{kingdom.Id} has no art for {data}.");
-                    Assert.That(entry.ArtClass, Is.EqualTo(artClass), $"{kingdom.Id} {data}");
-                    Assert.That(entry.Idle.Length, Is.EqualTo(4), $"{kingdom.Id} {data} idle");
-                    Assert.That(entry.Attack.Length, Is.EqualTo(6), $"{kingdom.Id} {data} attack");
-                    Assert.That(entry.HitFrame, Is.InRange(0, 5));
-                    Assert.That(entry.Idle[0].name, Does.StartWith($"{kingdom.Id}_{artClass} "));
-                    Assert.That(entry.Idle[0].rect.width, Is.EqualTo(64f), $"{kingdom.Id} {data} map art is 64 px");
-                    Assert.That(entry.Card, Is.Not.Null, $"{kingdom.Id} {data} card");
-                    Assert.That(entry.Card.rect.width, Is.EqualTo(32f), $"{kingdom.Id} {data} card art is 32 px");
-                }
+                AssertFullStack(kingdom.TowerArt, kingdom.Id);
             }
         }
 
-        [TestCase("fire", "tank", 64f)]
-        [TestCase("goo", "cleric", 64f)]
-        [TestCase("winter", "monk", 32f)]
-        public void TowerSheets_AreImportedAsPixelArt(string kingdom, string artClass, float pixelsPerUnit)
+        [Test]
+        public void ThePlainSet_HasTheFullStack_ForAllEightTowers()
         {
-            string folder = pixelsPerUnit > 32f ? "towers" : "towers/card";
-            string path = $"Assets/_Game/Features/Kingdoms/Art/{kingdom}/{folder}/{kingdom}_{artClass}.png";
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
+            Assert.That(roster.PlainTowerArt, Is.Not.Null, "No plain tower art; run Build Tower Art.");
+            Assert.That(roster.PlainTowerArt.KingdomId, Is.EqualTo("plain"));
+            AssertFullStack(roster.PlainTowerArt, "plain");
+        }
+
+        private static void AssertFullStack(KingdomTowerArt art, string id)
+        {
+            foreach (var (data, artClass) in Mapping)
+            {
+                var tower = AssetDatabase.LoadAssetAtPath<TowerData>($"{TowerDataFolder}/{data}.asset");
+                Assert.That(tower, Is.Not.Null, $"{data}.asset is missing.");
+                KingdomTowerArt.Entry entry = art.Find(tower);
+                Assert.That(entry, Is.Not.Null, $"{id} has no art for {data}.");
+                Assert.That(entry.ArtClass, Is.EqualTo(artClass), $"{id} {data}");
+                Assert.That(entry.Idle.Length, Is.EqualTo(4), $"{id} {data} idle");
+                Assert.That(entry.Attack.Length, Is.EqualTo(6), $"{id} {data} attack");
+                Assert.That(entry.HitFrame, Is.InRange(0, 5));
+                Assert.That(entry.Idle[0].name, Does.StartWith($"{id}_{artClass} "));
+                Assert.That(entry.Idle[0].rect.width, Is.EqualTo(64f), $"{id} {data} map art is 64 px");
+                Assert.That(entry.Card, Is.SameAs(entry.Idle[0]), $"{id} {data}: the card is the first idle frame (her pick)");
+
+                Assert.That(entry.Upgrades.Length, Is.EqualTo(2), $"{id} {data}: path A, level 2 and 3");
+                for (int step = 0; step < 2; step++)
+                {
+                    KingdomTowerArt.Look look = entry.Upgrades[step];
+                    Assert.That(look.Idle.Length, Is.EqualTo(4), $"{id} {data} a{step + 1} idle");
+                    Assert.That(look.Attack.Length, Is.EqualTo(6), $"{id} {data} a{step + 1} attack");
+                    Assert.That(look.Idle[0].name, Does.StartWith($"{id}_{artClass}_a{step + 1} "));
+                }
+
+                Assert.That(entry.Impact.Length, Is.GreaterThan(0), $"{id} {data} impact");
+            }
+
+            Assert.That(art.MoundBuild.Count, Is.EqualTo(14), $"{id} mound build");
+            Assert.That(art.MoundIdle.Count, Is.EqualTo(4), $"{id} mound idle");
+            Assert.That(art.MoundBuildSeconds, Is.InRange(0.5f, 3f), $"{id}: the build takes a moment, not an age");
+        }
+
+        [TestCase("Art/fire/towers/fire_tank.png")]
+        [TestCase("Art/goo/towers/upgrades/goo_cleric_a2.png")]
+        [TestCase("Art/winter/towers/fx/winter_sniper_fx.png")]
+        [TestCase("Art/plain/towers/plain_monk.png")]
+        [TestCase("Art/plain/mound/plain_mound.png")]
+        public void TowerSheets_AreImportedAsPixelArt(string file)
+        {
+            string path = $"Assets/_Game/Features/Kingdoms/{file}";
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             Assert.That(importer, Is.Not.Null, path);
             Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
             Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
             Assert.That(importer.mipmapEnabled, Is.False);
-            Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(pixelsPerUnit), "One frame fills one grid cell.");
+            Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(64f), "One frame fills one grid cell.");
         }
 
         [Test]
@@ -91,6 +121,20 @@ namespace HoldTheHill.Tests
                     Is.EqualTo($"{TowerDataFolder}/{data}.asset"));
                 Assert.That(prefab.GetComponent<SpriteFlipbook>(), Is.Not.Null);
                 Assert.That(prefab.GetComponent<TowerAttackAnimation>(), Is.Not.Null);
+
+                // Its own look is the plain set's (the old art is gone), and so is its shop icon.
+                Assert.That(prefab.GetComponent<SpriteRenderer>().sprite.name, Does.StartWith("plain_"), $"Tower_{data} own look");
+                var towerData = AssetDatabase.LoadAssetAtPath<TowerData>($"{TowerDataFolder}/{data}.asset");
+                Assert.That(towerData.towerIcon, Is.SameAs(roster.PlainTowerArt.Find(towerData).Card), $"{data} icon");
+
+                var mound = prefab.GetComponent<KingdomTowerMound>();
+                Assert.That(mound, Is.Not.Null, $"Tower_{data} has no mound.");
+                var moundSo = new SerializedObject(mound);
+                var moundRenderer = moundSo.FindProperty("_mound").objectReferenceValue as SpriteRenderer;
+                Assert.That(moundRenderer, Is.Not.Null);
+                Assert.That(moundRenderer.transform.parent, Is.SameAs(prefab.transform));
+                Assert.That(moundRenderer.sortingOrder, Is.LessThan(prefab.GetComponent<SpriteRenderer>().sortingOrder), "The mound draws under the ant.");
+                Assert.That(prefab.GetComponent<KingdomTowerFx>(), Is.Not.Null, $"Tower_{data} has no attack effects.");
             }
 
             var card = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Features/UI/TowerCardAssets/TowerCardBase.prefab");
@@ -139,6 +183,84 @@ namespace HoldTheHill.Tests
                 Object.DestroyImmediate(other);
                 Object.DestroyImmediate(tower);
             }
+        }
+
+        [Test]
+        public void LookAt_Level2IsA1_Level3AndUpIsA2_Level1IsTheBase()
+        {
+            var texture = new Texture2D(4, 4);
+            Sprite base0 = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            Sprite a1 = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            Sprite a2 = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            try
+            {
+                var entry = new KingdomTowerArt.Entry
+                {
+                    Idle = new[] { base0 },
+                    Attack = new[] { base0 },
+                    IdleFrameSeconds = 0.1f,
+                    Upgrades = new[]
+                    {
+                        new KingdomTowerArt.Look { Idle = new[] { a1 }, Attack = new[] { a1 }, IdleFrameSeconds = 0.2f, HitFrame = 3 },
+                        new KingdomTowerArt.Look { Idle = new[] { a2 }, Attack = new[] { a2 }, IdleFrameSeconds = 0.3f },
+                    },
+                };
+
+                Assert.That(Shown(entry, 1), Is.SameAs(base0));
+                Assert.That(Shown(entry, 2), Is.SameAs(a1));
+                Assert.That(Shown(entry, 3), Is.SameAs(a2));
+                Assert.That(Shown(entry, 5), Is.SameAs(a2), "Past the last upgrade art the tower keeps it.");
+                entry.LookAt(2, out _, out float seconds, out _, out _, out int hit);
+                Assert.That(seconds, Is.EqualTo(0.2f));
+                Assert.That(hit, Is.EqualTo(3));
+
+                entry.Upgrades = new KingdomTowerArt.Look[0];
+                Assert.That(Shown(entry, 3), Is.SameAs(base0), "No upgrade art: the base look.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(a2);
+                Object.DestroyImmediate(a1);
+                Object.DestroyImmediate(base0);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static Sprite Shown(KingdomTowerArt.Entry entry, int level)
+        {
+            entry.LookAt(level, out Sprite[] idle, out _, out _, out _, out _);
+            return idle[0];
+        }
+
+        [Test]
+        public void MoundBuildSeconds_IsTheSumOfItsFrames()
+        {
+            var art = ScriptableObject.CreateInstance<KingdomTowerArt>();
+            var texture = new Texture2D(4, 4);
+            Sprite frame = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            try
+            {
+                Assert.That(art.MoundBuildSeconds, Is.EqualTo(0f), "No mound, no build time.");
+                art.SetMoundForBuilder(new[] { frame, frame, frame }, new[] { 0.1f, 0.2f, 0.3f }, new[] { frame }, 0.2f);
+                Assert.That(art.MoundBuildSeconds, Is.EqualTo(0.6f).Within(1e-5f));
+                Assert.That(art.MoundBuildFrameSeconds(1), Is.EqualTo(0.2f).Within(1e-5f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(frame);
+                Object.DestroyImmediate(texture);
+                Object.DestroyImmediate(art);
+            }
+        }
+
+        [Test]
+        public void WithNoKingdomChosen_TheLookIsThePlainSet()
+        {
+            Assume.That(ColonyGrowth.HasChosen, Is.False, "This computer's save has a kingdom chosen.");
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
+            var tower = AssetDatabase.LoadAssetAtPath<TowerData>($"{TowerDataFolder}/Ant.asset");
+            Assert.That(KingdomTowerLook.SetForChosen(roster), Is.SameAs(roster.PlainTowerArt));
+            Assert.That(KingdomTowerLook.ForChosen(roster, tower), Is.SameAs(roster.PlainTowerArt.Find(tower)));
         }
 
         [Test]

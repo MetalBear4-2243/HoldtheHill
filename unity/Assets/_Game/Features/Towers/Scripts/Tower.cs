@@ -197,6 +197,18 @@ namespace HoldTheHill.Features.Towers
 
         public bool IsMissing => _condition.IsMissing;
 
+        /// <summary>True while a newly placed tower's mound is still going up: it does nothing yet.</summary>
+        public bool IsBuilding => _condition.IsBuilding;
+
+        /// <summary>A build began (<see cref="BeginBuild"/>), with its length in seconds.</summary>
+        public event Action<float> BuildStarted;
+
+        /// <summary>The build is over: the tower stands and fights.</summary>
+        public event Action BuildFinished;
+
+        /// <summary>The tower fired a shot (melee towers fire none).</summary>
+        public event Action<Projectile> Fired;
+
         /// <summary>
         /// False for a melee or lobbed tower: it cannot reach a flying enemy (the wasp rule).
         /// Follows from how the tower attacks, so no prefab needs a flag.
@@ -250,9 +262,15 @@ namespace HoldTheHill.Features.Towers
 
         private void Update()
         {
+            bool wasBuilding = _condition.IsBuilding;
             if (_condition.Tick(Time.deltaTime))
             {
                 RefreshTint();
+            }
+
+            if (wasBuilding && !_condition.IsBuilding)
+            {
+                BuildFinished?.Invoke();
             }
 
             _rally.Tick(Time.deltaTime);
@@ -276,6 +294,22 @@ namespace HoldTheHill.Features.Towers
             // The tower attacks (Swarm Frenzy's tempo and a rally apply here; MineLayer applies them to mines).
             _cooldown = TowerTempo.NextCooldown(_cooldown, _fireInterval, Time.deltaTime, FireRateFactor);
             Attack(CurrentTarget);
+        }
+
+        /// <summary>
+        /// The placer built this tower just now: it does nothing for <paramref name="seconds"/> while its
+        /// mound goes up (Nilly 12-06: the mound builds, then the tower appears). 0 or less does nothing.
+        /// </summary>
+        public void BeginBuild(float seconds)
+        {
+            if (seconds <= 0f)
+            {
+                return;
+            }
+
+            _condition.Build(seconds);
+            CurrentTarget = null;
+            BuildStarted?.Invoke(seconds);
         }
 
         /// <summary>A hazard stuns the tower for <paramref name="seconds"/>: it does nothing meanwhile.</summary>
@@ -430,6 +464,7 @@ namespace HoldTheHill.Features.Towers
 
             Projectile shot = Instantiate(_projectilePrefab, _muzzle.position, Quaternion.identity);
             shot.Launch(target, damage, this);
+            Fired?.Invoke(shot);
             Attacked?.Invoke();
         }
 
