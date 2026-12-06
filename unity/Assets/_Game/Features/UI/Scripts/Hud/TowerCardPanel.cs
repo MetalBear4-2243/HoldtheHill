@@ -36,8 +36,8 @@ namespace HoldTheHill.Features.UI
         [Tooltip("The 'Target' heading over the order buttons; hidden with them for a tower that doesn't aim.")]
         [SerializeField] private GameObject _orderTitle;
 
-        [Tooltip("Where the card sits, from the screen's top-left corner, while the selected tower is in the bottom half. Otherwise it keeps its bottom-left place from the scene.")]
-        [SerializeField] private Vector2 _topLeftOffset = new Vector2(24f, -88f);
+        [Tooltip("Gap between the card and the screen's side, and its height above the screen's bottom (clear of the bottom bar).")]
+        [SerializeField] private Vector2 _sideOffset = new Vector2(12f, 220f);
 
         private static readonly string[] OrderNames = { UiStrings.OrderFirst, UiStrings.OrderLast, UiStrings.OrderClosest };
 
@@ -45,13 +45,11 @@ namespace HoldTheHill.Features.UI
         private Honeydew _honeydew;
         private Tower _tower;
         private RectTransform _card;
-        private Vector2 _bottomLeftOffset;
         private TMP_Text[] _orderLabels;
 
         private void Awake()
         {
             _card = (RectTransform)_panel.transform;
-            _bottomLeftOffset = _card.anchoredPosition;
 
             _orderLabels = new TMP_Text[_orderButtons.Length];
             for (int i = 0; i < _orderButtons.Length; i++)
@@ -156,18 +154,19 @@ namespace HoldTheHill.Features.UI
             Refresh();
         }
 
-        // The card opens in the half of the screen away from the selected tower, so it never hides
-        // that tower or the ones beside it. Drawn last, so the help box or the shop list can't cover it.
+        // The card opens on the side of the screen away from the selected tower, just above the
+        // bottom bar, so it never hides that tower or the ones beside it. Drawn last, so the help box
+        // or the shop can't cover it.
         private void PlaceCard(Tower tower)
         {
             Camera view = Camera.main;
-            bool towerLow = view != null && view.WorldToScreenPoint(tower.transform.position).y < Screen.height * 0.5f;
+            bool towerRight = view != null && view.WorldToScreenPoint(tower.transform.position).x > Screen.width * 0.5f;
 
-            Vector2 corner = towerLow ? new Vector2(0f, 1f) : Vector2.zero;
+            Vector2 corner = towerRight ? Vector2.zero : new Vector2(1f, 0f);
             _card.anchorMin = corner;
             _card.anchorMax = corner;
             _card.pivot = corner;
-            _card.anchoredPosition = towerLow ? _topLeftOffset : _bottomLeftOffset;
+            _card.anchoredPosition = new Vector2(towerRight ? _sideOffset.x : -_sideOffset.x, _sideOffset.y);
             _card.SetAsLastSibling();
         }
 

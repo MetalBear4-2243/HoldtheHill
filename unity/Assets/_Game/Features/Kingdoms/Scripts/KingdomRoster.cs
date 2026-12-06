@@ -12,7 +12,11 @@ namespace HoldTheHill.Features.Kingdoms
     {
         [SerializeField] private List<KingdomData> _kingdoms = new List<KingdomData>();
 
+        [Tooltip("The plain grey kit: the kingdom page previews it for a kingdom that is still locked. Set by Build UI Kits.")]
+        [SerializeField] private KingdomUiKit _plainKit;
+
         public IReadOnlyList<KingdomData> Kingdoms => _kingdoms;
+        public KingdomUiKit PlainKit => _plainKit;
 
         /// <summary>The kingdom with this id, or null.</summary>
         public KingdomData Find(string id)

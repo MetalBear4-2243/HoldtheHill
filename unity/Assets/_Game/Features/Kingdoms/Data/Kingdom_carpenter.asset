@@ -17,3 +17,45 @@ MonoBehaviour:
   _crest: {fileID: 21300000, guid: afe6eaea618016a49af3b2c70aeb440c, type: 3}
   _crestSmall: {fileID: 21300000, guid: da72a8fcd1a610746bfba1ab75f9b790, type: 3}
   _wordmark: {fileID: 21300000, guid: e72acab79d9972d4fb92dacbd4a7b7d3, type: 3}
+  _uiKit: {fileID: 11400000, guid: 8d874a87c909a44459d6d60f8c9ba35b, type: 2}
+  _queenIdle:
+    _frames:
+    - {fileID: 6673991032901045085, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -3922226784070818051, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -6100503922197251311, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 2080178308240137873, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    _seconds:
+    - 0.19
+    - 0.19
+    - 0.19
+    - 0.19
+  _queenTalk:
+    _frames:
+    - {fileID: 5332171780577189494, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -4236871862522472267, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 1273435082555880539, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 8912594802918643233, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -7211048275659111807, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -5450892211591022265, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -2481238623924861311, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    _seconds:
+    - 0.11
+    - 0.09
+    - 0.09
+    - 0.12
+    - 0.12
+    - 0.11
+    - 0.12
+  _queenHurt:
+    _frames:
+    - {fileID: 1680990713124588869, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -6011398158288383870, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -1740481363335643447, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -7926315805204866169, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 5325175805275905661, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    _seconds:
+    - 0.07
+    - 0.09
+    - 0.09
+    - 0.1
+    - 0.11

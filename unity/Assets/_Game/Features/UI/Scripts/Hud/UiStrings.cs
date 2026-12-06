@@ -20,6 +20,10 @@ namespace HoldTheHill.Features.UI
         public const string AmberWinFormat = "win +{0}";
         public const string AmberFirstWinFormat = "first win +{0}";
         public const string AmberBossFormat = "boss +{0}";
+        // Top bar buttons (plain ASCII: the kit fonts carry printable ASCII only).
+        public const string SpeedFormat = "{0}x";
+        public const string PauseButton = "II";
+        public const string HelpButton = "?";
 
         // Tower card, for the selected standing tower.
         public const string TowerLevelFormat = "Level {0} / {1}";
@@ -82,6 +86,7 @@ namespace HoldTheHill.Features.UI
         public const string Kingdom = "Kingdom";
         public const string ChooseKingdom = "Choose your kingdom";
         public const string ChooseKingdomToast = "The tutorial is won! Choose your kingdom.";
+        public const string KingdomButtonLockedHint = "Win Tutorial Hill to choose your kingdom.";
         public const string Choose = "Choose";
         public const string Chosen = "Chosen";
         public const string Locked = "Locked";

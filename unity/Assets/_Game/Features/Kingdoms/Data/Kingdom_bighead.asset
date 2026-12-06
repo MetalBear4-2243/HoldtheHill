@@ -17,3 +17,51 @@ MonoBehaviour:
   _crest: {fileID: 21300000, guid: 1fb124977fe60aa41acd0cb4bb272992, type: 3}
   _crestSmall: {fileID: 21300000, guid: 6a8e52f0b09b77f469ef573ed8c81e86, type: 3}
   _wordmark: {fileID: 21300000, guid: 15b0da846118d8f41bfac07520236cbc, type: 3}
+  _uiKit: {fileID: 11400000, guid: fd47ea11c7a199e47a48f2c123e59c6d, type: 2}
+  _queenIdle:
+    _frames:
+    - {fileID: -7703608313132675219, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: -4312987499419184782, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 4635790840370132773, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: -327809744106728651, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 6779792157929578791, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 9065585431186030627, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    _seconds:
+    - 0.18
+    - 0.18
+    - 0.18
+    - 0.18
+    - 0.18
+    - 0.18
+  _queenTalk:
+    _frames:
+    - {fileID: -668970667523672291, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 1796672162496935244, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 3306576336867768606, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 303740671594198785, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: -7821483646800951606, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: -4808864192762452218, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 9063217547532776016, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: -2179782913055746784, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    _seconds:
+    - 0.11
+    - 0.09
+    - 0.09
+    - 0.11
+    - 0.11
+    - 0.11
+    - 0.11
+    - 0.12
+  _queenHurt:
+    _frames:
+    - {fileID: -6653854282414174333, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: -2545984532457755757, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: -6866986741504156393, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 6912547237312196665, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    - {fileID: 7381564534234838035, guid: 8a5254930b9f74442883e4780fb87b2f, type: 3}
+    _seconds:
+    - 0.07
+    - 0.09
+    - 0.09
+    - 0.1
+    - 0.11

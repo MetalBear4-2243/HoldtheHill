@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 2075933351364814077}
   - component: {fileID: 4102829934799902060}
   - component: {fileID: 6966852700008280314}
+  - component: {fileID: 2953590989853075344}
+  - component: {fileID: 2376330114106366690}
   m_Layer: 5
   m_Name: DescriptionBox
   m_TagString: Untagged
@@ -33,11 +35,11 @@ RectTransform:
   - {fileID: 3158245267907606855}
   m_Father: {fileID: 7176243012783930661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -195.2, y: -0.0000033379}
-  m_SizeDelta: {x: 160.402, y: 113.4445}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: 8}
+  m_SizeDelta: {x: 260, y: 140}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &4102829934799902060
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -76,6 +78,44 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2953590989853075344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 291515541609361235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 39
+  _animate: 1
+--- !u!223 &2376330114106366690
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 291515541609361235}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 20
+  m_TargetDisplay: 0
 --- !u!1 &378055430670254022
 GameObject:
   m_ObjectHideFlags: 0
@@ -87,6 +127,7 @@ GameObject:
   - component: {fileID: 997381130347147814}
   - component: {fileID: 8195830698185055910}
   - component: {fileID: 768110394854520548}
+  - component: {fileID: 246604411737500227}
   m_Layer: 5
   m_Name: towerName
   m_TagString: Untagged
@@ -109,10 +150,10 @@ RectTransform:
   m_Father: {fileID: 7176243012783930661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 55.192627, y: 54.00403}
-  m_SizeDelta: {x: -116.0607, y: -127.0618}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 0, y: 50}
+  m_SizeDelta: {x: -8, y: 38}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &8195830698185055910
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -168,15 +209,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15
-  m_fontSizeBase: 15
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 16
+  m_fontSizeMax: 22
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -187,7 +228,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -213,6 +254,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &246604411737500227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 378055430670254022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0340a76af7fb80049830395c357e37b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitText
+  _role: 0
+  _useKitColour: 1
+  _colourFrom: 24
 --- !u!1 &1118832968565164143
 GameObject:
   m_ObjectHideFlags: 0
@@ -224,6 +280,7 @@ GameObject:
   - component: {fileID: 910380609563690343}
   - component: {fileID: 8316331041880700151}
   - component: {fileID: 5725381831817320773}
+  - component: {fileID: 3702354982866649367}
   m_Layer: 5
   m_Name: realcost
   m_TagString: Untagged
@@ -245,10 +302,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7176243012783930661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 144, y: -15.592}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 30, y: 34}
+  m_SizeDelta: {x: 88, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8316331041880700151
 CanvasRenderer:
@@ -305,15 +362,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 17
-  m_fontSizeBase: 17
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -350,6 +407,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3702354982866649367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118832968565164143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0340a76af7fb80049830395c357e37b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitText
+  _role: 0
+  _useKitColour: 1
+  _colourFrom: 24
 --- !u!1 &1394373813351131614
 GameObject:
   m_ObjectHideFlags: 0
@@ -361,6 +433,7 @@ GameObject:
   - component: {fileID: 7972356699011087049}
   - component: {fileID: 8519338483927689846}
   - component: {fileID: 5008977270659569794}
+  - component: {fileID: 2643802686361136908}
   m_Layer: 5
   m_Name: TowerIconPad
   m_TagString: Untagged
@@ -382,11 +455,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7176243012783930661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -46.442017, y: 0}
-  m_SizeDelta: {x: -116.7362, y: -22.5654}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -4}
+  m_SizeDelta: {x: 92, y: 92}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8519338483927689846
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -425,6 +498,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2643802686361136908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394373813351131614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 18
+  _animate: 1
 --- !u!1 &2517790728881998623
 GameObject:
   m_ObjectHideFlags: 0
@@ -459,10 +546,10 @@ RectTransform:
   - {fileID: 9145159338297219257}
   m_Father: {fileID: 7176243012783930661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 20.05, y: 0.6599}
-  m_SizeDelta: {x: 248.0004, y: 108.2798}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8156827222042944110
 CanvasRenderer:
@@ -569,6 +656,7 @@ GameObject:
   - component: {fileID: 3158245267907606855}
   - component: {fileID: 3173412527352017671}
   - component: {fileID: 6589031120502181900}
+  - component: {fileID: 6920237959944152000}
   m_Layer: 5
   m_Name: descriptionText
   m_TagString: Untagged
@@ -590,10 +678,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2075933351364814077}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 9.1, y: 3.8}
-  m_SizeDelta: {x: 134.2872, y: 89.3798}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -24.000008, y: -20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3173412527352017671
 CanvasRenderer:
@@ -695,6 +783,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6920237959944152000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5367635502482711643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0340a76af7fb80049830395c357e37b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitText
+  _role: 0
+  _useKitColour: 1
+  _colourFrom: 39
 --- !u!1 &6455947401838862379
 GameObject:
   m_ObjectHideFlags: 0
@@ -727,11 +830,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7176243012783930661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -46.442017, y: 2.1671753}
-  m_SizeDelta: {x: -126.1761, y: -36.9405}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -12}
+  m_SizeDelta: {x: 76, y: 76}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &1304377566302001516
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -782,6 +885,7 @@ GameObject:
   - component: {fileID: 5176563198491722113}
   - component: {fileID: 3580316393815323023}
   - component: {fileID: 7187946565303972550}
+  - component: {fileID: 8589970631274114419}
   m_Layer: 5
   m_Name: TowerCardBase
   m_TagString: Untagged
@@ -873,6 +977,20 @@ MonoBehaviour:
   selectedTint: {r: 0, g: 1, b: 0, a: 1}
   tooltipPanel: {fileID: 291515541609361235}
   tooltipText: {fileID: 6589031120502181900}
+--- !u!114 &8589970631274114419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7147593459635625576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da078968f7631647987c0de5c514828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KitImage
+  _slot: 24
+  _animate: 1
 --- !u!1 &8681879251867374930
 GameObject:
   m_ObjectHideFlags: 0
@@ -1068,7 +1186,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1734833412230381081, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1734833412230381081, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_AnchorMin.x
@@ -1076,7 +1194,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1734833412230381081, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1734833412230381081, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1116,11 +1234,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1734833412230381081, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -19.8
+      value: -78
       objectReference: {fileID: 0}
     - target: {fileID: 1734833412230381081, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 4.8
+      value: 35
       objectReference: {fileID: 0}
     - target: {fileID: 1734833412230381081, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1196,7 +1314,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7920573334259855015, guid: 6c0ba4a2b82f6304b8225afb6b969584, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -4.182907
+      value: -4.1829224
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

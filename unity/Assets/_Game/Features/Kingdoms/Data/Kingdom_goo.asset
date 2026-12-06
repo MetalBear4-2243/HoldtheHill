@@ -17,3 +17,47 @@ MonoBehaviour:
   _crest: {fileID: 21300000, guid: 03aaadcf65cd86c4eaa32d2f3e4fc482, type: 3}
   _crestSmall: {fileID: 21300000, guid: 4716501808042d045a24901801a8efbf, type: 3}
   _wordmark: {fileID: 21300000, guid: dfa60a735890cc3419a4f48117b11780, type: 3}
+  _uiKit: {fileID: 11400000, guid: 02ca724daeb92e547aab7920979ce05a, type: 2}
+  _queenIdle:
+    _frames:
+    - {fileID: 4238129569576727102, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: -2813772263013468350, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: 3757939114311162658, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: -2933264028166735222, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: -2876905346363414177, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: 6317256691019848737, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    _seconds:
+    - 0.19
+    - 0.19
+    - 0.19
+    - 0.19
+    - 0.19
+    - 0.19
+  _queenTalk:
+    _frames:
+    - {fileID: 2242439530872621337, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: -7888051534588357850, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: 2920251558651462057, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: 7971184206111355691, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: 4463321023749433385, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: 7878406892931990674, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: 2644307690800361835, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    _seconds:
+    - 0.11
+    - 0.09
+    - 0.1
+    - 0.12
+    - 0.12
+    - 0.11
+    - 0.12
+  _queenHurt:
+    _frames:
+    - {fileID: 1490019637945315386, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: -6261972426958876123, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: -1220941097155812457, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    - {fileID: -7065601340921365903, guid: 80ad9eeb03f3b1a4288f564c510ed180, type: 3}
+    _seconds:
+    - 0.08
+    - 0.1
+    - 0.1
+    - 0.11

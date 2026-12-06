@@ -1,0 +1,112 @@
+using TMPro;
+using UnityEngine;
+
+namespace HoldTheHill.Features.Kingdoms
+{
+    /// <summary>
+    /// Sets a text in the kit's title or body pixel font, at the nearest whole-pixel size to its own size, and
+    /// optionally in the text colour of the kit piece it sits on. With no kit it goes back to its own font,
+    /// size, style and colour.
+    /// </summary>
+    [RequireComponent(typeof(TMP_Text))]
+    public class KitText : KitElement
+    {
+        public enum Role
+        {
+            Body,
+            Title,
+        }
+
+        [SerializeField] private Role _role = Role.Body;
+
+        [Tooltip("Use the text colour of the kit piece below (for labels drawn on a kit piece).")]
+        [SerializeField] private bool _useKitColour = true;
+
+        [SerializeField] private KitSlot _colourFrom = KitSlot.ButtonNormal;
+
+        private TMP_Text _text;
+        private bool _captured;
+        private bool _themed;
+        private TMP_FontAsset _originalFont;
+        private Material _originalMaterial;
+        private Color _originalColor;
+        private float _originalSize;
+        private float _originalSizeMin;
+        private float _originalSizeMax;
+        private FontStyles _originalStyle;
+
+        protected override void ApplyKit(KingdomUiKit kit)
+        {
+            Capture();
+            TMP_FontAsset font = kit == null ? null : _role == Role.Title ? kit.TitleFont : kit.BodyFont;
+            if (font == null)
+            {
+                Restore();
+                return;
+            }
+
+            _themed = true;
+            _text.font = font;
+            _text.fontSharedMaterial = font.material;
+            // Pixel fonts have no bold or italic cut; faked ones smear the pixels.
+            _text.fontStyle = _originalStyle & ~(FontStyles.Bold | FontStyles.Italic);
+            _text.fontSize = PixelSize(_originalSize);
+            _text.fontSizeMin = PixelSize(_originalSizeMin);
+            _text.fontSizeMax = PixelSize(_originalSizeMax);
+
+            KitPiece piece = kit.Piece(_colourFrom);
+            _text.color = _useKitColour && piece != null && piece.HasText ? piece.Text : _originalColor;
+        }
+
+        /// <summary>The whole-pixel font size nearest to a size, never under two pixels per font pixel.</summary>
+        public static float PixelSize(float size)
+        {
+            float step = KingdomUiKit.FontPixelSize;
+            return Mathf.Max(step * 2f, Mathf.Round(size / step) * step);
+        }
+
+        private void Capture()
+        {
+            if (_captured)
+            {
+                return;
+            }
+
+            _text = GetComponent<TMP_Text>();
+            _originalFont = _text.font;
+            _originalMaterial = _text.fontSharedMaterial;
+            _originalColor = _text.color;
+            _originalSize = _text.fontSize;
+            _originalSizeMin = _text.fontSizeMin;
+            _originalSizeMax = _text.fontSizeMax;
+            _originalStyle = _text.fontStyle;
+            _captured = true;
+        }
+
+        private void Restore()
+        {
+            if (!_themed)
+            {
+                return;
+            }
+
+            _themed = false;
+            _text.font = _originalFont;
+            _text.fontSharedMaterial = _originalMaterial;
+            _text.fontStyle = _originalStyle;
+            _text.fontSize = _originalSize;
+            _text.fontSizeMin = _originalSizeMin;
+            _text.fontSizeMax = _originalSizeMax;
+            _text.color = _originalColor;
+        }
+
+#if UNITY_EDITOR
+        public void SetForBuilder(Role role, bool useKitColour, KitSlot colourFrom)
+        {
+            _role = role;
+            _useKitColour = useKitColour;
+            _colourFrom = colourFrom;
+        }
+#endif
+    }
+}

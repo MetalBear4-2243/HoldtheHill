@@ -78,7 +78,16 @@ namespace HoldTheHill.Features.UI
 
         private void Update()
         {
-            if (_toggle != null && _toggle.WasPressedThisFrame() && _panel != null)
+            if (_toggle != null && _toggle.WasPressedThisFrame())
+            {
+                Toggle();
+            }
+        }
+
+        /// <summary>Shows the box, or hides it; the same as F1. The top bar's "?" button calls it.</summary>
+        public void Toggle()
+        {
+            if (_panel != null)
             {
                 _panel.SetActive(!_panel.activeSelf);
                 _playerChose = true;
