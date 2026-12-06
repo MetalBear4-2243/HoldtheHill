@@ -57,12 +57,18 @@ namespace HoldTheHill.EditorTools
         private const float BadgeCrestSize = 64f;
         private const float QueenFrameSize = 208f;
         private const float QueenArtSize = 192f;
-        private const float SpeechWidth = 364f;
+        // Speech box and card gap narrowed 12-06 (Nilly's pick) so eight cards are 132 wide: the
+        // widest kit fonts (acrobat, goo) draw "Carpenter" 130 wide at their 20 px floor. The right column
+        // stays 300 so "No power-up" keeps to one line in those fonts.
+        private const float SpeechWidth = 292f;
         private const float RightColumnWidth = 300f;
         private const float ShopLeft = 4f + QueenFrameSize + 8f + SpeechWidth + Gap;
         private const float ShopRight = RightColumnWidth + 2f * Gap;
-        private const float CardSpacing = 8f;
+        private const float CardSpacing = 2f;
         private const float CardClusterScale = 0.6f;
+        internal const float NameBottom = 48f;
+        internal const float NameTop = 96f;
+        private const float NameLineSpacing = -8f;
         private const int DescriptionSortingOrder = 20;
         // Keeps the cards clear of the bar's frame (some kits hang icicles or flames off it).
         private const float ShopInset = 12f;
@@ -186,17 +192,20 @@ namespace HoldTheHill.EditorTools
                     name.anchorMin = Vector2.zero;
                     name.anchorMax = new Vector2(1f, 0f);
                     name.pivot = new Vector2(0.5f, 0f);
-                    name.offsetMin = new Vector2(4f, 50f);
-                    name.offsetMax = new Vector2(-4f, 88f);
+                    // Tall enough for two lines at the kit fonts' 20 px floor ("Carpenter / Ant",
+                    // "Trap-Jaw / Ant"); at 38 tall the second line was cut. It ends where the icon pad starts.
+                    name.offsetMin = new Vector2(1f, NameBottom);
+                    name.offsetMax = new Vector2(-1f, NameTop);
                     if (name.TryGetComponent(out TMP_Text nameText))
                     {
                         nameText.alignment = TextAlignmentOptions.Center;
-                        // Two short lines when a name is long ("Carpenter / Ant"): the kit fonts have no
-                        // ellipsis and stop shrinking at their 20 px step; the team font shrinks first.
+                        // Two short lines when a name is long: the kit fonts have no ellipsis and stop
+                        // shrinking at their 20 px step; the team font shrinks first.
                         nameText.enableAutoSizing = true;
                         nameText.fontSizeMin = 16f;
                         nameText.fontSizeMax = 22f;
                         nameText.fontSize = 22f;
+                        nameText.lineSpacing = NameLineSpacing;
                         nameText.textWrappingMode = TextWrappingModes.Normal;
                         nameText.overflowMode = TextOverflowModes.Truncate;
                         nameText.verticalAlignment = VerticalAlignmentOptions.Middle;
@@ -204,7 +213,7 @@ namespace HoldTheHill.EditorTools
                 }
 
                 // The cluster's three drops sit about (+48, -5) from its centre; this puts them left of the cost.
-                // Eight towers share the bar since 12-06 (about 118 units a card), so the drops are drawn
+                // Eight towers share the bar since 12-06 (about 132 units a card), so the drops are drawn
                 // smaller and the cost sits closer.
                 Place(t.Find("HoneydewCluster"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-52f, 35f), new Vector2(100f, 100f));
                 if (t.Find("HoneydewCluster") is Transform cluster)
@@ -265,6 +274,15 @@ namespace HoldTheHill.EditorTools
             }
 
             int layer = LayerMask.NameToLayer("UI");
+
+            // The bars are laid out in 1920 canvas units; on a screen narrower than 16:9 a width-and-height
+            // match left the eight cards about 79 units wide (unreadable at 5:4). Expand keeps the width.
+            if (canvas.TryGetComponent(out CanvasScaler scaler))
+            {
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = B.ReferenceResolution;
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            }
 
             // The wave line lives in the queen corner; bring it out before the corner is remade.
             WaveDescriptionLabel waveLine = B.FindInScene<WaveDescriptionLabel>(ui);

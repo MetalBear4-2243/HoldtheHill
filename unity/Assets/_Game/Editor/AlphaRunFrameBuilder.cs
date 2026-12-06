@@ -251,8 +251,9 @@ namespace HoldTheHill.EditorTools
             }
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = ReferenceResolution;
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            // Expand keeps the whole 1920x1080 layout on screen at every aspect: narrower screens (4:3, 5:4)
+            // get a taller canvas instead of a narrower one, so the bottom bar's eight cards keep their width.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             RectTransform hud = EnsureStretchedChild(canvas.transform, "HUD", uiLayer);
             EnsureHoneydewLabel(scene, hud, uiLayer);
