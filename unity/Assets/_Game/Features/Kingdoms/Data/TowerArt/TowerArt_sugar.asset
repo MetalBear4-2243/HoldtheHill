@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Sugarcube
     Idle:
     - {fileID: 102382234, guid: 2760ddebcc1e29d4a9dfab284c21ae91, type: 3}
     - {fileID: 2079975318, guid: 2760ddebcc1e29d4a9dfab284c21ae91, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.074
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Peppermint
     Idle:
     - {fileID: -1847488686, guid: 7309bccc4bc2ea7419651377cbbbfc37, type: 3}
     - {fileID: 618290895, guid: 7309bccc4bc2ea7419651377cbbbfc37, type: 3}
@@ -133,6 +135,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.065
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Candyshiv
     Idle:
     - {fileID: 1575201189, guid: 8e38c1be119e5ac43af18632f826bbfb, type: 3}
     - {fileID: -1737233245, guid: 8e38c1be119e5ac43af18632f826bbfb, type: 3}
@@ -191,6 +194,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Syrup
     Idle:
     - {fileID: -1787290550, guid: b812d0fabe9f8d8499dbc6a79baca218, type: 3}
     - {fileID: -1508070214, guid: b812d0fabe9f8d8499dbc6a79baca218, type: 3}
@@ -253,6 +257,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.075
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Candyfloss
     Idle:
     - {fileID: -1396158326, guid: d8b6309180c885b42b564c7db8e0ba12, type: 3}
     - {fileID: -1849532810, guid: d8b6309180c885b42b564c7db8e0ba12, type: 3}
@@ -314,6 +319,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.066
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Gumdrop
     Idle:
     - {fileID: -650825558, guid: 77b805ad62af4a54ab40089c4dc6d86f, type: 3}
     - {fileID: 203459778, guid: 77b805ad62af4a54ab40089c4dc6d86f, type: 3}
@@ -372,6 +378,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Licorice
     Idle:
     - {fileID: 2097977396, guid: a57b710c374f5564c9c318b5f7b4028a, type: 3}
     - {fileID: -639607268, guid: a57b710c374f5564c9c318b5f7b4028a, type: 3}
@@ -429,6 +436,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0675
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Lollipop
     Idle:
     - {fileID: -675705564, guid: 2452554703e2d514581e1fbcb006a340, type: 3}
     - {fileID: 715074114, guid: 2452554703e2d514581e1fbcb006a340, type: 3}

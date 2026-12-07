@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Hornwall
     Idle:
     - {fileID: 68780714, guid: 6b19641960c0ac9429f0ae9b71ad9d0d, type: 3}
     - {fileID: 982354804, guid: 6b19641960c0ac9429f0ae9b71ad9d0d, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Fareye
     Idle:
     - {fileID: -1733241458, guid: 1aa0c5bdf03dfaf48962ea5f07153baa, type: 3}
     - {fileID: 838689295, guid: 1aa0c5bdf03dfaf48962ea5f07153baa, type: 3}
@@ -135,6 +137,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.06
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Ambush
     Idle:
     - {fileID: -986137273, guid: 025c6d0127283fc468c8e0b88a44b2ee, type: 3}
     - {fileID: -462331356, guid: 025c6d0127283fc468c8e0b88a44b2ee, type: 3}
@@ -193,6 +196,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Venomkeg
     Idle:
     - {fileID: 950334292, guid: 9474ebc78e280e6428f5f53dc403b3ce, type: 3}
     - {fileID: -255739159, guid: 9474ebc78e280e6428f5f53dc403b3ce, type: 3}
@@ -255,6 +259,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.075
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Bronzesmith
     Idle:
     - {fileID: 1951907208, guid: eef099be7f14366478ad05037c3c4d06, type: 3}
     - {fileID: -1019803422, guid: eef099be7f14366478ad05037c3c4d06, type: 3}
@@ -317,6 +322,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Gorer
     Idle:
     - {fileID: 1641916344, guid: 7627f3858182cc941b33c0defd906246, type: 3}
     - {fileID: -1411674199, guid: 7627f3858182cc941b33c0defd906246, type: 3}
@@ -375,6 +381,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Goldjaw
     Idle:
     - {fileID: -1954989929, guid: 47795a7752c52b041801e28df483f4e2, type: 3}
     - {fileID: -1982481329, guid: 47795a7752c52b041801e28df483f4e2, type: 3}
@@ -433,6 +440,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.056
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Sunpriest
     Idle:
     - {fileID: 520191265, guid: 01cbc476b7a357c46a292702e3bb9102, type: 3}
     - {fileID: -842689615, guid: 01cbc476b7a357c46a292702e3bb9102, type: 3}

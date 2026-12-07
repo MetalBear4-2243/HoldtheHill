@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Plankwall
     Idle:
     - {fileID: 1341009827, guid: 19226d429e0e70d42bff601e97b2e488, type: 3}
     - {fileID: -69416007, guid: 19226d429e0e70d42bff601e97b2e488, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Nailshot
     Idle:
     - {fileID: -1813448499, guid: 117030d543b1da74a9283e781c9ebe4e, type: 3}
     - {fileID: 933111849, guid: 117030d543b1da74a9283e781c9ebe4e, type: 3}
@@ -135,6 +137,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Splinter
     Idle:
     - {fileID: -69232687, guid: 1254f6779431ea6408f415f1c7cf0d29, type: 3}
     - {fileID: -1770012896, guid: 1254f6779431ea6408f415f1c7cf0d29, type: 3}
@@ -193,6 +196,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Varnisher
     Idle:
     - {fileID: -991850508, guid: 3e7f3ad2f87362f43911e807becd9ac5, type: 3}
     - {fileID: 182254980, guid: 3e7f3ad2f87362f43911e807becd9ac5, type: 3}
@@ -254,6 +258,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Joiner
     Idle:
     - {fileID: 908320269, guid: 484193551e8084f4bb7df6cde55ce714, type: 3}
     - {fileID: 961796666, guid: 484193551e8084f4bb7df6cde55ce714, type: 3}
@@ -315,6 +320,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Oakhead
     Idle:
     - {fileID: 249478969, guid: 705d042b279800b45a147bd73ba728ae, type: 3}
     - {fileID: -1824644009, guid: 705d042b279800b45a147bd73ba728ae, type: 3}
@@ -373,6 +379,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Grainsage
     Idle:
     - {fileID: -180678967, guid: d095a6a28cee2d84dad6f83a4a5758dd, type: 3}
     - {fileID: 945453179, guid: d095a6a28cee2d84dad6f83a4a5758dd, type: 3}
@@ -431,6 +438,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Planer
     Idle:
     - {fileID: 297975758, guid: c11b1c0972e4cab4cae08fb183d9276a, type: 3}
     - {fileID: 1596373603, guid: c11b1c0972e4cab4cae08fb183d9276a, type: 3}

@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Doorhead
     Idle:
     - {fileID: -134147971, guid: 985cbf59ef6ecf0429ebfb5ca71b24ee, type: 3}
     - {fileID: 1928036189, guid: 985cbf59ef6ecf0429ebfb5ca71b24ee, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Shellscope
     Idle:
     - {fileID: -1095712404, guid: 09efeacc8273b004db3f64e54e3ddb47, type: 3}
     - {fileID: 1409168654, guid: 09efeacc8273b004db3f64e54e3ddb47, type: 3}
@@ -135,6 +137,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Shellshade
     Idle:
     - {fileID: 147540415, guid: 60ef773b347354643afaf7f09009dea6, type: 3}
     - {fileID: -214134140, guid: 60ef773b347354643afaf7f09009dea6, type: 3}
@@ -193,6 +196,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Tankback
     Idle:
     - {fileID: -31072555, guid: a4155fb62d60c144594da37f21f6028c, type: 3}
     - {fileID: 1511518625, guid: a4155fb62d60c144594da37f21f6028c, type: 3}
@@ -254,6 +258,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Shellwright
     Idle:
     - {fileID: 1322375216, guid: 884c2fa5132df9246b7a7440668917ea, type: 3}
     - {fileID: 1252594448, guid: 884c2fa5132df9246b7a7440668917ea, type: 3}
@@ -315,6 +320,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Shellhelm
     Idle:
     - {fileID: 1867516170, guid: d94fd30b0f5424c4b91986549cacf2b9, type: 3}
     - {fileID: 169890885, guid: d94fd30b0f5424c4b91986549cacf2b9, type: 3}
@@ -374,6 +380,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068333335
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Jadebead
     Idle:
     - {fileID: 1355549014, guid: 83ad03e9ea57a6c44bf42b5b3bd3aa17, type: 3}
     - {fileID: 1856785716, guid: 83ad03e9ea57a6c44bf42b5b3bd3aa17, type: 3}
@@ -432,6 +439,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.066
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Jadehalo
     Idle:
     - {fileID: -658440077, guid: 4d523e80fc0ab894c83de9553133a294, type: 3}
     - {fileID: -505760671, guid: 4d523e80fc0ab894c83de9553133a294, type: 3}

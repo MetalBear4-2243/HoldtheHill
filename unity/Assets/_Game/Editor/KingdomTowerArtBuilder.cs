@@ -167,6 +167,10 @@ namespace HoldTheHill.EditorTools
         private static string FxSheetPath(string kingdom, string artClass) =>
             $"{KingdomDataBuilder.ArtFolder}/{kingdom}/towers/fx/{kingdom}_{artClass}_fx.png";
 
+        // Written by prep.py from the kingdom's NOTES.md; the plain set has none.
+        private static string NamesPath(string kingdom) =>
+            $"{KingdomDataBuilder.ArtFolder}/{kingdom}/towers/names.json";
+
         private static string MoundSheetPath(string kingdom) =>
             $"{KingdomDataBuilder.ArtFolder}/{kingdom}/mound/{kingdom}_mound.png";
 
@@ -214,6 +218,55 @@ namespace HoldTheHill.EditorTools
             }
 
             return JsonUtility.FromJson<Sheet>(json.text);
+        }
+
+        // names.json: one tower name per art class (JsonUtility reads it by field name).
+        [Serializable]
+        private class TowerNames
+        {
+            public string tank;
+            public string knight;
+            public string monk;
+            public string assassin;
+            public string alchemist;
+            public string sniper;
+            public string cleric;
+            public string artificer;
+
+            public string For(string artClass)
+            {
+                switch (artClass)
+                {
+                    case "tank": return tank;
+                    case "knight": return knight;
+                    case "monk": return monk;
+                    case "assassin": return assassin;
+                    case "alchemist": return alchemist;
+                    case "sniper": return sniper;
+                    case "cleric": return cleric;
+                    case "artificer": return artificer;
+                    default: return null;
+                }
+            }
+        }
+
+        // The kingdom's name for the tower drawn as artClass; empty for the plain set.
+        private static string TowerNameFor(string kingdom, string artClass)
+        {
+            if (kingdom == PlainId)
+            {
+                return string.Empty;
+            }
+
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(NamesPath(kingdom));
+            string name = json != null ? JsonUtility.FromJson<TowerNames>(json.text).For(artClass) : null;
+            if (string.IsNullOrEmpty(name))
+            {
+                Debug.LogError($"{NamesPath(kingdom)} has no name for {artClass}; run prep.py (see the builder's notes).");
+                return string.Empty;
+            }
+
+            return name;
         }
 
         // Pixel art (UNITY_RULES 24): Point filter, no compression, no mipmaps; one sprite per frame, cut by the JSON.
@@ -411,6 +464,7 @@ namespace HoldTheHill.EditorTools
             {
                 Tower = tower,
                 ArtClass = artClass,
+                DisplayName = TowerNameFor(kingdom, artClass),
                 Idle = look.Idle,
                 IdleFrameSeconds = look.IdleFrameSeconds,
                 Attack = look.Attack,
@@ -851,7 +905,7 @@ namespace HoldTheHill.EditorTools
                 {
                     foreach (KingdomTowerArt.Entry entry in plain.Towers)
                     {
-                        text.Append($"\n    {entry.ArtClass}: upgrades {entry.Upgrades.Length}, travel {entry.Travel.Length}, impact {entry.Impact.Length}");
+                        text.Append($"\n    {entry.ArtClass} \"{entry.DisplayName}\": upgrades {entry.Upgrades.Length}, travel {entry.Travel.Length}, impact {entry.Impact.Length}");
                     }
                 }
             }

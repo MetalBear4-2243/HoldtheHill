@@ -29,6 +29,17 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private Color _normalTint = Color.white;
     private bool _showingSelected;
     private int _shownCost = -1;
+    private string _shownName;
+
+    /// <summary>The name the hover box shows: the chosen kingdom's name for the tower, else its own (12-06).</summary>
+    public string ShownName => string.IsNullOrEmpty(_shownName) && towerData != null ? towerData.towerName : _shownName;
+
+    /// <summary>Sets the name the hover box and name label show (set by KingdomTowerCardIcon).</summary>
+    public void SetShownName(string shownName)
+    {
+        _shownName = shownName;
+        if (nameDisplay != null) nameDisplay.text = ShownName;
+    }
 
     void Awake()
     {
@@ -53,7 +64,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         
         // 2. Overwrite the default UI with the real data
         if (iconDisplay != null) iconDisplay.sprite = data.towerIcon;
-        if (nameDisplay != null) nameDisplay.text = data.towerName;
+        if (nameDisplay != null) nameDisplay.text = ShownName;
         if (costDisplay != null) costDisplay.text = TowerPlacer.BuildCost(data).ToString();
         _shownCost = TowerPlacer.BuildCost(data);
     }
@@ -140,7 +151,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (tooltipPanel != null && tooltipText != null && towerData != null)
         {
             // The card shows only the tower and its cost (12-06), so the hover box names it first.
-            tooltipText.text = TooltipFor(towerData);
+            tooltipText.text = TooltipFor(ShownName, towerData.towerDescription);
             tooltipPanel.SetActive(true);
         }
     }
@@ -153,8 +164,14 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             return string.Empty;
         }
 
-        string name = $"<size=120%><b>{data.towerName}</b></size>";
-        return string.IsNullOrEmpty(data.towerDescription) ? name : name + "\n" + data.towerDescription;
+        return TooltipFor(data.towerName, data.towerDescription);
+    }
+
+    /// <summary>The hover box text for a tower called <paramref name="towerName"/>.</summary>
+    public static string TooltipFor(string towerName, string description)
+    {
+        string name = $"<size=120%><b>{towerName}</b></size>";
+        return string.IsNullOrEmpty(description) ? name : name + "\n" + description;
     }
 
     public void OnPointerExit(PointerEventData eventData)

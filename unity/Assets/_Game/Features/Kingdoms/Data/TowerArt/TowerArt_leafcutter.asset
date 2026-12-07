@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Leafwall
     Idle:
     - {fileID: -689748103, guid: c50535c857d5ba44db01c3e19d6853e4, type: 3}
     - {fileID: 2046492215, guid: c50535c857d5ba44db01c3e19d6853e4, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Thornpiper
     Idle:
     - {fileID: -1777602983, guid: 856f24235065f1a4abf445553a807320, type: 3}
     - {fileID: -68018838, guid: 856f24235065f1a4abf445553a807320, type: 3}
@@ -134,6 +136,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Leafhood
     Idle:
     - {fileID: 1414134344, guid: bb7d61ff6e0546d419e3b0d58b37a49a, type: 3}
     - {fileID: -362401132, guid: bb7d61ff6e0546d419e3b0d58b37a49a, type: 3}
@@ -192,6 +195,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Sporebrewer
     Idle:
     - {fileID: 1341950237, guid: b5a9bc9e24299154484c2920806f5a05, type: 3}
     - {fileID: -1361462036, guid: b5a9bc9e24299154484c2920806f5a05, type: 3}
@@ -253,6 +257,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Mycelium
     Idle:
     - {fileID: 1695623047, guid: 6675ff29517575d41822493a466891cc, type: 3}
     - {fileID: 2081946601, guid: 6675ff29517575d41822493a466891cc, type: 3}
@@ -315,6 +320,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Spinehead
     Idle:
     - {fileID: 20458382, guid: 2dfeb918e0835d844b37c3fb831d7bdc, type: 3}
     - {fileID: 1599521144, guid: 2dfeb918e0835d844b37c3fb831d7bdc, type: 3}
@@ -373,6 +379,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Leafcape
     Idle:
     - {fileID: -412721543, guid: 4a7393d43faa87b419eba7bc4e272438, type: 3}
     - {fileID: 1062038577, guid: 4a7393d43faa87b419eba7bc4e272438, type: 3}
@@ -431,6 +438,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.074
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Gardener
     Idle:
     - {fileID: -1894763990, guid: 29f8dbcb36616cf42884a281fd44ed64, type: 3}
     - {fileID: -625753441, guid: 29f8dbcb36616cf42884a281fd44ed64, type: 3}

@@ -56,6 +56,48 @@ namespace HoldTheHill.Tests
             AssertFullStack(roster.PlainTowerArt, "plain");
         }
 
+        [Test]
+        public void EveryKingdomTower_HasItsOwnSingleWordName_AndThePlainSetKeepsTheTowersName()
+        {
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
+            var seen = new Dictionary<string, string>();
+            foreach (KingdomData kingdom in roster.Kingdoms)
+            {
+                foreach (KingdomTowerArt.Entry entry in kingdom.TowerArt.Towers)
+                {
+                    string where = $"{kingdom.Id} {entry.ArtClass}";
+                    Assert.That(entry.DisplayName, Does.Match("^[A-Za-z]+$"), $"{where} needs a single-word name (her rule); run prep.py and Build Tower Art.");
+                    Assert.That(seen.ContainsKey(entry.DisplayName), Is.False,
+                        $"'{entry.DisplayName}' is used by {(seen.TryGetValue(entry.DisplayName, out string other) ? other : "")} and {where}.");
+                    seen[entry.DisplayName] = where;
+                }
+            }
+
+            Assert.That(seen.Count, Is.EqualTo(KingdomCatalogue.All.Count * Mapping.Length));
+            foreach (KingdomTowerArt.Entry entry in roster.PlainTowerArt.Towers)
+            {
+                Assert.That(KingdomTowerLook.NameFor(entry, entry.Tower), Is.EqualTo(entry.Tower.towerName), $"plain {entry.ArtClass}");
+            }
+        }
+
+        [Test]
+        public void NameFor_IsTheKingdomsName_ElseTheTowersOwn()
+        {
+            var tower = ScriptableObject.CreateInstance<TowerData>();
+            tower.towerName = "Fire Ant";
+            try
+            {
+                Assert.That(KingdomTowerLook.NameFor(new KingdomTowerArt.Entry { DisplayName = "Rime Brewer" }, tower), Is.EqualTo("Rime Brewer"));
+                Assert.That(KingdomTowerLook.NameFor(new KingdomTowerArt.Entry(), tower), Is.EqualTo("Fire Ant"));
+                Assert.That(KingdomTowerLook.NameFor(null, tower), Is.EqualTo("Fire Ant"));
+                Assert.That(TowerCardUI.TooltipFor("Rime Brewer", "Throws acid."), Does.StartWith("<size=120%><b>Rime Brewer</b></size>\n"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(tower);
+            }
+        }
+
         private static void AssertFullStack(KingdomTowerArt art, string id)
         {
             foreach (var (data, artClass) in Mapping)

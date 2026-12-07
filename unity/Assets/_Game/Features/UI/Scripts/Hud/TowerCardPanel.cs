@@ -1,5 +1,6 @@
 using HoldTheHill.Features.Economy;
 using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Towers;
 using TMPro;
 using UnityEngine;
@@ -149,9 +150,21 @@ namespace HoldTheHill.Features.UI
 
             _tower.Upgraded += HandleUpgraded;
             _tower.BurrowChanged += HandleBurrowChanged;
-            _name.text = tower.ShopData != null ? tower.ShopData.towerName : UiStrings.UnknownTower;
+            _name.text = NameOf(tower);
             PlaceCard(tower);
             Refresh();
+        }
+
+        // The chosen kingdom's name for the tower (12-06), else its own; the skin knows which art it wears.
+        private static string NameOf(Tower tower)
+        {
+            if (tower.ShopData == null)
+            {
+                return UiStrings.UnknownTower;
+            }
+
+            KingdomTowerSkin skin = tower.GetComponent<KingdomTowerSkin>();
+            return KingdomTowerLook.NameFor(skin != null ? skin.Shown : null, tower.ShopData);
         }
 
         // The card opens on the side of the screen away from the selected tower, just above the

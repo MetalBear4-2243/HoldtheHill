@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Emberwall
     Idle:
     - {fileID: -590480136, guid: 38cd82065dcab9d4d897845c603f7d2f, type: 3}
     - {fileID: -1123353642, guid: 38cd82065dcab9d4d897845c603f7d2f, type: 3}
@@ -75,6 +76,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.06666667
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Firelance
     Idle:
     - {fileID: -1249083874, guid: 22d156124af4b3a449a25bae8d062378, type: 3}
     - {fileID: 248625558, guid: 22d156124af4b3a449a25bae8d062378, type: 3}
@@ -136,6 +138,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.06
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Smoulder
     Idle:
     - {fileID: 1365160366, guid: 8720573a506021848a9872cf494b7eba, type: 3}
     - {fileID: 465517122, guid: 8720573a506021848a9872cf494b7eba, type: 3}
@@ -194,6 +197,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.066
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Magmabrewer
     Idle:
     - {fileID: 1866359835, guid: e022fdbece4e50940ac6e5d15cb3505f, type: 3}
     - {fileID: 566588740, guid: e022fdbece4e50940ac6e5d15cb3505f, type: 3}
@@ -256,6 +260,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.075
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Kilnwright
     Idle:
     - {fileID: -550991678, guid: 0ca0fe0e1593fb347ab0c405835a46eb, type: 3}
     - {fileID: 1798730401, guid: 0ca0fe0e1593fb347ab0c405835a46eb, type: 3}
@@ -318,6 +323,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Cinderhelm
     Idle:
     - {fileID: 1220746900, guid: 8b11376792ee4334387d50b3d0363e8d, type: 3}
     - {fileID: -245421397, guid: 8b11376792ee4334387d50b3d0363e8d, type: 3}
@@ -377,6 +383,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068333335
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Kindler
     Idle:
     - {fileID: -1000711810, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
     - {fileID: 1204562338, guid: 71630ce4782c90d46bb25d88bfc2b311, type: 3}
@@ -435,6 +442,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.056
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Hearthkeeper
     Idle:
     - {fileID: -2081912335, guid: 764351d9100146c4b98bf7f204477d46, type: 3}
     - {fileID: -1480698307, guid: 764351d9100146c4b98bf7f204477d46, type: 3}

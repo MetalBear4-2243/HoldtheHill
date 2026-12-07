@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Bigtop
     Idle:
     - {fileID: 733035553, guid: 182b29159af0faa4491e4fb5587ae781, type: 3}
     - {fileID: -431148189, guid: 182b29159af0faa4491e4fb5587ae781, type: 3}
@@ -75,6 +76,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Heartshot
     Idle:
     - {fileID: 1595225513, guid: 7f1b07d3fb36fb54382863dabba1c080, type: 3}
     - {fileID: -2137280566, guid: 7f1b07d3fb36fb54382863dabba1c080, type: 3}
@@ -136,6 +138,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Domino
     Idle:
     - {fileID: -1228583937, guid: 60499481fcf13b2429784c1e5860edd6, type: 3}
     - {fileID: -1003788550, guid: 60499481fcf13b2429784c1e5860edd6, type: 3}
@@ -194,6 +197,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Juggler
     Idle:
     - {fileID: -1943962726, guid: b75002f5fe0c8f641876b6faffc23bd9, type: 3}
     - {fileID: 1096676884, guid: b75002f5fe0c8f641876b6faffc23bd9, type: 3}
@@ -255,6 +259,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Trapeze
     Idle:
     - {fileID: -838372447, guid: dff3d37be35cce146b26e6e349a5e761, type: 3}
     - {fileID: -158028423, guid: dff3d37be35cce146b26e6e349a5e761, type: 3}
@@ -316,6 +321,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Harlequin
     Idle:
     - {fileID: 1943493997, guid: 8808bb381e9a6f742919ba9cf0b17fc7, type: 3}
     - {fileID: 761931305, guid: 8808bb381e9a6f742919ba9cf0b17fc7, type: 3}
@@ -375,6 +381,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Tightrope
     Idle:
     - {fileID: -1404901095, guid: 50a24fb6226d21b4492c568be84eb0b2, type: 3}
     - {fileID: 1663408707, guid: 50a24fb6226d21b4492c568be84eb0b2, type: 3}
@@ -433,6 +440,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.062
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Ringmaster
     Idle:
     - {fileID: -230981668, guid: 0dd87b79610c3d8419d3fc770550e49a, type: 3}
     - {fileID: -1523148275, guid: 0dd87b79610c3d8419d3fc770550e49a, type: 3}

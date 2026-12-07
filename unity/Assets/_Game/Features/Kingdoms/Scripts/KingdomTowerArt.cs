@@ -45,6 +45,9 @@ namespace HoldTheHill.Features.Kingdoms
             [Tooltip("The art's class in the source set (tank, knight, monk, assassin, alchemist, sniper, cleric, artificer).")]
             public string ArtClass;
 
+            [Tooltip("What this kingdom calls the tower, e.g. Ember Bulwark (Nilly 12-06: one name per kingdom and class). Empty in the plain set, where the tower keeps its own name.")]
+            public string DisplayName;
+
             [Tooltip("The 64 px idle loop, in order.")]
             public Sprite[] Idle = Array.Empty<Sprite>();
 

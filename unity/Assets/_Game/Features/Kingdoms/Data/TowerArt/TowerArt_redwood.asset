@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Barkwall
     Idle:
     - {fileID: -162147597, guid: d3d554bcbfcea2f4faf01add9b21d835, type: 3}
     - {fileID: -671995115, guid: d3d554bcbfcea2f4faf01add9b21d835, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Acidlancer
     Idle:
     - {fileID: -832437114, guid: 44b99dbc25c16f64aa1f3a5661e92ee3, type: 3}
     - {fileID: 316675565, guid: 44b99dbc25c16f64aa1f3a5661e92ee3, type: 3}
@@ -134,6 +136,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0625
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Pineshade
     Idle:
     - {fileID: -289317546, guid: 2d99856280b5a064eb90c8c17ca8835d, type: 3}
     - {fileID: -1272321893, guid: 2d99856280b5a064eb90c8c17ca8835d, type: 3}
@@ -192,6 +195,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Volleyer
     Idle:
     - {fileID: 136336799, guid: 2fa231a0d5526854f92f52cea2f0b053, type: 3}
     - {fileID: 2146782290, guid: 2fa231a0d5526854f92f52cea2f0b053, type: 3}
@@ -253,6 +257,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Resin
     Idle:
     - {fileID: 1619886754, guid: c6b72a3fefa7dd341a169dfc889f671d, type: 3}
     - {fileID: 190070351, guid: c6b72a3fefa7dd341a169dfc889f671d, type: 3}
@@ -315,6 +320,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Barkhelm
     Idle:
     - {fileID: 1762905040, guid: dceca3a8b5cd21f438ea30acc85e7bbd, type: 3}
     - {fileID: -717696514, guid: dceca3a8b5cd21f438ea30acc85e7bbd, type: 3}
@@ -373,6 +379,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Hermit
     Idle:
     - {fileID: -1234478479, guid: 7393b372e9f4b7a42a360d34e687b3c9, type: 3}
     - {fileID: -854177510, guid: 7393b372e9f4b7a42a360d34e687b3c9, type: 3}
@@ -431,6 +438,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Grovekeeper
     Idle:
     - {fileID: -1646442366, guid: 07e445dbfc2f4bf4187b91b7054d5de7, type: 3}
     - {fileID: 876741036, guid: 07e445dbfc2f4bf4187b91b7054d5de7, type: 3}

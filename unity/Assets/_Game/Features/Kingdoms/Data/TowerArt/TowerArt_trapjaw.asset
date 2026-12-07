@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Mainspring
     Idle:
     - {fileID: -1251175, guid: 4b452036618b54041a9333fafb2718c8, type: 3}
     - {fileID: 348796903, guid: 4b452036618b54041a9333fafb2718c8, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Coilshot
     Idle:
     - {fileID: 1723030270, guid: 195e56d55641fb34e81cdf2a316f815e, type: 3}
     - {fileID: -739628278, guid: 195e56d55641fb34e81cdf2a316f815e, type: 3}
@@ -135,6 +137,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Tick
     Idle:
     - {fileID: -68624538, guid: 1ec433a42bc63ef47a0846966692e989, type: 3}
     - {fileID: 18441401, guid: 1ec433a42bc63ef47a0846966692e989, type: 3}
@@ -193,6 +196,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Piston
     Idle:
     - {fileID: 1784397079, guid: 07b8db8702adeae4ab172edab09dafbe, type: 3}
     - {fileID: -2013779080, guid: 07b8db8702adeae4ab172edab09dafbe, type: 3}
@@ -254,6 +258,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Clockwork
     Idle:
     - {fileID: -1480724018, guid: 3df40f0313a7b344eb4652b9fc0c1524, type: 3}
     - {fileID: 112182110, guid: 3df40f0313a7b344eb4652b9fc0c1524, type: 3}
@@ -316,6 +321,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Brassbound
     Idle:
     - {fileID: -1536688563, guid: 18390e88f69a1b041b639ed121aca389, type: 3}
     - {fileID: -2120413094, guid: 18390e88f69a1b041b639ed121aca389, type: 3}
@@ -374,6 +380,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Hairtrigger
     Idle:
     - {fileID: 46306584, guid: 30933ac6ffafe594d92a6b979ad3db9c, type: 3}
     - {fileID: 1595023778, guid: 30933ac6ffafe594d92a6b979ad3db9c, type: 3}
@@ -432,6 +439,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Cogwheel
     Idle:
     - {fileID: -1558348981, guid: 5ef0556bef0a71e43bc6055fecfff83c, type: 3}
     - {fileID: -256373626, guid: 5ef0556bef0a71e43bc6055fecfff83c, type: 3}

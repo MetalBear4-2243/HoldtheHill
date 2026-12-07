@@ -33,6 +33,23 @@ namespace HoldTheHill.Features.Kingdoms
             return kingdom != null && kingdom.TowerArt != null ? kingdom.TowerArt : roster.PlainTowerArt;
         }
 
+        /// <summary>The name to show for <paramref name="tower"/>: the chosen kingdom's, else the tower's own.</summary>
+        public static string NameForChosen(KingdomRoster roster, TowerData tower)
+        {
+            return NameFor(ForChosen(roster, tower), tower);
+        }
+
+        /// <summary><paramref name="entry"/>'s name for the tower, or the tower's own name when it has none (the plain set).</summary>
+        public static string NameFor(KingdomTowerArt.Entry entry, TowerData tower)
+        {
+            if (entry != null && !string.IsNullOrEmpty(entry.DisplayName))
+            {
+                return entry.DisplayName;
+            }
+
+            return tower != null ? tower.towerName : string.Empty;
+        }
+
         /// <summary><paramref name="kingdom"/>'s art for <paramref name="tower"/>, or null.</summary>
         public static KingdomTowerArt.Entry For(KingdomData kingdom, TowerData tower)
         {

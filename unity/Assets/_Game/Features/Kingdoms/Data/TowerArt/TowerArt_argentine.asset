@@ -16,6 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
+    DisplayName: Bandera
     Idle:
     - {fileID: 759715083, guid: 5c6ce70085f7e244fb3de9f65ebf7a11, type: 3}
     - {fileID: -431063339, guid: 5c6ce70085f7e244fb3de9f65ebf7a11, type: 3}
@@ -74,6 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
+    DisplayName: Boleadora
     Idle:
     - {fileID: -1461882869, guid: c081c47a3081670448150501507403c6, type: 3}
     - {fileID: -658538403, guid: c081c47a3081670448150501507403c6, type: 3}
@@ -133,6 +135,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0675
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
+    DisplayName: Gaucho
     Idle:
     - {fileID: 555168553, guid: bfaa3b1b6e1009849b94763e02d953e1, type: 3}
     - {fileID: 695503387, guid: bfaa3b1b6e1009849b94763e02d953e1, type: 3}
@@ -190,6 +193,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.065
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
+    DisplayName: Plata
     Idle:
     - {fileID: -911351230, guid: c02b076e63fb9e048b20accf47d80ca6, type: 3}
     - {fileID: 1050845155, guid: c02b076e63fb9e048b20accf47d80ca6, type: 3}
@@ -250,6 +254,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0725
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
+    DisplayName: Escarapela
     Idle:
     - {fileID: 138385589, guid: 4c151969f068a3f4a9217595fb288ed7, type: 3}
     - {fileID: 1224868551, guid: 4c151969f068a3f4a9217595fb288ed7, type: 3}
@@ -310,6 +315,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0725
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
+    DisplayName: Granadero
     Idle:
     - {fileID: -1024855239, guid: d9ac53b6f874f0d4a94bc5586f410b56, type: 3}
     - {fileID: -1364564250, guid: d9ac53b6f874f0d4a94bc5586f410b56, type: 3}
@@ -368,6 +374,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
+    DisplayName: Pampas
     Idle:
     - {fileID: 135546259, guid: 80d3e198643b231448812dced251789f, type: 3}
     - {fileID: 1575252098, guid: 80d3e198643b231448812dced251789f, type: 3}
@@ -426,6 +433,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.066
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
+    DisplayName: Sunbearer
     Idle:
     - {fileID: 1752047886, guid: 139aa68dc74cb074ebbc219f8cdbf09d, type: 3}
     - {fileID: -1716896860, guid: 139aa68dc74cb074ebbc219f8cdbf09d, type: 3}
