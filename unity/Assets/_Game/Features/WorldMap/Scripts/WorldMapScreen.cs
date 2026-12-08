@@ -500,33 +500,52 @@ namespace HoldTheHill.Features.WorldMap
             return true;
         }
 
-        // ---- Keyboard (AX 4): arrows move between tiles, Enter opens the selected one, Esc backs out ----
+        // ---- Keys and pad (AX 4): Navigate moves between tiles, Submit opens the selected one, Cancel backs out ----
+        // Read through the UI actions the EventSystem's input module already runs (UI.unity: Unity's default UI
+        // actions, so arrows/WASD, Enter, Esc and a gamepad's stick, A and B), not from a device (UNITY_RULES 5).
 
         void Update()
         {
-            Keyboard keys = Keyboard.current;
-            if (keys == null || (SceneLoader.Current != null && SceneLoader.Current.Busy)) return;
+            if (SceneLoader.Current != null && SceneLoader.Current.Busy) return;
+            var ui = EventSystem.current != null
+                ? EventSystem.current.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>()
+                : null;
+            if (ui == null) return;
 
-            if (keys.escapeKey.wasPressedThisFrame)
+            if (PressedNow(ui.cancel))
             {
                 BackOut();
                 return;
             }
 
-            // The ending and the confirm box own the keyboard while they show (their buttons take Enter).
+            // The ending and the confirm box own the keys while they show (their buttons take Submit).
             if (IsShown(_completePanel) || IsShown(_confirmPanel)) return;
 
-            if (keys.leftArrowKey.wasPressedThisFrame) MoveSelection(-1, 0);
-            else if (keys.rightArrowKey.wasPressedThisFrame) MoveSelection(1, 0);
-            else if (keys.upArrowKey.wasPressedThisFrame) MoveSelection(0, -1);
-            else if (keys.downArrowKey.wasPressedThisFrame) MoveSelection(0, 1);
-            else if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
-                     && (EventSystem.current == null || EventSystem.current.currentSelectedGameObject == null)
+            if (PressedNow(ui.move))
+            {
+                Vector2Int step = NavigateStep(ui.move.action.ReadValue<Vector2>());
+                if (step != Vector2Int.zero) MoveSelection(step.x, step.y);
+            }
+            else if (PressedNow(ui.submit) && EventSystem.current.currentSelectedGameObject == null
                      && _selected != null && _panel != null && _panel.ActionEnabled)
             {
-                // Nothing has the focus (a click elsewhere took it): Enter still means Fight.
+                // Nothing has the focus (a click elsewhere took it): Submit still means Fight.
                 PressAction();
             }
+        }
+
+        static bool PressedNow(InputActionReference action) =>
+            action != null && action.action != null && action.action.WasPressedThisFrame();
+
+        /// <summary>
+        /// The board step for a Navigate value: its stronger axis, one tile. Up on the stick or the keys is
+        /// a row up the board (dy -1); zero when the value is too small to count.
+        /// </summary>
+        public static Vector2Int NavigateStep(Vector2 value)
+        {
+            if (value.sqrMagnitude < 0.25f) return Vector2Int.zero;
+            if (Mathf.Abs(value.x) >= Mathf.Abs(value.y)) return new Vector2Int(value.x > 0f ? 1 : -1, 0);
+            return new Vector2Int(0, value.y > 0f ? -1 : 1);
         }
 
         /// <summary>Esc: shuts the confirm box or the ending first; otherwise goes home.</summary>

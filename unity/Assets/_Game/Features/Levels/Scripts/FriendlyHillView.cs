@@ -1,3 +1,4 @@
+using HoldTheHill.Features.GameFeel;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Kingdoms;
 using UnityEngine;
@@ -51,6 +52,7 @@ namespace HoldTheHill.Features.Levels
         private Sprite[] _oneShot;
         private float _oneShotSeconds = 0.1f;
         private float _oneShotClock;
+        private bool _oneShotUnscaled;
         private double _lastHealth = -1.0;
 
         /// <summary>The state on show.</summary>
@@ -153,9 +155,12 @@ namespace HoldTheHill.Features.Levels
             Enter(StateFromQueen(), force: false);
             if (State == HillState.Ruined)
             {
-                if (before != HillState.Ruined)
+                // The fall runs on the real clock: the lost run stops time in this frame or the next,
+                // and on game time the fall would freeze on its first frame. Reduce Motion skips it:
+                // Enter has already put the ruin on show.
+                if (before != HillState.Ruined && !MotionSetting.Reduced)
                 {
-                    PlayOnce(_hill.Fallen, _hill.FallenFrameSeconds);
+                    PlayOnce(_hill.Fallen, _hill.FallenFrameSeconds, unscaled: true);
                 }
             }
             else if (hit)
@@ -165,7 +170,7 @@ namespace HoldTheHill.Features.Levels
             }
         }
 
-        private void PlayOnce(Sprite[] frames, float seconds)
+        private void PlayOnce(Sprite[] frames, float seconds, bool unscaled = false)
         {
             if (frames == null || frames.Length == 0 || frames[0] == null)
             {
@@ -175,6 +180,7 @@ namespace HoldTheHill.Features.Levels
             _oneShot = frames;
             _oneShotSeconds = Mathf.Max(0.01f, seconds);
             _oneShotClock = 0f;
+            _oneShotUnscaled = unscaled;
             _renderer.sprite = frames[0];
         }
 
@@ -186,7 +192,7 @@ namespace HoldTheHill.Features.Levels
                 return false;
             }
 
-            _oneShotClock += Time.deltaTime;
+            _oneShotClock += _oneShotUnscaled ? Time.unscaledDeltaTime : Time.deltaTime;
             int index = (int)(_oneShotClock / _oneShotSeconds);
             if (index < _oneShot.Length)
             {

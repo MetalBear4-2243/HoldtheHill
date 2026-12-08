@@ -178,7 +178,7 @@ namespace HoldTheHill.Features.Home
             NestRoomScreen map = _rooms != null ? _rooms.Get(NestRoom.MapRoom) : null;
             NestRoomScreen chamber = _rooms != null ? _rooms.Get(NestRoom.QueensChamber) : null;
 
-            // First run, step 2: back from First Dig, won, with no kingdom chosen yet: straight to the throne.
+            // First run, step 2: back from Boot Camp, won, with no kingdom chosen yet: straight to the throne.
             QueensChamber throne = chamber != null ? chamber.GetComponent<QueensChamber>() : null;
             bool choiceDue = FirstRun.KingdomChoiceDue;
             if (last != null && choiceDue && throne != null && _host != null)

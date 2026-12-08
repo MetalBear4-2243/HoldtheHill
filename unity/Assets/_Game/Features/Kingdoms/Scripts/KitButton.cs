@@ -23,6 +23,7 @@ namespace HoldTheHill.Features.Kingdoms
         private bool _themed;
         private Selectable.Transition _originalTransition;
         private SpriteState _originalSprites;
+        private ColorBlock _originalColors;
         private Graphic _originalTarget;
 
         protected override void ApplyKit(KingdomUiKit kit)
@@ -44,7 +45,17 @@ namespace HoldTheHill.Features.Kingdoms
             if (_kitTarget != null)
             {
                 _button.targetGraphic = _kitTarget;
-                _kitTarget.canvasRenderer.SetColor(Color.white);
+            }
+
+            // The kit's pieces show at their art colour. Sprite swap never clears the tint the colour
+            // transition left on the graphic (the World Map's buttons rest at 0.8 grey, which drew every kit
+            // face 20% darker), so it is cleared here and the colours go white while the kit is on.
+            _button.colors = Untinted(_originalColors);
+            Graphic face = _button.targetGraphic;
+            if (face != null)
+            {
+                face.CrossFadeColor(Color.white, 0f, true, true);   // stops a tint fade still running
+                face.canvasRenderer.SetColor(Color.white);
             }
             // No selected sprite: after a click the EventSystem keeps the button selected, and a hover look
             // stuck on would read as the pointer still being over it.
@@ -66,6 +77,18 @@ namespace HoldTheHill.Features.Kingdoms
         }
 #endif
 
+        /// <summary>The button's colours with every state white, for while the kit's sprites give the looks.</summary>
+        public static ColorBlock Untinted(ColorBlock colours)
+        {
+            colours.normalColor = Color.white;
+            colours.highlightedColor = Color.white;
+            colours.pressedColor = Color.white;
+            colours.selectedColor = Color.white;
+            colours.disabledColor = Color.white;
+            colours.colorMultiplier = 1f;
+            return colours;
+        }
+
         private static Sprite FirstFrame(KingdomUiKit kit, KitSlot slot)
         {
             KitPiece piece = kit != null ? kit.Piece(slot) : null;
@@ -82,6 +105,7 @@ namespace HoldTheHill.Features.Kingdoms
             _button = GetComponent<Button>();
             _originalTransition = _button.transition;
             _originalSprites = _button.spriteState;
+            _originalColors = _button.colors;
             _originalTarget = _button.targetGraphic;
             _captured = true;
         }
@@ -94,9 +118,11 @@ namespace HoldTheHill.Features.Kingdoms
             }
 
             _themed = false;
-            // The target first, while the swap is still on, so the restored tint lands on the original target only.
+            // The target and the colours first, while the swap is still on, so the restored tint lands on the
+            // original target only, in the original colours.
             _button.targetGraphic = _originalTarget;
             _button.spriteState = _originalSprites;
+            _button.colors = _originalColors;
             _button.transition = _originalTransition;
         }
 

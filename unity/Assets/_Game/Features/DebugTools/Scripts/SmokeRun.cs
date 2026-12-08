@@ -46,8 +46,18 @@ namespace HoldTheHill.Features.DebugTools
                 return;
             }
 
+            // The host lives in Bootstrap, which the SceneLoader never unloads (no DontDestroyOnLoad, UNITY_RULES 13).
+            // Bootstrap is the build's first scene, so it is loaded by now; without it the run cannot be trusted.
+            Scene bootstrap = SceneManager.GetSceneByName(SceneLoader.BootstrapSceneName);
+            if (!bootstrap.isLoaded)
+            {
+                Say("no Bootstrap scene to run in, exit code 4");
+                Application.Quit(4);
+                return;
+            }
+
             var host = new GameObject(nameof(SmokeRun));
-            DontDestroyOnLoad(host);
+            SceneManager.MoveGameObjectToScene(host, bootstrap);
             host.AddComponent<SmokeRun>();
         }
 
