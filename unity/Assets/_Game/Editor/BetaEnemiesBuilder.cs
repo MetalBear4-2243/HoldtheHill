@@ -182,7 +182,7 @@ namespace HoldTheHill.EditorTools
             new Spec
             {
                 Prefab = "Enemy_MoonQueen", Class = typeof(MoonQueenBoss), Boss = true,
-                Health = 2400, Damage = 100, Speed = 0.5f, Honeydew = 150,
+                Health = 1400, Damage = 100, Speed = 0.5f, Honeydew = 150,
                 Donor = "Enemy_QueenMantis", Tint = new Color(0.75f, 0.85f, 1f), Scale = 1.3f, ArtFacingDegrees = 90f,
                 States = new[]
                 {

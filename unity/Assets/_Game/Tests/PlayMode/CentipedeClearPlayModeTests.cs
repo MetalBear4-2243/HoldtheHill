@@ -78,7 +78,7 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(1, EnemyRegistry.All.Count);
             CentipedeEnemy head = EnemyRegistry.All[0] as CentipedeEnemy;
             Assert.That(head, Is.Not.Null);
-            Assert.AreEqual(150.0, head.MaxHealth, 0.0001);
+            Assert.AreEqual(120.0, head.MaxHealth, 0.0001);
 
             // The head, then one of its halves: five parts are still to come or alive.
             head.TakeDamage(100000.0);

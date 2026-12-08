@@ -28,10 +28,10 @@ namespace HoldTheHill.EditorTools
         private const string QueenMantisPath = EnemyPrefabFolder + "/Enemy_QueenMantis.prefab";
 
         /// <summary>
-        /// The Centipede head's health (Beta balance, DESIGN 9.2: 60 became 150). Each split halves
-        /// it, so the seven parts are 150 + 2 x 75 + 4 x 37.5 = 450 in all.
+        /// The Centipede head's health (Beta balance, DESIGN 9.2: 60 became 150; BAL2 pass: 120). Each split halves
+        /// it, so the seven parts are 120 + 2 x 60 + 4 x 30 = 360 in all.
         /// </summary>
-        internal const double CentipedeHealth = 150.0;
+        internal const double CentipedeHealth = 120.0;
 
         /// <summary>Seconds between the last ordinary enemy of a boss wave and the boss itself.</summary>
         private const float GapBeforeBoss = 3f;

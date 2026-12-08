@@ -21,8 +21,8 @@ namespace HoldTheHill.Features.Towers
         [Tooltip("Most stacks one enemy can carry.")]
         [SerializeField, Min(1)] private int _maxStacks = 5;
 
-        [Tooltip("Damage each stack deals per tick, as a share of the tower's hit damage (0.25 = a quarter).")]
-        [SerializeField, Min(0f)] private float _damagePerStackShare = 0.25f;
+        [Tooltip("Damage each stack deals per tick, as a share of the tower's hit damage (0.15 = 15%).")]
+        [SerializeField, Min(0f)] private float _damagePerStackShare = 0.15f;
 
         [Tooltip("Seconds between poison ticks.")]
         [SerializeField, Min(0.05f)] private float _tickInterval = 0.5f;

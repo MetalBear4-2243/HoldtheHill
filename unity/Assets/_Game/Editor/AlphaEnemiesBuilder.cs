@@ -77,7 +77,7 @@ namespace HoldTheHill.EditorTools
             new EnemySpec(Kind.Scarab, "Enemy_Scarab", new Color(0.15f, 0.6f, 0.55f), 0.35f, 10.0, 5, 2.8f, 2, variantOfBasic: true),
             new EnemySpec(Kind.MantisSpawn, "Enemy_MantisSpawn", new Color(0.7f, 0.85f, 0.5f), 0.45f, 12.0, 5, 1.7f, 2, variantOfBasic: true),
             new EnemySpec(Kind.RhinoBeetle, "Enemy_RhinoBeetle", new Color(0.4f, 0.25f, 0.15f), 0.8f, 60.0, 15, 1.1f, 12, variantOfBasic: false),
-            new EnemySpec(Kind.Wasp, "Enemy_Wasp", new Color(0.95f, 0.8f, 0.15f), 0.5f, 24.0, 10, 2.2f, 8, variantOfBasic: false),
+            new EnemySpec(Kind.Wasp, "Enemy_Wasp", new Color(0.95f, 0.8f, 0.15f), 0.5f, 20.0, 10, 2.2f, 8, variantOfBasic: false),
             new EnemySpec(Kind.RollyPolly, "Enemy_RollyPolly", new Color(0.45f, 0.5f, 0.6f), 0.6f, 45.0, 10, 1.3f, 8, variantOfBasic: false),
             new EnemySpec(Kind.Silverfish, "Enemy_Silverfish", new Color(0.8f, 0.82f, 0.88f), 0.5f, 25.0, 10, 1.8f, 6, variantOfBasic: false),
         };

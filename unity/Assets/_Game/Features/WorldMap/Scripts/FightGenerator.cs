@@ -294,6 +294,7 @@ namespace HoldTheHill.Features.WorldMap
                     enemy = spec.Boss;
                     name = spec.BossName;
                     boss = true;
+                    health = tuning.FarFactor(plan.Step);
                 }
                 else if (!string.IsNullOrEmpty(spec.Champion))
                 {
@@ -308,6 +309,7 @@ namespace HoldTheHill.Features.WorldMap
                 enemy = spec.MidChampion;
                 name = spec.MidChampionName;
                 boss = true;
+                health = tuning.FarFactor(plan.Step);
             }
 
             if (enemy == null || plan.Waves.Count == 0)

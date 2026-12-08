@@ -35,6 +35,17 @@ namespace HoldTheHill.Features.WorldMap
         public float HealthPerStep = 0.08f;
         public float HealthPerWedge = 0.04f;
 
+        /// <summary>
+        /// Far fights: each step past <see cref="FarFromStep"/> multiplies every enemy's health, bosses
+        /// included, by this much more (0.10 = +10% per step). 0 keeps DESIGN 9.3 as written; the campaign
+        /// asset sets the balance pass's value, because hex buffs and the skill tree make the player
+        /// stronger faster than the budget grows.
+        /// </summary>
+        public float FarHealthPerStep = 0f;
+
+        /// <summary>The step after which <see cref="FarHealthPerStep"/> starts to count (0 = from the start hex).</summary>
+        public int FarFromStep = 0;
+
         /// <summary>Share of a Swarm wave's budget that must go on cheap enemies.</summary>
         public float SwarmCheapShare = 0.70f;
         public float SwarmCheapCost = 1.0f;
@@ -83,10 +94,16 @@ namespace HoldTheHill.Features.WorldMap
             return BaseBudget * (1f + BudgetPerWave * (wave - 1)) * FactorFor(wedge) * (1f + BudgetPerStep * Math.Max(0, step));
         }
 
-        /// <summary>Enemy health multiplier: 1 + 0.08 per step + 0.04 per wedge after the first.</summary>
+        /// <summary>Enemy health multiplier: (1 + 0.08 per step + 0.04 per wedge after the first) x <see cref="FarFactor"/>.</summary>
         public float HealthFactor(int wedge, int step)
         {
-            return 1f + HealthPerStep * Math.Max(0, step) + HealthPerWedge * (Clamp(wedge) - 1);
+            return (1f + HealthPerStep * Math.Max(0, step) + HealthPerWedge * (Clamp(wedge) - 1)) * FarFactor(step);
+        }
+
+        /// <summary>The far-fight multiplier: 1 + <see cref="FarHealthPerStep"/> per step past <see cref="FarFromStep"/>. Bosses get it too.</summary>
+        public float FarFactor(int step)
+        {
+            return 1f + FarHealthPerStep * Math.Max(0, step - FarFromStep);
         }
 
         /// <summary>What is left of the Moon Queen's health with <paramref name="threadsCut"/> threads cut (1 down to 0.5).</summary>

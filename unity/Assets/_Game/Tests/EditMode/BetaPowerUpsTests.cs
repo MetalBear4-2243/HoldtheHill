@@ -165,7 +165,7 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(30f, settings.RainDamage);
             Assert.AreEqual(10f, settings.ShellDuration);
             Assert.AreEqual(2f, settings.FrenzyFireRateFactor);
-            Assert.AreEqual(10f, settings.FrenzyDuration);
+            Assert.AreEqual(6f, settings.FrenzyDuration, "BAL2 balance pass: 10 -> 6 s");
 
             foreach (PowerUpKind kind in Kinds)
             {

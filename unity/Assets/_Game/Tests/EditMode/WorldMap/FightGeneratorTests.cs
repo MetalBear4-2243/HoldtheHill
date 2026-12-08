@@ -203,6 +203,32 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
+        public void FarScaling_RaisesEnemiesAndBossesAlike()
+        {
+            var far = new FightTuning { FarHealthPerStep = 0.1f, FarFromStep = 0 };
+            FightPlan plan = FightGenerator.Build(Garden(), far, 5, 6, bossHex: true, seed: 9);
+
+            // (1 + 0.08 x 5 + 0.04 x 5) x (1 + 0.1 x 5) = 1.6 x 1.5.
+            Assert.That(plan.HealthFactor, Is.EqualTo(2.4f).Within(0.0001f));
+            Assert.That(plan.ChampionOverFightHealth * plan.HealthFactor, Is.EqualTo(1.5f).Within(0.0001f),
+                "the boss gets the far factor, not the fight's step and wedge growth");
+
+            FightPlan brute = FightGenerator.Build(Garden(), far, 5, 6, bossHex: false, seed: 9);
+            Assert.AreEqual(4f, brute.ChampionOverFightHealth, "a brute stays four times the (already far-scaled) fight");
+        }
+
+        [Test]
+        public void FarScaling_StartsAfterFarFromStep()
+        {
+            var far = new FightTuning { FarHealthPerStep = 0.1f, FarFromStep = 2 };
+
+            Assert.AreEqual(1f, far.FarFactor(0));
+            Assert.AreEqual(1f, far.FarFactor(2));
+            Assert.That(far.FarFactor(4), Is.EqualTo(1.2f).Within(0.0001f));
+            Assert.That(far.HealthFactor(1, 2), Is.EqualTo(Tuning.HealthFactor(1, 2)).Within(0.0001f));
+        }
+
+        [Test]
         public void EarlierWedges_HaveNoChampion_UnlessTheRegionNamesAMidBoss()
         {
             for (int wedge = 1; wedge <= 5; wedge++)
