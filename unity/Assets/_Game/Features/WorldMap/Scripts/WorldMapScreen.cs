@@ -6,6 +6,7 @@ using HoldTheHill.Features.Tutorial;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace HoldTheHill.Features.WorldMap
@@ -259,6 +260,7 @@ namespace HoldTheHill.Features.WorldMap
             Wire(_confirmNoButton, () => SetActive(_confirmPanel, false));
             if (_panel != null)
             {
+                KeepArrowsForTheBoard(_panel.ActionButton);
                 _panel.ActionPressed += OnActionPressed;
                 _panel.SecondaryPressed += OnSecondaryPressed;
             }
@@ -494,8 +496,101 @@ namespace HoldTheHill.Features.WorldMap
             ApplyVisuals();
             ShowPanelFor(t);
             CoachOnSelect(t.Entry);
+            FocusAction();
             return true;
         }
+
+        // ---- Keyboard (AX 4): arrows move between tiles, Enter opens the selected one, Esc backs out ----
+
+        void Update()
+        {
+            Keyboard keys = Keyboard.current;
+            if (keys == null || (SceneLoader.Current != null && SceneLoader.Current.Busy)) return;
+
+            if (keys.escapeKey.wasPressedThisFrame)
+            {
+                BackOut();
+                return;
+            }
+
+            // The ending and the confirm box own the keyboard while they show (their buttons take Enter).
+            if (IsShown(_completePanel) || IsShown(_confirmPanel)) return;
+
+            if (keys.leftArrowKey.wasPressedThisFrame) MoveSelection(-1, 0);
+            else if (keys.rightArrowKey.wasPressedThisFrame) MoveSelection(1, 0);
+            else if (keys.upArrowKey.wasPressedThisFrame) MoveSelection(0, -1);
+            else if (keys.downArrowKey.wasPressedThisFrame) MoveSelection(0, 1);
+            else if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
+                     && (EventSystem.current == null || EventSystem.current.currentSelectedGameObject == null)
+                     && _selected != null && _panel != null && _panel.ActionEnabled)
+            {
+                // Nothing has the focus (a click elsewhere took it): Enter still means Fight.
+                PressAction();
+            }
+        }
+
+        /// <summary>Esc: shuts the confirm box or the ending first; otherwise goes home.</summary>
+        public void BackOut()
+        {
+            if (IsShown(_confirmPanel)) SetActive(_confirmPanel, false);
+            else if (IsShown(_completePanel)) KeepViewing();
+            else GoHome();
+        }
+
+        /// <summary>
+        /// Moves the selection one tile left, right, up or down (up and down keep the column, as the
+        /// board draws it), skipping tiles that cannot be picked now, so while choosing a start the
+        /// arrows jump between start hexes. Starts from the start hex when nothing is selected.
+        /// </summary>
+        public bool MoveSelection(int dx, int dy)
+        {
+            if (_view == null) return false;
+            HexCoord from;
+            if (_selected != null && _selected.Entry != null) from = _selected.Entry.Coord;
+            else if (_state != null && _state.HasStart) from = _state.Start;
+            else
+            {
+                foreach (HexTile t in _view.Tiles)
+                    if (t != null && Selectable(t)) return SelectTile(t);
+                return false;
+            }
+
+            HexCoord c = from;
+            for (int i = 0; i < 16; i++)
+            {
+                c = Step(c, dx, dy);
+                HexTile t = TileAt(c);
+                if (t != null && Selectable(t)) return SelectTile(t);
+            }
+
+            return false;
+        }
+
+        // One step on the odd-r board: up and down pick the neighbour in the same drawn column.
+        static HexCoord Step(HexCoord c, int dx, int dy)
+        {
+            if (dy == 0) return new HexCoord(c.Q + dx, c.R);
+            bool oddRow = (c.R & 1) != 0;
+            if (dy < 0) return oddRow ? new HexCoord(c.Q, c.R - 1) : new HexCoord(c.Q + 1, c.R - 1);
+            return oddRow ? new HexCoord(c.Q - 1, c.R + 1) : new HexCoord(c.Q, c.R + 1);
+        }
+
+        void FocusAction()
+        {
+            if (EventSystem.current == null || _panel == null || _panel.ActionButton == null) return;
+            bool ready = _panel.ActionEnabled && _panel.ActionButton.gameObject.activeInHierarchy;
+            EventSystem.current.SetSelectedGameObject(ready ? _panel.ActionButton.gameObject : null);
+        }
+
+        static void KeepArrowsForTheBoard(Button button)
+        {
+            if (button == null) return;
+            Navigation nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+        }
+
+        static bool IsShown(GameObject go) => go != null && go.activeInHierarchy;
 
         void ShowPanelFor(HexTile t)
         {
@@ -667,6 +762,8 @@ namespace HoldTheHill.Features.WorldMap
             _endingShown = true;
             _mode = Mode.Complete;
             SetActive(_completePanel, true);
+            if (EventSystem.current != null && _keepViewingButton != null)
+                EventSystem.current.SetSelectedGameObject(_keepViewingButton.gameObject);
         }
 
         void KeepViewing()

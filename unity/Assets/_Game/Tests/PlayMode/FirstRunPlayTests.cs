@@ -252,6 +252,47 @@ namespace HoldTheHill.Tests
             Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
         }
 
+        [UnityTest]
+        public IEnumerator WorldMap_Keyboard_ArrowsWalkTheStarts_FightHasTheFocus_EscGoesHome()
+        {
+            yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
+            yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            SceneLoader.Current.OpenWorldMap();
+            yield return WaitForMap();
+            WorldMapScreen map = Map();
+            Assert.AreEqual(WorldMapScreen.Mode.ChoosingStart, map.CurrentMode);
+
+            // Nothing selected: an arrow picks a start hex; more arrows only ever land on start hexes.
+            Assert.IsTrue(map.MoveSelection(1, 0), "an arrow picks a hex when none is selected");
+            HexCoord first = map.Selected.Coord;
+            Assert.AreEqual(HexKind.Start, map.Selected.Kind);
+            bool moved = false;
+            foreach (Vector2Int d in new[] { Vector2Int.right, Vector2Int.down, Vector2Int.up, Vector2Int.left })
+            {
+                if (map.MoveSelection(d.x, d.y) && map.Selected.Coord != first)
+                {
+                    moved = true;
+                    break;
+                }
+            }
+
+            Assert.IsTrue(moved, "the arrows reach another start hex");
+            Assert.AreEqual(HexKind.Start, map.Selected.Kind, "while choosing, arrows skip hexes that cannot be picked");
+            if (map.Panel.ActionEnabled)
+            {
+                Assert.AreSame(map.Panel.ActionButton.gameObject, UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject,
+                    "the panel's action has the keyboard focus, so Enter opens the selected hex");
+            }
+
+            map.BackOut();
+            yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            Assert.IsNull(Map(), "Esc on the map goes home");
+
+            Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
+        }
+
         // A campaign one fight from the end: Boot Camp done and a kingdom chosen, the start owned, a hex
         // beside the Moon owned, enough threads cut, and the Moon's six fights won (the Moon Queen beaten),
         // so only its siege is left. Returns the Moon.
