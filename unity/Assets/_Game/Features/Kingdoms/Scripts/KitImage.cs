@@ -49,7 +49,9 @@ namespace HoldTheHill.Features.Kingdoms
             _piece = piece;
             _frame = 0;
             _timer = 0f;
-            _image.type = piece.Sliced ? Image.Type.Sliced : Image.Type.Simple;
+            // F6 (12-08): Tiled, not Sliced. The kit borders are period-aligned, so the edge motifs (flames, snow,
+            // studs) repeat whole; Sliced stretched them into smears. The sprites are imported Full Rect for this.
+            _image.type = piece.Sliced ? Image.Type.Tiled : Image.Type.Simple;
             if (_followsFill)
             {
                 FollowFill();

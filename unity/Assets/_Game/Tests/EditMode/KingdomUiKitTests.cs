@@ -81,7 +81,7 @@ namespace HoldTheHill.Tests
             KingdomTheme.Set(kit);
             part.Apply();
             Assert.AreEqual(kit.Piece(KitSlot.ButtonNormal).Frames[0], image.sprite);
-            Assert.AreEqual(Image.Type.Sliced, image.type);
+            Assert.AreEqual(Image.Type.Tiled, image.type, "F6: a 9-slice kit piece is drawn Tiled so its edge motif repeats.");
             Assert.AreEqual(Color.white, image.color);
 
             KingdomTheme.Set(null);

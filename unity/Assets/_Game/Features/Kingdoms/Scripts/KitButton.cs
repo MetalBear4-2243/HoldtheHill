@@ -44,6 +44,16 @@ namespace HoldTheHill.Features.Kingdoms
             };
         }
 
+#if UNITY_EDITOR
+        /// <summary>For the builders: the slots of the button's hover, pressed and disabled looks (F6 rail buttons have their own).</summary>
+        public void SetForBuilder(KitSlot hover, KitSlot pressed, KitSlot disabled)
+        {
+            _hover = hover;
+            _pressed = pressed;
+            _disabled = disabled;
+        }
+#endif
+
         private static Sprite FirstFrame(KingdomUiKit kit, KitSlot slot)
         {
             KitPiece piece = kit != null ? kit.Piece(slot) : null;
