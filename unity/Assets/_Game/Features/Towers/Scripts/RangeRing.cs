@@ -15,7 +15,8 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Points on the circle; enough to look round at the largest tower range.</summary>
         public const int Segments = 64;
 
-        private const float Width = 0.05f;
+        // F5 (12-08): the dashed ring tile is 16 x 6 px, so the line is 6 px wide at 64 px per unit (or the dash squashes).
+        private const float Width = 6f / 64f;
 
         private readonly Vector3[] _points = new Vector3[Segments];
         private LineRenderer _line;
