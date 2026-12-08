@@ -197,6 +197,13 @@ namespace HoldTheHill.Features.PowerUps
             PowerUpPickup pickup = Instantiate(_pickupPrefab, where, Quaternion.identity, transform);
             pickup.Init(kind, _settings.PickupFor(kind), _settings.ColorFor(kind), _settings.DropLifetime,
                 PowerUpStrings.Description(kind, _settings));
+            PowerUpSettings.Look look = _settings.LookFor(kind);
+            if (look != null && look.PickupFrames != null && look.PickupFrames.Length > 1
+                && pickup.TryGetComponent(out HoldTheHill.Core.Animation.SpriteFlipbook shimmer))
+            {
+                shimmer.SetFrames(look.PickupFrames, look.FrameSeconds);
+            }
+
             _pickups.Add(pickup);
             Dropped?.Invoke(kind);
             return pickup;
@@ -509,8 +516,9 @@ namespace HoldTheHill.Features.PowerUps
                 Tower tower = towers[i];
                 if (tower != null)
                 {
-                    PowerUpFx.Spawn(kind, _settings.FxFor(kind), FxColor(kind), tower.transform.position + offset,
+                    PowerUpFx fx = PowerUpFx.Spawn(kind, _settings.FxFor(kind), FxColor(kind), tower.transform.position + offset,
                         tower.transform, transform, seconds, size, size, lasting: true, FxSortingOrder);
+                    Animate(fx, kind);
                 }
             }
         }
@@ -524,8 +532,19 @@ namespace HoldTheHill.Features.PowerUps
             }
 
             where.z = 0f;
-            PowerUpFx.Spawn(kind, _settings.FxFor(kind), FxColor(kind), where, follow, transform,
+            PowerUpFx fx = PowerUpFx.Spawn(kind, _settings.FxFor(kind), FxColor(kind), where, follow, transform,
                 BurstSeconds, fromSize, toSize, lasting: false, FxSortingOrder);
+            Animate(fx, kind);
+        }
+
+        // Real effect art plays its own frames at its own pixel size instead of growing and fading.
+        private void Animate(PowerUpFx fx, PowerUpKind kind)
+        {
+            PowerUpSettings.Look look = _settings.LookFor(kind);
+            if (fx != null && look != null && look.FxFrames != null && look.FxFrames.Length > 0)
+            {
+                fx.SetFrames(look.FxFrames, look.FrameSeconds);
+            }
         }
 
         // See-through, so the tower or bug under the picture still shows.

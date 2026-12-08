@@ -1,0 +1,79 @@
+{
+ "frames": [
+  {
+   "filename": "BossToad_Tongue Segment 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  {
+   "filename": "BossToad_Tongue Tip 0",
+   "frame": {
+    "x": 0,
+    "y": 16,
+    "w": 16,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "creatures/ckit.py (Python + Pillow)",
+  "image": "BossToad_Tongue.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 16,
+   "h": 32
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "pivot": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "facing": "east",
+  "ppu": 64,
+  "frameTags": [
+   {
+    "name": "Segment",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "Tip",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   }
+  ]
+ }
+}

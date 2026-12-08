@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1.1428572, y: 1.1428572, z: 1.1428572}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1411602563675870571}
@@ -82,8 +82,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -409648351, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  m_Color: {r: 0.62, g: 0.64, b: 0.7, a: 1}
+  m_Sprite: {fileID: 1698216114, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -107,11 +107,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 8063169714902096327}
   _frames:
-  - {fileID: -409648351, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  - {fileID: -401444423, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  - {fileID: 1772895174, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  - {fileID: 984037636, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  _frameSeconds: 0.11
+  - {fileID: 1698216114, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: 1990743910, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -820873702, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: 1904544595, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -1310993980, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -1423877861, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  _frameSeconds: 0.1
   _randomStart: 1
 --- !u!1 &7656621260601221166
 GameObject:
@@ -127,6 +129,7 @@ GameObject:
   - component: {fileID: 484131699540541332}
   - component: {fileID: 848073317425889270}
   - component: {fileID: 7313591907116873779}
+  - component: {fileID: 8777685858920201973}
   m_Layer: 0
   m_Name: Enemy_Tick
   m_TagString: Untagged
@@ -227,9 +230,37 @@ MonoBehaviour:
   _states:
   - Name: Clink
     Fallback: 
-    Frames: []
-    FrameSeconds: 0.1
+    Frames:
+    - {fileID: -2146942779, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+    - {fileID: -1375940877, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+    FrameSeconds: 0.07
     Loop: 0
     BareSeconds: 0.12
-    UseTint: 1
+    UseTint: 0
     Tint: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &8777685858920201973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7656621260601221166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66bd863c9425458f8c78eef98d4542f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemyHurtAndDeath
+  _body: {fileID: 8063169714902096327}
+  _walk: {fileID: 2495637752932558502}
+  _hurtFrames:
+  - {fileID: -733933890, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: 273312250, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  _hurtFrameSeconds: 0.08
+  _deathFrames:
+  - {fileID: 1722944501, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -423859611, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -894740979, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -1013844456, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -1615039126, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  _deathFrameSeconds: 0.09
+  _deathFadeSeconds: 0.35

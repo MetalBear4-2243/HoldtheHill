@@ -67,6 +67,10 @@ namespace HoldTheHill.Features.Towers
         [SerializeField] private Color _blockedCellColor = new Color(1f, 0.3f, 0.3f, 0.35f);
         [SerializeField] private Color _unaffordableColor = new Color(1f, 0.8f, 0.2f, 0.35f);
         [SerializeField] private Color _selectionColor = new Color(0.4f, 0.9f, 1f, 0.45f);
+        [Tooltip("Drawn cell markers (free, blocked, too dear). Left empty, the cell is the plain tinted square.")]
+        [SerializeField] private Sprite _freeCellSprite;
+        [SerializeField] private Sprite _blockedCellSprite;
+        [SerializeField] private Sprite _unaffordableSprite;
         [Tooltip("The ring that shows how far the ghost or the selected tower reaches.")]
         [SerializeField] private Color _rangeColor = new Color(1f, 1f, 1f, 0.55f);
 
@@ -450,7 +454,17 @@ namespace HoldTheHill.Features.Towers
 
                 _preview.enabled = onMap;
                 _preview.transform.position = CellToWorld(cell);
-                _preview.color = blocked ? _blockedCellColor : affordable ? _freeCellColor : _unaffordableColor;
+                Sprite drawn = blocked ? _blockedCellSprite : affordable ? _freeCellSprite : _unaffordableSprite;
+                if (drawn != null)
+                {
+                    // The drawn marker carries its own colour.
+                    _preview.sprite = drawn;
+                    _preview.color = Color.white;
+                }
+                else
+                {
+                    _preview.color = blocked ? _blockedCellColor : affordable ? _freeCellColor : _unaffordableColor;
+                }
             }
 
             if (!clicked)

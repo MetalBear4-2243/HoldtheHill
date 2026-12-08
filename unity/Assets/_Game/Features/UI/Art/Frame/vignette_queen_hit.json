@@ -1,0 +1,91 @@
+{
+ "frames": [
+  {
+   "filename": "vignette_queen_hit hit 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 190
+   },
+   "duration": 80
+  },
+  {
+   "filename": "vignette_queen_hit hit 1",
+   "frame": {
+    "x": 380,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 190
+   },
+   "duration": 80
+  },
+  {
+   "filename": "vignette_queen_hit hit 2",
+   "frame": {
+    "x": 760,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 190
+   },
+   "duration": 80
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/content/feel.py",
+  "image": "vignette_queen_hit.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1140,
+   "h": 190
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "hit",
+    "from": 0,
+    "to": 2,
+    "direction": "forward"
+   }
+  ],
+  "note": "flat colour, no alpha in the art: draw at 4x over the window, fade the Image alpha from 0.7 to 0"
+ }
+}

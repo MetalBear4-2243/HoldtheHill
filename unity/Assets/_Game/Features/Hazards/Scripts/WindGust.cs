@@ -52,9 +52,17 @@ namespace HoldTheHill.Features.Hazards
             if (_band != null)
             {
                 // The band's sprite is drawn one unit tall; it is stretched to the band's real height.
-                Vector3 scale = _band.transform.localScale;
-                scale.y = _bandHalfHeight * 2f;
-                _band.transform.localScale = scale;
+                // A tiled sprite (the leaf-streak art) is laid out in rows instead, at its own pixel size.
+                if (_band.drawMode == SpriteDrawMode.Tiled)
+                {
+                    _band.size = new Vector2(_band.size.x, _bandHalfHeight * 2f / Mathf.Max(0.0001f, _band.transform.localScale.y));
+                }
+                else
+                {
+                    Vector3 scale = _band.transform.localScale;
+                    scale.y = _bandHalfHeight * 2f;
+                    _band.transform.localScale = scale;
+                }
                 // The band crosses the whole map whatever x the schedule gave.
                 Vector3 centre = _band.transform.position;
                 centre.x = 0f;

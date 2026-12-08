@@ -88,6 +88,11 @@ namespace HoldTheHill.Features.UI
             // The picture is the scheduled hazard's own sprite when it was made this frame or the last;
             // a hazard nobody scheduled (a stinger, the Antlion's pit, rotten Honeydew) shows its name alone.
             Sprite icon = Time.frameCount - _spawnedFrame <= 1 ? _spawnedIcon : null;
+            // A hazard no schedule made (a wasp's stinger, rotten Honeydew, the Antlion's pit) has its icon by key.
+            if (icon == null && RailFeed.IconByKey != null)
+            {
+                icon = RailFeed.IconByKey(notice.IconKey);
+            }
             RailFeed.AnnounceHazard(notice.Name, icon, notice.SecondsUntilHit);
 
             bool repeat = notice.Kind == _lastAnswerKind && Time.time - _lastAnswerAt < _answerRepeatSeconds;
@@ -256,6 +261,13 @@ namespace HoldTheHill.Features.UI
         private static Sprite IconOf(GameObject hazard, out Color tint)
         {
             tint = Color.white;
+            // The art wiring's 64 px forecast icon for this prefab, when there is one.
+            Sprite fed = hazard != null && RailFeed.EnemyIcon != null ? RailFeed.EnemyIcon(hazard) : null;
+            if (fed != null)
+            {
+                return fed;
+            }
+
             SpriteRenderer body = hazard != null ? hazard.GetComponentInChildren<SpriteRenderer>(true) : null;
             if (body == null)
             {

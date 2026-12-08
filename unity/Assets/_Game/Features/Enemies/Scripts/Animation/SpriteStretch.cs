@@ -45,6 +45,15 @@ namespace HoldTheHill.Features.Enemies
         private static void SetWorldScale(Transform child, float x, float y)
         {
             Vector3 parent = child.parent != null ? child.parent.lossyScale : Vector3.one;
+            // A tiled sprite (the charge-line and tongue tiles) is laid out, not stretched: its size
+            // is the world size and its own scale only undoes the parents'.
+            if (child.TryGetComponent(out SpriteRenderer renderer) && renderer.drawMode == SpriteDrawMode.Tiled)
+            {
+                renderer.size = new Vector2(x, y);
+                child.localScale = new Vector3(1f / Mathf.Max(0.0001f, Mathf.Abs(parent.x)), 1f / Mathf.Max(0.0001f, Mathf.Abs(parent.y)), 1f);
+                return;
+            }
+
             child.localScale = new Vector3(x / Mathf.Max(0.0001f, Mathf.Abs(parent.x)), y / Mathf.Max(0.0001f, Mathf.Abs(parent.y)), 1f);
         }
     }

@@ -354,6 +354,13 @@ namespace HoldTheHill.EditorTools
         }
 
         // A page in the Almanac for each hazard and power-up that exists in the project, from its name card.
+        /// <summary>The Almanac pages alone, for <see cref="BetaBuildAll"/> to run again once the art is on the prefabs.</summary>
+        internal static void RefreshAlmanacPages()
+        {
+            WriteAlmanacEntries();
+            AssetDatabase.SaveAssets();
+        }
+
         private static void WriteAlmanacEntries()
         {
             var catalogue = AssetDatabase.LoadAssetAtPath<AlmanacCatalogue>(AlmanacCataloguePath);

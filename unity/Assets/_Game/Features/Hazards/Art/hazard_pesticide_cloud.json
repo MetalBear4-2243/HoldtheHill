@@ -1,0 +1,156 @@
+{
+ "frames": [
+  {
+   "filename": "hazard_pesticide_cloud loop 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 160
+   },
+   "duration": 150
+  },
+  {
+   "filename": "hazard_pesticide_cloud loop 1",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 160
+   },
+   "duration": 150
+  },
+  {
+   "filename": "hazard_pesticide_cloud loop 2",
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 160
+   },
+   "duration": 150
+  },
+  {
+   "filename": "hazard_pesticide_cloud loop 3",
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 160
+   },
+   "duration": 150
+  },
+  {
+   "filename": "hazard_pesticide_cloud loop 4",
+   "frame": {
+    "x": 1280,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 160
+   },
+   "duration": 150
+  },
+  {
+   "filename": "hazard_pesticide_cloud loop 5",
+   "frame": {
+    "x": 1600,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 160
+   },
+   "duration": 150
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/fx.py",
+  "image": "hazard_pesticide_cloud.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1920,
+   "h": 160
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "loop",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}

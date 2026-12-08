@@ -395,6 +395,8 @@ namespace HoldTheHill.EditorTools
             LayOutOverlays(ui, layer);
             LayOutResultPanel(ui, layer);
             EnsureBackdropCamera(ui);
+            // The battle-feel pieces (Queen-hit vignette, wave banner, Honeydew coins) are made by the art builder.
+            BetaArtBuilder.LayOutFeel(hud);
 
             // The rails and the top bar buttons were just remade, so their one-line tooltips are gone:
             // the tutorial builder puts them back by name (it only adds a component, it moves nothing).

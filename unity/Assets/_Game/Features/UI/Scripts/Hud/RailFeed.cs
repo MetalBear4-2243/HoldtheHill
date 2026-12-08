@@ -64,6 +64,9 @@ namespace HoldTheHill.Features.UI
         /// </summary>
         public static Func<GameObject, Sprite> EnemyIcon { get; set; }
 
+        /// <summary>Art wiring: gives the icon for an art key (icon_hazard_bird). Null or a null result means no icon.</summary>
+        public static Func<string, Sprite> IconByKey { get; set; }
+
         /// <summary>Sets the objective plate's line ("Break the hill  2:41"). Null or empty gives the plate back its own line.</summary>
         public static void SetObjective(string line)
         {
@@ -163,6 +166,7 @@ namespace HoldTheHill.Features.UI
             TrianglesTotal = 6;
             s_extraBuffs.Clear();
             EnemyIcon = null;
+            IconByKey = null;
         }
     }
 }
