@@ -15,6 +15,16 @@ namespace HoldTheHill.Features.WorldMap
         private const string NestValue = "nest";
 
         private static bool s_launchChecked;
+        private static string s_keyForTests;
+
+        // The PlayerPrefs key in use: the real one, or a test run's own.
+        private static string Key => s_keyForTests ?? PrefsKey;
+
+        /// <summary>
+        /// Keeps the mark under another PlayerPrefs key (null: the real one), so a test run neither writes the real
+        /// key nor races other worktrees' runs on it (they share the Editor's PlayerPrefs). For tests.
+        /// </summary>
+        public static void UseKeyForTests(string key) => s_keyForTests = string.IsNullOrEmpty(key) ? null : key;
 
         /// <summary>
         /// Off by default in the Editor: entering Play there is not a restart, and the shared PlayerPrefs would
@@ -32,7 +42,7 @@ namespace HoldTheHill.Features.WorldMap
         public static void ForgetLaunchForTests() => s_launchChecked = false;
 
         /// <summary>The map was the last screen. For tests.</summary>
-        public static bool LastWasMap => PlayerPrefs.GetString(PrefsKey, NestValue) == MapValue;
+        public static bool LastWasMap => PlayerPrefs.GetString(Key, NestValue) == MapValue;
 
         /// <summary>
         /// True once per launch, on the first ask, when the player should go straight back to the map. Every
@@ -57,12 +67,12 @@ namespace HoldTheHill.Features.WorldMap
 
         private static void Mark(string value)
         {
-            if (PlayerPrefs.GetString(PrefsKey, "") == value)
+            if (PlayerPrefs.GetString(Key, "") == value)
             {
                 return;
             }
 
-            PlayerPrefs.SetString(PrefsKey, value);
+            PlayerPrefs.SetString(Key, value);
             PlayerPrefs.Save();
         }
 

@@ -27,7 +27,8 @@ namespace HoldTheHill.Tests
     /// after the choice the campaign's start hex already counts the four lessons, so its next fight is the
     /// fifth. Also: the Moon's siege won shows the campaign's ending, and a restart with a campaign going
     /// opens on the map.
-    /// The player's real save and settings are set aside and put back. Lessons are marked as seen, so no
+    /// The save, settings and the return-to-map PlayerPrefs mark live in the run's own temp folder and key
+    /// (<see cref="PlayModeSaveFolder"/>), so the player's are never written. Lessons are marked as seen, so no
     /// name card holds the clock; fights are won with the dev console's win hook; waits go by real time.
     /// </summary>
     public class FirstRunPlayTests
@@ -51,7 +52,6 @@ namespace HoldTheHill.Tests
 
         private byte[] _savedSave;
         private byte[] _savedSaveBackup;
-        private string _savedLastScreen;
         private readonly List<string> _errors = new List<string>();
 
         [SetUp]
@@ -69,7 +69,6 @@ namespace HoldTheHill.Tests
             Lessons.Store = new EverythingSeen();
             MapBattle.Clear();
             MapBattleResult.ClearNotice();
-            _savedLastScreen = PlayerPrefs.HasKey(CampaignResume.PrefsKey) ? PlayerPrefs.GetString(CampaignResume.PrefsKey) : null;
             _errors.Clear();
             Application.logMessageReceived += NoteLog;
         }
@@ -83,9 +82,7 @@ namespace HoldTheHill.Tests
             MapBattleResult.ClearNotice();
             Lessons.Store = null;
             CampaignResume.EnabledInEditor = false;
-            if (_savedLastScreen != null) PlayerPrefs.SetString(CampaignResume.PrefsKey, _savedLastScreen);
-            else PlayerPrefs.DeleteKey(CampaignResume.PrefsKey);
-            PlayerPrefs.Save();
+            CampaignResume.MarkNest();   // the run's own key (PlayModeSaveFolder): leave it as a fresh launch would
             yield return NestSceneTestKit.UnloadGameScenesAndRestore("FirstRunPlayTests_Clean");
             SaveFile save = SaveStore.File;
             PutBack(save.Path, _savedSave);
