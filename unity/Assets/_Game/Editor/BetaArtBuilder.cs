@@ -1590,7 +1590,7 @@ namespace HoldTheHill.EditorTools
                 ? new Vector3(worldSize.x / Mathf.Max(0.0001f, parent.lossyScale.x), worldSize.y / Mathf.Max(0.0001f, parent.lossyScale.y), 1f)
                 : Vector3.one;
             var renderer = Ensure<SpriteRenderer>(go);
-            renderer.sprite = AlphaCoreLoopBuilder.EnsureSprite(square ? "Square" : "Circle", circle: !square);
+            renderer.sprite = ShadeSprite(square);
             renderer.drawMode = SpriteDrawMode.Simple;
             renderer.color = new Color(colour.r, colour.g, colour.b, follow != null ? 0f : alpha);
             renderer.sortingOrder = sortingOrder;
@@ -1600,6 +1600,52 @@ namespace HoldTheHill.EditorTools
                 so.FindProperty("_alpha").floatValue = alpha;
                 so.FindProperty("_worldSize").vector2Value = worldSize;
             });
+        }
+
+        private const int ShadeSpriteSize = 64;
+
+        /// <summary>
+        /// The shade's own one-unit disc or square, in the hazard art folder. The placeholder Circle and Square it
+        /// first used are stand-ins, and BetaArtWiringTests keeps stand-ins off the hazard prefabs. Made once; a
+        /// rerun reuses the file.
+        /// </summary>
+        private static Sprite ShadeSprite(bool square)
+        {
+            string path = $"{HazardArt}/{(square ? "hazard_area_square" : "hazard_area_disc")}.png";
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(path) == null)
+            {
+                var texture = new Texture2D(ShadeSpriteSize, ShadeSpriteSize, TextureFormat.RGBA32, false);
+                var pixels = new Color32[ShadeSpriteSize * ShadeSpriteSize];
+                float radius = ShadeSpriteSize * 0.5f;
+                for (int y = 0; y < ShadeSpriteSize; y++)
+                {
+                    for (int x = 0; x < ShadeSpriteSize; x++)
+                    {
+                        float dx = x + 0.5f - radius;
+                        float dy = y + 0.5f - radius;
+                        bool inside = square || dx * dx + dy * dy <= radius * radius;
+                        pixels[y * ShadeSpriteSize + x] = inside ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+                    }
+                }
+
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path);
+
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = ShadeSpriteSize;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         private static void Patch(string prefab, string sheetName, string tag, float alpha, Color shade)
