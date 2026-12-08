@@ -67,7 +67,9 @@ namespace HoldTheHill.Features.GameFlow
                 return;
             }
 
-            if (_nextWave.WasPressedThisFrame())
+            // Space on a lesson's name card (B1's opening objective card) sent wave 1 under the open card,
+            // the main road into a tutorial freeze (review R2 #3): the card has to be closed first.
+            if (_nextWave.WasPressedThisFrame() && !Tutorial.Lessons.CardOpen)
             {
                 _run.StartNextWave();
             }
