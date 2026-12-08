@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Reflection;
 using HoldTheHill.Features.Combat;
 using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.WorldMap;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -10,10 +12,12 @@ namespace HoldTheHill.Tests
     public class BetaEnemyRulesTests
     {
         private readonly List<GameObject> _made = new List<GameObject>();
+        private readonly List<Object> _assets = new List<Object>();
 
         [TearDown]
         public void TearDown()
         {
+            MapBattle.Clear();
             foreach (GameObject go in _made)
             {
                 if (go != null)
@@ -22,6 +26,36 @@ namespace HoldTheHill.Tests
                 }
             }
             _made.Clear();
+            foreach (Object asset in _assets)
+            {
+                if (asset != null)
+                {
+                    Object.DestroyImmediate(asset);
+                }
+            }
+            _assets.Clear();
+        }
+
+        // Starts a World Map fight 10 steps out: every enemy 2x health, a champion (boss) 3x on top.
+        // A boss fight's one wave holds only the champion; a plain fight has no waves at all.
+        private void BeginMapFight(bool boss, GameObject champion = null)
+        {
+            var waves = ScriptableObject.CreateInstance<MapWaveDataSO>();
+            waves.waves = new List<Wave>();
+            if (champion != null)
+            {
+                waves.waves.Add(new Wave { enemies = { new EnemySpawnEntry { enemyPrefab = champion } } });
+            }
+            var region = ScriptableObject.CreateInstance<RegionData>();
+            region.Id = "test";
+            region.NormalWaves = waves;
+            region.BossWaves = waves;
+            region.HealthPerStep = 0.1f;
+            region.ExtraEnemiesPerStep = 0;
+            region.BossHealthFactor = 3f;
+            _assets.Add(waves);
+            _assets.Add(region);
+            MapBattle.Begin(new HexCoord(1, 0), region, boss, 10, BuffTotals.None);
         }
 
         private T Make<T>(string name, Vector3 at = default) where T : Component
@@ -151,6 +185,38 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void WolfSpider_AChampionsSpiderlings_GetTheFightsHealthScaling_NotTheChampions()
+        {
+            BeginMapFight(boss: false);
+            Assert.AreEqual(2f, MapBattle.HealthFactor, 1e-5f);
+
+            var spiderling = Make<CentipedeEnemy>("Spiderling");
+            spiderling.SetMaxHealth(8.0, resetCurrentHealth: true);
+
+            var spider = Make<CentipedeEnemy>("Wolf Spider");
+            spider.SetMaxHealth(70.0, resetCurrentHealth: true);
+            spider.SplitsRemaining = 1;
+            spider.ChildrenPerSplit = 4;
+            spider.ChildrenKeepPrefabStats = true;
+            spider.SplitPrefab = spiderling.gameObject;
+            // As the spawner scales the fight's champion: the fight's 2x, then the champion's 3x.
+            spider.ScaleMaxHealth(2.0 * 3.0);
+
+            List<CentipedeEnemy> children = spider.Split();
+            foreach (CentipedeEnemy child in children)
+            {
+                _made.Add(child.gameObject);
+            }
+
+            Assert.AreEqual(4, children.Count);
+            foreach (CentipedeEnemy child in children)
+            {
+                // Only the maximum: with no Awake in Edit Mode a copy's current health starts at 0.
+                Assert.AreEqual(16.0, child.MaxHealth, 0.0001, "A Spiderling at the fight's 2x, not the champion's 6x.");
+            }
+        }
+
+        [Test]
         public void Centipede_SplitIntoFour_WithoutOwnStats_StillHalves()
         {
             var centipede = Make<CentipedeEnemy>("Centipede");
@@ -271,6 +337,28 @@ namespace HoldTheHill.Tests
             Assert.IsTrue(charge.StopCharge());
             Assert.AreEqual(StagBeetlePhase.Winded, charge.Phase);
             Assert.IsFalse(charge.StopCharge());
+        }
+
+        [Test]
+        public void StagBeetle_HeldStillMidCharge_IsWindedAtOnce_ASlowDoesNotStopIt()
+        {
+            var charge = new StagBeetleCharge(1f, 0f, 4f, 3f, 0.4, 2.5f);
+            Assert.IsFalse(charge.Hold(0f), "Walking: there is no charge to end.");
+            charge.Tick(1f);
+            Assert.AreEqual(StagBeetlePhase.WindUp, charge.Phase);
+            Assert.IsFalse(charge.Hold(0f), "Winding up: there is no charge to end.");
+            Assert.AreEqual(StagBeetlePhase.WindUp, charge.Phase);
+            charge.Tick(0.01f);
+            Assert.AreEqual(StagBeetlePhase.Charging, charge.Phase);
+
+            Assert.IsFalse(charge.Hold(0.5f), "A slow does not stop a charge.");
+            Assert.AreEqual(StagBeetlePhase.Charging, charge.Phase);
+
+            Assert.IsTrue(charge.Hold(0f), "A stun or a freeze ends it.");
+            Assert.AreEqual(StagBeetlePhase.Winded, charge.Phase);
+            Assert.AreEqual(2.5f, charge.TimeLeft, 0.0001f, "The whole winded time, from now.");
+            Assert.AreEqual(10.0, charge.Hit(10.0), "Winded, it takes full damage.");
+            Assert.IsFalse(charge.Hold(0f), "Ended once.");
         }
 
         [Test]
@@ -422,6 +510,114 @@ namespace HoldTheHill.Tests
             queen.ReleaseHurried();
             Assert.AreEqual(2f, far.MoveSpeed, 0.0001f);
             Assert.AreEqual(0, queen.Hurried.Count);
+        }
+
+        [Test]
+        public void RhinoShield_PoisonGetsPast_DirectHitsAreSoaked([Values(typeof(RhinoBeetleEnemy), typeof(AntlionBoss), typeof(MoonQueenBoss))] System.Type type)
+        {
+            var go = new GameObject(type.Name);
+            _made.Add(go);
+            var rhino = (RhinoBeetleEnemy)go.AddComponent(type);
+            rhino.SetMaxHealth(200.0, resetCurrentHealth: true);
+            // Awake does not run in EditMode: build the shield as it would (40 by default).
+            typeof(RhinoBeetleEnemy).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(rhino, null);
+            rhino.SetMaxHealth(200.0, resetCurrentHealth: true);
+            Assert.IsTrue(rhino.Shield.IsUp);
+            double shield = rhino.Shield.Current;
+
+            rhino.TakeDamage(new DamageInfo(10f, null, Vector2.zero, DamageType.Poison));
+            Assert.AreEqual(190.0, rhino.CurrentHealth, 0.0001, "A poison tick reaches its health.");
+            Assert.AreEqual(shield, rhino.Shield.Current, 0.0001, "and leaves the shield as it was.");
+
+            // The way every damage-over-time tick arrives.
+            rhino.ApplyStatusEffect(new StatusEffectData { EffectName = "Venom", Duration = 3f, DamagePerTick = 5f, TickInterval = 1f });
+            rhino.UpdateStatusEffects(1.01f);
+            Assert.AreEqual(185.0, rhino.CurrentHealth, 0.0001, "A status effect's tick gets past too.");
+
+            rhino.TakeDamage(new DamageInfo(10f, null, Vector2.zero, DamageType.Physical));
+            Assert.AreEqual(185.0, rhino.CurrentHealth, 0.0001, "A direct hit is soaked.");
+            Assert.AreEqual(shield - 10.0, rhino.Shield.Current, 0.0001);
+            rhino.TakeDamage(10.0);
+            Assert.AreEqual(shield - 20.0, rhino.Shield.Current, 0.0001, "A plain-number hit is soaked too.");
+        }
+
+        [Test]
+        public void SpeedBoost_KeepsTheSpeedUnderneath()
+        {
+            var bug = Make<BasicEnemy>("Bug");
+            bug.MoveSpeed = 2f;
+            Assert.AreEqual(2f, SpeedBoost.BaseSpeed(bug), 0.0001f, "No boost yet.");
+
+            SpeedBoost.Apply(bug, 1.3f);
+            SpeedBoost.Apply(bug, 2f);
+            Assert.AreEqual(5.2f, bug.MoveSpeed, 0.0001f);
+            Assert.AreEqual(2f, SpeedBoost.BaseSpeed(bug), 0.0001f);
+
+            SpeedBoost.Remove(bug, 2f);
+            Assert.AreEqual(2.6f, bug.MoveSpeed, 0.0001f);
+            Assert.AreEqual(2f, SpeedBoost.BaseSpeed(bug), 0.0001f);
+            SpeedBoost.Remove(bug, 1.3f);
+            Assert.AreEqual(2f, bug.MoveSpeed, 0.0001f);
+            Assert.AreEqual(1f, bug.GetComponent<SpeedBoost>().Factor, 0.0001f);
+            Assert.AreEqual(0f, SpeedBoost.BaseSpeed(null));
+        }
+
+        [Test]
+        public void MoonQueen_ACentipedeSplittingWhileHurried_GivesItsChildrenItsOwnSpeed()
+        {
+            var queen = Make<MoonQueenBoss>("Moon Queen");
+            var centipede = Make<CentipedeEnemy>("Centipede", new Vector3(1f, 0f, 0f));
+            centipede.SetMaxHealth(20.0, resetCurrentHealth: true);
+            centipede.MoveSpeed = 2f;
+            centipede.SplitsRemaining = 1;
+
+            queen.RefreshHurried(new List<BasicEnemy> { queen, centipede });
+            Assert.AreEqual(2.6f, centipede.MoveSpeed, 0.0001f, "Hurried.");
+
+            List<CentipedeEnemy> children = centipede.Split();
+            foreach (CentipedeEnemy child in children)
+            {
+                _made.Add(child.gameObject);
+            }
+
+            Assert.AreEqual(2, children.Count);
+            foreach (CentipedeEnemy child in children)
+            {
+                Assert.AreEqual(2f, child.MoveSpeed, 0.0001f, "A child walks at its parent's own speed, without the haste.");
+                Assert.AreEqual(2f, SpeedBoost.BaseSpeed(child), 0.0001f, "A copy carries no boost of its own.");
+            }
+
+            queen.ReleaseHurried();
+            Assert.AreEqual(2f, centipede.MoveSpeed, 0.0001f);
+        }
+
+        [Test]
+        public void Spawner_SummonsGetTheFightsHealthFactor_AndTheChampionStaysLast()
+        {
+            var champion = Make<BasicEnemy>("Champion prefab");
+            champion.SetMaxHealth(10.0, resetCurrentHealth: true);
+            BeginMapFight(boss: true, champion: champion.gameObject);
+
+            var spawner = Make<EnemySpawner>("Spawner");
+            // Its Start takes the fight's waves and health factor, as in a level.
+            typeof(EnemySpawner).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(spawner, null);
+            Assert.AreEqual(2f, spawner.MapHealthFactor, 1e-5f);
+
+            var summon = Make<BasicEnemy>("Moon Ant");
+            summon.SetMaxHealth(10.0, resetCurrentHealth: true);
+            spawner.TrackSummonedEnemy(summon.gameObject);
+            Assert.AreEqual(20.0, summon.MaxHealth, 0.0001, "The fight's 2x, not the champion's 6x.");
+            Assert.AreEqual(20.0, summon.CurrentHealth, 0.0001);
+            Assert.AreEqual(1, spawner.LivingEnemyCount, "It is counted.");
+
+            spawner.TrackSummonedEnemy(summon.gameObject);
+            Assert.AreEqual(20.0, summon.MaxHealth, 0.0001, "Tracked twice, scaled once.");
+            Assert.AreEqual(1, spawner.LivingEnemyCount);
+
+            GameObject spawned = spawner.SpawnEnemy(champion.gameObject);
+            _made.Add(spawned);
+            Assert.AreEqual(60.0, spawned.GetComponent<BasicEnemy>().MaxHealth, 0.0001,
+                "The summon took no spawn slot: the wave's last enemy is still the champion, at 2x then 3x.");
         }
 
         // ---- The boss bar -----------------------------------------------------------------------

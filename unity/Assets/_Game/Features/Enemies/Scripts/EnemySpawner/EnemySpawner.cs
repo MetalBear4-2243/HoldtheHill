@@ -324,11 +324,7 @@ public class EnemySpawner : MonoBehaviour
         // The boss is the last enemy spawned from the last wave of a boss list.
         // Campaign fights end some waves with a champion (a brute or a boss): MapBattle says so.
         bool isMapBoss = (MapBattle.IsBoss || MapBattle.LastEnemyIsChampion) && mapSpawnsDone == mapSpawnsTotal;
-        double factor = mapHealthFactor * (isMapBoss ? MapBattle.BossHealthFactor : 1f);
-        if (factor != 1.0 && enemy.TryGetComponent(out BasicEnemy basicEnemy))
-        {
-            basicEnemy.ScaleMaxHealth(factor);
-        }
+        ScaleHealth(enemy, mapHealthFactor * (isMapBoss ? MapBattle.BossHealthFactor : 1f));
 
         // A champion brute is drawn bigger (1.4x); bosses keep their own size (scale 1).
         if (isMapBoss && MapBattle.ChampionScale != 1f)
@@ -336,6 +332,17 @@ public class EnemySpawner : MonoBehaviour
             enemy.transform.localScale *= MapBattle.ChampionScale;
         }
     }
+
+    private static void ScaleHealth(GameObject enemy, double factor)
+    {
+        if (factor != 1.0 && enemy.TryGetComponent(out BasicEnemy basicEnemy))
+        {
+            basicEnemy.ScaleMaxHealth(factor);
+        }
+    }
+
+    /// <summary>The World Map health factor every enemy of this fight gets (1 outside a map battle). The champion's extra is not in it.</summary>
+    public float MapHealthFactor => mapHealthFactor;
 
     /// <summary>
     /// Loads the wave configuration for the given map ID and resets wave progress.
@@ -539,11 +546,32 @@ public class EnemySpawner : MonoBehaviour
         Quaternion spawnRotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
 
         GameObject spawnedEnemy = Instantiate(entry.enemyPrefab, spawnPosition, spawnRotation, enemyContainer);
+        GiveRoad(spawnedEnemy);
         activeLivingEnemies.Add(spawnedEnemy);
         livingEnemyCount++;
 
         onEnemySpawned?.Invoke(spawnedEnemy);
         return spawnedEnemy;
+    }
+
+    // The level's road, looked up once for every enemy this spawner sends (null until the first spawn).
+    private EnemyPath roadForSpawns;
+
+    // The road comes with the enemy, set before its Start: BasicEnemy.Start then skips its own
+    // scene search (about 0.4 ms a spawn). The same road and start as that search would give.
+    // Enemies placed by hand in a scene still find the road themselves in Start.
+    private void GiveRoad(GameObject spawnedEnemy)
+    {
+        if (roadForSpawns == null)
+        {
+            roadForSpawns = FindAnyObjectByType<EnemyPath>();
+        }
+
+        if (roadForSpawns != null && roadForSpawns.Waypoints != null && roadForSpawns.Waypoints.Count > 0
+            && spawnedEnemy.TryGetComponent(out BasicEnemy enemy) && enemy.PathCoordinates.Count == 0)
+        {
+            enemy.SetPath(roadForSpawns.Waypoints, teleportToStart: false);
+        }
     }
 
     /// <summary>
@@ -574,6 +602,23 @@ public class EnemySpawner : MonoBehaviour
             activeLivingEnemies.Add(enemy);
             livingEnemyCount++;
         }
+    }
+
+    /// <summary>
+    /// Tracks an enemy another enemy called up mid-fight (the Moon Queen's Moon Ants) and gives it the
+    /// World Map health scaling a spawned enemy gets, without the champion's extra. It does not count
+    /// as a spawn, so the champion is still the last enemy of the last wave. Outside a map battle
+    /// the factor is 1 and this only tracks it.
+    /// </summary>
+    public void TrackSummonedEnemy(GameObject enemy)
+    {
+        if (enemy == null || activeLivingEnemies.Contains(enemy))
+        {
+            return;
+        }
+
+        TrackEnemy(enemy);
+        ScaleHealth(enemy, mapHealthFactor);
     }
 
     // Destroyed enemies read as null; a cached predicate, so pruning allocates nothing.

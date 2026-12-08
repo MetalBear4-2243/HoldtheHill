@@ -114,13 +114,22 @@ namespace HoldTheHill.Features.Towers
             for (int i = 0; i < enemies.Count; i++)
             {
                 BasicEnemy enemy = enemies[i];
-                if (enemy != null && !enemy.IsDead && (enemy.transform.position - here).sqrMagnitude <= radiusSqr)
+                if (Reaches(enemy) && (enemy.transform.position - here).sqrMagnitude <= radiusSqr)
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// True for an enemy a mine can catch: alive and on the ground. A flyer over a mine neither
+        /// sets it off nor takes its blast ("only Bullet Ants hit flyers").
+        /// </summary>
+        public static bool Reaches(BasicEnemy enemy)
+        {
+            return enemy != null && !enemy.IsDead && !(enemy is IFlyingEnemy flyer && flyer.IsFlying);
         }
 
         private void Explode()
@@ -140,7 +149,7 @@ namespace HoldTheHill.Features.Towers
             for (int i = 0; i < enemies.Count; i++)
             {
                 BasicEnemy enemy = enemies[i];
-                if (enemy != null && !enemy.IsDead && (enemy.transform.position - here).sqrMagnitude <= radiusSqr)
+                if (Reaches(enemy) && (enemy.transform.position - here).sqrMagnitude <= radiusSqr)
                 {
                     s_blastBuffer.Add(enemy);
                 }

@@ -88,14 +88,18 @@ namespace HoldTheHill.Features.Tutorial
         /// Moves the sequence on. Returns true when the shown step changed (a step showed or ended),
         /// so the caller knows to redraw. At most one step ends and one shows per call.
         /// </summary>
-        /// <param name="now">Unscaled time in seconds, so held time still counts toward give-up timers.</param>
+        /// <param name="now">
+        /// The lessons' clock in seconds: real time, so held time still counts toward give-up timers,
+        /// stopped under the pause menu (<see cref="TutorialRunner.AdvanceLessonTime"/>).
+        /// </param>
         public bool Tick(in TutorialCounters counters, float now)
         {
             bool changed = false;
             _now = now;
 
-            // Done comes first: doing the action while the lesson is up ends it at once.
-            bool ends = _shown >= 0 && (Reading ? now >= _readUntil : IsDone(_shown, counters, now));
+            // Done comes first: doing the action while the lesson is up ends it at once. A lesson
+            // with nothing left to do closes even while it counts down to be read.
+            bool ends = _shown >= 0 && (Reading ? now >= _readUntil || Moot(_steps[_shown], counters) : IsDone(_shown, counters, now));
             if (_shown >= 0 && !ends && !Reading && AlreadySatisfied(_shown, counters))
             {
                 _readUntil = now + ReadSeconds;
@@ -117,9 +121,11 @@ namespace HoldTheHill.Features.Tutorial
                 StepEnded?.Invoke(ended);
             }
 
-            // An ordered step whose moment has passed must not block the ones behind it.
-            while (_shown < 0 && !Finished && _steps[_index].SkipAtWave > 0
-                   && counters.WavesStarted >= _steps[_index].SkipAtWave && !Triggered(_index, counters))
+            // An ordered step whose moment has passed must not block the ones behind it, and one
+            // whose moment came with nothing to do is passed over without showing.
+            while (_shown < 0 && !Finished
+                   && ((_steps[_index].SkipAtWave > 0 && counters.WavesStarted >= _steps[_index].SkipAtWave && !Triggered(_index, counters))
+                       || (Triggered(_index, counters) && Moot(_steps[_index], counters))))
             {
                 _index++;
                 SkipToOrdered();
@@ -144,13 +150,21 @@ namespace HoldTheHill.Features.Tutorial
             for (int i = 0; i < _steps.Count; i++)
             {
                 TutorialStep step = _steps[i];
-                if (step != null && step.Floating && !_floatShown[i] && Triggered(i, counters))
+                if (step != null && step.Floating && !_floatShown[i] && Triggered(i, counters) && !Moot(step, counters))
                 {
                     return i;
                 }
             }
 
             return !Finished && Triggered(_index, counters) ? _index : -1;
+        }
+
+        // A lesson about something that is not there to do: "come back up" with nothing burrowed
+        // (the poison cloud raises burrowed towers by itself when it lands). It is passed over
+        // unseen, or closed if it is already up; pressing B for it would burrow everything again.
+        private static bool Moot(TutorialStep step, in TutorialCounters c)
+        {
+            return step.Done == TutorialDone.Unburrowed && c.TowersBurrowed == 0;
         }
 
         private void Show(int index, in TutorialCounters counters, float now)
@@ -280,6 +294,9 @@ namespace HoldTheHill.Features.Tutorial
                     }
 
                     return _doneFlagAtShow || (step.Tower != null && c.Honeydew < step.Tower.honeydewCost);
+                // A wave already out when "send the next wave" shows: the next one may wait for this
+                // one's enemies to be cleared, and they stand frozen while the lesson holds the clock.
+                case TutorialDone.WaveSent: return _atShow.WavesStarted > 0;
                 case TutorialDone.TowerUpgraded: return _atShow.Upgrades > 0 || c.UpgradeBlocked;
                 case TutorialDone.TowerSold: return _atShow.Sells > 0;
                 case TutorialDone.SpeedToggled: return _atShow.SpeedToggles > 0;

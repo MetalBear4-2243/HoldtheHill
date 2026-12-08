@@ -45,7 +45,7 @@ namespace HoldTheHill.Features.Enemies
                 BasicEnemy escort = SpawnOnHerRoad(Data.SpawnPrefab, here + new Vector3(x, y, 0f), Boss.CurrentWaypointIndex);
                 if (Data.EscortsKeepHerPace)
                 {
-                    escort.MoveSpeed = Boss.MoveSpeed;
+                    escort.MoveSpeed = SpeedBoost.BaseSpeed(Boss);
                 }
             }
             Summoned?.Invoke(count);

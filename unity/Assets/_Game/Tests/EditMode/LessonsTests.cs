@@ -120,6 +120,30 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void DropCards_ClosesTheOpenCard_AndForgetsTheWaitingOnes()
+        {
+            Lessons.CardChanged += HandleCard;
+            Lessons.RaiseFlag("siege");
+
+            Lessons.ShowOnce("enemy-wasp");
+            Lessons.ShowOnce("haz-gust");
+            Assert.IsTrue(Lessons.CardOpen);
+            int changes = _cardChanges;
+
+            Lessons.DropCards();
+
+            Assert.IsFalse(Lessons.CardOpen, "Pause > Home must not leave a card over the nest.");
+            Assert.AreEqual(changes + 1, _cardChanges, "The card panel hears it closed.");
+            Lessons.CloseCard();
+            Assert.IsFalse(Lessons.CardOpen, "The waiting card was dropped too.");
+            Assert.AreEqual(0, _lines.Count, "A dropped card says no line.");
+            Assert.IsTrue(Lessons.RunFlags.Contains("siege"), "Only the cards go; the run's flags stay until the next run.");
+
+            Lessons.DropCards();
+            Assert.AreEqual(changes + 1, _cardChanges, "Nothing open: nothing to tell.");
+        }
+
+        [Test]
         public void WithNothingToDrawACard_NothingIsHeld_ButTheLineIsStillSaid()
         {
             // A level scene opened alone has no HUD: a card nobody can close must never hold the run.

@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.Towers;
+using HoldTheHill.Features.WorldMap;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -133,6 +135,29 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
+        public IEnumerator StagBeetle_StunnedMidCharge_IsWindedAtOnce()
+        {
+            StagBeetleBoss stag = _kit.Spawn<StagBeetleBoss>("Enemy_StagBeetle", 1f);
+            yield return null;
+
+            yield return BetaEnemiesTestKit.WaitUntil(() => stag.Charge.Phase == StagBeetlePhase.Charging, 14f);
+            Assert.AreEqual(StagBeetlePhase.Charging, stag.Charge.Phase, "It never charged.");
+            Assert.Greater(stag.Charge.DistanceLeft, 1f, "The test must stun it early in the charge.");
+
+            // What a Trap Jaw's snap puts on it.
+            stag.ApplyStatusEffect(SnapKnockback.StunEffect(0.5f));
+            yield return null;
+
+            Assert.AreEqual(StagBeetlePhase.Winded, stag.Charge.Phase, "Stunned mid-charge, it should be winded at once.");
+            double before = stag.CurrentHealth;
+            stag.TakeDamage(10.0);
+            Assert.AreEqual(before - 10.0, stag.CurrentHealth, 0.0001, "Winded, it takes the whole hit, not 40%.");
+            Assert.AreEqual(0.9f, stag.MoveSpeed, 0.0001f, "The charge's speed was taken off again.");
+
+            yield return _kit.KillEverything();
+        }
+
+        [UnityTest]
         public IEnumerator Antlion_Digs_DropsItsShield_AndLeavesASandPit()
         {
             AntlionBoss antlion = _kit.Spawn<AntlionBoss>("Enemy_Antlion", 1f);
@@ -193,6 +218,106 @@ namespace HoldTheHill.Tests
 
             yield return _kit.KillEverything();
             Assert.AreEqual(0, EnemyRegistry.All.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator Spawner_GivesEachEnemyTheRoad_BeforeItsStart()
+        {
+            var spawner = new GameObject("Enemy Spawner").AddComponent<EnemySpawner>();
+            yield return null;
+
+            GameObject made = spawner.SpawnEnemy(BetaEnemiesTestKit.LoadPrefab(BetaEnemiesTestKit.EnemyFolder + "Enemy_MoonAnt.prefab"));
+            BasicEnemy enemy = made.GetComponent<BasicEnemy>();
+            Assert.AreEqual(_kit.Path.Waypoints.Count, enemy.PathCoordinates.Count, "The road came with the enemy, before its Start.");
+            Assert.AreEqual(_kit.Path.Waypoints[1], enemy.PathCoordinates[1]);
+            Assert.AreEqual(0, enemy.CurrentWaypointIndex, "It walks from where it spawned to the road's first waypoint, as before.");
+
+            float startX = enemy.transform.position.x;
+            yield return BetaEnemiesTestKit.WaitSeconds(1f);
+            Assert.That(enemy != null && enemy.IsActive);
+            Assert.AreNotEqual(startX, enemy.transform.position.x, "It did not walk.");
+            yield return _kit.KillEverything();
+        }
+
+        [UnityTest]
+        public IEnumerator MoonQueen_OnAMapFight_HerMoonAntsGetTheFightsHealth()
+        {
+            // A plain map fight 10 steps out: every enemy at 2x health.
+            var waves = ScriptableObject.CreateInstance<MapWaveDataSO>();
+            waves.waves = new List<Wave>();
+            var region = ScriptableObject.CreateInstance<RegionData>();
+            region.Id = "test";
+            region.NormalWaves = waves;
+            region.BossWaves = waves;
+            region.HealthPerStep = 0.1f;
+            region.ExtraEnemiesPerStep = 0;
+            region.BossHealthFactor = 3f;
+            MapBattle.Begin(new HexCoord(1, 0), region, false, 10, BuffTotals.None);
+            try
+            {
+                var spawner = new GameObject("Enemy Spawner").AddComponent<EnemySpawner>();
+                yield return null;
+                Assert.AreEqual(2f, spawner.MapHealthFactor, 1e-5f, "The spawner did not take the map fight.");
+
+                double antHealth = BetaEnemiesTestKit.LoadPrefab(BetaEnemiesTestKit.EnemyFolder + "Enemy_MoonAnt.prefab")
+                    .GetComponent<BasicEnemy>().MaxHealth;
+                MoonQueenBoss queen = _kit.Spawn<MoonQueenBoss>("Enemy_MoonQueen", 3f);
+                yield return BetaEnemiesTestKit.WaitUntil(() => queen.Phase == MoonPhase.NewMoon, 14f);
+                Assert.AreEqual(MoonPhase.NewMoon, queen.Phase, "No New Moon after 12 seconds.");
+                yield return null;
+
+                int ants = 0;
+                for (int i = 0; i < EnemyRegistry.All.Count; i++)
+                {
+                    BasicEnemy ant = EnemyRegistry.All[i];
+                    if (ant == queen)
+                    {
+                        continue;
+                    }
+                    ants++;
+                    Assert.AreEqual(antHealth * 2.0, ant.MaxHealth, 0.0001, "A Moon Ant she called has the prefab's health, not the fight's.");
+                    Assert.AreEqual(antHealth * 2.0, ant.CurrentHealth, 0.0001);
+                }
+                Assert.AreEqual(4, ants);
+                Assert.GreaterOrEqual(spawner.LivingEnemyCount, 4, "The spawner does not count her summons.");
+
+                yield return _kit.KillEverything();
+            }
+            finally
+            {
+                MapBattle.Clear();
+                Object.Destroy(region);
+                Object.Destroy(waves);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MoonQueen_AHurriedCentipedeSplits_ItsPartsTakeItsOwnSpeed()
+        {
+            float centipedeSpeed = BetaEnemiesTestKit.LoadPrefab(BetaEnemiesTestKit.EnemyFolder + "Enemy_Centipede.prefab")
+                .GetComponent<BasicEnemy>().MoveSpeed;
+            MoonQueenBoss queen = _kit.Spawn<MoonQueenBoss>("Enemy_MoonQueen", 3f);
+            CentipedeEnemy centipede = _kit.Spawn<CentipedeEnemy>("Enemy_Centipede", 2.5f);
+            float speedUp = centipede.GetComponent<CentipedeSpeedUp>().ChildSpeedFactor;
+            List<CentipedeEnemy> parts = null;
+            centipede.OnSplit += (parent, children) => parts = new List<CentipedeEnemy>(children);
+            yield return null;
+
+            yield return BetaEnemiesTestKit.WaitUntil(() => System.Linq.Enumerable.Contains(queen.Hurried, (BasicEnemy)centipede), 2f);
+            Assert.That(queen.Hurried, Has.Member((BasicEnemy)centipede), "The Full Moon never hurried the centipede beside her.");
+            Assert.Greater(centipede.MoveSpeed, centipedeSpeed * 1.2f, "It is not hurried.");
+
+            // Checked in the same frame as the split, before her next look around can hurry the parts.
+            centipede.TakeDamage(100000.0);
+            Assert.That(parts, Is.Not.Null, "It did not split.");
+            Assert.AreEqual(2, parts.Count);
+            foreach (CentipedeEnemy part in parts)
+            {
+                Assert.AreEqual(centipedeSpeed * speedUp, part.MoveSpeed, 0.0001f,
+                    "A part is its parent's own speed times the speed-up, without the haste.");
+            }
+
+            yield return _kit.KillEverything();
         }
 
         [UnityTest]

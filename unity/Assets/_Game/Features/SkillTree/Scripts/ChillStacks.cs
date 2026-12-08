@@ -7,8 +7,9 @@ namespace HoldTheHill.Features.SkillTree
     /// <summary>
     /// Deep Frost (the Winter crown's capstone): chill stacks on one enemy, added to it on its first
     /// stack. Each hit adds a stack worth a 2% slow, up to 5. At 5 stacks the enemy freezes for a
-    /// second and the stacks clear. Bosses (<see cref="QueenMantisBoss"/>) never freeze but keep the
-    /// slow: they stay at 5 stacks.
+    /// second and the stacks clear. Bosses (anything with a boss bar, <see cref="BossBars.IsBoss"/>:
+    /// the Queen Mantis, Stag Beetle, Marsh Toad, Antlion, Moon Queen and every Centipede part) never
+    /// freeze but keep the slow: they stay at 5 stacks.
     /// </summary>
     /// <remarks>
     /// Both the chill and the freeze are ordinary status effects ("Chill", "Freeze"), so the enemy's
@@ -75,7 +76,7 @@ namespace HoldTheHill.Features.SkillTree
 
             Stacks = Mathf.Min(MaxStacks, (_chillLeft > 0f ? Stacks : 0) + 1);
 
-            if (ShouldFreeze(Stacks) && !IsBoss(enemy))
+            if (ShouldFreeze(Stacks) && !BossBars.IsBoss(enemy))
             {
                 // The stacks clear; the chill slow is refreshed for just the freeze, so it ends with it.
                 Stacks = 0;
@@ -88,11 +89,6 @@ namespace HoldTheHill.Features.SkillTree
 
             _chillLeft = ChillSeconds;
             Apply(enemy, ChillName, SlowFor(Stacks), ChillSeconds);
-        }
-
-        private static bool IsBoss(BasicEnemy enemy)
-        {
-            return enemy.GetComponent<QueenMantisBoss>() != null;
         }
 
         private static void Apply(BasicEnemy enemy, string name, float slow, float seconds)
