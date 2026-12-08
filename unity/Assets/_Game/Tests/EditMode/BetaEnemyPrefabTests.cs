@@ -134,8 +134,8 @@ namespace HoldTheHill.Tests
         [Test]
         public void AlphaBosses_CarryTheBetaHealth()
         {
-            Assert.AreEqual(150.0, Load("Enemy_Centipede").GetComponent<BasicEnemy>().MaxHealth, 0.0001, "Centipede (DESIGN 9.2).");
-            Assert.AreEqual(1500.0, Load("Enemy_QueenMantis").GetComponent<BasicEnemy>().MaxHealth, 0.0001, "Queen Mantis (DESIGN 9.2).");
+            Assert.AreEqual(120.0, Load("Enemy_Centipede").GetComponent<BasicEnemy>().MaxHealth, 0.0001, "Centipede (DESIGN 9.2, BAL2 pass).");
+            Assert.AreEqual(750.0, Load("Enemy_QueenMantis").GetComponent<BasicEnemy>().MaxHealth, 0.0001, "Queen Mantis (DESIGN 9.2, BAL2 pass).");
             Assert.That(Load("Enemy_Centipede").GetComponent<CentipedeBossBar>(), Is.Not.Null, "The Centipede is not on the boss bar.");
         }
     }

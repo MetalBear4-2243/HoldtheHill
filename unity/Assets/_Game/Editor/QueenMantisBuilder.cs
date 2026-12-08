@@ -66,8 +66,8 @@ namespace HoldTheHill.EditorTools
         private const int PulseSortingOrder = 3;
 
         // Her numbers when the prefab is new (Alpha step 6). Her health is the Beta balance number
-        // (DESIGN 9.2: 300 became 1500) and is also written onto a prefab that exists, see ApplyHealth.
-        private const double NewHealth = 1500.0;
+        // (DESIGN 9.2: 300 became 1500; BAL2 balance pass: 750) and is also written onto a prefab that exists, see ApplyHealth.
+        private const double NewHealth = 750.0;
         private const int NewDamage = 40;
         private const float NewSpeed = 0.8f;
         private const int NewBounty = 80;
