@@ -25,8 +25,32 @@ namespace HoldTheHill.Core.Diagnostics
         /// <summary>The file this session writes, or null if it could not be opened.</summary>
         public static string CurrentPath { get; private set; }
 
-        /// <summary>The folder that holds the session logs.</summary>
-        public static string Folder => Path.Combine(Application.persistentDataPath, FolderName);
+        private static string s_testRoot;
+
+        /// <summary>The folder that holds the session logs: persistentDataPath/logs, or under the tests' own folder.</summary>
+        public static string Folder => Path.Combine(string.IsNullOrEmpty(s_testRoot) ? Application.persistentDataPath : s_testRoot, FolderName);
+
+        /// <summary>
+        /// Tests only: writes the session logs under <paramref name="folder"/> instead of persistentDataPath, so
+        /// concurrent test runs never write or prune the player's real logs. Null goes back to persistentDataPath.
+        /// A log already open (Play mode) is closed and, when a test folder is given, the next one opens there;
+        /// going back (null) at the end of a run opens nothing, so the run leaves no extra file behind.
+        /// </summary>
+        public static void UseFolderForTests(string folder)
+        {
+            if (s_testRoot == folder)
+            {
+                return;
+            }
+
+            bool wasOpen = s_writer != null;
+            Close();
+            s_testRoot = folder;
+            if (wasOpen && !string.IsNullOrEmpty(folder))
+            {
+                Open();
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()

@@ -55,7 +55,7 @@ namespace Nilly.GameUiKit
         {
             if (_file == null)
             {
-                Open(Path.Combine(Application.persistentDataPath, SettingsFile.FileName));
+                Open(SettingsFile.DefaultPath);
             }
         }
 

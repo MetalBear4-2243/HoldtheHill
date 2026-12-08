@@ -11,14 +11,30 @@ namespace Nilly.GameUiKit
     /// Writes go to a temporary file that then replaces the real one, keeping the previous file as
     /// <c>.bak</c>. A crash mid-write leaves the old file intact, and a file that will not parse
     /// falls back to the backup and is kept as <c>.corrupt</c>. Carried from the earlier kit's
-    /// <c>SaveStore</c>, as an object with no static state.
+    /// <c>SaveStore</c>, as an object; the only static state is the folder tests may redirect the
+    /// game's settings file to (<see cref="UseFolderForTests"/>).
     /// </remarks>
     public sealed class SettingsFile
     {
         public const int CurrentVersion = 1;
         public const string FileName = "settings.json";
 
+        private static string s_testFolder;
+
         private readonly string _path;
+
+        /// <summary>The folder the game's settings file lives in: persistentDataPath, or the tests' own folder.</summary>
+        public static string Folder => string.IsNullOrEmpty(s_testFolder) ? Application.persistentDataPath : s_testFolder;
+
+        /// <summary>The game's settings file: <see cref="Folder"/>/settings.json.</summary>
+        public static string DefaultPath => Path.Combine(Folder, FileName);
+
+        /// <summary>
+        /// Tests only: keeps the game's settings file in <paramref name="folder"/> instead of persistentDataPath,
+        /// so concurrent test runs never read or write the player's real settings. Null goes back to
+        /// persistentDataPath. Hosts opened after this call use it.
+        /// </summary>
+        public static void UseFolderForTests(string folder) => s_testFolder = folder;
 
         public SettingsFile(string path)
         {
