@@ -232,7 +232,14 @@ namespace HoldTheHill.Tests
         [UnityTest]
         public IEnumerator Restart_WithACampaignGoing_LandsOnTheMap()
         {
-            MoonOneFightFromTheEnd();
+            // A campaign under way: Boot Camp done, a kingdom chosen, the start hex chosen with four fights won.
+            foreach (string id in CampaignRules.BootCampLevels) SaveStore.Data.RecordWin(id, 1f);
+            ColonyGrowth.Refresh();
+            SaveStore.Data.chosenKingdom = SaveStore.Data.unlockedKingdoms[0];
+            var going = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v1" };
+            going.ChooseStart(Start);
+            for (int w = 1; w <= CampaignRules.BootCampLevels.Length; w++) going.RecordWedge(Start, w);
+            Assert.IsTrue(CampaignSave.SaveCurrent(going), "the test campaign was not saved");
             CampaignResume.MarkMap();
             CampaignResume.EnabledInEditor = true;
             CampaignResume.ForgetLaunchForTests();
