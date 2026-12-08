@@ -380,7 +380,17 @@ namespace HoldTheHill.EditorTools
             }
 
             // The band layer: the same frames with only the band drawn, in white, coloured at run time.
-            Transform tintTransform = root.transform.Find("Kingdom Band");
+            Transform tintTransform = bodyTransform.Find("Kingdom Band");
+            // Earlier runs looked for the band under the root and so added one more on every run: keep one.
+            for (int i = bodyTransform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = bodyTransform.GetChild(i);
+                if (child.name == "Kingdom Band" && child != tintTransform)
+                {
+                    Object.DestroyImmediate(child.gameObject, true);
+                }
+            }
+
             SpriteRenderer tint = null;
             if (drawn && File.Exists(tintSheet))
             {
