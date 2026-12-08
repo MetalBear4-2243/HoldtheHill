@@ -462,6 +462,7 @@ GameObject:
   m_Component:
   - component: {fileID: 491186563}
   - component: {fileID: 491186562}
+  - component: {fileID: 491186564}
   m_Layer: 0
   m_Name: Tower Placer
   m_TagString: Untagged
@@ -511,7 +512,7 @@ MonoBehaviour:
   _freeCellColor: {r: 1, g: 1, b: 1, a: 0.35}
   _blockedCellColor: {r: 1, g: 0.3, b: 0.3, a: 0.35}
   _unaffordableColor: {r: 1, g: 0.8, b: 0.2, a: 0.35}
-  _selectionColor: {r: 0.4, g: 0.9, b: 1, a: 0.45}
+  _selectionColor: {r: 0.35, g: 0.95, b: 1, a: 0.8}
   _freeCellSprite: {fileID: -1302327093, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
   _blockedCellSprite: {fileID: -1740739634, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
   _unaffordableSprite: {fileID: -1194876993, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
@@ -532,6 +533,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &491186564
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 491186561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d4afd80f3a08684f91a331412385b74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.RefusedSound
+  _placer: {fileID: 491186562}
+  _sound: {fileID: 0}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1310,7 +1325,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Economy.WaveReward
   _spawner: {fileID: 1456482060}
-  _honeydewPerWave: 50
+  _honeydewPerWave: 35
 --- !u!4 &2087705356
 Transform:
   m_ObjectHideFlags: 0

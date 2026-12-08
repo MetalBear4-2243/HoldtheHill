@@ -8,6 +8,7 @@ namespace HoldTheHill.EditorTools
     /// Rebuilds everything the Beta build generates, in the one order that works. Each step is another
     /// builder's own batch entry; this file only fixes their order:
     /// <list type="number">
+    /// <item><see cref="BetaEconomyBuilder"/>: the pay per wave and the Meadow's starting Honeydew (DESIGN 9.1).</item>
     /// <item><see cref="BetaPowerUpsBuilder"/>: the six power-ups' numbers and looks in PowerUpSettings.</item>
     /// <item><see cref="BetaHazardsBuilder"/>: the five Beta hazard prefabs (only the missing ones). Before the
     /// enemies, because the Antlion is linked to <c>Hazard_SandPit</c> by path.</item>
@@ -49,6 +50,8 @@ namespace HoldTheHill.EditorTools
 
         private static void Build()
         {
+            // First, so Boot Camp's "wave pay" lesson (step 5) reads the new pay.
+            Step("0/9 economy numbers (wave pay, Meadow start)", BetaEconomyBuilder.BuildFromCommandLine);
             Step("1/9 power-ups", BetaPowerUpsBuilder.BuildFromCommandLine);
             Step("2/9 hazards", BetaHazardsBuilder.BuildFromCommandLine);
             Step("3/9 enemies and bosses", BetaEnemiesBuilder.BuildFromCommandLine);
