@@ -1364,9 +1364,10 @@ namespace HoldTheHill.EditorTools
                 AddLanding(list, HazardKind.Stinger, false, In(HazardArt, "hazard_wasp_burst"), "burst", 0f);
                 AddLanding(list, HazardKind.SapDrip, false, In(HazardArt, "hazard_sap_splat"), "splat", 0f);
                 // The warning ring closes over the drip's 2 s warning: four frames, half a second each.
-                AddLanding(list, HazardKind.SapDrip, true, In(HazardArt, "hazard_sap_ring"), "warn", 0.5f);
+                AddLanding(list, HazardKind.SapDrip, true, In(HazardArt, "hazard_sap_ring"), "warn", 0.5f, sortingOrder: HazardGroundOrder);
                 // The bird's strike ring pulses where it will land for as long as the warning lasts.
-                AddLanding(list, HazardKind.Bird, true, In(HazardArt, "hazard_bird_strike"), "warn", 0f, loopUntilHit: true);
+                AddLanding(list, HazardKind.Bird, true, In(HazardArt, "hazard_bird_strike"), "warn", 0f, loopUntilHit: true,
+                    sortingOrder: HazardGroundOrder);
             });
 
             // -- Burrowed towers go under a drawn cap.
@@ -1384,8 +1385,9 @@ namespace HoldTheHill.EditorTools
             EditorSceneManager.SaveScene(scene);
         }
 
+        // Warning rings lie on the ground (VC 6); bursts and splats play over everything (46).
         private static void AddLanding(SerializedProperty list, HazardKind kind, bool onWarning, string sheet, string tag, float seconds,
-            bool loopUntilHit = false)
+            bool loopUntilHit = false, int sortingOrder = 46)
         {
             list.arraySize++;
             SerializedProperty entry = list.GetArrayElementAtIndex(list.arraySize - 1);
@@ -1393,7 +1395,7 @@ namespace HoldTheHill.EditorTools
             entry.FindPropertyRelative("OnWarning").boolValue = onWarning;
             SetSprites(entry.FindPropertyRelative("Frames"), Frames(sheet, tag));
             entry.FindPropertyRelative("FrameSeconds").floatValue = seconds > 0f ? seconds : Seconds(sheet, tag);
-            entry.FindPropertyRelative("SortingOrder").intValue = 46;
+            entry.FindPropertyRelative("SortingOrder").intValue = sortingOrder;
             entry.FindPropertyRelative("LoopUntilHit").boolValue = loopUntilHit;
         }
 
@@ -1414,9 +1416,9 @@ namespace HoldTheHill.EditorTools
         private static void WireHazards()
         {
             // Dust and its two variants: the script scales the root to the patch's diameter and fades its alpha.
-            Patch("Hazard_DiatomaceousEarth", "hazard_dust_patch", "settled", 0.95f);
-            Patch("Hazard_Sunbeam", "hazard_sunbeam", "loop", 1f);
-            Patch("Hazard_SandPit", "hazard_sandpit", "loop", 1f);
+            Patch("Hazard_DiatomaceousEarth", "hazard_dust_patch", "settled", 0.95f, DustShade);
+            Patch("Hazard_Sunbeam", "hazard_sunbeam", "loop", 1f, SunbeamShade);
+            Patch("Hazard_SandPit", "hazard_sandpit", "loop", 1f, SandPitShade);
 
             Hazard("Hazard_BirdShadow", root =>
             {
@@ -1426,6 +1428,8 @@ namespace HoldTheHill.EditorTools
                 renderer.sprite = fly[0];
                 // Pure black art: the alpha makes it a shadow. Native size (2 x 1.5 units).
                 renderer.color = new Color(1f, 1f, 1f, 0.45f);
+                // VC 6 (12-08): a shadow on the ground, under the bugs and towers it crosses.
+                renderer.sortingOrder = HazardGroundOrder;
                 root.transform.localScale = Vector3.one;
                 SetFlipbook(Ensure<SpriteFlipbook>(root), renderer, fly, Seconds(sheet, "fly"), randomStart: false);
             });
@@ -1437,6 +1441,11 @@ namespace HoldTheHill.EditorTools
                 renderer.color = Color.white;
                 // 32 px at 64 per unit: half a unit; the script swells it.
                 root.transform.localScale = Vector3.one;
+                // VC 6 (12-08): the towers it will stun are the ones inside this red ground shade, which
+                // holds its size while the stinger swells.
+                float radius = 1.5f;
+                Set(root.GetComponent<WaspStinger>(), so => radius = so.FindProperty("_radius").floatValue);
+                AreaShade(root.transform, null, StingerShade, StingerShadeAlpha, Vector2.one * (radius * 2f), HazardGroundOrder - 1);
             });
 
             Hazard("Hazard_PesticideHuman", root =>
@@ -1471,8 +1480,19 @@ namespace HoldTheHill.EditorTools
                 band.localScale = Vector3.one;
                 renderer.color = new Color(1f, 1f, 1f, 0f);
                 SetFlipbook(Ensure<SpriteFlipbook>(band.gameObject), renderer, blow, Seconds(sheet, "blow"), randomStart: false);
-                // F7 (12-08): the redrawn band (bordered top and bottom rows) is drawn for 0.85; at 0.6 it is faint on the Moon.
-                Set(root.GetComponent<WindGust>(), so => so.FindProperty("_peakAlpha").floatValue = 0.85f);
+                // VC 6 (12-08): the strip lies on the ground under the bugs and towers, its dashed edges and
+                // arrows at full strength while it warns, over a pale shade of the whole strip. At 0.85 with
+                // no shade it read as a few faint lines across the field.
+                renderer.sortingOrder = HazardGroundOrder;
+                float halfHeight = 1.5f;
+                Set(root.GetComponent<WindGust>(), so =>
+                {
+                    so.FindProperty("_peakAlpha").floatValue = 1f;
+                    halfHeight = so.FindProperty("_bandHalfHeight").floatValue;
+                    SetSprites(so.FindProperty("_warnFrames"), Frames(sheet, "warn"));
+                    so.FindProperty("_warnFrameSeconds").floatValue = Seconds(sheet, "warn");
+                });
+                AreaShade(band, renderer, GustShade, GustShadeAlpha, new Vector2(renderer.size.x, halfHeight * 2f), HazardGroundOrder - 1, square: true);
             });
 
             Hazard("Hazard_SapDrip", root =>
@@ -1484,6 +1504,8 @@ namespace HoldTheHill.EditorTools
                 // The last (largest) frame; the script grows it by scale. Pure black: alpha makes the shadow.
                 renderer.sprite = grow[grow.Length - 1];
                 renderer.color = new Color(1f, 1f, 1f, 0.45f);
+                // VC 6 (12-08): on the ground, under the towers it will glue.
+                renderer.sortingOrder = HazardGroundOrder;
             });
 
             // F7 (12-08): the drip's puddle wears its own art, kept inside its gum area (it borrowed the Sap Ant's glob).
@@ -1536,7 +1558,51 @@ namespace HoldTheHill.EditorTools
             return null;
         }
 
-        private static void Patch(string prefab, string sheetName, string tag, float alpha)
+        // VC 6 (12-08): hazard areas lie on the ground under the bugs (5), the towers (8) and the hills (3, 4):
+        // above the road (-10) and the patch art, below everything that walks or stands.
+        internal const int HazardGroundOrder = 2;
+
+        // Each area's ground shade. Dark shades read on light ground (sand, snow) and still darken dark ground.
+        private static readonly Color DustShade = new Color(0.28f, 0.24f, 0.16f, 1f);
+        private static readonly Color SunbeamShade = new Color(1f, 0.62f, 0.12f, 1f);
+        private static readonly Color SandPitShade = new Color(0.3f, 0.18f, 0.06f, 1f);
+        private static readonly Color StingerShade = new Color(0.85f, 0.08f, 0.06f, 1f);
+        private static readonly Color GustShade = new Color(0.86f, 0.95f, 1f, 1f);
+        private const float PatchShadeAlpha = 0.32f;
+        private const float StingerShadeAlpha = 0.3f;
+        private const float GustShadeAlpha = 0.3f;
+        private const string AreaShadeName = "Area Shade";
+
+        /// <summary>
+        /// A flat shade over a hazard's area (<see cref="HazardAreaShade"/>): a one-unit disc (or square) under
+        /// <paramref name="parent"/>, scaled by it or held at <paramref name="worldSize"/>, fading with <paramref name="follow"/>.
+        /// </summary>
+        private static void AreaShade(Transform parent, SpriteRenderer follow, Color colour, float alpha, Vector2 worldSize, int sortingOrder,
+            bool square = false)
+        {
+            Transform t = parent.Find(AreaShadeName);
+            GameObject go = t != null ? t.gameObject : new GameObject(AreaShadeName);
+            go.transform.SetParent(parent, false);
+            go.transform.SetAsLastSibling();
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = worldSize.x > 0f && worldSize.y > 0f
+                ? new Vector3(worldSize.x / Mathf.Max(0.0001f, parent.lossyScale.x), worldSize.y / Mathf.Max(0.0001f, parent.lossyScale.y), 1f)
+                : Vector3.one;
+            var renderer = Ensure<SpriteRenderer>(go);
+            renderer.sprite = AlphaCoreLoopBuilder.EnsureSprite(square ? "Square" : "Circle", circle: !square);
+            renderer.drawMode = SpriteDrawMode.Simple;
+            renderer.color = new Color(colour.r, colour.g, colour.b, follow != null ? 0f : alpha);
+            renderer.sortingOrder = sortingOrder;
+            Set(Ensure<HazardAreaShade>(go), so =>
+            {
+                so.FindProperty("_follow").objectReferenceValue = follow;
+                so.FindProperty("_alpha").floatValue = alpha;
+                so.FindProperty("_worldSize").vector2Value = worldSize;
+            });
+        }
+
+        private static void Patch(string prefab, string sheetName, string tag, float alpha, Color shade)
         {
             Hazard(prefab, root =>
             {
@@ -1552,6 +1618,9 @@ namespace HoldTheHill.EditorTools
                 renderer.sprite = loop[0];
                 renderer.color = new Color(1f, 1f, 1f, alpha);
                 SetFlipbook(Ensure<SpriteFlipbook>(renderer.gameObject), renderer, loop, Seconds(sheet, tag), randomStart: false);
+                // The ring art is one unit across and the script scales the root to the patch's diameter, so a
+                // one-unit shade under it covers the area exactly.
+                AreaShade(renderer.transform, renderer, shade, PatchShadeAlpha, Vector2.zero, renderer.sortingOrder - 1);
             });
         }
 
