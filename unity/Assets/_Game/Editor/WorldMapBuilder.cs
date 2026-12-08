@@ -71,6 +71,7 @@ namespace HoldTheHill.EditorTools
         private const int OrderShade = 30;
         private const int OrderWedgeLine = 40;
         private const int OrderWonMark = 42;
+        private const int OrderWonCheck = 44;
         private const int OrderThread = 55;     // under the emblems (60): threads never cross a medallion
         private const int OrderClaimed = 50;
         private const int OrderReward = 60;
@@ -375,9 +376,83 @@ namespace HoldTheHill.EditorTools
                 float top = ax <= 9.5f ? Mathf.Lerp(16f, 1f, ax / 9.5f) : Mathf.Lerp(1f, 15f, (ax - 9.5f) / 9.5f);
                 return y <= top || jewels;
             }, withOutline: true, fill: new Color32(0xd9, 0x59, 0x8c, 0xff));
+
+            EnsureWonCheck();
         }
 
         private static bool Circle(float x, float y, float cx, float cy, float r) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+
+        // The won wedge's check badge, crisp pixels at the map art's scale (128 px a hex): a 26 px disc with a
+        // 2 px dark rim and a dark tick, so won reads by shape on any ground and in every colour vision (AX 13).
+        // About twice the area of the coin in the old won art, which still fits between medallion and edge.
+        private const int WonCheckSize = 26;
+        private static readonly Color32 WonCheckRim = new Color32(0x1d, 0x1a, 0x14, 0xff);
+        private static readonly Color32 WonCheckFill = new Color32(0xa6, 0xea, 0x9c, 0xff);
+
+        private static void EnsureWonCheck()
+        {
+            string path = ArtPath("Won_Check");
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(path) != null)
+            {
+                return;
+            }
+
+            var pixels = new Color32[WonCheckSize * WonCheckSize];
+            float half = WonCheckSize * 0.5f;
+            var a = new Vector2(-6f, 0.5f);
+            var b = new Vector2(-2f, -3.5f);
+            var c = new Vector2(6f, 5f);
+            for (int py = 0; py < WonCheckSize; py++)
+            {
+                for (int px = 0; px < WonCheckSize; px++)
+                {
+                    var p = new Vector2(px + 0.5f - half, py + 0.5f - half);
+                    float d = p.magnitude;
+                    Color32 colour = new Color32(0, 0, 0, 0);
+                    if (d <= half)
+                    {
+                        bool tick = SegmentDistance(p, a, b) <= 1.6f || SegmentDistance(p, b, c) <= 1.6f;
+                        colour = d > half - 2f || tick ? WonCheckRim : WonCheckFill;
+                    }
+                    pixels[py * WonCheckSize + px] = colour;
+                }
+            }
+
+            var texture = new Texture2D(WonCheckSize, WonCheckSize, TextureFormat.RGBA32, false);
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = PixelsPerUnit;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            Debug.Log($"Drew {path}.");
+        }
+
+        private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - (a + t * ab)).magnitude;
+        }
+
+        // Where wedge i's check sits: on the line from the centre through the wedge's middle (wedge 1 points up
+        // and right at 60 degrees, then clockwise), 0.67 of the way to the edge, clear of the medallion.
+        internal static Vector3 WonCheckPosition(int wedge)
+        {
+            float angle = (60f - 60f * wedge) * Mathf.Deg2Rad;
+            float apothem = HexSize * 0.8660254f;
+            float distance = apothem * 0.775f;
+            return new Vector3(Mathf.Cos(angle) * distance, Mathf.Sin(angle) * distance, 0f);
+        }
 
         private static bool InTriangle(float x, float y, Vector2 a, Vector2 b, Vector2 c)
         {
@@ -912,14 +987,21 @@ namespace HoldTheHill.EditorTools
             var wedgeFills = new SpriteRenderer[FightTuning.WedgesPerHex];
             var wedgeLines = new SpriteRenderer[FightTuning.WedgesPerHex];
             var wonMarks = new SpriteRenderer[FightTuning.WedgesPerHex];
+            var wonChecks = new SpriteRenderer[FightTuning.WedgesPerHex];
+            Sprite check = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Won_Check"));
             for (int i = 0; i < FightTuning.WedgesPerHex; i++)
             {
                 wedgeFills[i] = Child(root, $"Wedge {i + 1} Fill", MapSprite($"wedge_fill_{i + 1}"), OrderWedgeFill);
                 wedgeLines[i] = Child(root, $"Wedge {i + 1} Outline", MapSprite($"wedge_outline_{i + 1}"), OrderWedgeLine);
-                wonMarks[i] = Child(root, $"Wedge {i + 1} Won Mark", MapSprite($"wedge_won_{i + 1}"), OrderWonMark);
+                // The won wedge's green border: the outline art (the old won art's small coin gave way to the big
+                // check badge below), tinted by HexTile.WonTint.
+                wonMarks[i] = Child(root, $"Wedge {i + 1} Won Mark", MapSprite($"wedge_outline_{i + 1}"), OrderWonMark);
+                wonChecks[i] = Child(root, $"Wedge {i + 1} Won Check", check, OrderWonCheck);
+                wonChecks[i].transform.localPosition = WonCheckPosition(i);
                 wedgeFills[i].enabled = false;
                 wedgeLines[i].enabled = false;
                 wonMarks[i].enabled = false;
+                wonChecks[i].enabled = false;
             }
 
             Sprite claimed = MapSprite("map_overlay_claimed");
@@ -947,6 +1029,7 @@ namespace HoldTheHill.EditorTools
             SetArray(so.FindProperty("_wedgeFills"), wedgeFills);
             SetArray(so.FindProperty("_wedgeOutlines"), wedgeLines);
             SetArray(so.FindProperty("_wedgeWonMarks"), wonMarks);
+            SetArray(so.FindProperty("_wedgeWonChecks"), wonChecks);
             so.FindProperty("_outline").objectReferenceValue = outline;
             so.FindProperty("_reward").objectReferenceValue = reward;
             so.FindProperty("_buffIcon").objectReferenceValue = buffIcon;
@@ -997,7 +1080,7 @@ namespace HoldTheHill.EditorTools
         // thin rails left and below. Opaque, like the battle frame, so the board never runs under the UI.
         private const float TopBarHeight = 104f;
         private const float PanelWidth = 540f;
-        private const float RailThickness = 16f;
+        private const float RailThickness = 24f;
         private const float PanelPad = 32f;
         private const float PanelInner = PanelWidth - 2f * PanelPad;
         private const float TextSize = 24f; // 16 px on a 1280 x 720 screen: the smallest text on the map
@@ -1214,17 +1297,27 @@ namespace HoldTheHill.EditorTools
             return piece;
         }
 
-        // A thin line round the board window, so the frame reads as one piece.
+        // The board window's edge, drawn over the inner sides of the bars and rails so the frame reads as one
+        // piece, as in the battle (HudLayoutBuilder.InnerEdge): the kit's well border with its middle left open,
+        // over thin flat strips (the look with no kit). Never catches the pointer.
+        private const float EdgeOverlap = 8f;
+
         private static void WindowEdge(Transform ui, int layer)
         {
             const float strip = 3f;
-            var go = new GameObject("Window Edge", typeof(RectTransform)) { layer = layer };
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(ui, false);
+            Image edge = AlphaRunFrameBuilder.MakeImage(ui, "Window Edge", new Color(1f, 1f, 1f, 0f), layer);
+            RectTransform rect = edge.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(RailThickness - strip, RailThickness - strip);
-            rect.offsetMax = new Vector2(-(PanelWidth - strip), -(TopBarHeight - strip));
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = new Vector2(RailThickness - EdgeOverlap, RailThickness - EdgeOverlap);
+            rect.offsetMax = new Vector2(-(PanelWidth - EdgeOverlap), -(TopBarHeight - EdgeOverlap));
+            edge.raycastTarget = false;
+            edge.type = Image.Type.Sliced;
+            edge.fillCenter = false;
+            KitDressing.Image(edge, KitSlot.Well, animate: false);
+
+            float inset = EdgeOverlap - strip;
             for (int i = 0; i < 4; i++)
             {
                 bool horizontal = i < 2;
@@ -1232,20 +1325,21 @@ namespace HoldTheHill.EditorTools
                 Image line = AlphaRunFrameBuilder.MakeImage(rect, $"Strip {i}", EdgeColour, layer);
                 line.raycastTarget = false;
                 RectTransform r = line.rectTransform;
-                r.pivot = new Vector2(0.5f, 0.5f);
                 if (horizontal)
                 {
                     r.anchorMin = new Vector2(0f, far ? 1f : 0f);
                     r.anchorMax = new Vector2(1f, far ? 1f : 0f);
-                    r.offsetMin = new Vector2(0f, far ? -strip : 0f);
-                    r.offsetMax = new Vector2(0f, far ? 0f : strip);
+                    r.pivot = new Vector2(0.5f, far ? 1f : 0f);
+                    r.offsetMin = new Vector2(inset, far ? -inset - strip : inset);
+                    r.offsetMax = new Vector2(-inset, far ? -inset : inset + strip);
                 }
                 else
                 {
                     r.anchorMin = new Vector2(far ? 1f : 0f, 0f);
                     r.anchorMax = new Vector2(far ? 1f : 0f, 1f);
-                    r.offsetMin = new Vector2(far ? -strip : 0f, 0f);
-                    r.offsetMax = new Vector2(far ? 0f : strip, 0f);
+                    r.pivot = new Vector2(far ? 1f : 0f, 0.5f);
+                    r.offsetMin = new Vector2(far ? -inset - strip : inset, inset);
+                    r.offsetMax = new Vector2(far ? -inset : inset + strip, -inset);
                 }
             }
         }

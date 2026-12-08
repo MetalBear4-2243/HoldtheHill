@@ -53,6 +53,12 @@ namespace HoldTheHill.Features.WorldMap
         /// with a gold medallion never reads yellow on yellow. Multiplies the hatched won art (drawn yellow).
         /// </summary>
         public static readonly Color WonTint = new Color(0.45f, 1f, 0.5f, 1f);
+
+        /// <summary>
+        /// The next fight's outline and glow on the selected hex: sky blue, so it never reads as the white selection
+        /// ring round the whole hex (AX 13). Blue against white also holds in protan and deutan vision.
+        /// </summary>
+        public static readonly Color NextColour = new Color32(0x8c, 0xd8, 0xff, 0xff);
         public const float DimmedAlpha = 0.35f;
         const float HighlightBoost = 0.25f;
 
@@ -75,6 +81,8 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] SpriteRenderer[] _wedgeOutlines = new SpriteRenderer[0];
         [Tooltip("A tick on each won wedge, so won never reads by colour alone.")]
         [SerializeField] SpriteRenderer[] _wedgeWonMarks = new SpriteRenderer[0];
+        [Tooltip("A big check badge on each won wedge (dark rim, light disc, dark tick), between the medallion and the edge.")]
+        [SerializeField] SpriteRenderer[] _wedgeWonChecks = new SpriteRenderer[0];
         [SerializeField] SpriteRenderer _outline;
         [SerializeField] SpriteRenderer _reward;
         [SerializeField] SpriteRenderer _buffIcon;
@@ -239,7 +247,7 @@ namespace HoldTheHill.Features.WorldMap
                     // white selection ring round the whole hex (AX 13).
                     bool glow = isNext && look.Selected;
                     fill.enabled = show && (!isNext || glow);
-                    fill.color = glow ? new Color(1f, 1f, 1f, 0.3f) : isWon ? won : new Color(0f, 0f, 0f, WaitingWedgeShade);
+                    fill.color = glow ? WithAlpha(NextColour, 0.3f) : isWon ? won : new Color(0f, 0f, 0f, WaitingWedgeShade);
                     if (show && glow) _pulsingFill = fill;
                 }
 
@@ -249,13 +257,18 @@ namespace HoldTheHill.Features.WorldMap
                     _wedgeWonMarks[i].color = WonTint;
                 }
 
+                if (i < _wedgeWonChecks.Length && _wedgeWonChecks[i] != null)
+                {
+                    _wedgeWonChecks[i].enabled = show && isWon;
+                }
+
                 // The next fight's white outline only on the selected hex, where the side panel's "Next" row
                 // explains it; elsewhere the next wedge is simply left unshaded. (Bare white outlines on every
                 // contested hex read as unexplained "V" marks.)
                 if (line != null)
                 {
                     line.enabled = show && (isWon || (isNext && look.Selected));
-                    line.color = isNext ? Color.white : OwnedOutline;
+                    line.color = isNext ? NextColour : OwnedOutline;
                     if (_stillOutlines != null && i < _stillOutlines.Length) line.sprite = _stillOutlines[i];
                     if (show && isNext && look.Selected)
                     {
@@ -290,7 +303,7 @@ namespace HoldTheHill.Features.WorldMap
             float wave = still ? 1f : 0.5f + 0.5f * Mathf.Cos(time * (2f * Mathf.PI / PulseSeconds));
             if (_pulsingFill != null)
             {
-                _pulsingFill.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.15f, 0.4f, wave));
+                _pulsingFill.color = WithAlpha(NextColour, Mathf.Lerp(0.15f, 0.4f, wave));
             }
 
             if (_pulsing != null)
@@ -315,6 +328,12 @@ namespace HoldTheHill.Features.WorldMap
             {
                 _pulsingMarker.transform.localScale = Vector3.one * Mathf.Lerp(0.9f, 1.15f, wave);
             }
+        }
+
+        static Color WithAlpha(Color c, float a)
+        {
+            c.a = a;
+            return c;
         }
 
         static Color BaseColour(HexEntry e)
