@@ -119,6 +119,15 @@ namespace HoldTheHill.Features.Siege
         /// <summary>Raised when a defender is upgraded by the dig-in timer.</summary>
         public event Action<Tower> DugIn;
 
+        /// <summary>Raised after each muster try with its verdict (Ready, or why not). The click and refusal sounds listen.</summary>
+        public event Action<SiegeMuster.Verdict> MusterTried;
+
+        /// <summary>Raised when a card went back out of the muster for its refund.</summary>
+        public event Action Unmustered;
+
+        /// <summary>Raised when the muster was sent down the road.</summary>
+        public event Action Charged;
+
         public bool IsSiege => _isSiege;
         public Request Fight => _request;
         public SiegeTuning Tuning => _tuning;
@@ -176,6 +185,7 @@ namespace HoldTheHill.Features.Siege
 
             Lessons.RaiseFlag("charged");
             Changed?.Invoke();
+            Charged?.Invoke();
         }
 
         // ---- Mustering (the cards call these) ----
@@ -208,6 +218,7 @@ namespace HoldTheHill.Features.Siege
                 Changed?.Invoke();
             }
 
+            MusterTried?.Invoke(verdict);
             return verdict;
         }
 
@@ -228,6 +239,7 @@ namespace HoldTheHill.Features.Siege
 
             honeydew.Earn(after - honeydew.Amount);
             Changed?.Invoke();
+            Unmustered?.Invoke();
             return true;
         }
 

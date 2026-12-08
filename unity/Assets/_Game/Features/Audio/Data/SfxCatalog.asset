@@ -1,0 +1,416 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7adbd61fe1548f44da81fab5218f6b28, type: 3}
+  m_Name: SfxCatalog
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Audio.SfxCatalog
+  _mixerGroup: {fileID: 4559588099896856248, guid: 574da966c6954f64ea8bbe678b8385c0, type: 2}
+  _cues:
+  - _event: 0
+    _when: Tick's armour caps a big hit
+    _clips:
+    - {fileID: 8300000, guid: d228d13a1a3e9c84d9627af57a8d5be6, type: 3}
+    _volume: 0.51
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.12
+  - _event: 1
+    _when: Wolf Spider dies into four Spiderlings
+    _clips:
+    - {fileID: 8300000, guid: 22b280d3f410feb468132acf1fe55496, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 2
+    _when: a Spiderling dies
+    _clips:
+    - {fileID: 8300000, guid: 27bb3a6571fe7d145b0961b38a568dbd, type: 3}
+    - {fileID: 8300000, guid: c55a33b18c045374d81476d4cb5046be, type: 3}
+    - {fileID: 8300000, guid: 691caa425b66be64699ed58297a42535, type: 3}
+    _volume: 0.46
+    _pitchRange: {x: 0.94, y: 1.06}
+    _cooldown: 0.04
+  - _event: 3
+    _when: Pond Skater shrugs off a slow
+    _clips:
+    - {fileID: 8300000, guid: db5c51d8e512f1c489677bd846b7b3f9, type: 3}
+    _volume: 0.56
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.25
+  - _event: 4
+    _when: Bombardier swells (under 40% health)
+    _clips:
+    - {fileID: 8300000, guid: 358f80e3511f20340a1bae50f26822d6, type: 3}
+    _volume: 0.79
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 5
+    _when: Bombardier bursts and stuns towers near it
+    _clips:
+    - {fileID: 8300000, guid: ef5d384ed457bdf4bb0080554a3d44ad, type: 3}
+    _volume: 0.73
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 6
+    _when: Medic Mite heals bugs near it (every 1 s)
+    _clips:
+    - {fileID: 8300000, guid: 32af2e3ee672e374484dff38b6540c00, type: 3}
+    _volume: 0.56
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.8
+  - _event: 7
+    _when: a Moon Ant dies
+    _clips:
+    - {fileID: 8300000, guid: 705a84f9a850b1b448def4b4bba572ff, type: 3}
+    - {fileID: 8300000, guid: 3bda182dcb4578945b0092ffba2bcc73, type: 3}
+    _volume: 0.56
+    _pitchRange: {x: 0.95, y: 1.05}
+    _cooldown: 0.05
+  - _event: 8
+    _when: any boss appears (Mantis, Centipede, the four Beta bosses)
+    _clips:
+    - {fileID: 8300000, guid: ec62e336a71e14a498976048ea383ace, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 1
+  - _event: 9
+    _when: Stag Beetle winds up (1.2 s)
+    _clips:
+    - {fileID: 8300000, guid: 541b128ab0479564998bd1378a967e06, type: 3}
+    _volume: 0.79
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 10
+    _when: Stag Beetle charges four tiles
+    _clips:
+    - {fileID: 8300000, guid: 5b55675d5f673a44dbe94a6d829b68d3, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.98, y: 1.02}
+    _cooldown: 0.05
+  - _event: 11
+    _when: Stag Beetle is winded (2.5 s)
+    _clips:
+    - {fileID: 8300000, guid: 87920d4f87e8f6f479dc261bf1a95fc4, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 12
+    _when: Marsh Toad marks a tower (1.5 s before the swallow)
+    _clips:
+    - {fileID: 8300000, guid: ba43cb94533ef1b4ea053eb5c69f9b58, type: 3}
+    _volume: 0.79
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 13
+    _when: Marsh Toad swallows the marked tower (stun 6 s)
+    _clips:
+    - {fileID: 8300000, guid: 7922c057a2145db40b38180f3cc3455c, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 14
+    _when: Marsh Toad's tongue misses
+    _clips:
+    - {fileID: 8300000, guid: 861e9b7b95360ff4ab232767533b0436, type: 3}
+    _volume: 0.56
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 15
+    _when: Antlion digs in (2.5 s, shield down, leaves a sand pit)
+    _clips:
+    - {fileID: 8300000, guid: 18c8eea822bd1cf4fb12d87f97ab3a65, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 16
+    _when: Antlion comes back up (shield back)
+    _clips:
+    - {fileID: 8300000, guid: dfc0aed914b3d134c982f959f1fd6682, type: 3}
+    _volume: 0.79
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 17
+    _when: 'Moon Queen: Full Moon (shield up, haste aura)'
+    _clips:
+    - {fileID: 8300000, guid: 07d47178a5b945f489afaf3e9f701bcb, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 18
+    _when: 'Moon Queen: New Moon (shield down, veil, summons)'
+    _clips:
+    - {fileID: 8300000, guid: cf33497892f50434ca20138fd06e9006, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 19
+    _when: Moon Queen calls four Moon Ants
+    _clips:
+    - {fileID: 8300000, guid: d2806eaa897ddf040a6219901aa02d77, type: 3}
+    _volume: 0.7
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 20
+    _when: Wind Gust warning (2 s)
+    _clips:
+    - {fileID: 8300000, guid: de533c437216fe74fbac56779028da55, type: 3}
+    _volume: 0.79
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 21
+    _when: Wind Gust lands (towers in the band miss 5 s)
+    _clips:
+    - {fileID: 8300000, guid: f996926ef5316414692495e7f6fcd292, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 22
+    _when: Sap Drip warning (2 s)
+    _clips:
+    - {fileID: 8300000, guid: 965946fe629a5fe48a47112d23976619, type: 3}
+    _volume: 0.88
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 23
+    _when: Sap Drip lands (gums towers 3 s, leaves a puddle)
+    _clips:
+    - {fileID: 8300000, guid: e3d357c14c5a54349b8d61c655ce6ac5, type: 3}
+    _volume: 0.75
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 24
+    _when: Sunbeam warning (2 s)
+    _clips:
+    - {fileID: 8300000, guid: b347de33627474e4e87d223ca1529b27, type: 3}
+    _volume: 0.88
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 25
+    _when: Sunbeam lands (burns, drifts, stuns towers in it)
+    _clips:
+    - {fileID: 8300000, guid: 8c72bb0709e28f84a9c3516d583b1490, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 26
+    _when: Eclipse warning (3 s)
+    _clips:
+    - {fileID: 8300000, guid: 7547d66cb99c2e94c91aea792eb6071e, type: 3}
+    _volume: 0.79
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 27
+    _when: Eclipse lands (all tower range x0.75 for 8 s)
+    _clips:
+    - {fileID: 8300000, guid: f2ca1464f01688c4dbfbe9d40cc7fb38, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 28
+    _when: Sand Pit opens (stuns towers 8 s; no warning time)
+    _clips:
+    - {fileID: 8300000, guid: 5061edffaa2eb774aaa4fc4a28fa8b70, type: 3}
+    _volume: 0.84
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 29
+    _when: a power-up drops from a bug
+    _clips:
+    - {fileID: 8300000, guid: ad9f48b1875c332488a152f54d54e354, type: 3}
+    _volume: 0.63
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 30
+    _when: a power-up is collected (all six kinds)
+    _clips:
+    - {fileID: 8300000, guid: b47323f1b2c4e14498123346b3d36181, type: 3}
+    - {fileID: 8300000, guid: ca2228e616ec35a4898cd514fc9de04b, type: 3}
+    - {fileID: 8300000, guid: f729112e453ee814797f50e69b3c03df, type: 3}
+    _volume: 1
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 31
+    _when: Swarm Frenzy used (towers x2 speed 10 s)
+    _clips:
+    - {fileID: 8300000, guid: 63056f68227577246adbee708ba223c4, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 32
+    _when: Royal Gift used on a tower (free upgrade)
+    _clips:
+    - {fileID: 8300000, guid: b4fd3fcf233d96d4eab5275888b1f1d1, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 33
+    _when: Royal Jelly used (Queen +20)
+    _clips:
+    - {fileID: 8300000, guid: fe4269b4c0086e7459d303cd50994a08, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 34
+    _when: Sticky Flood used (all bugs x0.5 speed 6 s)
+    _clips:
+    - {fileID: 8300000, guid: a79ee86c32755ac40a73ba9e7378abf8, type: 3}
+    _volume: 0.68
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 35
+    _when: Acid Rain used (30 damage to every bug)
+    _clips:
+    - {fileID: 8300000, guid: b449ef36bc83a7b468c97db39603d0d3, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 36
+    _when: Hard Shell used (no stun, miss or snatch 10 s)
+    _clips:
+    - {fileID: 8300000, guid: 512ccebf86975e445b1f54a8a5dc4f2d, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 37
+    _when: a muster card is bought (ant joins the queue)
+    _clips:
+    - {fileID: 8300000, guid: 9088de2ff04af9545b0f68d2a0e9a0b2, type: 3}
+    - {fileID: 8300000, guid: e17beb3fc96134745b2b6e32f640abea, type: 3}
+    - {fileID: 8300000, guid: 5f2b5479fcf691145897f41c9c1f6117, type: 3}
+    _volume: 0.8
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.03
+  - _event: 38
+    _when: a queued card is sent back for a refund
+    _clips:
+    - {fileID: 8300000, guid: 602138b71a10b164d87865c9f3aebf7b, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 39
+    _when: Charge pressed (the muster marches)
+    _clips:
+    - {fileID: 8300000, guid: eecec038812465f4091e2a19b3991578, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.5
+  - _event: 40
+    _when: an ant hits the enemy hill
+    _clips:
+    - {fileID: 8300000, guid: d9ebe30fdef806c4f864079051c27d67, type: 3}
+    - {fileID: 8300000, guid: 6ebfd44d983903049a004fbcd3c6b64a, type: 3}
+    - {fileID: 8300000, guid: 721ba5c423a08d94dafd756109c75ea8, type: 3}
+    _volume: 0.64
+    _pitchRange: {x: 0.94, y: 1.06}
+    _cooldown: 0.06
+  - _event: 41
+    _when: the enemy hill breaks (siege won)
+    _clips:
+    - {fileID: 8300000, guid: 220d74e0d8160634f8fa5367603fadc6, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 1
+  - _event: 42
+    _when: the thread starts to fray (hill under half)
+    _clips:
+    - {fileID: 8300000, guid: 02c6dd03b2ade21478ef6ac7118ff70f, type: 3}
+    _volume: 0.63
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 43
+    _when: the moon thread is cut (siege won)
+    _clips:
+    - {fileID: 8300000, guid: 0f09b7baee12da24f95e88a6d0afdddd, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 1
+  - _event: 44
+    _when: a defender digs in (one upgrade every 30 s)
+    _clips:
+    - {fileID: 8300000, guid: 41a50c6ffe9fe0b4a8fdd7f5fa8e15d0, type: 3}
+    _volume: 0.56
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 45
+    _when: a bug takes damage
+    _clips:
+    - {fileID: 8300000, guid: 6481d7a3cd04dfa4cb67a1bcbc29e83e, type: 3}
+    - {fileID: 8300000, guid: 6f946db60fbb4a84a8951d401708a6c9, type: 3}
+    - {fileID: 8300000, guid: 97c3b6df5e7ef5d45b31dc6280040672, type: 3}
+    _volume: 0.36
+    _pitchRange: {x: 0.92, y: 1.08}
+    _cooldown: 0.03
+  - _event: 46
+    _when: a bug dies (the death puff)
+    _clips:
+    - {fileID: 8300000, guid: c92afc38c9b48ca4f9d4d0e9e849ddb1, type: 3}
+    - {fileID: 8300000, guid: c09fdff63960f9f48bc825f2360a3d64, type: 3}
+    - {fileID: 8300000, guid: 390951abe565a3149810abd769bb34de, type: 3}
+    _volume: 0.45
+    _pitchRange: {x: 0.94, y: 1.06}
+    _cooldown: 0.04
+  - _event: 47
+    _when: Honeydew coins fly to the counter
+    _clips:
+    - {fileID: 8300000, guid: 9524d20b8c6b24340942b26265bf5733, type: 3}
+    - {fileID: 8300000, guid: 9d98ba2a10694bf46b9a70915c79b466, type: 3}
+    - {fileID: 8300000, guid: e11f1366d49de5740a4354a4849c1c89, type: 3}
+    _volume: 0.45
+    _pitchRange: {x: 0.95, y: 1.05}
+    _cooldown: 0.04
+  - _event: 48
+    _when: a bug reaches the Queen's hill
+    _clips:
+    - {fileID: 8300000, guid: 253a5e78a4cc35243beb987f1f5c41cc, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.15
+  - _event: 49
+    _when: the wave banner slides in
+    _clips:
+    - {fileID: 8300000, guid: 4851d1347f7746b4b9f10ac9ddf94bdd, type: 3}
+    _volume: 0.63
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 50
+    _when: not enough Honeydew (also slot full, gift refused, queue full)
+    _clips:
+    - {fileID: 8300000, guid: f041f6332b512ea459b120c488098555, type: 3}
+    _volume: 0.79
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.2
+  - _event: 51
+    _when: a hex is selected on the world map
+    _clips:
+    - {fileID: 8300000, guid: afb34932b7e746d46a3e9dd0485b44bd, type: 3}
+    _volume: 0.8
+    _pitchRange: {x: 0.97, y: 1.03}
+    _cooldown: 0.05
+  - _event: 52
+    _when: a wedge fills (back on the map after a won fight)
+    _clips:
+    - {fileID: 8300000, guid: 7ca5933a3e76bff4fa43a39a995acfcd, type: 3}
+    _volume: 0.75
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 53
+    _when: a hex becomes yours
+    _clips:
+    - {fileID: 8300000, guid: 2678f34b41bf01a4aae43ab754873054, type: 3}
+    _volume: 0.97
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
+  - _event: 54
+    _when: a kingdom is freed (its thread cut)
+    _clips:
+    - {fileID: 8300000, guid: ef8dde294fb16e54aadfa6783346fa4f, type: 3}
+    _volume: 0.71
+    _pitchRange: {x: 1, y: 1}
+    _cooldown: 0.05
