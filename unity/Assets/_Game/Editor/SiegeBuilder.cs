@@ -758,11 +758,11 @@ namespace HoldTheHill.EditorTools
             bannerTitle.rectTransform.anchorMax = Vector2.one;
             bannerTitle.rectTransform.offsetMin = new Vector2(16f, 0f);
             bannerTitle.rectTransform.offsetMax = new Vector2(-16f, -6f);
-            bannerTitle.color = new Color(1f, 0.86f, 0.4f, 1f);
+            bannerTitle.color = new Color(0.97f, 0.97f, 0.95f, 1f);
             bannerTitle.textWrappingMode = TextWrappingModes.NoWrap;
             HudLayoutBuilder.Shrinks(bannerTitle, 30f, 52f);
             KitDressing.Text(bannerTitle, KitText.Role.Small, KitSlot.Well);
-            bannerTitle.color = new Color(1f, 0.86f, 0.4f, 1f);
+            bannerTitle.color = new Color(0.97f, 0.97f, 0.95f, 1f);
             TextMeshProUGUI bannerSub = B.MakeText(banner.transform, "Sub", SiegeStrings.BannerSub, 28, TextAlignmentOptions.Center, layer);
             bannerSub.rectTransform.anchorMin = Vector2.zero;
             bannerSub.rectTransform.anchorMax = new Vector2(1f, 0.42f);
@@ -852,10 +852,10 @@ namespace HoldTheHill.EditorTools
             // The strip is 48 x 14 at (4, 54) of the 56 x 72 card.
             TextMeshProUGUI cost = B.MakeText(art.transform, "Cost", unit != null ? unit.Cost.ToString() : "0", 24, TextAlignmentOptions.Center, layer);
             B.Anchor(cost.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -54f * CardArtScale), new Vector2(48f * CardArtScale, 14f * CardArtScale));
-            cost.color = new Color(1f, 0.86f, 0.4f, 1f);
+            cost.color = new Color(0.97f, 0.97f, 0.95f, 1f);
             cost.textWrappingMode = TextWrappingModes.NoWrap;
             KitDressing.Text(cost, KitText.Role.Small, KitSlot.Well);
-            cost.color = new Color(1f, 0.86f, 0.4f, 1f);
+            cost.color = new Color(0.97f, 0.97f, 0.95f, 1f);
 
             TextMeshProUGUI key = B.MakeText(plate.transform, "Key", (index + 1).ToString(), 18, TextAlignmentOptions.Center, layer);
             B.Anchor(key.rectTransform, new Vector2(0f, 1f), new Vector2(2f, -2f), new Vector2(20f, 22f));

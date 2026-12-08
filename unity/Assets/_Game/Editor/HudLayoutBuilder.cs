@@ -101,7 +101,7 @@ namespace HoldTheHill.EditorTools
         private const float ForecastHeight = 96f;
         private const float BadgeHeight = 128f;
         private const float SlotHeight = 152f;
-        private const float BuffsHeight = 220f;
+        private const float BuffsHeight = 40f + BuffRows * 48f;
         private const float BurrowAllHeight = 88f;
         // Clear of a kit button's side art (Carpenter's posts are the widest).
         private const float RailButtonInset = 26f;
@@ -124,8 +124,6 @@ namespace HoldTheHill.EditorTools
         internal static readonly Color PlateTextColor = new Color(0.93f, 0.95f, 0.93f, 1f);
         private static readonly Color PipColor = new Color(0.02f, 0.03f, 0.02f, 1f);
         private static readonly Color PipFillColor = new Color(0.93f, 0.95f, 0.93f, 1f);
-        private static readonly Color TooDearWash = new Color(0f, 0f, 0f, 0.55f);
-        private static readonly Color TooDearPlate = new Color(0.78f, 0.13f, 0.1f, 1f);
         private static readonly Color SpeechColor = new Color(0.1f, 0.12f, 0.11f, 0.95f);
 
         private const string HexFillPath = "Assets/_Game/Features/WorldMap/Art/Hex_Fill.png";
@@ -275,7 +273,11 @@ namespace HoldTheHill.EditorTools
                     wellImage.color = CardIconWellColor;
                     wellImage.raycastTarget = false;
                     Place(well, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f - (CardIconPad - CardIconSize) / 2f + 4f), new Vector2(CardIconSize + 8f, CardIconSize + 8f));
-                    well.SetSiblingIndex(icon.GetSiblingIndex());
+                    // Behind the icon: only moved when it is in front, so a rerun leaves the order alone.
+                    if (well.GetSiblingIndex() > icon.GetSiblingIndex())
+                    {
+                        well.SetSiblingIndex(icon.GetSiblingIndex());
+                    }
                 }
 
                 if (t.Find("towerName") is Transform name)
@@ -673,17 +675,18 @@ namespace HoldTheHill.EditorTools
             Image forecast = Block(rail, ForecastBlockName, top, ForecastHeight, layer);
             Image hazardFrame = B.MakeImage(forecast.transform, "Icon Frame", FrameColor, layer);
             hazardFrame.raycastTarget = false;
-            B.Anchor(hazardFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(64f, 64f));
+            // A smaller icon leaves the line room for a whole word ("Rotten Honeydew" broke mid-word).
+            B.Anchor(hazardFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(48f, 48f));
             KitDressing.Image(hazardFrame, KitSlot.IconFrame, animate: false);
             Image hazardIcon = B.MakeImage(hazardFrame.transform, "Icon", Color.white, layer);
             hazardIcon.raycastTarget = false;
             hazardIcon.preserveAspect = true;
-            B.Anchor(hazardIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46f, 46f));
+            B.Anchor(hazardIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36f, 36f));
             hazardIcon.enabled = false;
             TextMeshProUGUI hazardLine = RailText(forecast.transform, "Line", FrameStrings.HazardClear, RailTextSize, TextAlignmentOptions.MidlineLeft, layer);
             B.Stretch(hazardLine.rectTransform, Vector2.zero);
-            hazardLine.rectTransform.offsetMin = new Vector2(78f, 8f);
-            hazardLine.rectTransform.offsetMax = new Vector2(-8f, -8f);
+            hazardLine.rectTransform.offsetMin = new Vector2(58f, 6f);
+            hazardLine.rectTransform.offsetMax = new Vector2(-6f, -6f);
             Shrinks(hazardLine, 14f, RailTextSize);
             var forecastSo = new SerializedObject(hud.gameObject.AddComponent<RailHazardForecast>());
             forecastSo.FindProperty("_icon").objectReferenceValue = hazardIcon;
@@ -781,18 +784,19 @@ namespace HoldTheHill.EditorTools
             In(title.rectTransform, 10f, 8f, inner, 28f);
             var icons = new Image[BuffRows];
             var lines = new TMP_Text[BuffRows];
-            const float rowHeight = 30f;
+            // Two lines a row: at the readable size a line like "+50 Honeydew at start" wraps rather than cuts.
+            const float rowHeight = 48f;
             for (int i = 0; i < BuffRows; i++)
             {
                 float y = 40f + i * rowHeight;
                 icons[i] = B.MakeImage(buffs.transform, $"Icon {i + 1}", Color.white, layer);
                 icons[i].raycastTarget = false;
                 icons[i].preserveAspect = true;
-                In(icons[i].rectTransform, 10f, y, 28f, 28f);
-                TextMeshProUGUI line = RailText(buffs.transform, $"Line {i + 1}", string.Empty, 18f, TextAlignmentOptions.MidlineLeft, layer);
-                line.textWrappingMode = TextWrappingModes.NoWrap;
-                In(line.rectTransform, 42f, y, inner - 32f, 26f);
-                Shrinks(line, 13f, 18f);
+                In(icons[i].rectTransform, 10f, y + 9f, 28f, 28f);
+                TextMeshProUGUI line = RailText(buffs.transform, $"Line {i + 1}", string.Empty, MinReadable, TextAlignmentOptions.MidlineLeft, layer);
+                line.textWrappingMode = TextWrappingModes.Normal;
+                In(line.rectTransform, 42f, y, inner - 32f, rowHeight - 2f);
+                Shrinks(line, MinReadable, MinReadable);
                 lines[i] = line;
             }
 
@@ -1379,13 +1383,12 @@ namespace HoldTheHill.EditorTools
             EditorUtility.SetDirty(backdrop);
         }
 
-        // The shop card's "not enough Honeydew" look: a dark wash and a red X badge, shown by ShopCardTooDear.
+        // The shop card's "not enough Honeydew" look is TowerCardUI's own: dimmed art and a red cost. The
+        // dark wash and red X badge this used to add (with ShopCardTooDear) stacked with it into four
+        // signals (visual critique 12-08), so they are taken off, and the dim is set darker and opaque.
         private static void AddTooDearMark(GameObject card)
         {
-            const string washName = "Too Dear Wash";
-            const string markName = "Too Dear Mark";
-            int layer = card.layer;
-            foreach (string name in new[] { washName, markName })
+            foreach (string name in new[] { "Too Dear Wash", "Too Dear Mark" })
             {
                 Transform old = card.transform.Find(name);
                 if (old != null)
@@ -1394,30 +1397,18 @@ namespace HoldTheHill.EditorTools
                 }
             }
 
-            Image wash = B.MakeImage(card.transform, washName, TooDearWash, layer);
-            wash.raycastTarget = false;
-            B.Stretch(wash.rectTransform, new Vector2(4f, 4f));
-            wash.gameObject.SetActive(false);
-
-            Image mark = B.MakeImage(card.transform, markName, TooDearPlate, layer);
-            mark.raycastTarget = false;
-            B.Anchor(mark.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(36f, 36f));
-            TextMeshProUGUI x = B.MakeText(mark.transform, "X", FrameStrings.TooDearMark, 28, TextAlignmentOptions.Center, layer);
-            x.fontStyle = FontStyles.Bold;
-            B.Stretch(x.rectTransform, Vector2.zero);
-            mark.gameObject.SetActive(false);
-
-            if (!card.TryGetComponent(out ShopCardTooDear tooDear))
+            if (card.TryGetComponent(out ShopCardTooDear tooDear))
             {
-                tooDear = card.AddComponent<ShopCardTooDear>();
+                Object.DestroyImmediate(tooDear, true);
             }
 
-            var so = new SerializedObject(tooDear);
-            so.FindProperty("_card").objectReferenceValue = card.GetComponent<TowerCardUI>();
-            so.FindProperty("_dim").objectReferenceValue = wash.gameObject;
-            so.FindProperty("_mark").objectReferenceValue = mark.gameObject;
-            so.FindProperty("_cost").objectReferenceValue = card.transform.Find("realcost") is Transform cost ? cost.GetComponent<TMP_Text>() : null;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            if (card.TryGetComponent(out TowerCardUI ui))
+            {
+                var so = new SerializedObject(ui);
+                so.FindProperty("tooDearTint").colorValue = new Color(0.45f, 0.45f, 0.45f, 1f);
+                so.FindProperty("tooDearMark").colorValue = new Color(1f, 0.31f, 0.31f, 1f);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         // ---- Levels ---------------------------------------------------------------------------
@@ -1467,8 +1458,9 @@ namespace HoldTheHill.EditorTools
             if (label.TryGetComponent(out TMP_Text text))
             {
                 text.alignment = TextAlignmentOptions.MidlineLeft;
-                text.enableAutoSizing = false;
-                text.fontSize = TopTextSize;
+                // "Honeydew 1172" and "Wave 10 / 10" wrapped out of the bar: one line, shrinking to 16 px at 720p.
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                Shrinks(text, 24f, TopTextSize);
             }
         }
 

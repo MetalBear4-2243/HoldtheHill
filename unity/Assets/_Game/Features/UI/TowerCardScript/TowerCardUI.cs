@@ -255,7 +255,8 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         bool tooDear = !locked && towerPlacer != null && towerPlacer.Wallet != null && towerPlacer.Wallet.Honeydew != null
             && towerPlacer.CostNow(towerData) > towerPlacer.Wallet.Honeydew.Amount;
 
-        if (iconDisplay != null && Time.unscaledTime < _shakeUntil)
+        // Reduce Motion (Settings) keeps the card still; the red cost and the refusal sound still tell.
+        if (iconDisplay != null && Time.unscaledTime < _shakeUntil && !HoldTheHill.Features.GameFeel.MotionSetting.Reduced)
         {
             float swing = Mathf.Sin(Time.unscaledTime * 60f) * 5f;
             iconDisplay.rectTransform.localPosition = _iconHome + new Vector3(swing, 0f, 0f);
@@ -300,14 +301,18 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             costDisplay.enabled = !locked;
         }
 
-        if (locked || tooDear)
+        // Too dear shows as dimmed art and a red cost only; the big X on top made four signals at once
+        // (visual critique 12-08). Locked keeps its word, bigger and outlined so it reads on any card.
+        if (locked)
         {
             TextMeshProUGUI mark = EnsureStateMark();
             if (mark != null)
             {
-                mark.text = locked ? LessonStrings.LockedTag : LessonStrings.TooDearMark;
-                mark.color = locked ? Color.white : tooDearMark;
-                mark.fontSize = locked ? 18f : 64f;
+                mark.text = LessonStrings.LockedTag;
+                mark.color = Color.white;
+                mark.fontSize = 22f;
+                mark.outlineWidth = 0.25f;
+                mark.outlineColor = new Color32(20, 16, 12, 255);
                 mark.gameObject.SetActive(true);
             }
         }
