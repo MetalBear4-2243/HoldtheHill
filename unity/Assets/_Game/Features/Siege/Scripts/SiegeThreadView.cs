@@ -27,8 +27,58 @@ namespace HoldTheHill.Features.Siege
         [SerializeField, Min(0.01f)] private float _frayingFrameSeconds = 0.14f;
         [SerializeField, Min(0.01f)] private float _cutFrameSeconds = 0.09f;
 
+        /// <summary>One kingdom's collar, fitted to that kingdom's hill (F5, 12-08): same tags as the default.</summary>
+        [System.Serializable]
+        public class Collar
+        {
+            public string KingdomId;
+            public Sprite[] Intact = System.Array.Empty<Sprite>();
+            public Sprite[] Fraying = System.Array.Empty<Sprite>();
+            public Sprite[] Cut = System.Array.Empty<Sprite>();
+        }
+
+        [Tooltip("Per-kingdom collars; a kingdom not listed wears the default frames above.")]
+        [SerializeField] private Collar[] _collars = System.Array.Empty<Collar>();
+
         private float _clock;
         private int _shown = -1;
+        private Sprite[] _defaultIntact;
+        private Sprite[] _defaultFraying;
+        private Sprite[] _defaultCut;
+
+        /// <summary>
+        /// Wears <paramref name="kingdomId"/>'s collar when one is drawn, else the default (Moon) collar.
+        /// Call before <see cref="Show"/>.
+        /// </summary>
+        public void UseKingdom(string kingdomId)
+        {
+            if (_defaultIntact == null)
+            {
+                _defaultIntact = _intact;
+                _defaultFraying = _fraying;
+                _defaultCut = _cut;
+            }
+
+            _intact = _defaultIntact;
+            _fraying = _defaultFraying;
+            _cut = _defaultCut;
+            if (string.IsNullOrEmpty(kingdomId) || _collars == null)
+            {
+                return;
+            }
+
+            foreach (Collar collar in _collars)
+            {
+                if (collar != null && string.Equals(collar.KingdomId, kingdomId, System.StringComparison.OrdinalIgnoreCase)
+                    && collar.Intact != null && collar.Intact.Length > 0)
+                {
+                    _intact = collar.Intact;
+                    _fraying = collar.Fraying;
+                    _cut = collar.Cut;
+                    return;
+                }
+            }
+        }
 
         public ThreadState State { get; private set; } = ThreadState.Hidden;
 

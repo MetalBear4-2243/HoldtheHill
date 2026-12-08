@@ -383,6 +383,8 @@ namespace HoldTheHill.Features.Siege
             if (_thread != null)
             {
                 _thread.transform.position = hillAt;
+                // F5 (12-08): the collar fitted to this kingdom's own hill, not the Moon's on every hill.
+                _thread.UseKingdom(_request.Moon ? "moon" : _request.KingdomId);
                 _thread.Show(SiegeThreadView.ThreadState.Intact);
             }
 
