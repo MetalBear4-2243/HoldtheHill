@@ -1,3 +1,6 @@
+using HoldTheHill.Core.Save;
+using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.Tutorial;
 using HoldTheHill.Features.UI;
 using Nilly.GameUiKit.UGui;
 using UnityEngine;
@@ -29,6 +32,7 @@ namespace HoldTheHill.Features.Home
         [SerializeField] private UiScreen _pagesScreen;
 
         private NestRoomScreen _room;
+        private bool _firstChoice;   // the kingdom page was opened for the player's first choice
 
         /// <summary>Kingdom station.</summary>
         public UiButton Throne => _throne;
@@ -79,6 +83,7 @@ namespace HoldTheHill.Features.Home
                 return;
             }
 
+            _firstChoice = FirstRun.KingdomChoiceDue;
             if (_pages.ShowKingdoms())
             {
                 OpenPagesScreen();
@@ -115,15 +120,30 @@ namespace HoldTheHill.Features.Home
             {
                 _pagesScreen.Close();
             }
+
+            // First run, step 3: the first kingdom is chosen; the Queen points at the campaign.
+            if (_firstChoice && ColonyGrowth.HasChosen)
+            {
+                _firstChoice = false;
+                Toast(HomeStrings.CampaignObjective);
+            }
         }
 
-        // The kit closed its screen (Back): close the page.
+        // The kit closed its screen (Back): one step back, as the page's Back button does. Amber Sky opened from
+        // the kingdom page goes back to the kingdom page, so the kit screen opens again next frame (not inside
+        // its own Closing).
         private void ClosePages()
         {
-            if (_pages != null && _pages.IsOpen)
+            if (_pages != null && _pages.IsOpen && _pages.BackOneStep() && isActiveAndEnabled)
             {
-                _pages.Close();
+                StartCoroutine(ReopenPagesScreen());
             }
+        }
+
+        private System.Collections.IEnumerator ReopenPagesScreen()
+        {
+            yield return null;
+            if (_pages != null && _pages.IsOpen) OpenPagesScreen();
         }
 
         private void SayNotice()
@@ -132,6 +152,13 @@ namespace HoldTheHill.Features.Home
             if (notice.Length > 0)
             {
                 Toast(notice);
+            }
+
+            // The first time the player comes in with amber to spend: the Queen points at the table (Amber Sky).
+            // Once ever (the lesson store remembers); a later visit says nothing.
+            if (_table != null && SaveStore.Data != null && SaveStore.Data.amber > 0)
+            {
+                Lessons.Coach("amber", target: (RectTransform)_table.transform);
             }
         }
 

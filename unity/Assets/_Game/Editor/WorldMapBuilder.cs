@@ -48,7 +48,6 @@ namespace HoldTheHill.EditorTools
         private const string EnemyFolder = "Assets/_Game/Features/Enemies/Prefabs";
         private const string HazardFolder = "Assets/_Game/Features/Hazards/Prefabs";
         private const string FieldsPath = "Assets/_Game/Features/Levels/Data/BattlefieldSet.asset";
-        private const string CoachRingPath = "Assets/_Game/Features/Tutorial/Art/TutorialRing.png";
 
         // Where the map art is drawn (Aseprite exports). Only read when it exists on this computer.
         private const string ArtExportFolder = "B:/Projects/GameDev/Source/2D/hold-the-hill-beta-build-art/export";
@@ -60,23 +59,18 @@ namespace HoldTheHill.EditorTools
         private const float HexSize = 0.5f;
 
         private static readonly Color Background = new Color32(0x14, 0x16, 0x1b, 0xff);
-        private static readonly Color PanelColour = new Color(0.1f, 0.11f, 0.14f, 0.94f);
-        private static readonly Color DisabledButton = new Color(0.45f, 0.45f, 0.48f, 0.6f);
-        private static readonly Color NoteColour = new Color(1f, 0.85f, 0.45f);
         private static readonly Color IconOutline = new Color32(0x1d, 0x1d, 0x1d, 0xff);
-        private static readonly Color BuffLineColour = new Color(0.65f, 0.92f, 0.6f);
-        private static readonly Color SoftText = new Color(1f, 1f, 1f, 0.8f);
         private const float CameraSize = 3.4f;
-        private static readonly Vector3 BoardOffset = new Vector3(-1.75f, 0.15f, 0f); // centres the board left of the panel
 
         // Draw order inside a hex, bottom to top.
         private const int OrderFill = 0;
         private const int OrderGround = 10;
+        private const int OrderDividers = 15;
         private const int OrderWedgeFill = 20;
         private const int OrderShade = 30;
         private const int OrderWedgeLine = 40;
         private const int OrderWonMark = 42;
-        private const int OrderThread = 45;
+        private const int OrderThread = 55;     // under the emblems (60): threads never cross a medallion
         private const int OrderClaimed = 50;
         private const int OrderReward = 60;
         private const int OrderBadge = 62;
@@ -133,28 +127,28 @@ namespace HoldTheHill.EditorTools
             new RegionSpec
             {
                 Name = "Garden", Id = "garden", Colour = new Color32(0x5f, 0x9a, 0x3c, 0xff), Ground = "hex_ground_garden",
-                EnemiesText = "Basic, Mantis Spawn, Rolly Polly, Tick, Wolf Spider",
+                EnemiesText = "Basic Beetle, Mantis Spawn, Rolly Polly, Tick, Wolf Spider",
                 Roster = new[]
                 {
-                    new Roster("Enemy_Basic", "Basic", 1.0f, 1, 3f),
+                    new Roster("Enemy_Basic", "Basic Beetle", 1.0f, 1, 3f),
                     new Roster("Enemy_MantisSpawn", "Mantis Spawn", 0.5f, 1, 2f),
                     new Roster("Enemy_RollyPolly", "Rolly Polly", 2.5f, 2, 1.5f),
                     new Roster("Enemy_Tick", "Tick", 2.5f, 2, 1f),
                     new Roster("Enemy_WolfSpider", "Wolf Spider", 4.0f, 4, 1f),
-                    new Roster("Enemy_Bombardier", "Bombardier", 3.0f, 5, 1f, guest: true),
+                    new Roster("Enemy_Bombardier", "Bombardier Beetle", 3.0f, 5, 1f, guest: true),
                 },
                 Boss = "Enemy_StagBeetle", BossName = "Stag Beetle",
-                Champion = "Enemy_RollyPolly", ChampionName = "Rolly Polly Brute",
+                Champion = "Enemy_WolfSpider", ChampionName = "Wolf Spider",
                 FirstHazard = "Hazard_WindGust", FirstHazardName = "Wind Gust",
                 SecondHazard = "Hazard_BirdShadow", SecondHazardName = "Bird",
             },
             new RegionSpec
             {
                 Name = "Swamp", Id = "swamp", Colour = new Color32(0x3f, 0x7f, 0x74, 0xff), Ground = "hex_ground_swamp",
-                EnemiesText = "Basic, Silverfish, Wasp, Pond Skater, Medic Mite",
+                EnemiesText = "Basic Beetle, Silverfish, Wasp, Pond Skater, Medic Mite",
                 Roster = new[]
                 {
-                    new Roster("Enemy_Basic", "Basic", 1.0f, 1, 3f),
+                    new Roster("Enemy_Basic", "Basic Beetle", 1.0f, 1, 3f),
                     new Roster("Enemy_Silverfish", "Silverfish", 1.2f, 1, 2f),
                     new Roster("Enemy_Wasp", "Wasp", 2.0f, 2, 1.5f),
                     new Roster("Enemy_PondSkater", "Pond Skater", 2.0f, 2, 1.5f),
@@ -169,17 +163,17 @@ namespace HoldTheHill.EditorTools
             new RegionSpec
             {
                 Name = "Dunes", Id = "dunes", Colour = new Color32(0xc9, 0xa2, 0x5a, 0xff), Ground = "hex_ground_dunes",
-                EnemiesText = "Scarab, Bombardier, Rhino Beetle, Basic",
+                EnemiesText = "Scarab, Bombardier Beetle, Rhino Beetle, Basic Beetle",
                 Roster = new[]
                 {
                     new Roster("Enemy_Scarab", "Scarab", 0.6f, 1, 3f),
-                    new Roster("Enemy_Bombardier", "Bombardier", 3.0f, 2, 1.5f),
+                    new Roster("Enemy_Bombardier", "Bombardier Beetle", 3.0f, 2, 1.5f),
                     new Roster("Enemy_RhinoBeetle", "Rhino Beetle", 4.0f, 2, 1f),
-                    new Roster("Enemy_Basic", "Basic", 1.0f, 3, 2f),
+                    new Roster("Enemy_Basic", "Basic Beetle", 1.0f, 3, 2f),
                     new Roster("Enemy_MedicMite", "Medic Mite", 3.0f, 5, 1f, guest: true),
                 },
                 Boss = "Enemy_Antlion", BossName = "Antlion",
-                Champion = "Enemy_RhinoBeetle", ChampionName = "Rhino Brute",
+                Champion = "Enemy_RhinoBeetle", ChampionName = "Rhino Beetle",
                 FirstHazard = "Hazard_DiatomaceousEarth", FirstHazardName = "Dust",
                 SecondHazard = "Hazard_Sunbeam", SecondHazardName = "Sunbeam",
             },
@@ -198,7 +192,7 @@ namespace HoldTheHill.EditorTools
                     new Roster("Enemy_Wasp", "Wasp", 2.0f, 2, 1f),
                     new Roster("Enemy_Tick", "Tick", 2.5f, 2, 1f),
                     new Roster("Enemy_MedicMite", "Medic Mite", 3.0f, 2, 0.8f),
-                    new Roster("Enemy_Bombardier", "Bombardier", 3.0f, 2, 0.8f),
+                    new Roster("Enemy_Bombardier", "Bombardier Beetle", 3.0f, 2, 0.8f),
                     new Roster("Enemy_RhinoBeetle", "Rhino Beetle", 4.0f, 3, 0.8f),
                     new Roster("Enemy_WolfSpider", "Wolf Spider", 4.0f, 3, 0.8f),
                 },
@@ -245,7 +239,7 @@ namespace HoldTheHill.EditorTools
             new BuffSpec { Code = "D", Name = "Damage", Kind = HexBuffKind.TowerDamagePercent, Amount = 3, Text = "+3% tower damage", BossAmount = 6, BossText = "+6% tower damage", Emblem = "emblem_bonus_damage" },
             new BuffSpec { Code = "S", Name = "Speed", Kind = HexBuffKind.AttackSpeedPercent, Amount = 3, Text = "+3% attack speed", BossAmount = 6, BossText = "+6% attack speed", Emblem = "emblem_bonus_speed" },
             new BuffSpec { Code = "Q", Name = "Queen", Kind = HexBuffKind.QueenHealth, Amount = 10, Text = "+10 Queen health", BossAmount = 20, BossText = "+20 Queen health", Emblem = "emblem_bonus_queen" },
-            new BuffSpec { Code = "C", Name = "Builder", Kind = HexBuffKind.BuildCostPercent, Amount = 2, Text = "towers cost 2% less", Emblem = "emblem_bonus_builder" },
+            new BuffSpec { Code = "C", Name = "Builder", Kind = HexBuffKind.BuildCostPercent, Amount = 5, Text = "towers cost 5% less", Emblem = "emblem_bonus_builder" },
             new BuffSpec { Code = "W", Name = "Honeypot", Kind = HexBuffKind.WaveReward, Amount = 5, Text = "+5 Honeydew per wave", Emblem = "emblem_bonus_honeypot" },
             new BuffSpec { Code = "B", Name = "Brood", Kind = HexBuffKind.SiegeBrood, Amount = 10, Text = "+10 ants in every siege", Emblem = "emblem_bonus_brood" },
             new BuffSpec { Code = "A", Name = "Amber", Kind = HexBuffKind.AmberCache, Amount = 10, Text = "10 amber, once", Emblem = "emblem_bonus_amber" },
@@ -265,6 +259,24 @@ namespace HoldTheHill.EditorTools
         {
             { "wedge_fill", 128 }, { "wedge_outline", 128 }, { "wedge_won", 128 }, { "hex_moon_hill", 128 },
             { "map_marker_siege", 64 },
+            // From export/fixes. Square frames except the strand (64 x 8); wedge_next has two rows of frames.
+            { "wedge_next", 128 }, { "map_thread_strand", 64 }, { "map_thread_cap", 16 }, { "map_badge_siege", 48 },
+        };
+
+        // Frame heights of the strips that are more than one row high or not square.
+        private static readonly Dictionary<string, int> StripHeights = new Dictionary<string, int>
+        {
+            { "wedge_next", 128 }, { "map_thread_strand", 8 },
+        };
+
+        // The hazard pictures the side panel shows (drawn for the battle rail; only read here).
+        private const string HazardArtFolder = "Assets/_Game/Features/Hazards/Art";
+        private static readonly Dictionary<string, string> HazardIcons = new Dictionary<string, string>
+        {
+            { "Hazard_WindGust", "icon_hazard_gust" }, { "Hazard_BirdShadow", "icon_hazard_bird" },
+            { "Hazard_SapDrip", "icon_hazard_sap" }, { "Hazard_PesticideHuman", "icon_hazard_pesticide" },
+            { "Hazard_DiatomaceousEarth", "icon_hazard_dust" }, { "Hazard_Sunbeam", "icon_hazard_sunbeam" },
+            { "Hazard_Eclipse", "icon_hazard_eclipse" },
         };
 
         [MenuItem("Tools/Hold the Hill/World Map/Build World Map")]
@@ -473,10 +485,18 @@ namespace HoldTheHill.EditorTools
             if (Directory.Exists(ArtExportFolder))
             {
                 int copied = 0;
-                foreach (string source in Directory.GetFiles(ArtExportFolder, "*.png"))
+                var sources = new List<string>(Directory.GetFiles(ArtExportFolder, "*.png"));
+                string fixes = ArtExportFolder + "/fixes";
+                if (Directory.Exists(fixes))
+                {
+                    sources.AddRange(Directory.GetFiles(fixes, "*.png"));
+                }
+
+                foreach (string source in sources)
                 {
                     string name = Path.GetFileNameWithoutExtension(source);
-                    bool wanted = name.StartsWith("hex_") || name.StartsWith("emblem_") || name.StartsWith("map_") || name.StartsWith("wedge_");
+                    bool wanted = name.StartsWith("hex_") || name.StartsWith("emblem_") || name.StartsWith("map_") || name.StartsWith("wedge_")
+                        || name.StartsWith("Icon40_");
                     if (!wanted)
                     {
                         continue;
@@ -509,12 +529,26 @@ namespace HoldTheHill.EditorTools
                     continue;
                 }
 
+                // The thread strand is tiled along its line, which needs a full-rectangle mesh.
+                bool tiled = Path.GetFileName(file).StartsWith("map_thread_strand");
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                SpriteMeshType mesh = tiled ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+                TextureWrapMode wrap = tiled ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 bool right = importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single
                     && Mathf.Approximately(importer.spritePixelsPerUnit, PixelsPerUnit) && importer.filterMode == FilterMode.Point
-                    && !importer.mipmapEnabled && importer.textureCompression == TextureImporterCompression.Uncompressed;
+                    && !importer.mipmapEnabled && importer.textureCompression == TextureImporterCompression.Uncompressed
+                    && (!tiled || (settings.spriteMeshType == mesh && importer.wrapMode == wrap));
                 if (right)
                 {
                     continue;
+                }
+
+                if (tiled)
+                {
+                    settings.spriteMeshType = mesh;
+                    importer.SetTextureSettings(settings);
+                    importer.wrapMode = wrap;
                 }
 
                 importer.textureType = TextureImporterType.Sprite;
@@ -540,11 +574,15 @@ namespace HoldTheHill.EditorTools
                     return 0;
                 }
 
-                int frames = strip.width / frameWidth;
+                // Frames run left to right, then down the rows (a texture's y starts at the bottom).
+                int frameHeight = StripHeights.TryGetValue(name, out int tall) ? tall : strip.height;
+                int columns = strip.width / frameWidth;
+                int frames = columns * (strip.height / frameHeight);
                 for (int i = 0; i < frames; i++)
                 {
-                    var frame = new Texture2D(frameWidth, strip.height, TextureFormat.RGBA32, false);
-                    frame.SetPixels(strip.GetPixels(i * frameWidth, 0, frameWidth, strip.height));
+                    var frame = new Texture2D(frameWidth, frameHeight, TextureFormat.RGBA32, false);
+                    int y = strip.height - (i / columns + 1) * frameHeight;
+                    frame.SetPixels(strip.GetPixels((i % columns) * frameWidth, y, frameWidth, frameHeight));
                     frame.Apply();
                     if (WriteIfChanged(MapArtPath($"{name}_{i + 1}"), frame.EncodeToPNG()))
                     {
@@ -754,7 +792,7 @@ namespace HoldTheHill.EditorTools
                     {
                         entry.Region = regions[regionCode];
                         entry.Kind = HexKind.Start;
-                        entry.Ground = MapSprite(spec.Ground);
+                        entry.Ground = GroundFor(spec, entry.Coord);
                         entry.Emblem = MapSprite("map_marker_start");
                     }
                     else if (prize == "BOSS")
@@ -791,7 +829,7 @@ namespace HoldTheHill.EditorTools
                         entry.Region = regions[regionCode];
                         entry.Kind = HexKind.Normal;
                         entry.Buff = buff;
-                        entry.Ground = MapSprite(spec.Ground);
+                        entry.Ground = GroundFor(spec, entry.Coord);
                         entry.Emblem = buff.Icon;
                     }
 
@@ -799,8 +837,47 @@ namespace HoldTheHill.EditorTools
                 }
             }
 
+            layout.Icons = BuildIcons();
             EditorUtility.SetDirty(layout);
             return true;
+        }
+
+        // Three drawings of each region's ground, spread so that no two neighbours match.
+        private static Sprite GroundFor(RegionSpec spec, HexCoord coord)
+        {
+            int pick = (((coord.Q + 2 * coord.R) % 3) + 3) % 3;
+            Sprite variant = pick == 0 ? null : MapSprite(spec.Ground + (pick == 1 ? "_b" : "_c"));
+            return variant != null ? variant : MapSprite(spec.Ground);
+        }
+
+        // The pictures the side panel shows on a fight's row: every enemy prefab (its 40 px icon when one
+        // is drawn for its sprite sheet, else its own sprite) and every hazard with a rail icon.
+        private static List<MapIcon> BuildIcons()
+        {
+            var icons = new List<MapIcon>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { EnemyFolder }))
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                SpriteRenderer body = prefab != null ? prefab.GetComponentInChildren<SpriteRenderer>(true) : null;
+                if (body == null || body.sprite == null)
+                {
+                    continue;
+                }
+
+                Sprite drawn = body.sprite.texture != null ? MapSprite("Icon40_" + body.sprite.texture.name) : null;
+                icons.Add(new MapIcon { Name = prefab.name, Icon = drawn != null ? drawn : body.sprite });
+            }
+
+            foreach (KeyValuePair<string, string> hazard in HazardIcons)
+            {
+                var icon = AssetDatabase.LoadAssetAtPath<Sprite>($"{HazardArtFolder}/{hazard.Value}.png");
+                if (icon != null)
+                {
+                    icons.Add(new MapIcon { Name = hazard.Key, Icon = icon });
+                }
+            }
+
+            return icons;
         }
 
         // Odd-r offset (odd rows pushed right) to pointy-top axial.
@@ -825,6 +902,8 @@ namespace HoldTheHill.EditorTools
             Sprite hexFill = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Hex_Fill"));
             SpriteRenderer fill = Child(root, "Fill", hexFill, OrderFill);
             SpriteRenderer ground = Child(root, "Ground", null, OrderGround);
+            // The six-way split, always drawn: every hex reads as six fights before any is won.
+            SpriteRenderer dividers = Child(root, "Dividers", MapSprite("wedge_dividers"), OrderDividers);
             SpriteRenderer shade = Child(root, "Shade", hexFill, OrderShade);
             shade.color = new Color(0f, 0f, 0f, 0f);
             shade.enabled = false;
@@ -846,7 +925,7 @@ namespace HoldTheHill.EditorTools
             SpriteRenderer outline = Child(root, "Claimed Outline", claimed != null ? claimed : AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Hex_Outline")), OrderClaimed);
             outline.enabled = false;
             SpriteRenderer reward = Child(root, "Reward Emblem", null, OrderReward);
-            reward.transform.localScale = Vector3.one * 0.8f;
+            reward.transform.localScale = Vector3.one;
             SpriteRenderer buffIcon = Child(root, "Buff Badge", null, OrderBadge);
             buffIcon.enabled = false;
             SpriteRenderer marker = Child(root, "Thread Marker", null, OrderMarker);
@@ -874,6 +953,18 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_crack").objectReferenceValue = crack;
             so.FindProperty("_select").objectReferenceValue = select;
             so.FindProperty("_tiedMarker").objectReferenceValue = MapSprite("map_marker_siege_1");
+            so.FindProperty("_dividers").objectReferenceValue = dividers;
+            var nextFrames = new Object[24];
+            for (int i = 0; i < nextFrames.Length; i++)
+            {
+                nextFrames[i] = MapSprite($"wedge_next_{i + 1}");
+            }
+
+            SetArray(so.FindProperty("_nextFrames"), nextFrames);
+            SetArray(so.FindProperty("_siegeBadgeFrames"), new Object[]
+            {
+                MapSprite("map_badge_siege_1"), MapSprite("map_badge_siege_2"), MapSprite("map_badge_siege_3"), MapSprite("map_badge_siege_4"),
+            });
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, HexPrefabPath);
@@ -901,6 +992,29 @@ namespace HoldTheHill.EditorTools
 
         // ---- Scene ----------------------------------------------------------------------------
 
+        // The map screen's frame, at the 1920 x 1080 reference: a top bar, the side panel down the right,
+        // thin rails left and below. Opaque, like the battle frame, so the board never runs under the UI.
+        private const float TopBarHeight = 104f;
+        private const float PanelWidth = 540f;
+        private const float RailThickness = 16f;
+        private const float PanelPad = 32f;
+        private const float PanelInner = PanelWidth - 2f * PanelPad;
+        private const float TextSize = 24f; // 16 px on a 1280 x 720 screen: the smallest text on the map
+        private const int FightRows = FightTuning.WedgesPerHex + 1;
+        private const float RowsTop = -170f;
+        private const float RowPitch = 74f;
+        private const float RowHeight = 70f;
+        private const float IconPlate = 40f;
+        private const float IconPitch = 42f;
+        private const int ColonyChips = 8;
+
+        private static readonly Color ButtonBase = new Color(0.3f, 0.38f, 0.32f, 1f);
+        private static readonly Color ActionBase = new Color(0.98f, 0.76f, 0.22f, 1f);
+        private static readonly Color ActionText = new Color(0.1f, 0.08f, 0.03f, 1f);
+        private static readonly Color EdgeColour = new Color(0.27f, 0.33f, 0.28f, 1f);
+        private static readonly Color GoodText = new Color(0.72f, 0.95f, 0.66f, 1f);
+        private static readonly Color NoteText = new Color(1f, 0.74f, 0.42f, 1f);
+
         // Rebuilt from empty each run. No EventSystem or AudioListener: the persistent UI and
         // Bootstrap scenes have them, and this scene always loads beside them.
         private static void BuildScene()
@@ -910,6 +1024,7 @@ namespace HoldTheHill.EditorTools
             // Loaded after the scene opened: opening a scene unloads loose assets (fileID 0 otherwise).
             var layout = AssetDatabase.LoadAssetAtPath<MapLayout>(LayoutPath);
             var hexPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(HexPrefabPath);
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(KingdomDataBuilder.RosterPath);
             int uiLayer = LayerMask.NameToLayer("UI");
 
             var cameraGo = new GameObject("World Map Camera") { tag = "MainCamera" };
@@ -921,12 +1036,20 @@ namespace HoldTheHill.EditorTools
             cameraGo.transform.position = new Vector3(0f, 0f, -10f);
 
             var boardGo = new GameObject("Hex Map");
-            boardGo.transform.position = BoardOffset;
             HexMapView view = boardGo.AddComponent<HexMapView>();
             var viewSo = new SerializedObject(view);
             viewSo.FindProperty("_hexPrefab").objectReferenceValue = hexPrefab != null ? hexPrefab.GetComponent<HexTile>() : null;
             viewSo.FindProperty("_hexSize").floatValue = HexSize;
             viewSo.FindProperty("_threadSprite").objectReferenceValue = MapSprite("map_thread");
+            SetArray(viewSo.FindProperty("_strandFrames"), new Object[]
+            {
+                MapSprite("map_thread_strand_1"), MapSprite("map_thread_strand_2"), MapSprite("map_thread_strand_3"), MapSprite("map_thread_strand_4"),
+            });
+            viewSo.FindProperty("_strandCut").objectReferenceValue = MapSprite("map_thread_strand_9");
+            viewSo.FindProperty("_capKnot").objectReferenceValue = MapSprite("map_thread_cap_1");
+            viewSo.FindProperty("_capMoon").objectReferenceValue = MapSprite("map_thread_cap_2");
+            viewSo.FindProperty("_capCut").objectReferenceValue = MapSprite("map_thread_cap_3");
+            viewSo.FindProperty("_threadWidth").floatValue = 8f / PixelsPerUnit;
             viewSo.FindProperty("_threadSortingOrder").intValue = OrderThread;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -941,38 +1064,105 @@ namespace HoldTheHill.EditorTools
             canvasGo.AddComponent<GraphicRaycaster>();
             Transform ui = canvasGo.transform;
 
-            MapSidePanel panel = MakeSidePanel(ui, uiLayer);
+            // The map wears the chosen kingdom's UI kit, like the battle frame; the plain kit before a choice.
+            KingdomThemeSource theme = canvasGo.AddComponent<KingdomThemeSource>();
+            var themeSo = new SerializedObject(theme);
+            themeSo.FindProperty("_roster").objectReferenceValue = roster;
+            themeSo.FindProperty("_plainWhenNone").boolValue = true;
+            themeSo.ApplyModifiedPropertiesWithoutUndo();
 
-            Button home = AlphaRunFrameBuilder.MakeButton(ui, "Home Button", WorldMapStrings.Home, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)home.transform, new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(220f, 64f));
-            Button newCampaign = AlphaRunFrameBuilder.MakeButton(ui, "New Campaign Button", WorldMapStrings.NewCampaign, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(264f, -24f), new Vector2(260f, 64f));
+            // The window the board shows through, and the frame round it.
+            var windowGo = new GameObject("Board Window", typeof(RectTransform)) { layer = uiLayer };
+            var window = (RectTransform)windowGo.transform;
+            window.SetParent(ui, false);
+            window.anchorMin = Vector2.zero;
+            window.anchorMax = Vector2.one;
+            window.offsetMin = new Vector2(RailThickness, RailThickness);
+            window.offsetMax = new Vector2(-PanelWidth, -TopBarHeight);
 
-            // The ending: a box over the board, so the map (every thread cut) stays in view around it.
-            Image complete = AlphaRunFrameBuilder.MakeImage(ui, "Ending Panel", PanelColour, uiLayer);
-            AlphaRunFrameBuilder.Anchor(complete.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-280f, 0f), new Vector2(960f, 460f));
-            TextMeshProUGUI completeTitle = Text(complete.transform, "Title", CampaignStrings.EndingTitle, 56, new Vector2(0f, 150f), new Vector2(900f, 80f), uiLayer);
-            TextMeshProUGUI completeBody = Text(complete.transform, "Body", CampaignStrings.EndingBody, 32, new Vector2(0f, 30f), new Vector2(860f, 140f), uiLayer);
-            completeBody.textWrappingMode = TextWrappingModes.Normal;
-            Button startOver = AlphaRunFrameBuilder.MakeButton(complete.transform, "Start Over", WorldMapStrings.StartOver, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(-180f, -140f), AlphaRunFrameBuilder.MenuButtonSize);
-            Button keepViewing = AlphaRunFrameBuilder.MakeButton(complete.transform, "Keep Playing", CampaignStrings.EndingKeepPlaying, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)keepViewing.transform, new Vector2(0.5f, 0.5f), new Vector2(180f, -140f), AlphaRunFrameBuilder.MenuButtonSize);
-            complete.gameObject.SetActive(false);
+            FramePiece(ui, "Left Rail", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(RailThickness, -TopBarHeight), uiLayer);
+            FramePiece(ui, "Bottom Rail", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(-PanelWidth, RailThickness), uiLayer);
+            Image topBar = FramePiece(ui, "Top Bar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -TopBarHeight), new Vector2(0f, 0f), uiLayer);
+            Image side = FramePiece(ui, "Side Panel", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-PanelWidth, 0f), new Vector2(0f, -TopBarHeight), uiLayer);
+            WindowEdge(ui, uiLayer);
 
-            // Abandon-campaign confirm: dims the whole screen.
+            MapSidePanel panel = MakeSidePanel(side, uiLayer);
+
+            // Top bar, left to right: Home, Start over, threads cut, amber, the kingdom's badge.
+            float barMid = -(TopBarHeight - 72f) / 2f;
+            Button home = FrameButton(topBar.transform, "Home Button", WorldMapStrings.Home, 30, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)home.transform, new Vector2(0f, 1f), new Vector2(16f, barMid), new Vector2(190f, 72f));
+            Button newCampaign = FrameButton(topBar.transform, "New Campaign Button", WorldMapStrings.NewCampaignShort, 30, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(218f, barMid), new Vector2(220f, 72f));
+
+            TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, 16), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0f, 0.5f), new Vector2(480f, 0f), new Vector2(400f, 64f));
+            threads.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI amber = FrameText(topBar.transform, "Amber", string.Format(WorldMapStrings.AmberFormat, 0), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            AlphaRunFrameBuilder.Anchor(amber.rectTransform, new Vector2(0f, 0.5f), new Vector2(900f, 0f), new Vector2(300f, 64f));
+            amber.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var badgeGo = new GameObject("Kingdom Badge", typeof(RectTransform)) { layer = uiLayer };
+            badgeGo.transform.SetParent(topBar.transform, false);
+            AlphaRunFrameBuilder.Anchor((RectTransform)badgeGo.transform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(PanelWidth - 48f, 72f));
+            Image crest = AlphaRunFrameBuilder.MakeImage(badgeGo.transform, "Crest", Color.white, uiLayer);
+            AlphaRunFrameBuilder.Anchor(crest.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
+            crest.preserveAspect = true;
+            crest.raycastTarget = false;
+            TextMeshProUGUI kingdomName = FrameText(badgeGo.transform, "Name", string.Empty, 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            kingdomName.rectTransform.anchorMin = Vector2.zero;
+            kingdomName.rectTransform.anchorMax = Vector2.one;
+            kingdomName.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            kingdomName.rectTransform.offsetMin = new Vector2(76f, 0f);
+            kingdomName.rectTransform.offsetMax = Vector2.zero;
+            kingdomName.textWrappingMode = TextWrappingModes.NoWrap;
+            kingdomName.enableAutoSizing = true;
+            kingdomName.fontSizeMin = TextSize;
+            kingdomName.fontSizeMax = 38;
+
+            MapTopBar bar = topBar.gameObject.AddComponent<MapTopBar>();
+            var barSo = new SerializedObject(bar);
+            barSo.FindProperty("_amber").objectReferenceValue = amber;
+            barSo.FindProperty("_threads").objectReferenceValue = threads;
+            barSo.FindProperty("_roster").objectReferenceValue = roster;
+            barSo.FindProperty("_badge").objectReferenceValue = badgeGo;
+            barSo.FindProperty("_crest").objectReferenceValue = crest;
+            barSo.FindProperty("_kingdom").objectReferenceValue = kingdomName;
+            barSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // The ending: a box over the board on a 60% scrim, so the map (every thread cut) still shows through
+            // but the box reads as the one thing to act on. One primary button (Keep playing); Start over is smaller.
+            Image endingScrim = AlphaRunFrameBuilder.MakeImage(ui, "Ending Scrim", new Color(0f, 0f, 0f, 0.6f), uiLayer);
+            AlphaRunFrameBuilder.Stretch(endingScrim.rectTransform, Vector2.zero);
+            Image complete = AlphaRunFrameBuilder.MakeImage(endingScrim.transform, "Ending Panel", HudLayoutBuilder.FrameColor, uiLayer);
+            AlphaRunFrameBuilder.Anchor(complete.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-(PanelWidth - RailThickness) / 2f, -TopBarHeight / 2f + RailThickness / 2f), new Vector2(980f, 480f));
+            KitDressing.Image(complete, KitSlot.Dialog);
+            TextMeshProUGUI completeTitle = FrameText(complete.transform, "Title", CampaignStrings.EndingTitle, 56, TextAlignmentOptions.Center, uiLayer, KitSlot.Dialog);
+            AlphaRunFrameBuilder.Anchor(completeTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(900f, 80f));
+            TextMeshProUGUI completeBody = FrameText(complete.transform, "Body", CampaignStrings.EndingBody, 32, TextAlignmentOptions.Center, uiLayer, KitSlot.Dialog);
+            AlphaRunFrameBuilder.Anchor(completeBody.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(860f, 140f));
+            Button keepViewing = ActionButton(complete.transform, "Keep Playing", CampaignStrings.EndingKeepPlaying, 40, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)keepViewing.transform, new Vector2(0.5f, 0.5f), new Vector2(-120f, -150f), new Vector2(420f, 96f));
+            Button startOver = FrameButton(complete.transform, "Start Over", WorldMapStrings.StartOver, 30, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(250f, -150f), new Vector2(260f, 68f));
+            endingScrim.gameObject.SetActive(false);
+
+            // Abandon-campaign confirm: dims the whole screen, with the question in a box.
             Image confirm = AlphaRunFrameBuilder.MakeImage(ui, "Confirm Panel", new Color(0f, 0f, 0f, 0.7f), uiLayer);
             AlphaRunFrameBuilder.Stretch(confirm.rectTransform, Vector2.zero);
-            TextMeshProUGUI confirmText = Text(confirm.transform, "Text", WorldMapStrings.ConfirmNewCampaign, 44, new Vector2(0f, 80f), new Vector2(1200f, 80f), uiLayer);
-            Button yes = AlphaRunFrameBuilder.MakeButton(confirm.transform, "Yes", WorldMapStrings.Yes, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)yes.transform, new Vector2(0.5f, 0.5f), new Vector2(-180f, -40f), AlphaRunFrameBuilder.MenuButtonSize);
-            Button no = AlphaRunFrameBuilder.MakeButton(confirm.transform, "No", WorldMapStrings.No, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)no.transform, new Vector2(0.5f, 0.5f), new Vector2(180f, -40f), AlphaRunFrameBuilder.MenuButtonSize);
+            Image confirmBox = AlphaRunFrameBuilder.MakeImage(confirm.transform, "Box", HudLayoutBuilder.FrameColor, uiLayer);
+            AlphaRunFrameBuilder.Anchor(confirmBox.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980f, 320f));
+            KitDressing.Image(confirmBox, KitSlot.Dialog);
+            TextMeshProUGUI confirmText = FrameText(confirmBox.transform, "Text", WorldMapStrings.ConfirmNewCampaign, 40, TextAlignmentOptions.Center, uiLayer, KitSlot.Dialog);
+            AlphaRunFrameBuilder.Anchor(confirmText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(900f, 110f));
+            Button no = ActionButton(confirmBox.transform, "No", WorldMapStrings.No, 34, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)no.transform, new Vector2(0.5f, 0.5f), new Vector2(-190f, -80f), new Vector2(340f, 80f));
+            Button yes = FrameButton(confirmBox.transform, "Yes", WorldMapStrings.Yes, 34, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)yes.transform, new Vector2(0.5f, 0.5f), new Vector2(190f, -80f), new Vector2(340f, 80f));
             confirm.gameObject.SetActive(false);
 
-            // The map's own coach mark (lesson keys map, map-reward, map-thread, ...), above everything else.
-            CoachMark coach = BootCampBuilder.EnsureCoachMark(ui, AssetDatabase.LoadAssetAtPath<Sprite>(CoachRingPath), uiLayer);
-            coach.transform.SetAsLastSibling();
+            // No coach mark of its own: the UI scene's (always loaded) shows the map's lessons. Two of them stacked
+            // every hint twice and a click closed only one (R2 #8).
 
             var screenGo = new GameObject("World Map Screen");
             WorldMapScreen screen = screenGo.AddComponent<WorldMapScreen>();
@@ -980,7 +1170,8 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_layout").objectReferenceValue = layout;
             so.FindProperty("_view").objectReferenceValue = view;
             so.FindProperty("_panel").objectReferenceValue = panel;
-            so.FindProperty("_completePanel").objectReferenceValue = complete.gameObject;
+            so.FindProperty("_topBar").objectReferenceValue = bar;
+            so.FindProperty("_completePanel").objectReferenceValue = endingScrim.gameObject;
             so.FindProperty("_completeTitle").objectReferenceValue = completeTitle;
             so.FindProperty("_completeBody").objectReferenceValue = completeBody;
             so.FindProperty("_startOverButton").objectReferenceValue = startOver;
@@ -993,104 +1184,247 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_confirmNoButton").objectReferenceValue = no;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            MapBoardFit fit = cameraGo.AddComponent<MapBoardFit>();
+            var fitSo = new SerializedObject(fit);
+            fitSo.FindProperty("_camera").objectReferenceValue = camera;
+            fitSo.FindProperty("_view").objectReferenceValue = view;
+            fitSo.FindProperty("_layout").objectReferenceValue = layout;
+            fitSo.FindProperty("_window").objectReferenceValue = window;
+            fitSo.FindProperty("_hexSize").floatValue = HexSize;
+            fitSo.ApplyModifiedPropertiesWithoutUndo();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        // A tall panel down the right edge. Top down: the hex's name, its region and distance, its
-        // prize, the fights. Bottom up: the Fight button, "Change start", the colony's bonuses, the threads.
-        private const float PanelWidth = 520f;
-        private const float PanelInner = 472f;
-        private const int FightRows = FightTuning.WedgesPerHex + 1;
-        private const float RowsTop = -196f;
-        private const float RowPitch = 70f;
-        private const float RowHeight = 66f;
-
-        private static MapSidePanel MakeSidePanel(Transform ui, int layer)
+        // One opaque piece of the frame, in the kit's panel art once a kingdom is chosen.
+        private static Image FramePiece(Transform ui, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, int layer)
         {
-            Image back = AlphaRunFrameBuilder.MakeImage(ui, "Side Panel", PanelColour, layer);
-            RectTransform rect = back.rectTransform;
-            rect.anchorMin = new Vector2(1f, 0f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 0.5f);
-            rect.anchoredPosition = new Vector2(-24f, 0f);
-            rect.sizeDelta = new Vector2(PanelWidth, -48f);
+            Image piece = AlphaRunFrameBuilder.MakeImage(ui, name, HudLayoutBuilder.FrameColor, layer);
+            RectTransform rect = piece.rectTransform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+            KitDressing.Image(piece, KitSlot.Panel);
+            return piece;
+        }
 
-            TextMeshProUGUI title = PanelText(back.transform, "Title", 40, -20f, 54f, layer);
+        // A thin line round the board window, so the frame reads as one piece.
+        private static void WindowEdge(Transform ui, int layer)
+        {
+            const float strip = 3f;
+            var go = new GameObject("Window Edge", typeof(RectTransform)) { layer = layer };
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(ui, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(RailThickness - strip, RailThickness - strip);
+            rect.offsetMax = new Vector2(-(PanelWidth - strip), -(TopBarHeight - strip));
+            for (int i = 0; i < 4; i++)
+            {
+                bool horizontal = i < 2;
+                bool far = i % 2 == 1;
+                Image line = AlphaRunFrameBuilder.MakeImage(rect, $"Strip {i}", EdgeColour, layer);
+                line.raycastTarget = false;
+                RectTransform r = line.rectTransform;
+                r.pivot = new Vector2(0.5f, 0.5f);
+                if (horizontal)
+                {
+                    r.anchorMin = new Vector2(0f, far ? 1f : 0f);
+                    r.anchorMax = new Vector2(1f, far ? 1f : 0f);
+                    r.offsetMin = new Vector2(0f, far ? -strip : 0f);
+                    r.offsetMax = new Vector2(0f, far ? 0f : strip);
+                }
+                else
+                {
+                    r.anchorMin = new Vector2(far ? 1f : 0f, 0f);
+                    r.anchorMax = new Vector2(far ? 1f : 0f, 1f);
+                    r.offsetMin = new Vector2(far ? -strip : 0f, 0f);
+                    r.offsetMax = new Vector2(far ? 0f : strip, 0f);
+                }
+            }
+        }
+
+        // Frame text: the team font (the thin pixel fonts are too hard to read small), near-white, never
+        // pale yellow; in a kit it takes the colour the kit gives text on that piece.
+        private static TextMeshProUGUI FrameText(Transform parent, string name, string content, float size,
+            TextAlignmentOptions alignment, int layer, KitSlot colourFrom)
+        {
+            TextMeshProUGUI text = AlphaRunFrameBuilder.MakeText(parent, name, content, Mathf.RoundToInt(size), alignment, layer);
+            text.color = HudLayoutBuilder.PlateTextColor;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            KitDressing.Text(text, KitText.Role.Small, colourFrom);
+            return text;
+        }
+
+        // A frame button: a flat block that lights up under the pointer and with keyboard focus; the
+        // kit's button pieces once a kingdom is chosen. Never the default white uGUI button.
+        private static Button FrameButton(Transform parent, string name, string label, float size, int layer)
+        {
+            Button button = AlphaRunFrameBuilder.MakeButton(parent, name, label, layer);
+            Style(button, ButtonBase, HudLayoutBuilder.PlateTextColor, size);
+            return button;
+        }
+
+        // The one bright button of a screen or box: what the player most likely wants next.
+        private static Button ActionButton(Transform parent, string name, string label, float size, int layer)
+        {
+            Button button = AlphaRunFrameBuilder.MakeButton(parent, name, label, layer);
+            Style(button, ActionBase, ActionText, size);
+            return button;
+        }
+
+        private static void Style(Button button, Color fill, Color textColour, float size)
+        {
+            if (button.targetGraphic is Image graphic)
+            {
+                graphic.sprite = null;
+                graphic.type = Image.Type.Simple;
+                graphic.color = fill;
+            }
+
+            ColorBlock colours = button.colors;
+            colours.normalColor = new Color(0.8f, 0.8f, 0.8f, 1f);
+            colours.highlightedColor = Color.white;
+            colours.selectedColor = Color.white;
+            colours.pressedColor = new Color(0.6f, 0.6f, 0.6f, 1f);
+            colours.disabledColor = new Color(0.42f, 0.42f, 0.42f, 0.75f);
+            colours.fadeDuration = 0.05f;
+            button.colors = colours;
+
+            KitDressing.Button(button);
+            foreach (TMP_Text text in button.GetComponentsInChildren<TMP_Text>(true))
+            {
+                text.fontSize = size;
+                text.color = textColour;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                KitDressing.Text(text, KitText.Role.Small, KitSlot.ButtonNormal);
+            }
+        }
+
+        // The side panel's contents. Top down: the hex's name, its region and distance, its prize, the
+        // fights. Bottom up: the Fight button, the colony's bonuses (or "Change start").
+        private static MapSidePanel MakeSidePanel(Image back, int layer)
+        {
+            TextMeshProUGUI title = PanelText(back.transform, "Title", 38, -24f, 44f, layer);
             title.enableAutoSizing = true;
             title.fontSizeMin = 26;
-            title.fontSizeMax = 40;
-            TextMeshProUGUI region = PanelText(back.transform, "Region", 24, -76f, 32f, layer);
-            region.color = SoftText;
+            title.fontSizeMax = 38;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI region = PanelText(back.transform, "Region", TextSize, -68f, 30f, layer);
+            region.textWrappingMode = TextWrappingModes.NoWrap;
 
             // The prize: the same emblem the hex shows, with its words beside it.
             Image emblem = AlphaRunFrameBuilder.MakeImage(back.transform, "Reward Emblem", Color.white, layer);
-            TopLeft(emblem.rectTransform, new Vector2(24f, -116f), new Vector2(68f, 68f));
+            TopLeft(emblem.rectTransform, new Vector2(PanelPad, -100f), new Vector2(64f, 64f));
             emblem.preserveAspect = true;
             emblem.raycastTarget = false;
             TextMeshProUGUI reward = AlphaRunFrameBuilder.MakeText(back.transform, "Reward", string.Empty, 26, TextAlignmentOptions.Left, layer);
-            TopLeft(reward.rectTransform, new Vector2(104f, -116f), new Vector2(392f, 68f));
+            TopLeft(reward.rectTransform, new Vector2(PanelPad + 76f, -100f), new Vector2(PanelInner - 76f, 64f));
             reward.textWrappingMode = TextWrappingModes.Normal;
-            reward.color = BuffLineColour;
+            reward.enableAutoSizing = true;
+            reward.fontSizeMin = TextSize;
+            reward.fontSizeMax = 26;
+            reward.color = GoodText;
 
             var rows = new GameObject[FightRows];
             var rowBacks = new Image[FightRows];
             var rowTitles = new TMP_Text[FightRows];
             var rowDetails = new TMP_Text[FightRows];
             var rowStates = new TMP_Text[FightRows];
+            var rowMore = new TMP_Text[FightRows];
+            var enemyIcons = new Image[FightRows * MapSidePanel.EnemySlots];
+            var hazardIcons = new Image[FightRows * MapSidePanel.HazardSlots];
             for (int i = 0; i < FightRows; i++)
             {
-                Image row = AlphaRunFrameBuilder.MakeImage(back.transform, $"Fight Row {i + 1}", new Color(1f, 1f, 1f, 0.16f), layer);
-                TopLeft(row.rectTransform, new Vector2(24f, RowsTop - i * RowPitch), new Vector2(PanelInner, RowHeight));
+                Image row = AlphaRunFrameBuilder.MakeImage(back.transform, $"Fight Row {i + 1}", new Color(0f, 0f, 0f, 0.45f), layer);
+                TopLeft(row.rectTransform, new Vector2(PanelPad, RowsTop - i * RowPitch), new Vector2(PanelInner, RowHeight));
                 row.raycastTarget = false;
 
-                TextMeshProUGUI rowTitle = AlphaRunFrameBuilder.MakeText(row.transform, "Title", string.Empty, 24, TextAlignmentOptions.TopLeft, layer);
-                TopLeft(rowTitle.rectTransform, new Vector2(10f, -3f), new Vector2(320f, 30f));
+                TextMeshProUGUI rowTitle = AlphaRunFrameBuilder.MakeText(row.transform, "Title", string.Empty, 26, TextAlignmentOptions.TopLeft, layer);
+                TopLeft(rowTitle.rectTransform, new Vector2(10f, -1f), new Vector2(330f, 30f));
                 rowTitle.textWrappingMode = TextWrappingModes.NoWrap;
+                rowTitle.fontStyle = FontStyles.Bold;
 
-                TextMeshProUGUI rowState = AlphaRunFrameBuilder.MakeText(row.transform, "State", string.Empty, 20, TextAlignmentOptions.TopRight, layer);
-                TopLeft(rowState.rectTransform, new Vector2(332f, -5f), new Vector2(130f, 28f));
+                TextMeshProUGUI rowState = AlphaRunFrameBuilder.MakeText(row.transform, "State", string.Empty, (int)TextSize, TextAlignmentOptions.TopRight, layer);
+                TopLeft(rowState.rectTransform, new Vector2(PanelInner - 160f, -2f), new Vector2(150f, 30f));
                 rowState.textWrappingMode = TextWrappingModes.NoWrap;
+                rowState.fontStyle = FontStyles.Bold;
 
-                // Two lines at most; a long enemy list shrinks before it is cut.
-                TextMeshProUGUI rowDetail = AlphaRunFrameBuilder.MakeText(row.transform, "Detail", string.Empty, 17, TextAlignmentOptions.TopLeft, layer);
-                TopLeft(rowDetail.rectTransform, new Vector2(10f, -31f), new Vector2(452f, 34f));
-                rowDetail.textWrappingMode = TextWrappingModes.Normal;
-                rowDetail.enableAutoSizing = true;
-                rowDetail.fontSizeMin = 12;
-                rowDetail.fontSizeMax = 17;
+                // Words, for a row with no pictures (a Boot Camp lesson, the siege): one line.
+                TextMeshProUGUI rowDetail = AlphaRunFrameBuilder.MakeText(row.transform, "Detail", string.Empty, (int)TextSize, TextAlignmentOptions.TopLeft, layer);
+                TopLeft(rowDetail.rectTransform, new Vector2(10f, -34f), new Vector2(PanelInner - 20f, 32f));
+                rowDetail.textWrappingMode = TextWrappingModes.NoWrap;
                 rowDetail.overflowMode = TextOverflowModes.Ellipsis;
+
+                // Pictures: the enemies from the left, the hazards against the right edge.
+                for (int slot = 0; slot < MapSidePanel.EnemySlots; slot++)
+                {
+                    enemyIcons[i * MapSidePanel.EnemySlots + slot] = IconPlateAt(row.transform, $"Enemy {slot + 1}", 8f + slot * IconPitch, layer);
+                }
+
+                TextMeshProUGUI more = AlphaRunFrameBuilder.MakeText(row.transform, "More", string.Empty, (int)TextSize, TextAlignmentOptions.Left, layer);
+                TopLeft(more.rectTransform, new Vector2(8f + MapSidePanel.EnemySlots * IconPitch, -33f), new Vector2(44f, 34f));
+                more.textWrappingMode = TextWrappingModes.NoWrap;
+                more.gameObject.SetActive(false);
+
+                for (int slot = 0; slot < MapSidePanel.HazardSlots; slot++)
+                {
+                    float x = PanelInner - 8f - IconPlate - (MapSidePanel.HazardSlots - 1 - slot) * IconPitch;
+                    hazardIcons[i * MapSidePanel.HazardSlots + slot] = IconPlateAt(row.transform, $"Hazard {slot + 1}", x, layer);
+                }
 
                 rows[i] = row.gameObject;
                 rowBacks[i] = row;
                 rowTitles[i] = rowTitle;
                 rowDetails[i] = rowDetail;
                 rowStates[i] = rowState;
+                rowMore[i] = more;
             }
 
-            TextMeshProUGUI note = PanelText(back.transform, "Note", 22, RowsTop - FightRows * RowPitch - 2f, 58f, layer);
-            note.color = NoteColour;
+            TextMeshProUGUI note = PanelText(back.transform, "Note", TextSize, RowsTop - FightRows * RowPitch - 2f, 58f, layer);
+            note.color = NoteText;
 
             // Bottom up.
-            Button action = AlphaRunFrameBuilder.MakeButton(back.transform, "Action Button", CampaignStrings.Fight, layer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(360f, 72f));
-            ColorBlock colours = action.colors;
-            colours.disabledColor = DisabledButton;
-            action.colors = colours;
+            Button action = ActionButton(back.transform, "Action Button", CampaignStrings.Fight, 44, layer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(PanelInner, 92f));
+            foreach (TMP_Text label in action.GetComponentsInChildren<TMP_Text>(true))
+            {
+                label.fontStyle = FontStyles.Bold;
+            }
 
-            Button secondary = AlphaRunFrameBuilder.MakeButton(back.transform, "Secondary Button", WorldMapStrings.ChangeStart, layer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 104f), new Vector2(300f, 56f));
+            Button secondary = FrameButton(back.transform, "Secondary Button", WorldMapStrings.ChangeStart, 30, layer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 128f), new Vector2(320f, 60f));
 
-            TextMeshProUGUI colony = AlphaRunFrameBuilder.MakeText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, 20, TextAlignmentOptions.BottomLeft, layer);
-            AlphaRunFrameBuilder.Anchor(colony.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 166f), new Vector2(PanelInner, 76f));
-            colony.textWrappingMode = TextWrappingModes.Normal;
-            colony.enableAutoSizing = true;
-            colony.fontSizeMin = 14;
-            colony.fontSizeMax = 20;
-            colony.color = SoftText;
+            // The colony's bonuses: a heading and two rows of four picture-and-total chips.
+            TextMeshProUGUI colony = FrameText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, TextSize, TextAlignmentOptions.BottomLeft, layer, KitSlot.Panel);
+            AlphaRunFrameBuilder.Anchor(colony.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 190f), new Vector2(PanelInner, 30f));
+            colony.textWrappingMode = TextWrappingModes.NoWrap;
 
-            TextMeshProUGUI threads = AlphaRunFrameBuilder.MakeText(back.transform, "Threads", string.Empty, 24, TextAlignmentOptions.BottomLeft, layer);
-            AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 246f), new Vector2(PanelInner, 30f));
+            var colonyRow = new GameObject("Colony Chips", typeof(RectTransform)) { layer = layer };
+            colonyRow.transform.SetParent(back.transform, false);
+            AlphaRunFrameBuilder.Anchor((RectTransform)colonyRow.transform, new Vector2(0.5f, 0f), new Vector2(0f, 122f), new Vector2(PanelInner, 66f));
+            var chipIcons = new Image[ColonyChips];
+            var chipTexts = new TMP_Text[ColonyChips];
+            float chipWidth = PanelInner / 4f;
+            for (int i = 0; i < ColonyChips; i++)
+            {
+                float x = (i % 4) * chipWidth;
+                float y = -(i / 4) * 34f;
+                Image icon = AlphaRunFrameBuilder.MakeImage(colonyRow.transform, $"Chip {i + 1} Icon", Color.white, layer);
+                TopLeft(icon.rectTransform, new Vector2(x, y), new Vector2(32f, 32f));
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                TextMeshProUGUI text = FrameText(colonyRow.transform, $"Chip {i + 1} Text", string.Empty, TextSize, TextAlignmentOptions.Left, layer, KitSlot.Panel);
+                TopLeft(text.rectTransform, new Vector2(x + 36f, y), new Vector2(chipWidth - 38f, 32f));
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                chipIcons[i] = icon;
+                chipTexts[i] = text;
+            }
+
+            colonyRow.SetActive(false);
 
             MapSidePanel panel = back.gameObject.AddComponent<MapSidePanel>();
             var so = new SerializedObject(panel);
@@ -1103,15 +1437,34 @@ namespace HoldTheHill.EditorTools
             SetArray(so.FindProperty("_rowTitles"), rowTitles);
             SetArray(so.FindProperty("_rowDetails"), rowDetails);
             SetArray(so.FindProperty("_rowStates"), rowStates);
+            SetArray(so.FindProperty("_rowEnemyIcons"), enemyIcons);
+            SetArray(so.FindProperty("_rowHazardIcons"), hazardIcons);
+            SetArray(so.FindProperty("_rowMore"), rowMore);
             so.FindProperty("_note").objectReferenceValue = note;
-            so.FindProperty("_threads").objectReferenceValue = threads;
             so.FindProperty("_actionButton").objectReferenceValue = action;
             so.FindProperty("_actionLabel").objectReferenceValue = action.GetComponentInChildren<TMP_Text>(true);
             so.FindProperty("_colony").objectReferenceValue = colony;
+            so.FindProperty("_colonyRow").objectReferenceValue = colonyRow;
+            SetArray(so.FindProperty("_colonyIcons"), chipIcons);
+            SetArray(so.FindProperty("_colonyTexts"), chipTexts);
             so.FindProperty("_secondaryButton").objectReferenceValue = secondary;
             so.FindProperty("_secondaryLabel").objectReferenceValue = secondary.GetComponentInChildren<TMP_Text>(true);
             so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
+        }
+
+        // A plate with a picture on it, on a fight row's second line. Returns the picture.
+        private static Image IconPlateAt(Transform row, string name, float x, int layer)
+        {
+            Image plate = AlphaRunFrameBuilder.MakeImage(row, name, new Color(0f, 0f, 0f, 0.35f), layer);
+            TopLeft(plate.rectTransform, new Vector2(x, -32f), new Vector2(IconPlate, 36f));
+            plate.raycastTarget = false;
+            Image icon = AlphaRunFrameBuilder.MakeImage(plate.transform, "Icon", Color.white, layer);
+            AlphaRunFrameBuilder.Stretch(icon.rectTransform, Vector2.zero);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            plate.gameObject.SetActive(false);
+            return icon;
         }
 
         // Anchored to the parent's top-left corner, measured from it (y down is negative).
@@ -1124,18 +1477,10 @@ namespace HoldTheHill.EditorTools
             rect.sizeDelta = size;
         }
 
-        private static TextMeshProUGUI PanelText(Transform parent, string name, int fontSize, float top, float height, int layer)
+        private static TextMeshProUGUI PanelText(Transform parent, string name, float fontSize, float top, float height, int layer)
         {
-            TextMeshProUGUI text = AlphaRunFrameBuilder.MakeText(parent, name, string.Empty, fontSize, TextAlignmentOptions.TopLeft, layer);
-            TopLeft(text.rectTransform, new Vector2(24f, top), new Vector2(PanelInner, height));
-            text.textWrappingMode = TextWrappingModes.Normal;
-            return text;
-        }
-
-        private static TextMeshProUGUI Text(Transform parent, string name, string content, int fontSize, Vector2 position, Vector2 size, int layer)
-        {
-            TextMeshProUGUI text = AlphaRunFrameBuilder.MakeText(parent, name, content, fontSize, TextAlignmentOptions.Center, layer);
-            AlphaRunFrameBuilder.Anchor(text.rectTransform, new Vector2(0.5f, 0.5f), position, size);
+            TextMeshProUGUI text = FrameText(parent, name, string.Empty, fontSize, TextAlignmentOptions.TopLeft, layer, KitSlot.Panel);
+            TopLeft(text.rectTransform, new Vector2(PanelPad, top), new Vector2(PanelInner, height));
             return text;
         }
 
@@ -1206,7 +1551,7 @@ namespace HoldTheHill.EditorTools
             Debug.Log($"World Map Screen: layout = {AlphaRunFrameBuilder.Name(so, "_layout")}, view = {AlphaRunFrameBuilder.Name(so, "_view")}, "
                       + $"panel = {AlphaRunFrameBuilder.Name(so, "_panel")}, ending = {AlphaRunFrameBuilder.Name(so, "_completePanel")}, "
                       + $"home = {AlphaRunFrameBuilder.Name(so, "_homeButton")}, new campaign = {AlphaRunFrameBuilder.Name(so, "_newCampaignButton")}, "
-                      + $"confirm = {AlphaRunFrameBuilder.Name(so, "_confirmPanel")}, coach mark = {(AlphaRunFrameBuilder.FindInScene<CoachMark>(scene) != null ? "yes" : "MISSING")}");
+                      + $"confirm = {AlphaRunFrameBuilder.Name(so, "_confirmPanel")}, coach mark = {(AlphaRunFrameBuilder.FindInScene<CoachMark>(scene) != null ? "DUPLICATE" : "the UI scene's")}");
 
             MapSidePanel panel = AlphaRunFrameBuilder.FindInScene<MapSidePanel>(scene);
             if (panel != null)

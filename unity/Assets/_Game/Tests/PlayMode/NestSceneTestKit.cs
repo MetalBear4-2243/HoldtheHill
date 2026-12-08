@@ -24,7 +24,7 @@ namespace HoldTheHill.Tests
         private static readonly string[] Suffixes = { "", ".bak", ".corrupt", ".tmp" };
 
         /// <summary>The player's settings file, where Bootstrap loads and saves.</summary>
-        public static string SettingsPath => Path.Combine(Application.persistentDataPath, SettingsFile.FileName);
+        public static string SettingsPath => SettingsFile.DefaultPath;   // the run's temp folder (PlayModeSaveFolder)
 
         /// <summary>Moves the player's settings files aside (SetUp), so the test starts from none.</summary>
         public static void BackUpSettings() => BackUpSettings(SettingsPath);

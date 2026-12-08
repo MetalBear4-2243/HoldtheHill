@@ -15,11 +15,11 @@ MonoBehaviour:
   Id: garden
   DisplayName: Garden
   Colour: {r: 0.37254903, g: 0.6039216, b: 0.23529412, a: 1}
-  EnemiesText: Basic, Mantis Spawn, Rolly Polly, Tick, Wolf Spider
+  EnemiesText: Basic Beetle, Mantis Spawn, Rolly Polly, Tick, Wolf Spider
   BossName: Stag Beetle
   Roster:
   - Prefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-    DisplayName: Basic
+    DisplayName: Basic Beetle
     Cost: 1
     MinWedge: 1
     Weight: 3
@@ -49,14 +49,14 @@ MonoBehaviour:
     Weight: 1
     Guest: 0
   - Prefab: {fileID: 4017151150779364798, guid: 99bd5141dde5e994fbf5062817742bdc, type: 3}
-    DisplayName: Bombardier
+    DisplayName: Bombardier Beetle
     Cost: 3
     MinWedge: 5
     Weight: 1
     Guest: 1
   Boss: {fileID: 1636375563882014192, guid: 25431138906713645afde1ee8f12d831, type: 3}
-  Champion: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-  ChampionName: Rolly Polly Brute
+  Champion: {fileID: 7048394263634901892, guid: 40f34b989641ff44abc595ac98186c80, type: 3}
+  ChampionName: Wolf Spider
   ChampionHealthFactor: 4
   ChampionScale: 1.4
   MidChampion: {fileID: 0}

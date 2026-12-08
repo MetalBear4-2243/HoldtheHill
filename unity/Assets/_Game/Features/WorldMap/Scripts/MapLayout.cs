@@ -25,6 +25,14 @@ namespace HoldTheHill.Features.WorldMap
         public bool IsKingdomTile => !string.IsNullOrEmpty(KingdomId);
     }
 
+    /// <summary>A small picture for an enemy or hazard, by prefab name ("Enemy_Tick", "Hazard_WindGust").</summary>
+    [Serializable]
+    public class MapIcon
+    {
+        public string Name;
+        public Sprite Icon;
+    }
+
     /// <summary>The hand-authored hex map: every hex, its region, its kind and its reward, plus the campaign's numbers.</summary>
     [CreateAssetMenu(fileName = "MapLayout", menuName = "Hold the Hill/World Map/Map Layout")]
     public class MapLayout : ScriptableObject
@@ -39,6 +47,18 @@ namespace HoldTheHill.Features.WorldMap
         public BattlefieldSet Fields;
 
         public FightTuning Tuning = new FightTuning();
+
+        [Tooltip("Pictures for the side panel's fight rows: one per enemy and hazard prefab the fights use.")]
+        public List<MapIcon> Icons = new List<MapIcon>();
+
+        /// <summary>The picture for an enemy or hazard prefab name, or null.</summary>
+        public Sprite IconFor(string prefabName)
+        {
+            if (string.IsNullOrEmpty(prefabName) || Icons == null) return null;
+            for (int i = 0; i < Icons.Count; i++)
+                if (Icons[i] != null && Icons[i].Name == prefabName) return Icons[i].Icon;
+            return null;
+        }
 
         public HexEntry Find(HexCoord c)
         {

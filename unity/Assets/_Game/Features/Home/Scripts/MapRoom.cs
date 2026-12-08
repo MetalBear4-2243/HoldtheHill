@@ -68,6 +68,9 @@ namespace HoldTheHill.Features.Home
 
         private NestRoomScreen Room => _room != null ? _room : _room = GetComponent<NestRoomScreen>();
 
+        /// <summary>True when the Map Room has a pin for the level (campaign fights such as L10_Field have none).</summary>
+        public bool HasPin(string levelId) => IndexOf(levelId) >= 0;
+
         /// <summary>
         /// Picks a hill: focuses its pin and shows the hill panel with its title and "Defend {title}". Works while
         /// the room is closed too (the pin is focused when the room opens). Unknown ids are ignored with a warning.
@@ -159,6 +162,7 @@ namespace HoldTheHill.Features.Home
         // Opened with nothing picked: the hill played last, else the first hill.
         private void OnOpening()
         {
+            SayFirstRunObjective();
             if (_selectedId != null || _pins.Length == 0)
             {
                 return;
@@ -167,6 +171,18 @@ namespace HoldTheHill.Features.Home
             SceneLoader loader = SceneLoader.Current;
             string last = loader != null ? loader.LastLevelId : null;
             Select(IndexOf(last) >= 0 ? last : LevelCatalogue.All[0].Id);
+        }
+
+        // First run: the Queen says what comes next until First Dig is won and a kingdom is chosen.
+        private void SayFirstRunObjective()
+        {
+            string line = FirstRun.FirstDigDue ? HomeStrings.FirstDigObjective
+                : FirstRun.KingdomChoiceDue ? HomeStrings.ChooseKingdomObjective : null;
+            UiScreenHost host = Room.Screen.Host;
+            if (line != null && host != null)
+            {
+                host.Toast(line);
+            }
         }
 
         private void Hook()

@@ -146,6 +146,23 @@ namespace HoldTheHill.Features.UI
             }
         }
 
+        /// <summary>
+        /// One step back, as the page's own Back button does: Amber Sky opened from the kingdom page goes back to
+        /// the kingdom page (true); anything else closes (false). The kit's Back (Esc, East, right-click) uses this
+        /// so it matches the button (R2 #4).
+        /// </summary>
+        public bool BackOneStep()
+        {
+            if (_skillTreeFromKingdoms && IsShowing(_skillTreePage) && _kingdomPage != null)
+            {
+                HandleSkillTreeBack();
+                return true;
+            }
+
+            Close();
+            return false;
+        }
+
         private void ShowSkillTreeFromKingdoms()
         {
             if (_skillTreePage == null)

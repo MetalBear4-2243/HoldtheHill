@@ -13,20 +13,38 @@ namespace HoldTheHill.Features.WorldMap
         public const string Claimed = "Yours";
         public const string RowWon = "Won";
         public const string RowNext = "Next";
-        public const string RowLocked = "-";
+        public const string RowLocked = "Later";
         public const string RowTried = "Lost once";
         public const string RowTitleFormat = "{0}. {1}";
         public const string RowDetailFormat = "{0}";
         public const string RowDetailHazardFormat = "{0}  |  {1}";
         public const string HazardJoin = " + ";
         public const string BootCampDetail = "Boot Camp lesson";
-        public const string SiegeDetailFormat = "Break the {0}' hill to cut their thread";
-        public const string MoonSiegeDetail = "Break the Moon Hill to cut the last thread";
+        public const string SiegeDetailFormat = "Break their hill to cut the thread";
+        public const string MoonSiegeDetail = "Break the Moon Hill: the last thread";
         public const string RewardKingdomFormat = "Frees the {0}";
         public const string RewardKingdomFreedFormat = "The {0} are free";
         public const string RewardBuffFormat = "Gives {0}";
         public const string RewardBuffOwnedFormat = "Yours: {0}";
         public const string RewardStart = "Your home hill";
+
+        /// <summary>A bonus hex's title: the bonus it gives (the region and distance go on the line under it).</summary>
+        public static string BuffTitle(HexBuffKind kind)
+        {
+            switch (kind)
+            {
+                case HexBuffKind.StartingHoneydew: return "Honeydew Cache";
+                case HexBuffKind.TowerDamagePercent: return "Sharp Jaws";
+                case HexBuffKind.AttackSpeedPercent: return "Quick Jaws";
+                case HexBuffKind.QueenHealth: return "Royal Jelly";
+                case HexBuffKind.BuildCostPercent: return "Builder Ants";
+                case HexBuffKind.WaveReward: return "Honeypot Ants";
+                case HexBuffKind.SiegeBrood: return "Brood Chamber";
+                case HexBuffKind.AmberCache: return "Amber Find";
+                case HexBuffKind.StartPowerUp: return "Forager Gifts";
+                default: return "Bonus";
+            }
+        }
         public const string RewardStartLine = "Home ground: no prize, but every campaign starts here";
         public const string RewardNone = "Plain land: no prize";
         public const string RewardMoon = "The Moon Queen";
@@ -34,7 +52,7 @@ namespace HoldTheHill.Features.WorldMap
         public const string RegionLineFormat = "{0}, {1} from home";
         public const string StepsOne = "1 step";
         public const string StepsFormat = "{0} steps";
-        public const string ThreadsFormat = "Threads cut: {0} / {1}";
+        public const string ThreadsFormat = "Threads cut {0} / {1}";
         public const string MoonHeldFormat = "The Moon Queen is held by {0} threads. Cut {1} to reach her.";
         public const string MoonNeedsLand = "Win land next to the Moon to reach her.";
         public const string NotReachable = "Win a hex next to this one first.";

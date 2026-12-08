@@ -6,6 +6,7 @@ using HoldTheHill.Features.Tutorial;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace HoldTheHill.Features.WorldMap
@@ -23,9 +24,10 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] MapLayout _layout;
         [SerializeField] HexMapView _view;
         [SerializeField] MapSidePanel _panel;
+        [SerializeField] MapTopBar _topBar;
 
         [Tooltip("The colour of a won wedge. Art wiring may set it from the chosen kingdom.")]
-        [SerializeField] Color _wonColour = new Color32(0xf2, 0xb3, 0x3d, 0xff);
+        [SerializeField] Color _wonColour = new Color32(0x3f, 0xae, 0x4a, 0xff);   // green: never the claimed gold
 
         [Header("Ending panel")]
         [SerializeField] GameObject _completePanel;
@@ -51,6 +53,8 @@ namespace HoldTheHill.Features.WorldMap
         string _notice = "";
         HexCoord _noticeHex;
         bool _coach = true;
+        string _previewKingdom;
+        int _previewAmber = -1;
 
         public Mode CurrentMode => _mode;
 
@@ -60,6 +64,8 @@ namespace HoldTheHill.Features.WorldMap
         public MapLayout Layout => _layout;
 
         public MapSidePanel Panel => _panel;
+
+        public MapTopBar TopBar => _topBar;
 
         public HexMapView View => _view;
 
@@ -175,6 +181,7 @@ namespace HoldTheHill.Features.WorldMap
                     FightPlan plan = CampaignSession.PlanFor(layout, state, entry, fight);
                     row.Title = string.Format(CampaignStrings.RowTitleFormat, fight, plan != null ? plan.TypeName : "");
                     row.Detail = plan != null ? DetailFor(plan) : "";
+                    if (plan != null) FillPictures(ref row, layout, plan);
                 }
 
                 rows.Add(row);
@@ -205,6 +212,42 @@ namespace HoldTheHill.Features.WorldMap
             return string.Format(CampaignStrings.RowDetailHazardFormat, enemies, string.Join(CampaignStrings.HazardJoin, hazards));
         }
 
+        // The row's enemies and hazards as pictures. All or nothing: one missing picture and the row keeps its words.
+        static void FillPictures(ref FightRow row, MapLayout layout, FightPlan plan)
+        {
+            var enemies = new List<RowIcon>();
+            var seen = new HashSet<string>();
+            foreach (PlannedWave wave in plan.Waves)
+            {
+                foreach (PlannedGroup group in wave.Groups)
+                {
+                    if (group.IsChampion || !seen.Add(group.Enemy)) continue;
+                    Sprite icon = layout.IconFor(group.Enemy);
+                    if (icon == null) return;
+                    enemies.Add(new RowIcon { Sprite = icon });
+                }
+            }
+
+            if (!string.IsNullOrEmpty(plan.Champion))
+            {
+                Sprite icon = layout.IconFor(plan.Champion);
+                if (icon == null) return;
+                enemies.Add(new RowIcon { Sprite = icon, Champion = true });
+            }
+
+            var hazards = new List<RowIcon>();
+            foreach (PlannedHazard hazard in plan.Hazards)
+            {
+                Sprite icon = layout.IconFor(hazard.Hazard);
+                if (icon == null) return;
+                hazards.Add(new RowIcon { Sprite = icon });
+            }
+
+            if (enemies.Count == 0) return;
+            row.Enemies = enemies;
+            row.Hazards = hazards;
+        }
+
         // ---- Lifecycle ----
 
         void Start()
@@ -217,6 +260,7 @@ namespace HoldTheHill.Features.WorldMap
             Wire(_confirmNoButton, () => SetActive(_confirmPanel, false));
             if (_panel != null)
             {
+                KeepArrowsForTheBoard(_panel.ActionButton);
                 _panel.ActionPressed += OnActionPressed;
                 _panel.SecondaryPressed += OnSecondaryPressed;
             }
@@ -240,6 +284,7 @@ namespace HoldTheHill.Features.WorldMap
 
             _state = Reconcile(CampaignSave.LoadCurrent(), _layout != null ? _layout.LayoutId : null);
             Repair();
+            CampaignResume.MarkMap();   // a restart comes back here while the campaign goes on
 
             // Back from a fight: its hex stays selected, with what the win changed in the note line.
             _notice = MapBattleResult.LastNotice;
@@ -262,9 +307,11 @@ namespace HoldTheHill.Features.WorldMap
         /// Shows <paramref name="state"/> on the board without reading or writing the save and without
         /// lessons: for offscreen renders and tests. <paramref name="select"/> is selected as a click would.
         /// </summary>
-        public void Preview(CampaignState state, HexCoord? select = null, string notice = "")
+        public void Preview(CampaignState state, HexCoord? select = null, string notice = "", string kingdomId = null, int amber = 0)
         {
             _coach = false;
+            _previewKingdom = kingdomId ?? "";
+            _previewAmber = amber;
             _state = state ?? Fresh();
             _state.Upgrade();
             CampaignSession.Layout = _layout;
@@ -337,10 +384,23 @@ namespace HoldTheHill.Features.WorldMap
             ApplyVisuals();
             if (_panel != null)
             {
+                BuffTotals totals = HexBuffs.Sum(_layout, _state);
+                _panel.ShowColony(HexBuffs.ColonyChips(_layout, totals), WorldMapStrings.ColonyEmpty);
                 _panel.ShowSecondary(WorldMapStrings.ChangeStart, _mode == Mode.TutorialPending);
-                _panel.ShowColony(HexBuffs.ColonyLine(HexBuffs.Sum(_layout, _state)));
             }
+
+            ShowTopBar();
             ShowPanelFor(_selected);
+        }
+
+        void ShowTopBar()
+        {
+            if (_topBar == null) return;
+            string threads = string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, _layout != null ? _layout.KingdomTileCount : 0);
+            bool preview = _previewKingdom != null;
+            string kingdom = preview ? _previewKingdom : ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "";
+            int amber = preview ? _previewAmber : SaveStore.Data.amber;
+            _topBar.Show(amber, threads, kingdom);
         }
 
         void ApplyVisuals()
@@ -365,12 +425,24 @@ namespace HoldTheHill.Features.WorldMap
                     Highlighted = highlight,
                     Dimmed = hoverRegion != null && !highlight,
                     Unshaded = _mode == Mode.ChoosingStart,
-                    Selected = t == _selected,
+                    // While choosing, every start hex wears the white ring: the "glowing hex" the panel names.
+                    Selected = t == _selected || (_mode == Mode.ChoosingStart && e.Kind == HexKind.Start),
                     WonColour = _wonColour,
                 });
             }
 
-            _view.ShowThreads(id => _state.SeveredLinks.Contains(id));
+            ShowThreads();
+        }
+
+        // One whole thread at a time: the hovered or selected kingdom tile's. The Moon hex shows every
+        // thread that still holds her. Cut threads are always faint stubs.
+        void ShowThreads()
+        {
+            if (_view == null) return;
+            HexEntry picked = _hovered != null ? _hovered.Entry : _selected != null ? _selected.Entry : null;
+            _view.ShowThreads(id => _state.SeveredLinks.Contains(id),
+                picked != null && picked.IsKingdomTile ? picked.KingdomId : null,
+                picked != null && picked.Kind == HexKind.Moon);
         }
 
         HexTile TileAt(HexCoord c) => _view != null ? _view.TileAt(c) : null;
@@ -391,6 +463,7 @@ namespace HoldTheHill.Features.WorldMap
             if (!Selectable(t)) return;
             _hovered = t;
             if (_mode == Mode.ChoosingStart) ApplyVisuals();
+            else ShowThreads();
             ShowPanelFor(t);
         }
 
@@ -399,6 +472,7 @@ namespace HoldTheHill.Features.WorldMap
             if (_hovered != t) return;
             _hovered = null;
             if (_mode == Mode.ChoosingStart) ApplyVisuals();
+            else ShowThreads();
             ShowPanelFor(_selected);
         }
 
@@ -422,8 +496,101 @@ namespace HoldTheHill.Features.WorldMap
             ApplyVisuals();
             ShowPanelFor(t);
             CoachOnSelect(t.Entry);
+            FocusAction();
             return true;
         }
+
+        // ---- Keyboard (AX 4): arrows move between tiles, Enter opens the selected one, Esc backs out ----
+
+        void Update()
+        {
+            Keyboard keys = Keyboard.current;
+            if (keys == null || (SceneLoader.Current != null && SceneLoader.Current.Busy)) return;
+
+            if (keys.escapeKey.wasPressedThisFrame)
+            {
+                BackOut();
+                return;
+            }
+
+            // The ending and the confirm box own the keyboard while they show (their buttons take Enter).
+            if (IsShown(_completePanel) || IsShown(_confirmPanel)) return;
+
+            if (keys.leftArrowKey.wasPressedThisFrame) MoveSelection(-1, 0);
+            else if (keys.rightArrowKey.wasPressedThisFrame) MoveSelection(1, 0);
+            else if (keys.upArrowKey.wasPressedThisFrame) MoveSelection(0, -1);
+            else if (keys.downArrowKey.wasPressedThisFrame) MoveSelection(0, 1);
+            else if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
+                     && (EventSystem.current == null || EventSystem.current.currentSelectedGameObject == null)
+                     && _selected != null && _panel != null && _panel.ActionEnabled)
+            {
+                // Nothing has the focus (a click elsewhere took it): Enter still means Fight.
+                PressAction();
+            }
+        }
+
+        /// <summary>Esc: shuts the confirm box or the ending first; otherwise goes home.</summary>
+        public void BackOut()
+        {
+            if (IsShown(_confirmPanel)) SetActive(_confirmPanel, false);
+            else if (IsShown(_completePanel)) KeepViewing();
+            else GoHome();
+        }
+
+        /// <summary>
+        /// Moves the selection one tile left, right, up or down (up and down keep the column, as the
+        /// board draws it), skipping tiles that cannot be picked now, so while choosing a start the
+        /// arrows jump between start hexes. Starts from the start hex when nothing is selected.
+        /// </summary>
+        public bool MoveSelection(int dx, int dy)
+        {
+            if (_view == null) return false;
+            HexCoord from;
+            if (_selected != null && _selected.Entry != null) from = _selected.Entry.Coord;
+            else if (_state != null && _state.HasStart) from = _state.Start;
+            else
+            {
+                foreach (HexTile t in _view.Tiles)
+                    if (t != null && Selectable(t)) return SelectTile(t);
+                return false;
+            }
+
+            HexCoord c = from;
+            for (int i = 0; i < 16; i++)
+            {
+                c = Step(c, dx, dy);
+                HexTile t = TileAt(c);
+                if (t != null && Selectable(t)) return SelectTile(t);
+            }
+
+            return false;
+        }
+
+        // One step on the odd-r board: up and down pick the neighbour in the same drawn column.
+        static HexCoord Step(HexCoord c, int dx, int dy)
+        {
+            if (dy == 0) return new HexCoord(c.Q + dx, c.R);
+            bool oddRow = (c.R & 1) != 0;
+            if (dy < 0) return oddRow ? new HexCoord(c.Q, c.R - 1) : new HexCoord(c.Q + 1, c.R - 1);
+            return oddRow ? new HexCoord(c.Q - 1, c.R + 1) : new HexCoord(c.Q, c.R + 1);
+        }
+
+        void FocusAction()
+        {
+            if (EventSystem.current == null || _panel == null || _panel.ActionButton == null) return;
+            bool ready = _panel.ActionEnabled && _panel.ActionButton.gameObject.activeInHierarchy;
+            EventSystem.current.SetSelectedGameObject(ready ? _panel.ActionButton.gameObject : null);
+        }
+
+        static void KeepArrowsForTheBoard(Button button)
+        {
+            if (button == null) return;
+            Navigation nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+        }
+
+        static bool IsShown(GameObject go) => go != null && go.activeInHierarchy;
 
         void ShowPanelFor(HexTile t)
         {
@@ -431,7 +598,7 @@ namespace HoldTheHill.Features.WorldMap
             string threads = string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, _layout != null ? _layout.KingdomTileCount : 0);
             if (t == null)
             {
-                if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint);
+                if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint, "", WorldMapStrings.ChooseStartGuide);
                 else _panel.ShowHint(WorldMapStrings.PickNeighbourHint, threads);
                 return;
             }
@@ -476,6 +643,8 @@ namespace HoldTheHill.Features.WorldMap
             if (e.IsKingdomTile) return KingdomCatalogue.NameOf(e.KingdomId);
             if (e.Kind == HexKind.Boss && region != null && !string.IsNullOrEmpty(region.BossName)) return region.BossName;
             if (e.Kind == HexKind.Start && (!_state.HasStart || e.Coord == _state.Start)) return CampaignStrings.RewardStart;
+            // A bonus hex is named for its bonus; the line under the title says the region and distance.
+            if (e.Buff != null) return CampaignStrings.BuffTitle(e.Buff.Kind);
             return region != null ? region.DisplayName : "";
         }
 
@@ -593,6 +762,8 @@ namespace HoldTheHill.Features.WorldMap
             _endingShown = true;
             _mode = Mode.Complete;
             SetActive(_completePanel, true);
+            if (EventSystem.current != null && _keepViewingButton != null)
+                EventSystem.current.SetSelectedGameObject(_keepViewingButton.gameObject);
         }
 
         void KeepViewing()

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using HoldTheHill.Core;
 using HoldTheHill.Core.Save;
 using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Home;
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Progression;
 using HoldTheHill.Features.WorldMap;
 using TMPro;
@@ -37,6 +39,7 @@ namespace HoldTheHill.Features.UI
 
         private string _nextLevelId;
         private bool _nextIsMapFight;
+        private bool _nextIsKingdomChoice;
         private TMP_Text _nextLabel;
         private string _nextLevelLabel;
 
@@ -45,6 +48,9 @@ namespace HoldTheHill.Features.UI
 
         /// <summary>The level the Next Level button would open, or null while it is hidden. For tests.</summary>
         public string NextLevelId => _next != null && _next.gameObject.activeSelf ? _nextLevelId : null;
+
+        /// <summary>True while the Next button is "Choose your kingdom" (First Dig just won, no kingdom yet). For tests.</summary>
+        public bool KingdomChoiceShown => _next != null && _next.gameObject.activeSelf && _nextIsKingdomChoice;
 
         protected override void OnEnable()
         {
@@ -108,6 +114,17 @@ namespace HoldTheHill.Features.UI
                 _nextLevelId = next.Id;
             }
 
+            // First run: Boot Camp's last lesson (B4) won from the Map Room with no kingdom chosen yet. The kingdom
+            // comes before the next level, so the button goes home, where the nest opens the throne.
+            _nextIsKingdomChoice = false;
+            if (outcome == RunOutcome.Won && !MapBattle.Active && loader != null
+                && loader.OpenLevelId == FirstRun.KingdomLevelId && !ColonyGrowth.HasChosen)
+            {
+                hasNext = true;
+                _nextIsKingdomChoice = true;
+                _nextLevelId = null;
+            }
+
             // World Map: after a won fight with another fight waiting on the same hex, the same button
             // goes straight on to it ("Next fight", or "To the siege" after the sixth).
             _nextIsMapFight = false;
@@ -127,8 +144,9 @@ namespace HoldTheHill.Features.UI
 
                 if (_nextLabel != null)
                 {
-                    _nextLabel.text = !_nextIsMapFight ? _nextLevelLabel
-                        : CampaignSession.NextFightIsSiege ? CampaignStrings.ToSiege : CampaignStrings.NextFight;
+                    _nextLabel.text = _nextIsMapFight
+                        ? CampaignSession.NextFightIsSiege ? CampaignStrings.ToSiege : CampaignStrings.NextFight
+                        : _nextIsKingdomChoice ? UiStrings.ChooseKingdom : _nextLevelLabel;
                 }
 
                 _next.gameObject.SetActive(hasNext);
@@ -181,6 +199,12 @@ namespace HoldTheHill.Features.UI
 
         private void NextLevel()
         {
+            if (_nextIsKingdomChoice)
+            {
+                Home();
+                return;
+            }
+
             if (_nextIsMapFight)
             {
                 CampaignSession.LaunchNext();

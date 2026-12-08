@@ -1,5 +1,6 @@
 using System;
 using HoldTheHill.Core;
+using HoldTheHill.Features.WorldMap;
 using Nilly.GameUiKit.UGui;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -164,18 +165,51 @@ namespace HoldTheHill.Features.Home
         {
             SceneLoader loader = SceneLoader.Current;
             string last = loader != null ? loader.LastLevelId : null;
+
+            // A returning player lands where they left off: straight back to the World Map when it was the last
+            // screen before the restart and the campaign goes on (CampaignResume). Asked once per launch.
+            if (CampaignResume.TakeLaunchResume() && last == null && loader != null)
+            {
+                loader.OpenWorldMap();
+                return;
+            }
+
+            CampaignResume.MarkNest();
             NestRoomScreen map = _rooms != null ? _rooms.Get(NestRoom.MapRoom) : null;
+            NestRoomScreen chamber = _rooms != null ? _rooms.Get(NestRoom.QueensChamber) : null;
+
+            // First run, step 2: back from First Dig, won, with no kingdom chosen yet: straight to the throne.
+            QueensChamber throne = chamber != null ? chamber.GetComponent<QueensChamber>() : null;
+            bool choiceDue = FirstRun.KingdomChoiceDue;
+            if (last != null && choiceDue && throne != null && _host != null)
+            {
+                OpenAtOnce(NestRoom.QueensChamber, chamber);
+                throne.OpenKingdoms();
+                Refresh();
+                return;
+            }
+
+            // Back from a level: the Map Room, on the hill just played.
             if (last != null && map != null && _host != null)
             {
-                _room = NestRoom.MapRoom;
-                _keysRoom = NestRoom.MapRoom;
-                _state = State.InRoom;
-                if (_camera != null) _camera.JumpTo(NestRoom.MapRoom);
-                _host.Open(map.Screen);
+                OpenAtOnce(NestRoom.MapRoom, map);
                 MapRoom mapRoom = map.GetComponent<MapRoom>();
-                if (mapRoom != null) mapRoom.Select(last);
+                // A campaign fight (L10_Field) has no pin: the room keeps its own pick, quietly.
+                if (mapRoom != null && mapRoom.HasPin(last)) mapRoom.Select(last);
             }
+            // Opening the game: the nest, with the Map Room highlighted; the Map Room says the first-run
+            // objective when it opens (MapRoom), so no toast here queues in front of a room's own.
             Refresh();
+        }
+
+        // Opens a room with no glide, as if the camera were already there; Back glides to the nest view.
+        private void OpenAtOnce(NestRoom room, NestRoomScreen screen)
+        {
+            _room = room;
+            _keysRoom = room;
+            _state = State.InRoom;
+            if (_camera != null) _camera.JumpTo(room);
+            _host.Open(screen.Screen);
         }
 
         /// <summary>

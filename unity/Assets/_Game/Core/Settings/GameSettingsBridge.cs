@@ -32,6 +32,13 @@ namespace HoldTheHill.Core.Settings
         /// <summary>The bridge in the Bootstrap scene, or null before Bootstrap has loaded.</summary>
         public static GameSettingsBridge Current => s_current;
 
+        /// <summary>
+        /// The player's Reduce Motion setting, for any scene (nest, map, battle): false while Bootstrap's settings
+        /// are not loaded yet. Read it each time it matters; it follows the Settings screen at once.
+        /// </summary>
+        public static bool ReducedMotion =>
+            s_current != null && s_current._host != null && s_current._host.Model != null && s_current._host.Model.ReducedMotion;
+
         /// <summary>The settings host the Settings screen should edit.</summary>
         public SettingsHost Host => _host;
 
@@ -68,10 +75,17 @@ namespace HoldTheHill.Core.Settings
             }
         }
 
-        // After every Awake: the AudioManager has loaded its saved volumes by now.
-        private void Start()
+        // After every Awake: the AudioManager has loaded its saved volumes by now. Mute is applied once more a
+        // frame later: the AudioManager's own Start writes every saved volume to the mixer (it cannot earlier), and
+        // when it runs after this one it would undo Mute while the toggle still showed Muted (R2 #7).
+        private System.Collections.IEnumerator Start()
         {
             PullFromAudio();
+            yield return null;
+            if (_host != null && _audio != null && _host.Model.Muted)
+            {
+                ApplyMute(_host.Model);
+            }
         }
 
         // The AudioManager's volumes into the kit's settings (start-up, and the pause menu's sliders).

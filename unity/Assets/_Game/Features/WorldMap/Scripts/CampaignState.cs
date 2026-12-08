@@ -174,7 +174,18 @@ namespace HoldTheHill.Features.WorldMap
             BeatenBosses ??= new List<string>();
             Progress ??= new List<HexProgress>();
             SeveredLinks ??= new List<string>();
-            if (Version >= CurrentVersion) return false;
+
+            // A damaged or hand-edited file: wins outside 0..6 would index past the fight lists
+            // (CampaignRules.SyncBootCamp reads BootCampLevels[wins]).
+            bool changed = Progress.RemoveAll(entry => entry == null) > 0;
+            foreach (HexProgress p in Progress)
+            {
+                int wins = Math.Max(0, Math.Min(FightTuning.WedgesPerHex, p.Wins));
+                changed |= wins != p.Wins;
+                p.Wins = wins;
+            }
+
+            if (Version >= CurrentVersion) return changed;
 
             foreach (HexCoord c in Owned)
             {
