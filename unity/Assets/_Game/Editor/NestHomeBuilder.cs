@@ -571,7 +571,7 @@ namespace HoldTheHill.EditorTools
         private static readonly (string Key, string Name, string Caption)[] QueenObjects =
         {
             ("throne", "Throne", UiStrings.Kingdom),
-            ("table", "Table", UiStrings.Upgrades),
+            ("table", "Table", UiStrings.AmberSky),
             ("nursery", "Nursery", UiStrings.Brood),
         };
 
@@ -810,17 +810,14 @@ namespace HoldTheHill.EditorTools
             PlaceTopLeft(title.rectTransform, 0f, HillTitleTop, HillPanelWidth, FontSize);
             Ensure<UiCentredText>(title.gameObject);
 
-            // The Defend button: wide enough for the longest "Defend {title}", on an even width so it centres on the grid.
+            // The Defend button: wide enough for its label, on an even width so it centres on the grid. The hill's
+            // title already shows above it, so the label doesn't repeat it ("Defend Know Your Ants" read badly).
             GameObject defendObject = EnsureInstance(ButtonPrefabPath, hillRect, "Defend", 1);
             var defendLabel = defendObject.transform.Find(LabelName).GetComponent<TMP_Text>();
-            float widest = 0f;
-            foreach (LevelInfo level in LevelCatalogue.All)
-            {
-                widest = Mathf.Max(widest, defendLabel.GetPreferredValues(string.Format(UiStrings.DefendFormat, level.Title)).x);
-            }
+            float widest = defendLabel.GetPreferredValues(UiStrings.DefendHill).x;
             float defendWidth = Mathf.Max(72f, EvenCeil(widest + 2f * CaptionPadding));
             PlaceTopLeft((RectTransform)defendObject.transform, Mathf.Floor((HillPanelWidth - defendWidth) / 2f), DefendTop, defendWidth, RowHeight);
-            string defendText = string.Format(UiStrings.DefendFormat, LevelCatalogue.All[0].Title);
+            string defendText = UiStrings.DefendHill;
             if (defendLabel.text != defendText)
             {
                 defendLabel.text = defendText;

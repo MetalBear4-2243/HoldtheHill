@@ -75,7 +75,9 @@ namespace HoldTheHill.Features.UI
                     return UiStrings.ChooseKingdomToast;
                 }
 
-                return ColonyGrowth.NewCount > 0 ? string.Format(UiStrings.NewKingdomsFormat, ColonyGrowth.NewCount) : "";
+                int fresh = ColonyGrowth.NewCount;
+                return fresh == 1 ? UiStrings.NewKingdomOne
+                    : fresh > 1 ? string.Format(UiStrings.NewKingdomsFormat, fresh) : "";
             }
         }
 

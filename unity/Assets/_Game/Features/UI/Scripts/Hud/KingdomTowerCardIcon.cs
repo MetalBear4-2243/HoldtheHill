@@ -7,7 +7,7 @@ namespace HoldTheHill.Features.UI
     /// <summary>
     /// Shows the chosen kingdom's 64 px picture of the tower (the first idle frame) on Adam's shop card
     /// (<see cref="TowerCardUI"/>), so the card matches the tower on the map, and gives the hover box the
-    /// kingdom's name for the tower (12-06). With no kingdom chosen the card shows the plain set's picture
+    /// kingdom's name for the tower with its own after it (12-06, 12-08). With no kingdom chosen the card shows the plain set's picture
     /// and the tower's own name.
     /// Sits on the card prefab beside TowerCardUI (set up by Build Tower Art).
     /// </summary>
@@ -57,7 +57,7 @@ namespace HoldTheHill.Features.UI
             KingdomTowerArt.Entry entry = KingdomTowerLook.ForChosen(_roster, _card.towerData);
             Image icon = _card.iconDisplay;
             icon.sprite = entry != null && entry.Card != null ? entry.Card : _card.towerData.towerIcon;
-            _card.SetShownName(KingdomTowerLook.NameFor(entry, _card.towerData));
+            _card.SetShownName(KingdomTowerLook.CardNameFor(entry, _card.towerData));
         }
     }
 }

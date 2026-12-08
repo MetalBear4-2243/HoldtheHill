@@ -100,7 +100,7 @@ namespace HoldTheHill.Tests
             Assert.AreEqual("L01_Meadow", map.SelectedLevelId);
             Assert.AreEqual("Meadow", map.HillTitle);
             Assert.AreSame(map.PinFor("L01_Meadow").gameObject, EventSystem.current.currentSelectedGameObject, "The Meadow pin has focus.");
-            Assert.AreEqual(string.Format(UiStrings.DefendFormat, "Meadow"), LabelOf(map.DefendButton));
+            Assert.AreEqual(UiStrings.DefendHill, LabelOf(map.DefendButton));
 
             map.DefendButton.Clicked.Invoke();
             yield return NestSceneTestKit.WaitForIdle(FrameCap);
@@ -157,7 +157,7 @@ namespace HoldTheHill.Tests
             yield return Move(MoveDirection.Up);
             Assert.AreEqual("L01_Meadow", map.SelectedLevelId, "Up from Defend changed the picked hill.");
             Assert.AreSame(meadow, EventSystem.current.currentSelectedGameObject, "Up from Defend should return to the Meadow pin.");
-            Assert.AreEqual(string.Format(UiStrings.DefendFormat, "Meadow"), LabelOf(map.DefendButton));
+            Assert.AreEqual(UiStrings.DefendHill, LabelOf(map.DefendButton));
         }
 
         [UnityTest]

@@ -9,13 +9,13 @@ namespace HoldTheHill.Features.Enemies
     {
         public const string QueenMantis = "Queen Mantis";
         public const string MantisWhite = "White: heals";
-        public const string MantisBlack = "Black: raises the fallen";
+        public const string MantisBlack = "Black: raises the dead";
         public const string MantisPraying = "Praying: hit her now";
 
         public const string StagBeetle = "Stag Beetle";
         public const string StagWalking = "Marching";
-        public const string StagWindUp = "Antlers down: it will charge";
-        public const string StagCharging = "Charging: hits glance off";
+        public const string StagWindUp = "Head down: it will charge";
+        public const string StagCharging = "Charging: takes less damage";
         public const string StagWinded = "Winded: hit it now";
 
         public const string MarshToad = "Marsh Toad";

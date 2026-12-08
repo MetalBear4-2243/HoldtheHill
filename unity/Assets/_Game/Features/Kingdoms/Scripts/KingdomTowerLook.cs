@@ -85,6 +85,17 @@ namespace HoldTheHill.Features.Kingdoms
             return tower != null ? tower.towerName : string.Empty;
         }
 
+        /// <summary>
+        /// The name a card shows: the kingdom's name with the tower's own after it, "Flare Stinger (Bullet Ant)", so
+        /// the Queen's lessons and hints, which use the plain names, still point at it. The plain set: the plain name.
+        /// </summary>
+        public static string CardNameFor(KingdomTowerArt.Entry entry, TowerData tower)
+        {
+            string shown = NameFor(entry, tower);
+            string plain = tower != null ? tower.towerName : string.Empty;
+            return string.IsNullOrEmpty(plain) || shown == plain ? shown : $"{shown} ({plain})";
+        }
+
         /// <summary><paramref name="kingdom"/>'s art for <paramref name="tower"/>, or null.</summary>
         public static KingdomTowerArt.Entry For(KingdomData kingdom, TowerData tower)
         {

@@ -160,7 +160,8 @@ namespace HoldTheHill.Features.UI
             Refresh();
         }
 
-        // The chosen kingdom's name for the tower (12-06), else its own; the skin knows which art it wears.
+        // The chosen kingdom's name for the tower (12-06) with its own after it, else its own; the skin knows
+        // which art it wears.
         private static string NameOf(Tower tower)
         {
             if (tower.ShopData == null)
@@ -169,7 +170,7 @@ namespace HoldTheHill.Features.UI
             }
 
             KingdomTowerSkin skin = tower.GetComponent<KingdomTowerSkin>();
-            return KingdomTowerLook.NameFor(skin != null ? skin.Shown : null, tower.ShopData);
+            return KingdomTowerLook.CardNameFor(skin != null ? skin.Shown : null, tower.ShopData);
         }
 
         // The card opens on the side of the screen away from the selected tower, just above the
@@ -198,7 +199,10 @@ namespace HoldTheHill.Features.UI
             _level.text = string.Format(UiStrings.TowerLevelFormat, _tower.Level, _tower.MaxLevel);
             if (_stats != null)
             {
-                _stats.text = StatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying);
+                // The Matabele Ant attacks nothing: its card says how much faster it makes its neighbours.
+                _stats.text = _tower.TryGetComponent(out RallyAura _)
+                    ? RallyStatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying)
+                    : StatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying);
             }
 
             TowerUpgradeRule.Verdict verdict = RefreshUpgradeButton();
@@ -238,7 +242,7 @@ namespace HoldTheHill.Features.UI
         }
 
         /// <summary>
-        /// The card's two stat lines: "Damage 12   Rate 0.8 s" and "Range 1.5   Hits flying: yes".
+        /// The card's two stat lines: "Damage 12   Rate 0.8 s" and "Range 1.5   Hits flyers: yes".
         /// A tower that deals no damage of its own (the Sap Ant) reads "Damage none".
         /// </summary>
         public static string StatLines(float damage, float fireInterval, float range, bool hitsFlying)
@@ -251,6 +255,20 @@ namespace HoldTheHill.Features.UI
             string reach = string.Format(FrameStrings.StatRangeFormat, range.ToString("0.#", culture));
             string flying = hitsFlying ? FrameStrings.StatHitsFlyingYes : FrameStrings.StatHitsFlyingNo;
             return damageText + "   " + rate + '\n' + reach + "   " + flying;
+        }
+
+        /// <summary>
+        /// The Matabele Ant's two lines: "Rally +20%   Every 2 s" and "Range 2   Hits flyers: no". Its damage is
+        /// read as the rally strength in percent (<see cref="RallyAura"/>), and its rate as the time between pulses.
+        /// </summary>
+        public static string RallyStatLines(float strengthPercent, float pulseInterval, float range, bool hitsFlying)
+        {
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            string rally = string.Format(FrameStrings.StatRallyFormat, strengthPercent.ToString("0.#", culture));
+            string every = string.Format(FrameStrings.StatRallyEveryFormat, pulseInterval.ToString("0.##", culture));
+            string reach = string.Format(FrameStrings.StatRangeFormat, range.ToString("0.#", culture));
+            string flying = hitsFlying ? FrameStrings.StatHitsFlyingYes : FrameStrings.StatHitsFlyingNo;
+            return rally + "   " + every + '\n' + reach + "   " + flying;
         }
 
         // Honeydew only decides whether the upgrade is affordable; the level, prices, refund and

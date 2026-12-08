@@ -93,7 +93,7 @@ namespace HoldTheHill.Features.Home
             }
             if (_defend != null)
             {
-                _defend.Text = string.Format(UiStrings.DefendFormat, level.Title);
+                _defend.Text = UiStrings.DefendHill;
             }
             UiScreen screen = Room.Screen;
             if (_hillPanel != null && !_hillPanel.activeSelf)

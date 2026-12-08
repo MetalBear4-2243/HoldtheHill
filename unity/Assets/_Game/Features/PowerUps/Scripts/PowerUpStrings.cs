@@ -61,7 +61,7 @@ namespace HoldTheHill.Features.PowerUps
                 case PowerUpKind.AcidRain:
                     return string.Format("Every bug takes {0:0.#} damage.", rain);
                 case PowerUpKind.HardShell:
-                    return string.Format("For {0:0.#} s no hazard can stun, blind or snatch your ants.", shell);
+                    return string.Format("For {0:0.#} s no hazard can stun, snatch or make your ants miss.", shell);
                 default:
                     return string.Empty;
             }
@@ -77,7 +77,7 @@ namespace HoldTheHill.Features.PowerUps
                 case PowerUpKind.RoyalJelly: return string.Format("Queen healed +{0:0.#}", settings != null ? settings.JellyHeal : 20f);
                 case PowerUpKind.StickyFlood: return "Flood! Every bug is slowed";
                 case PowerUpKind.AcidRain: return string.Format("Acid Rain! {0:0.#} to every bug", settings != null ? settings.RainDamage : 30f);
-                case PowerUpKind.HardShell: return "Shell up! Hazards can't hurt";
+                case PowerUpKind.HardShell: return "Shell up! No stuns or misses";
                 default: return string.Empty;
             }
         }
