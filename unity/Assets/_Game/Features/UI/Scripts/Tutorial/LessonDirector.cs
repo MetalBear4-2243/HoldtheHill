@@ -3,6 +3,7 @@ using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Hazards;
 using HoldTheHill.Features.HoneydewDrops;
+using HoldTheHill.Features.PowerUps;
 using HoldTheHill.Features.Tutorial;
 using TMPro;
 using UnityEngine;
@@ -60,6 +61,10 @@ namespace HoldTheHill.Features.UI
         {
             Lessons.LineRequested += HandleLine;
             BasicEnemy.OnAnyDestinationReached += HandleLeak;
+            RailHazardForecast.AnswerRequested += HandleLine;
+            HazardAnnouncer.HazardStarted += HandleHazardStarted;
+            // Drops are limited to what the player has been taught (PowerUpTeaching, DESIGN 7.3).
+            PowerUpTeaching.IsTaught = IsTaught;
             base.OnEnable();
         }
 
@@ -68,6 +73,64 @@ namespace HoldTheHill.Features.UI
             base.OnDisable();
             Lessons.LineRequested -= HandleLine;
             BasicEnemy.OnAnyDestinationReached -= HandleLeak;
+            RailHazardForecast.AnswerRequested -= HandleLine;
+            HazardAnnouncer.HazardStarted -= HandleHazardStarted;
+            if (PowerUpTeaching.IsTaught == IsTaught)
+            {
+                PowerUpTeaching.IsTaught = null;
+            }
+        }
+
+        /// <summary>
+        /// The "taught" rule the drop roll reads. Swarm Frenzy and Royal Gift always drop (they did in
+        /// the Alpha, and Royal Decree teaches them with its own promised drops). The four newer kinds
+        /// drop once the player has been taught the slot (the "powerup" lesson of Royal Decree) or has
+        /// already seen that kind's own card.
+        /// </summary>
+        public static bool IsTaught(PowerUpKind kind)
+        {
+            if (kind == PowerUpKind.SwarmFrenzy || kind == PowerUpKind.RoyalGift)
+            {
+                return true;
+            }
+
+            return Lessons.IsSeen(SlotLessonKey) || Lessons.IsSeen(LessonStrings.KeyFor(kind.ToString()));
+        }
+
+        /// <summary>The lesson that teaches collecting a drop and the slot.</summary>
+        public const string SlotLessonKey = "powerup";
+
+        /// <summary>
+        /// The prefab name whose name card teaches <paramref name="kind"/>, or null (rotten Honeydew
+        /// is taught by the "cluster" line, not a card).
+        /// </summary>
+        public static string HazardCardName(HazardKind kind)
+        {
+            switch (kind)
+            {
+                case HazardKind.Dust: return "Hazard_DiatomaceousEarth";
+                case HazardKind.Pesticide: return "Hazard_PesticideHuman";
+                case HazardKind.Bird: return "Hazard_BirdShadow";
+                case HazardKind.Stinger: return "Hazard_WaspStinger";
+                case HazardKind.RottenHoneydew: return null;
+                default: return "Hazard_" + kind;
+            }
+        }
+
+        // The run watch sees the hazards the scheduler makes. A hazard made by something else (a wasp's
+        // stinger, the Antlion's pit) gets its card here, when it lands. Seen cards are not shown again.
+        private void HandleHazardStarted(HazardNotice notice)
+        {
+            if (Run == null || Run.Outcome != RunOutcome.Playing)
+            {
+                return;
+            }
+
+            string card = HazardCardName(notice.Kind);
+            if (card != null)
+            {
+                Lessons.ShowOnceFor(card);
+            }
         }
 
         protected override void Bind(LevelRun run)

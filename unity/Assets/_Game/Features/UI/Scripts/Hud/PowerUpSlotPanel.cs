@@ -31,6 +31,7 @@ namespace HoldTheHill.Features.UI
         private int _shellSecondsShown = NoCountdown;
         private bool _hovered;
         private bool _pulsing;
+        private HoverTip _slotTip;
 
         private const int NoCountdown = -1;
 
@@ -91,6 +92,10 @@ namespace HoldTheHill.Features.UI
             _label.fontSizeMin = 10f;
             _label.textWrappingMode = TextWrappingModes.Normal;
             _button.onClick.AddListener(Use);
+            // The tutorial's one-line tooltip ("Your power-up. Click a drop ...") explains the empty
+            // slot. While something is held the label itself carries the name, the description and
+            // "Click to use", so the tooltip stays away: one hover text at a time.
+            _slotTip = _button.GetComponent<HoverTip>();
             Refresh();
             base.OnEnable();
         }
@@ -191,6 +196,11 @@ namespace HoldTheHill.Features.UI
             }
 
             _button.interactable = held != null;
+            if (_slotTip != null && _slotTip.enabled != (held == null))
+            {
+                _slotTip.enabled = held == null;
+            }
+
             _label.text = notice ?? LabelFor(held);
         }
 
