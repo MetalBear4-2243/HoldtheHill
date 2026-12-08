@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6887371e9270144428b4c66908d8edb9, type: 3}
+  m_Name: Region_Moon
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.RegionData
+  Id: moon
+  DisplayName: Moon
+  Colour: {r: 0.2901961, g: 0.30980393, b: 0.47843137, a: 1}
+  EnemiesText: Moon Ants and every creature she commands
+  BossName: Moon Queen
+  Roster:
+  - Prefab: {fileID: 3652764308253505908, guid: b3b37a5ffdc50714ca95c964930aef34, type: 3}
+    DisplayName: Moon Ant
+    Cost: 1.5
+    MinWedge: 1
+    Weight: 3
+    Guest: 0
+  - Prefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+    DisplayName: Scarab
+    Cost: 0.6
+    MinWedge: 1
+    Weight: 2
+    Guest: 0
+  - Prefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+    DisplayName: Mantis Spawn
+    Cost: 0.5
+    MinWedge: 1
+    Weight: 1.5
+    Guest: 0
+  - Prefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
+    DisplayName: Silverfish
+    Cost: 1.2
+    MinWedge: 1
+    Weight: 1.5
+    Guest: 0
+  - Prefab: {fileID: 3266240948547654919, guid: a07796cc166cdff4c9cfd9040d420a48, type: 3}
+    DisplayName: Pond Skater
+    Cost: 2
+    MinWedge: 1
+    Weight: 1
+    Guest: 0
+  - Prefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
+    DisplayName: Rolly Polly
+    Cost: 2.5
+    MinWedge: 2
+    Weight: 1
+    Guest: 0
+  - Prefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+    DisplayName: Wasp
+    Cost: 2
+    MinWedge: 2
+    Weight: 1
+    Guest: 0
+  - Prefab: {fileID: 7656621260601221166, guid: 8774143f3af4766448019a5c105a5264, type: 3}
+    DisplayName: Tick
+    Cost: 2.5
+    MinWedge: 2
+    Weight: 1
+    Guest: 0
+  - Prefab: {fileID: 1941100302697124128, guid: c6849792fd2756444a66352abbec58be, type: 3}
+    DisplayName: Medic Mite
+    Cost: 3
+    MinWedge: 2
+    Weight: 0.8
+    Guest: 0
+  - Prefab: {fileID: 4017151150779364798, guid: 99bd5141dde5e994fbf5062817742bdc, type: 3}
+    DisplayName: Bombardier
+    Cost: 3
+    MinWedge: 2
+    Weight: 0.8
+    Guest: 0
+  - Prefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
+    DisplayName: Rhino Beetle
+    Cost: 4
+    MinWedge: 3
+    Weight: 0.8
+    Guest: 0
+  - Prefab: {fileID: 7048394263634901892, guid: 40f34b989641ff44abc595ac98186c80, type: 3}
+    DisplayName: Wolf Spider
+    Cost: 4
+    MinWedge: 3
+    Weight: 0.8
+    Guest: 0
+  Boss: {fileID: 8563319761554318100, guid: cda647e4c9d7339428a7c449ec0dd228, type: 3}
+  Champion: {fileID: 6483409811447509938, guid: 2e96c6a3f2b0a70479837b202fcab30e, type: 3}
+  ChampionName: Queen Mantis
+  ChampionHealthFactor: 1
+  ChampionScale: 1
+  MidChampion: {fileID: 6483409811447509938, guid: 2e96c6a3f2b0a70479837b202fcab30e, type: 3}
+  MidChampionName: Queen Mantis
+  MidChampionWedge: 3
+  FirstHazard: {fileID: 4369472271112011345, guid: 4d45d3d4819876c48a03bb218d1cf3e6, type: 3}
+  FirstHazardName: Eclipse
+  SecondHazard: {fileID: 6520107902620943989, guid: 932d5844ef361c34b882e5b69e95332b, type: 3}
+  SecondHazardName: Poison cloud
+  NormalWaves: {fileID: 0}
+  BossWaves: {fileID: 0}
+  LevelId: L10_Field
+  HealthPerStep: 0.1
+  ExtraEnemiesPerStep: 1
+  BossHealthFactor: 1

@@ -15,11 +15,60 @@ MonoBehaviour:
   Id: swamp
   DisplayName: Swamp
   Colour: {r: 0.24705882, g: 0.49803922, b: 0.45490196, a: 1}
-  EnemiesText: Silverfish, Wasp, Basic
-  BossName: Centipede
+  EnemiesText: Basic, Silverfish, Wasp, Pond Skater, Medic Mite
+  BossName: Marsh Toad
+  Roster:
+  - Prefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+    DisplayName: Basic
+    Cost: 1
+    MinWedge: 1
+    Weight: 3
+    Guest: 0
+  - Prefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
+    DisplayName: Silverfish
+    Cost: 1.2
+    MinWedge: 1
+    Weight: 2
+    Guest: 0
+  - Prefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+    DisplayName: Wasp
+    Cost: 2
+    MinWedge: 2
+    Weight: 1.5
+    Guest: 0
+  - Prefab: {fileID: 3266240948547654919, guid: a07796cc166cdff4c9cfd9040d420a48, type: 3}
+    DisplayName: Pond Skater
+    Cost: 2
+    MinWedge: 2
+    Weight: 1.5
+    Guest: 0
+  - Prefab: {fileID: 1941100302697124128, guid: c6849792fd2756444a66352abbec58be, type: 3}
+    DisplayName: Medic Mite
+    Cost: 3
+    MinWedge: 4
+    Weight: 1
+    Guest: 0
+  - Prefab: {fileID: 7048394263634901892, guid: 40f34b989641ff44abc595ac98186c80, type: 3}
+    DisplayName: Wolf Spider
+    Cost: 4
+    MinWedge: 5
+    Weight: 1
+    Guest: 1
+  Boss: {fileID: 1660552515249023220, guid: 546ad979f9e692c42970b9b750f4fb3f, type: 3}
+  Champion: {fileID: 4302541855062827728, guid: 3eab374bac63d1c43903f26738e9a783, type: 3}
+  ChampionName: Centipede
+  ChampionHealthFactor: 1
+  ChampionScale: 1
+  MidChampion: {fileID: 0}
+  MidChampionName: 
+  MidChampionWedge: 3
+  FirstHazard: {fileID: 8583662861023168078, guid: 6f8056bc945a74e4fb1e4409ccf7ce6f, type: 3}
+  FirstHazardName: Sap Drip
+  SecondHazard: {fileID: 6520107902620943989, guid: 932d5844ef361c34b882e5b69e95332b, type: 3}
+  SecondHazardName: Poison cloud
   NormalWaves: {fileID: 11400000, guid: 3a5525f8bde69b24daeab1333926d9a0, type: 2}
   BossWaves: {fileID: 11400000, guid: af29813af45467749b496b3df7281d8b, type: 2}
-  LevelId: L01_Meadow
+  LevelId: L10_Field
   HealthPerStep: 0.1
   ExtraEnemiesPerStep: 1
   BossHealthFactor: 1
