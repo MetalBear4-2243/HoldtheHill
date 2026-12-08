@@ -121,6 +121,8 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.AreEqual(150, layout.Tuning.StartingHoneydew);
             Assert.AreEqual(6, layout.Tuning.ThreadsToReachMoon);
             Assert.AreEqual(25, layout.Tuning.EndingAmber);
+            Assert.AreEqual(0.1f, layout.Tuning.FarHealthPerStep, 1e-5f, "far fights: +10% health per step (BAL2)");
+            Assert.AreEqual(0, layout.Tuning.FarFromStep);
             CollectionAssert.AreEqual(new[] { 3, 3, 4, 4, 5, 5 }, layout.Tuning.Waves);
             foreach (string region in new[] { "garden", "swamp", "dunes", "moon" })
             {

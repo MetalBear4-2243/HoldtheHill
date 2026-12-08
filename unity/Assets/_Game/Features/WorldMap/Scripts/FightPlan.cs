@@ -128,11 +128,11 @@ namespace HoldTheHill.Features.WorldMap
         public string Champion;
         public string ChampionName;
 
-        /// <summary>True when the champion is a real boss (its own health, never scaled by distance).</summary>
+        /// <summary>True when the champion is a real boss (its own health, scaled only by <see cref="FightTuning.FarFactor"/>).</summary>
         public bool ChampionIsBoss;
 
         /// <summary>The champion's health against its prefab's: 4 for a brute (on top of the fight's
-        /// <see cref="HealthFactor"/>), 1 for a boss, less for a weakened Moon Queen.</summary>
+        /// <see cref="HealthFactor"/>), the far factor for a boss (1 when it is off), less for a weakened Moon Queen.</summary>
         public float ChampionHealthFactor = 1f;
         public float ChampionScale = 1f;
 
@@ -140,7 +140,7 @@ namespace HoldTheHill.Features.WorldMap
         public List<string> EnemyNames = new List<string>();
 
         /// <summary>The champion's health multiplier over an ordinary enemy of this fight, as the
-        /// spawner applies it: a boss cancels the distance scaling, a brute stacks on it.</summary>
+        /// spawner applies it: a boss cancels the fight's scaling and keeps only its far factor, a brute stacks on it.</summary>
         public float ChampionOverFightHealth =>
             ChampionIsBoss && HealthFactor > 0f ? ChampionHealthFactor / HealthFactor : ChampionHealthFactor;
     }

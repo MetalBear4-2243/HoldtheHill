@@ -32,7 +32,7 @@ namespace HoldTheHill.Tests
         [TestCase("Enemy_StagBeetle", typeof(StagBeetleBoss), 700.0, 40, 0.9f, 60)]
         [TestCase("Enemy_MarshToad", typeof(MarshToadBoss), 850.0, 40, 0.6f, 70)]
         [TestCase("Enemy_Antlion", typeof(AntlionBoss), 600.0, 40, 0.7f, 70)]
-        [TestCase("Enemy_MoonQueen", typeof(MoonQueenBoss), 2400.0, 100, 0.5f, 150)]
+        [TestCase("Enemy_MoonQueen", typeof(MoonQueenBoss), 1400.0, 100, 0.5f, 150)]
         public void Prefab_CarriesTheDesignNumbers(string prefab, System.Type type, double health, int damage, float speed, int honeydew)
         {
             GameObject asset = Load(prefab);
