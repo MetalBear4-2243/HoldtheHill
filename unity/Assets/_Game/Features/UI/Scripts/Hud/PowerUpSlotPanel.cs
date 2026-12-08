@@ -64,7 +64,7 @@ namespace HoldTheHill.Features.UI
         /// </summary>
         public static string HeldLabel(PowerUpKind held, PowerUpSettings settings, bool hovered)
         {
-            string text = PowerUpStrings.Name(held) + "\n<size=65%>" + PowerUpStrings.Description(held, settings);
+            string text = PowerUpStrings.Name(held) + "\n<size=85%>" + PowerUpStrings.Description(held, settings);
             if (hovered)
             {
                 text += "\n" + PowerUpStrings.ClickToUse;

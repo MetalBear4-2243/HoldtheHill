@@ -39,7 +39,8 @@ namespace HoldTheHill.Features.GameFeel
 
         private void HandleReached(BasicEnemy enemy)
         {
-            if (_camera == null || _size <= 0f)
+            // Reduce Motion (Settings) turns the shake off.
+            if (_camera == null || _size <= 0f || MotionSetting.Reduced)
             {
                 return;
             }

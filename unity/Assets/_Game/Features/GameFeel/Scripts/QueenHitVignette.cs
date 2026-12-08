@@ -21,7 +21,16 @@ namespace HoldTheHill.Features.GameFeel
         [Tooltip("Seconds it takes to fade out.")]
         [SerializeField, Min(0.05f)] private float _fadeSeconds = 0.45f;
 
+        [Tooltip("Seconds between two peaks at least. A leak sooner than this keeps the edge fading instead " +
+                 "of flashing again (red flashes stay under 3 a second, WCAG 2.3.1).")]
+        [SerializeField, Min(0f)] private float _minPeakGap = 0.5f;
+
+        [Tooltip("The peak while Reduce Motion is on: a faint edge, no strong flash.")]
+        [SerializeField, Range(0f, 1f)] private float _reducedPeakAlpha = 0.2f;
+
         private float _left;
+        private float _peakShown;
+        private float _lastPeak = float.NegativeInfinity;
 
         /// <summary>The Image's alpha now.</summary>
         public float Alpha => _image != null ? _image.color.a : 0f;
@@ -47,8 +56,16 @@ namespace HoldTheHill.Features.GameFeel
                 return;
             }
 
+            float now = Time.unscaledTime;
+            if (!MayPeak(now, _lastPeak, _minPeakGap))
+            {
+                return;
+            }
+
+            _lastPeak = now;
+            _peakShown = MotionSetting.Reduced ? Mathf.Min(_peakAlpha, _reducedPeakAlpha) : _peakAlpha;
             _left = _fadeSeconds;
-            SetAlpha(_peakAlpha);
+            SetAlpha(_peakShown);
         }
 
         private void Update()
@@ -59,7 +76,13 @@ namespace HoldTheHill.Features.GameFeel
             }
 
             _left -= Time.unscaledDeltaTime;
-            SetAlpha(_left > 0f ? _peakAlpha * (_left / _fadeSeconds) : 0f);
+            SetAlpha(_left > 0f ? _peakShown * (_left / _fadeSeconds) : 0f);
+        }
+
+        /// <summary>The rate cap: a new peak only once <paramref name="gap"/> seconds have passed since the last.</summary>
+        public static bool MayPeak(float now, float lastPeak, float gap)
+        {
+            return now - lastPeak >= gap;
         }
 
         private void SetAlpha(float alpha)

@@ -33,6 +33,9 @@ namespace HoldTheHill.Features.PowerUps
             [Tooltip("Optional frames for the use effect, played once for a burst and looped for a lasting effect. Empty: Fx Sprite grows and fades.")]
             public Sprite[] FxFrames = Array.Empty<Sprite>();
 
+            [Tooltip("Seconds per frame of the effect art. 0 uses the pickup's frame time.")]
+            [Min(0f)] public float FxFrameSeconds;
+
             [Tooltip("Seconds each pickup and effect frame shows.")]
             [Min(0.01f)] public float FrameSeconds = 0.12f;
 

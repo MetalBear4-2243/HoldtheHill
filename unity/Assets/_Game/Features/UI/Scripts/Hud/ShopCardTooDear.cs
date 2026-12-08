@@ -4,9 +4,9 @@ using UnityEngine;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The "not enough Honeydew" signal on a shop card: while the tower costs more than the wallet
-    /// holds, the card is dimmed, a red X badge shows in its corner and its cost reads red. Sits on
-    /// Adam's card prefab beside his <see cref="TowerCardUI"/> and only reads it.
+    /// The "not enough Honeydew" rule and an optional look (dim wash, red X badge, red cost). Since the
+    /// polish pass (12-08) the card prefab no longer carries it: <see cref="TowerCardUI"/> dims the art
+    /// and reddens the cost itself, and the extra wash and badge were too many signals.
     /// </summary>
     public class ShopCardTooDear : MonoBehaviour
     {
@@ -38,7 +38,8 @@ namespace HoldTheHill.Features.UI
         // A few reads per card per frame; the look changes only when the answer does.
         private void Update()
         {
-            bool tooDear = _card != null && _card.towerData != null && _card.towerPlacer != null
+            // A locked card already says LOCKED; the red X on top of it was a second, confusing signal.
+            bool tooDear = _card != null && !_card.Locked && _card.towerData != null && _card.towerPlacer != null
                 && _card.towerPlacer.Wallet != null && _card.towerPlacer.Wallet.Honeydew != null
                 && IsTooDear(_card.towerPlacer.CostNow(_card.towerData), _card.towerPlacer.Wallet.Honeydew.Amount);
             if (tooDear != _shown)

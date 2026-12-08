@@ -20,6 +20,9 @@ namespace HoldTheHill.Features.Hazards
         [Tooltip("Seconds between stingers after the first.")]
         [SerializeField, Min(0.1f)] private float _interval = 3.5f;
 
+        /// <summary>Raised each time a stinger is let go.</summary>
+        public event System.Action Dropped;
+
         private BasicEnemy _enemy;
         private IFlyingEnemy _flyer;
         private float _untilNextDrop;
@@ -54,6 +57,7 @@ namespace HoldTheHill.Features.Hazards
             Vector3 spot = transform.position;
             spot.z = 0f;
             Instantiate(_stingerPrefab, spot, Quaternion.identity);
+            Dropped?.Invoke();
         }
     }
 }

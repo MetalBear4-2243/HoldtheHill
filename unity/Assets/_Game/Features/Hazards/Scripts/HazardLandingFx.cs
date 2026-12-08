@@ -25,6 +25,9 @@ namespace HoldTheHill.Features.Hazards
             public Sprite[] Frames = Array.Empty<Sprite>();
             [Min(0.01f)] public float FrameSeconds = 0.08f;
             public int SortingOrder = 46;
+
+            [Tooltip("On (warnings only): the frames loop until the hazard lands (the bird's strike ring).")]
+            public bool LoopUntilHit;
         }
 
         [SerializeField] private List<Entry> _entries = new List<Entry>();
@@ -63,7 +66,21 @@ namespace HoldTheHill.Features.Hazards
                 {
                     Vector3 where = notice.Position;
                     where.z = 0f;
-                    if (SpriteOneShot.Spawn(entry.Frames, entry.FrameSeconds, where, entry.SortingOrder, transform, "Fx_Hazard_" + entry.Kind) != null)
+                    Sprite[] frames = entry.Frames;
+                    if (entry.LoopUntilHit && onWarning && frames.Length > 0 && notice.SecondsUntilHit > 0f)
+                    {
+                        // Once per hazard, so the copy is cheap: the loop written out as one long strip.
+                        int count = Mathf.Max(frames.Length, Mathf.CeilToInt(notice.SecondsUntilHit / entry.FrameSeconds));
+                        var strip = new Sprite[count];
+                        for (int f = 0; f < count; f++)
+                        {
+                            strip[f] = frames[f % frames.Length];
+                        }
+
+                        frames = strip;
+                    }
+
+                    if (SpriteOneShot.Spawn(frames, entry.FrameSeconds, where, entry.SortingOrder, transform, "Fx_Hazard_" + entry.Kind) != null)
                     {
                         Played++;
                     }

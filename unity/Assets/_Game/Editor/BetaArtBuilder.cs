@@ -131,6 +131,27 @@ namespace HoldTheHill.EditorTools
             "Shield_Rhino", "Shield_Antlion", "Shield_MoonQueen", "BossToad_Mark", "Boss_DizzyStars",
         };
 
+        /// <summary>The colony buffs with a drawn 32 px icon ("icon32_buff_honeydew").</summary>
+        internal static readonly string[] BuffIcons =
+        {
+            "honeydew", "damage", "speed", "queen", "builder", "honeypot", "brood", "amber", "parcel",
+        };
+
+        private static readonly string[] TrackerIcons =
+        {
+            "EnemyGrunt", "EnemyRunner", "EnemyHealer", "EnemyShielded", "EnemyWasp", "CritterPillbug", "EnemySilverfish",
+            "EnemyCentipede", "EnemyTick", "EnemyWolfSpider", "EnemySpiderling", "EnemyPondSkater", "EnemyBombardier",
+            "EnemyMedicMite", "EnemyMoonAnt", "BossStagBeetle", "BossMarshToad", "BossAntlion", "BossMoonQueen",
+            "QueenMantisTopDown_White", "QueenMantisTopDown_Black",
+        };
+
+        /// <summary>The 32 px icon of a colony buff; null when the art is not in the project.</summary>
+        internal static Sprite BuffIcon(string buff)
+        {
+            string path = In(FrameArt, "icon32_buff_" + buff);
+            return File.Exists(path) ? FirstOfAny(path) : null;
+        }
+
         private static List<Sheet> AllSheets()
         {
             var sheets = new List<Sheet>();
@@ -162,6 +183,7 @@ namespace HoldTheHill.EditorTools
             sheets.Add(new Sheet("content", HazardArt, "hazard_sap_shadow", 96f));
             sheets.Add(new Sheet("", HazardArt, "hazard_bird_shadow"));
             sheets.Add(new Sheet("", HazardArt, "hazard_bird_strike"));
+            // 32 x 32 since the art fixes: half a unit on the ground, so it is seen among the bugs.
             sheets.Add(new Sheet("", HazardArt, "hazard_wasp_stinger"));
             sheets.Add(new Sheet("", HazardArt, "hazard_wasp_burst"));
             sheets.Add(new Sheet("", HazardArt, "hazard_pesticide_cloud", BattlePpu, fullRect: true));
@@ -199,6 +221,8 @@ namespace HoldTheHill.EditorTools
             {
                 sheets.Add(new Sheet("content", PowerUpArt, fx));
             }
+            sheets.Add(new Sheet("fixes", PowerUpArt, "fx_swarm_frenzy"));
+            sheets.Add(new Sheet("fixes", PowerUpArt, "fx_royal_gift"));
 
             sheets.Add(new Sheet("", HoneydewArt, "pickup_honeydew"));
             sheets.Add(new Sheet("", HoneydewArt, "pickup_honeydew_rotten"));
@@ -218,9 +242,19 @@ namespace HoldTheHill.EditorTools
                 sheets.Add(new Sheet("content", FrameArt, hud, 100f));
             }
             sheets.Add(new Sheet("", FrameArt, "icon_hud_honeydew", 100f));
+            foreach (string buff in BuffIcons)
+            {
+                sheets.Add(new Sheet("fixes", FrameArt, "icon32_buff_" + buff, 100f));
+            }
+            // The wave tracker's own 40 px pictures of each creature (a 64 px walk frame shrunk was mush).
+            foreach (string icon in TrackerIcons)
+            {
+                sheets.Add(new Sheet("fixes", FrameArt, "Icon40_" + icon, 100f));
+            }
 
             sheets.Add(new Sheet("content", TowerBetaArt, "tower_burrow"));
             sheets.Add(new Sheet("content", TowerBetaArt, "place_marker"));
+            sheets.Add(new Sheet("content", TowerBetaArt, "select_outline"));
             // One unit across, as the placeholder ring it replaces: code sizes it by its radius.
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_256", 256f));
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_tile", BattlePpu, fullRect: true));
@@ -626,15 +660,14 @@ namespace HoldTheHill.EditorTools
             new EnemyLook { Prefab = "Enemy_Scarab", Sheet = "EnemyRunner" },
             new EnemyLook { Prefab = "Enemy_MantisSpawn", Sheet = "EnemyHealer" },
             new EnemyLook { Prefab = "Enemy_RhinoBeetle", Sheet = "EnemyShielded", Walk = "WalkBare", Extra = (root, body) => Shield(root, "Shield_Rhino") },
-            new EnemyLook { Prefab = "Enemy_Wasp", Sheet = "EnemyWasp", Extra = WaspShadow },
-            new EnemyLook { Prefab = "Enemy_RollyPolly", Sheet = "CritterPillbug" },
+            new EnemyLook { Prefab = "Enemy_Wasp", Sheet = "EnemyWasp", Extra = WaspExtra },
+            new EnemyLook { Prefab = "Enemy_RollyPolly", Sheet = "CritterPillbug", Extra = RollyExtra },
             new EnemyLook { Prefab = "Enemy_Silverfish", Sheet = "EnemySilverfish" },
             new EnemyLook { Prefab = "Enemy_Centipede", Sheet = "EnemyCentipede" },
             new EnemyLook { Prefab = "Enemy_Tick", Sheet = "EnemyTick", States = new[] { (TickEnemy.ClinkState, "Clink") } },
             new EnemyLook { Prefab = "Enemy_Spiderling", Sheet = "EnemySpiderling" },
             new EnemyLook { Prefab = "Enemy_WolfSpider", Sheet = "EnemyWolfSpider" },
-            // No "NoGrip" row was drawn: the nearest is the Hurt flash.
-            new EnemyLook { Prefab = "Enemy_PondSkater", Sheet = "EnemyPondSkater", States = new[] { (PondSkaterEnemy.NoGripState, "Hurt") } },
+            new EnemyLook { Prefab = "Enemy_PondSkater", Sheet = "EnemyPondSkater", States = new[] { (PondSkaterEnemy.NoGripState, "NoGrip") } },
             new EnemyLook
             {
                 Prefab = "Enemy_Bombardier", Sheet = "EnemyBombardier",
@@ -653,11 +686,10 @@ namespace HoldTheHill.EditorTools
                 States = new[] { (StagBeetleBoss.WindUpState, "Windup"), (StagBeetleBoss.ChargeState, "Charge"), (StagBeetleBoss.WindedState, "Winded") },
                 Extra = StagExtra,
             },
-            // No "Swallow" row was drawn: the nearest is Tongue (mouth open).
             new EnemyLook
             {
                 Prefab = "Enemy_MarshToad", Sheet = "BossMarshToad",
-                States = new[] { (MarshToadBoss.TongueState, "Tongue"), (MarshToadBoss.SwallowState, "Tongue") },
+                States = new[] { (MarshToadBoss.TongueState, "Tongue"), (MarshToadBoss.SwallowState, "Swallow") },
                 Extra = ToadExtra,
             },
             new EnemyLook
@@ -665,11 +697,10 @@ namespace HoldTheHill.EditorTools
                 Prefab = "Enemy_Antlion", Sheet = "BossAntlion", States = new[] { (AntlionBoss.DigState, "Dig") },
                 Extra = (root, body) => Shield(root, "Shield_Antlion"),
             },
-            // Full Moon is her Walk row (no row of its own).
             new EnemyLook
             {
                 Prefab = "Enemy_MoonQueen", Sheet = "BossMoonQueen",
-                States = new[] { (MoonQueenBoss.FullMoonState, (string)null), (MoonQueenBoss.NewMoonState, "NewMoon") },
+                States = new[] { (MoonQueenBoss.FullMoonState, "FullMoon"), (MoonQueenBoss.NewMoonState, "NewMoon") },
                 Extra = MoonQueenExtra,
             },
         };
@@ -783,7 +814,135 @@ namespace HoldTheHill.EditorTools
             renderer.sprite = idle[0];
             renderer.color = Color.white;
             SetWorldScale(shield, root, CreatureScale);
-            SetFlipbook(Ensure<SpriteFlipbook>(shield.gameObject), renderer, idle, Seconds(sheet, "Idle"), randomStart: true);
+            SpriteFlipbook loop = Ensure<SpriteFlipbook>(shield.gameObject);
+            SetFlipbook(loop, renderer, idle, Seconds(sheet, "Idle"), randomStart: true);
+
+            // The Hit flicker and the Break burst, for the enemies whose shield has a strength to watch.
+            var owner = root.GetComponent<RhinoBeetleEnemy>();
+            if (owner != null)
+            {
+                Set(Ensure<EnemyShieldLook>(root), so =>
+                {
+                    so.FindProperty("_owner").objectReferenceValue = owner;
+                    so.FindProperty("_renderer").objectReferenceValue = renderer;
+                    so.FindProperty("_idle").objectReferenceValue = loop;
+                    SetSprites(so.FindProperty("_hitFrames"), Frames(sheet, "Hit"));
+                    so.FindProperty("_hitFrameSeconds").floatValue = Seconds(sheet, "Hit");
+                    SetSprites(so.FindProperty("_breakFrames"), Frames(sheet, "Break"));
+                    so.FindProperty("_breakFrameSeconds").floatValue = Seconds(sheet, "Break");
+                });
+            }
+        }
+
+        // Adds (or refills) one named look on the enemy's state list.
+        private static void AddState(GameObject root, SpriteRenderer body, string sheet, string name, bool loop)
+        {
+            Sprite[] frames = Frames(sheet, name);
+            if (frames.Length == 0)
+            {
+                Debug.LogError($"[BetaArtBuilder] {sheet} has no \"{name}\" frames.");
+                return;
+            }
+
+            Set(Ensure<EnemySpriteStates>(root), so =>
+            {
+                so.FindProperty("_body").objectReferenceValue = body;
+                so.FindProperty("_walk").objectReferenceValue = body.GetComponent<SpriteFlipbook>();
+                SerializedProperty list = so.FindProperty("_states");
+                SerializedProperty state = null;
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    if (list.GetArrayElementAtIndex(i).FindPropertyRelative("Name").stringValue == name)
+                    {
+                        state = list.GetArrayElementAtIndex(i);
+                    }
+                }
+
+                if (state == null)
+                {
+                    list.arraySize++;
+                    state = list.GetArrayElementAtIndex(list.arraySize - 1);
+                    state.FindPropertyRelative("Name").stringValue = name;
+                    state.FindPropertyRelative("Fallback").stringValue = string.Empty;
+                    state.FindPropertyRelative("BareSeconds").floatValue = 0.25f;
+                    state.FindPropertyRelative("Tint").colorValue = Color.white;
+                }
+
+                SetSprites(state.FindPropertyRelative("Frames"), frames);
+                state.FindPropertyRelative("FrameSeconds").floatValue = Seconds(sheet, name);
+                state.FindPropertyRelative("Loop").boolValue = loop;
+                state.FindPropertyRelative("UseTint").boolValue = false;
+            });
+        }
+
+        // The drawn curl: Roll once, then the Rolled loop. The art is the ball, so the stand-in
+        // shrink and grey tint go.
+        private static void RollyExtra(GameObject root, SpriteRenderer body)
+        {
+            string sheet = In(CreatureArt, "CritterPillbug");
+            AddState(root, body, sheet, RollyPollyRollLook.RollState, loop: false);
+            AddState(root, body, sheet, RollyPollyRollLook.RolledState, loop: true);
+            Ensure<RollyPollyRollLook>(root);
+            Set(root.GetComponent<RollyPollyEnemy>(), so =>
+            {
+                so.FindProperty("_curledScale").floatValue = 1f;
+                so.FindProperty("_curledTint").colorValue = Color.white;
+            });
+        }
+
+        private static void WaspExtra(GameObject root, SpriteRenderer body)
+        {
+            WaspShadow(root, body);
+            if (root.GetComponent<WaspStingerDropper>() != null)
+            {
+                AddState(root, body, In(CreatureArt, "EnemyWasp"), WaspStingLook.StingState, loop: false);
+                Ensure<WaspStingLook>(root);
+            }
+        }
+
+        // A small picture over the body that shows only in some states (the Stag's dizzy stars).
+        private static void Overlay(GameObject root, SpriteRenderer body, string child, string sheetName, string tag, Vector2 offsetPixels, string[] showIn)
+        {
+            string sheet = In(CreatureArt, sheetName);
+            Sprite[] frames = Frames(sheet, tag);
+            var states = root.GetComponent<EnemySpriteStates>();
+            if (frames.Length == 0 || states == null)
+            {
+                return;
+            }
+
+            Transform overlay = root.transform.Find(child);
+            if (overlay == null)
+            {
+                overlay = new GameObject(child).transform;
+                overlay.SetParent(root.transform, false);
+                overlay.gameObject.AddComponent<SpriteRenderer>();
+            }
+
+            // After the Body: BasicEnemy takes the first SpriteRenderer it finds as the enemy's own.
+            overlay.SetAsLastSibling();
+            var renderer = overlay.GetComponent<SpriteRenderer>();
+            renderer.sprite = frames[0];
+            renderer.sharedMaterial = body.sharedMaterial;
+            renderer.sortingLayerID = body.sortingLayerID;
+            renderer.sortingOrder = body.sortingOrder + 2;
+            renderer.color = Color.white;
+            renderer.enabled = false;
+            SetWorldScale(overlay, root, CreatureScale);
+            float rootScale = Mathf.Max(0.0001f, root.transform.localScale.x);
+            overlay.localPosition = (Vector3)offsetPixels / BattlePpu * CreatureScale / rootScale;
+            SetFlipbook(Ensure<SpriteFlipbook>(overlay.gameObject), renderer, frames, Seconds(sheet, tag), randomStart: false);
+            Set(Ensure<EnemyStateOverlay>(overlay.gameObject), so =>
+            {
+                so.FindProperty("_states").objectReferenceValue = states;
+                so.FindProperty("_renderer").objectReferenceValue = renderer;
+                SerializedProperty list = so.FindProperty("_showIn");
+                list.arraySize = showIn.Length;
+                for (int i = 0; i < showIn.Length; i++)
+                {
+                    list.GetArrayElementAtIndex(i).stringValue = showIn[i];
+                }
+            });
         }
 
         // A ring the enemy's code sizes by its radius: the white range ring, one unit across.
@@ -850,6 +1009,9 @@ namespace HoldTheHill.EditorTools
 
             // The tile is 16 px (a quarter unit) tall.
             Set(root.GetComponent<StagBeetleBoss>(), so => so.FindProperty("_chargeLineWidth").floatValue = 0.25f);
+
+            // Winded: stars spin over his head, so the opening to hit him is plain.
+            Overlay(root, body, "Dizzy Stars", "Boss_DizzyStars", "Spin", new Vector2(0f, 34f), new[] { StagBeetleBoss.WindedState });
         }
 
         private static void ToadExtra(GameObject root, SpriteRenderer body)
@@ -886,6 +1048,37 @@ namespace HoldTheHill.EditorTools
                 // The eclipse's flat veil; her code stretches it over the map. The alpha makes it a dusk.
                 renderer.sprite = First(In(HazardArt, "hazard_eclipse_veil"), "full");
                 renderer.color = new Color(1f, 1f, 1f, 0.45f);
+            }
+
+            // The small moon over her counts the New Moon down (her own sheet shows which phase she is in).
+            Sprite[] phases = Frames(In(CreatureArt, "BossMoonQueen_Crown"), "Phase");
+            var boss = root.GetComponent<MoonQueenBoss>();
+            if (phases.Length > 0 && boss != null)
+            {
+                Transform crown = root.transform.Find("Crown");
+                if (crown == null)
+                {
+                    crown = new GameObject("Crown").transform;
+                    crown.SetParent(root.transform, false);
+                    crown.gameObject.AddComponent<SpriteRenderer>();
+                }
+
+                crown.SetAsLastSibling();
+                var crownRenderer = crown.GetComponent<SpriteRenderer>();
+                crownRenderer.sprite = phases[0];
+                crownRenderer.sharedMaterial = body.sharedMaterial;
+                crownRenderer.sortingLayerID = body.sortingLayerID;
+                crownRenderer.sortingOrder = body.sortingOrder + 2;
+                crownRenderer.color = Color.white;
+                crownRenderer.enabled = false;
+                // 16 px art at twice the creature size, so the phase is read at a glance.
+                SetWorldScale(crown, root, CreatureScale * 2f);
+                Set(Ensure<MoonQueenCrownLook>(crown.gameObject), so =>
+                {
+                    so.FindProperty("_boss").objectReferenceValue = boss;
+                    so.FindProperty("_renderer").objectReferenceValue = crownRenderer;
+                    SetSprites(so.FindProperty("_phases"), phases);
+                });
             }
         }
 
@@ -930,6 +1123,16 @@ namespace HoldTheHill.EditorTools
                 }
 
                 Ring(root, "Heal Pulse");
+                if (body != null && body.TryGetComponent(out SpriteRenderer shown))
+                {
+                    Set(Ensure<QueenMantisDeathLook>(root), so =>
+                    {
+                        so.FindProperty("_body").objectReferenceValue = shown;
+                        SetSprites(so.FindProperty("_whiteDeath"), Frames(white, "Death"));
+                        SetSprites(so.FindProperty("_blackDeath"), Frames(black, "Death"));
+                        so.FindProperty("_frameSeconds").floatValue = Seconds(white, "Death");
+                    });
+                }
             });
         }
 
@@ -1092,7 +1295,21 @@ namespace HoldTheHill.EditorTools
                 so.FindProperty("_freeCellSprite").objectReferenceValue = First(marker, "valid");
                 so.FindProperty("_blockedCellSprite").objectReferenceValue = First(marker, "blocked");
                 so.FindProperty("_unaffordableSprite").objectReferenceValue = First(marker, "cant_afford");
+                // The drawn range ring (thicker since the art fixes), near-opaque so it reads on every ground.
+                so.FindProperty("_rangeRingSprite").objectReferenceValue = First(In(TowerBetaArt, "range_ring_256"), "ring");
+                so.FindProperty("_rangeColor").colorValue = new Color(1f, 1f, 1f, 0.9f);
+                // Alpha #54 "colours too muted for selection", then the visual critique (12-08): a filled
+                // square hid the tower, so the picked cell gets a 2 px outline with corner brackets, #40e0f0.
+                so.FindProperty("_selectionColor").colorValue = new Color(0.25f, 0.88f, 0.94f, 1f);
+                so.FindProperty("_selectionSprite").objectReferenceValue = First(In(TowerBetaArt, "select_outline"), "mark");
             });
+
+            // The "not enough Honeydew" hook: a refused build or upgrade plays this (no clip picked yet).
+            TowerPlacer refusing = AlphaRunFrameBuilder.FindInScene<TowerPlacer>(scene);
+            if (refusing != null)
+            {
+                Set(Ensure<RefusedSound>(refusing.gameObject), so => so.FindProperty("_placer").objectReferenceValue = refusing);
+            }
 
             Camera camera = AlphaRunFrameBuilder.FindInScene<Camera>(scene);
             Set(Ensure<QueenHitShake>(feel), so => so.FindProperty("_camera").objectReferenceValue = camera);
@@ -1105,13 +1322,27 @@ namespace HoldTheHill.EditorTools
                 AddLanding(list, HazardKind.SapDrip, false, In(HazardArt, "hazard_sap_splat"), "splat", 0f);
                 // The warning ring closes over the drip's 2 s warning: four frames, half a second each.
                 AddLanding(list, HazardKind.SapDrip, true, In(HazardArt, "hazard_sap_ring"), "warn", 0.5f);
+                // The bird's strike ring pulses where it will land for as long as the warning lasts.
+                AddLanding(list, HazardKind.Bird, true, In(HazardArt, "hazard_bird_strike"), "warn", 0f, loopUntilHit: true);
+            });
+
+            // -- Burrowed towers go under a drawn cap.
+            string burrow = In(TowerBetaArt, "tower_burrow");
+            Set(Ensure<TowerBurrowCaps>(feel), so =>
+            {
+                SetSprites(so.FindProperty("_in"), Frames(burrow, "in"));
+                SetSprites(so.FindProperty("_idle"), Frames(burrow, "idle"));
+                SetSprites(so.FindProperty("_out"), Frames(burrow, "out"));
+                so.FindProperty("_inOutFrameSeconds").floatValue = Seconds(burrow, "in");
+                so.FindProperty("_idleFrameSeconds").floatValue = Seconds(burrow, "idle");
             });
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
 
-        private static void AddLanding(SerializedProperty list, HazardKind kind, bool onWarning, string sheet, string tag, float seconds)
+        private static void AddLanding(SerializedProperty list, HazardKind kind, bool onWarning, string sheet, string tag, float seconds,
+            bool loopUntilHit = false)
         {
             list.arraySize++;
             SerializedProperty entry = list.GetArrayElementAtIndex(list.arraySize - 1);
@@ -1120,6 +1351,7 @@ namespace HoldTheHill.EditorTools
             SetSprites(entry.FindPropertyRelative("Frames"), Frames(sheet, tag));
             entry.FindPropertyRelative("FrameSeconds").floatValue = seconds > 0f ? seconds : Seconds(sheet, tag);
             entry.FindPropertyRelative("SortingOrder").intValue = 46;
+            entry.FindPropertyRelative("LoopUntilHit").boolValue = loopUntilHit;
         }
 
         // The map is 20 x 10 units around the origin; a picture is kept whole inside it.
@@ -1160,7 +1392,7 @@ namespace HoldTheHill.EditorTools
                 var renderer = root.GetComponent<SpriteRenderer>();
                 renderer.sprite = First(In(HazardArt, "hazard_wasp_stinger"), "idle") ?? FirstOfAny(In(HazardArt, "hazard_wasp_stinger"));
                 renderer.color = Color.white;
-                // 16 px at 64 per unit is the quarter unit the placeholder had; the script swells it.
+                // 32 px at 64 per unit: half a unit; the script swells it.
                 root.transform.localScale = Vector3.one;
             });
 
@@ -1173,12 +1405,14 @@ namespace HoldTheHill.EditorTools
                 renderer.sprite = loop[0];
                 renderer.drawMode = SpriteDrawMode.Tiled;
                 renderer.tileMode = SpriteTileMode.Continuous;
-                renderer.size = new Vector2(25f, 15f);
+                // Whole tiles (10 x 5 units each), so no tile is cut at the cloud's edge.
+                renderer.size = new Vector2(30f, 15f);
                 cloud.localScale = Vector3.one;
                 renderer.color = new Color(1f, 1f, 1f, 0f);
                 SetFlipbook(Ensure<SpriteFlipbook>(cloud.gameObject), renderer, loop, Seconds(sheet, "loop"), randomStart: false);
-                // The drawn cloud is solid puffs, not a flat wash: at the wash's 0.45 it hid the bugs.
-                Set(root.GetComponent<PesticideHuman>(), so => so.FindProperty("_peakAlpha").floatValue = 0.3f);
+                // The redrawn cloud is thin wisps on a 10 x 5 unit tile, made to be shown at 0.5 to 0.6:
+                // the road, the bugs and the towers stay readable under it.
+                Set(root.GetComponent<PesticideHuman>(), so => so.FindProperty("_peakAlpha").floatValue = 0.55f);
             });
 
             Hazard("Hazard_WindGust", root =>
@@ -1313,8 +1547,15 @@ namespace HoldTheHill.EditorTools
                     case PowerUpKind.HardShell:
                         look.FxFrames = Frames(In(PowerUpArt, "fx_shell_cap"), "idle");
                         break;
+                    case PowerUpKind.SwarmFrenzy:
+                        look.FxFrames = Frames(In(PowerUpArt, "fx_swarm_frenzy"), "loop");
+                        look.FxFrameSeconds = Seconds(In(PowerUpArt, "fx_swarm_frenzy"), "loop");
+                        break;
+                    case PowerUpKind.RoyalGift:
+                        look.FxFrames = Frames(In(PowerUpArt, "fx_royal_gift"), "loop");
+                        look.FxFrameSeconds = Seconds(In(PowerUpArt, "fx_royal_gift"), "loop");
+                        break;
                     default:
-                        // No effect sheet was drawn for Swarm Frenzy and Royal Gift: their own pickup shimmer marks the towers.
                         look.FxFrames = look.PickupFrames;
                         break;
                 }
@@ -1392,9 +1633,9 @@ namespace HoldTheHill.EditorTools
                 prefabs.arraySize = 0;
                 foreach (EnemyLook look in EnemyLooks())
                 {
-                    AddIcon(prefabs, "PrefabName", look.Prefab, First(In(CreatureArt, look.Sheet), look.Walk));
+                    AddIcon(prefabs, "PrefabName", look.Prefab, TrackerIcon(look.Sheet, look.Walk));
                 }
-                AddIcon(prefabs, "PrefabName", "Enemy_QueenMantis", First(In(CreatureArt, "QueenMantisTopDown_White"), "Walk"));
+                AddIcon(prefabs, "PrefabName", "Enemy_QueenMantis", TrackerIcon("QueenMantisTopDown_White", "Walk"));
                 foreach ((string prefab, string icon) in HazardIcons)
                 {
                     AddIcon(prefabs, "PrefabName", prefab, First(In(HazardArt, icon), "icon"));
@@ -1494,6 +1735,14 @@ namespace HoldTheHill.EditorTools
             LayOutFeel(hud);
             EditorSceneManager.MarkSceneDirty(ui);
             EditorSceneManager.SaveScene(ui);
+        }
+
+        // A creature's 40 px tracker picture; its first walk frame when none was drawn.
+        private static Sprite TrackerIcon(string sheetName, string walk)
+        {
+            string icon = In(FrameArt, "Icon40_" + sheetName);
+            Sprite drawn = File.Exists(icon) ? FirstOfAny(icon) : null;
+            return drawn != null ? drawn : First(In(CreatureArt, sheetName), walk);
         }
 
         private static readonly (string prefab, string icon)[] HazardIcons =

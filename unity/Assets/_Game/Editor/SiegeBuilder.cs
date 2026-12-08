@@ -100,6 +100,9 @@ namespace HoldTheHill.EditorTools
                     so.FindProperty("_rollDistance").floatValue = 3f;
                     so.FindProperty("_curledDamageShare").floatValue = 0.4f;
                     so.FindProperty("_curledSpeedMultiplier").floatValue = 2f;
+                    // No drawn ball for this ant: it keeps the shrink and the grey tell while it rolls.
+                    so.FindProperty("_curledScale").floatValue = 0.75f;
+                    so.FindProperty("_curledTint").colorValue = new Color(0.55f, 0.55f, 0.65f);
                 }),
             },
             new UnitSpec
@@ -154,7 +157,38 @@ namespace HoldTheHill.EditorTools
 
             // World art, drawn at the battle's 64 px per unit like every hill.
             BetaArtBuilder.ImportExtra("content", ArtFolder, "hill_moon_thread", 64f);
-            BetaArtBuilder.ImportExtra("content", BetaArtBuilder.HillArtFolder, "moon_hill", 64f);
+            // The Moon Colony hill in the kingdom-hill layout (build, idle, damaged, critical, ruined).
+            BetaArtBuilder.ImportExtra("hills", BetaArtBuilder.HillArtFolder, "moon_hill", 64f);
+
+            // The siege's own walking ants: each carries what it does, with a band in the kingdom's colour.
+            foreach (UnitSpec spec in Units())
+            {
+                BetaArtBuilder.ImportExtra("fixes", ArtFolder, Walker(spec), 64f);
+                BetaArtBuilder.ImportExtra("fixes", ArtFolder, Walker(spec) + "_Tint", 64f);
+            }
+        }
+
+        // "crazy_swarm" -> "SiegeWalker_CrazySwarm".
+        private static string Walker(UnitSpec spec)
+        {
+            var name = new System.Text.StringBuilder("SiegeWalker_");
+            foreach (string word in spec.Key.Split('_'))
+            {
+                name.Append(char.ToUpperInvariant(word[0])).Append(word.Substring(1));
+            }
+
+            return name.ToString();
+        }
+
+        private static Sprite[] Join(params Sprite[][] rows)
+        {
+            var all = new List<Sprite>();
+            foreach (Sprite[] row in rows)
+            {
+                all.AddRange(row);
+            }
+
+            return all.ToArray();
         }
 
         private static string Art(string name) => $"{ArtFolder}/{name}.png";
@@ -186,11 +220,12 @@ namespace HoldTheHill.EditorTools
             art.Hills.Add(new HillArt.Hill
             {
                 KingdomId = MoonId,
-                Build = Array.Empty<Sprite>(),
+                Build = BetaArtBuilder.Frames(sheet, "build"),
                 Idle = BetaArtBuilder.Frames(sheet, "idle"),
                 Damaged = BetaArtBuilder.Frames(sheet, "damaged"),
                 Critical = BetaArtBuilder.Frames(sheet, "critical"),
                 Ruined = One(sheet, "ruined"),
+                BuildFrameSeconds = BetaArtBuilder.Seconds(sheet, "build"),
                 FrameSeconds = BetaArtBuilder.Seconds(sheet, "idle"),
             });
             EditorUtility.SetDirty(art);
@@ -304,8 +339,13 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
-            // Until the player's kingdom art is put on at run time, the ant wears the plain brown set.
-            Sprite[] frames = plain != null && plain.Idle != null ? plain.Idle : Array.Empty<Sprite>();
+            // The siege walker of this unit: it carries what it does (a torch, a sap drop, a shield), which
+            // a tower's idle loop walking down the road never showed. Without the art, the plain brown set.
+            string walker = Art(Walker(spec));
+            string tintSheet = Art(Walker(spec) + "_Tint");
+            Sprite[] walkerWalk = File.Exists(walker) ? BetaArtBuilder.Frames(walker, "Walk") : Array.Empty<Sprite>();
+            bool drawn = walkerWalk.Length > 0;
+            Sprite[] frames = drawn ? walkerWalk : plain != null && plain.Idle != null ? plain.Idle : Array.Empty<Sprite>();
             if (frames.Length > 0)
             {
                 body.sprite = frames[0];
@@ -317,18 +357,59 @@ namespace HoldTheHill.EditorTools
             Set(walk, so =>
             {
                 SetSprites(so.FindProperty("_frames"), frames);
-                so.FindProperty("_frameSeconds").floatValue = 0.1f;
+                so.FindProperty("_frameSeconds").floatValue = drawn ? BetaArtBuilder.Seconds(walker, "Walk") : 0.1f;
             });
 
-            // The bug's hurt and death rows are not this ant's: it flashes and fades by the fallback.
+            // The walker's own hurt and death rows (the bug's are not this ant's; with no walker art it
+            // flashes and fades by the fallback).
+            Sprite[] hurtFrames = drawn ? BetaArtBuilder.Frames(walker, "Hurt") : Array.Empty<Sprite>();
+            Sprite[] deathFrames = drawn ? BetaArtBuilder.Frames(walker, "Death") : Array.Empty<Sprite>();
             var hurt = root.GetComponent<EnemyHurtAndDeath>();
             if (hurt != null)
             {
                 Set(hurt, so =>
                 {
-                    SetSprites(so.FindProperty("_hurtFrames"), Array.Empty<Sprite>());
-                    SetSprites(so.FindProperty("_deathFrames"), Array.Empty<Sprite>());
+                    SetSprites(so.FindProperty("_hurtFrames"), hurtFrames);
+                    SetSprites(so.FindProperty("_deathFrames"), deathFrames);
+                    if (drawn)
+                    {
+                        so.FindProperty("_hurtFrameSeconds").floatValue = BetaArtBuilder.Seconds(walker, "Hurt");
+                        so.FindProperty("_deathFrameSeconds").floatValue = BetaArtBuilder.Seconds(walker, "Death");
+                    }
                 });
+            }
+
+            // The band layer: the same frames with only the band drawn, in white, coloured at run time.
+            Transform tintTransform = bodyTransform.Find("Kingdom Band");
+            // Earlier runs looked for the band under the root and so added one more on every run: keep one.
+            for (int i = bodyTransform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = bodyTransform.GetChild(i);
+                if (child.name == "Kingdom Band" && child != tintTransform)
+                {
+                    Object.DestroyImmediate(child.gameObject, true);
+                }
+            }
+
+            SpriteRenderer tint = null;
+            if (drawn && File.Exists(tintSheet))
+            {
+                if (tintTransform == null)
+                {
+                    tintTransform = new GameObject("Kingdom Band").transform;
+                    tintTransform.SetParent(bodyTransform, false);
+                    tintTransform.gameObject.AddComponent<SpriteRenderer>();
+                }
+
+                tintTransform.SetParent(bodyTransform, false);
+                tintTransform.localPosition = Vector3.zero;
+                tintTransform.localRotation = Quaternion.identity;
+                tintTransform.localScale = Vector3.one;
+                tint = tintTransform.GetComponent<SpriteRenderer>();
+                tint.sprite = BetaArtBuilder.Frames(tintSheet, "Walk")[0];
+                tint.sharedMaterial = body.sharedMaterial;
+                tint.sortingLayerID = body.sortingLayerID;
+                tint.sortingOrder = body.sortingOrder + 1;
             }
 
             var states = root.GetComponent<EnemySpriteStates>();
@@ -356,6 +437,12 @@ namespace HoldTheHill.EditorTools
                 so.FindProperty("_roster").objectReferenceValue = kingdoms;
                 so.FindProperty("_class").objectReferenceValue = tower;
                 so.FindProperty("_walk").objectReferenceValue = walk;
+                so.FindProperty("_body").objectReferenceValue = body;
+                so.FindProperty("_tint").objectReferenceValue = tint;
+                SetSprites(so.FindProperty("_walkerFrames"), drawn ? Join(walkerWalk, hurtFrames, deathFrames) : Array.Empty<Sprite>());
+                SetSprites(so.FindProperty("_tintFrames"), tint != null
+                    ? Join(BetaArtBuilder.Frames(tintSheet, "Walk"), BetaArtBuilder.Frames(tintSheet, "Hurt"), BetaArtBuilder.Frames(tintSheet, "Death"))
+                    : Array.Empty<Sprite>());
             });
 
             spec.Extra?.Invoke(root);
@@ -671,11 +758,11 @@ namespace HoldTheHill.EditorTools
             bannerTitle.rectTransform.anchorMax = Vector2.one;
             bannerTitle.rectTransform.offsetMin = new Vector2(16f, 0f);
             bannerTitle.rectTransform.offsetMax = new Vector2(-16f, -6f);
-            bannerTitle.color = new Color(1f, 0.86f, 0.4f, 1f);
+            bannerTitle.color = new Color(0.97f, 0.97f, 0.95f, 1f);
             bannerTitle.textWrappingMode = TextWrappingModes.NoWrap;
             HudLayoutBuilder.Shrinks(bannerTitle, 30f, 52f);
             KitDressing.Text(bannerTitle, KitText.Role.Small, KitSlot.Well);
-            bannerTitle.color = new Color(1f, 0.86f, 0.4f, 1f);
+            bannerTitle.color = new Color(0.97f, 0.97f, 0.95f, 1f);
             TextMeshProUGUI bannerSub = B.MakeText(banner.transform, "Sub", SiegeStrings.BannerSub, 28, TextAlignmentOptions.Center, layer);
             bannerSub.rectTransform.anchorMin = Vector2.zero;
             bannerSub.rectTransform.anchorMax = new Vector2(1f, 0.42f);
@@ -765,10 +852,10 @@ namespace HoldTheHill.EditorTools
             // The strip is 48 x 14 at (4, 54) of the 56 x 72 card.
             TextMeshProUGUI cost = B.MakeText(art.transform, "Cost", unit != null ? unit.Cost.ToString() : "0", 24, TextAlignmentOptions.Center, layer);
             B.Anchor(cost.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -54f * CardArtScale), new Vector2(48f * CardArtScale, 14f * CardArtScale));
-            cost.color = new Color(1f, 0.86f, 0.4f, 1f);
+            cost.color = new Color(0.97f, 0.97f, 0.95f, 1f);
             cost.textWrappingMode = TextWrappingModes.NoWrap;
             KitDressing.Text(cost, KitText.Role.Small, KitSlot.Well);
-            cost.color = new Color(1f, 0.86f, 0.4f, 1f);
+            cost.color = new Color(0.97f, 0.97f, 0.95f, 1f);
 
             TextMeshProUGUI key = B.MakeText(plate.transform, "Key", (index + 1).ToString(), 18, TextAlignmentOptions.Center, layer);
             B.Anchor(key.rectTransform, new Vector2(0f, 1f), new Vector2(2f, -2f), new Vector2(20f, 22f));

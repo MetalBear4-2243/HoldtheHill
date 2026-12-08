@@ -127,6 +127,7 @@ GameObject:
   - component: {fileID: 1879310486640439383}
   - component: {fileID: 7445119045601590629}
   - component: {fileID: 7900296838891906519}
+  - component: {fileID: 3075735264162537753}
   m_Layer: 0
   m_Name: Enemy_RhinoBeetle
   m_TagString: Untagged
@@ -240,6 +241,34 @@ MonoBehaviour:
   - {fileID: 342055422, guid: 0b09fc76c1cc3f443aa9fcbc05ca757a, type: 3}
   _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35
+--- !u!114 &3075735264162537753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7105141689097810667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfc3713b6057f144bbd5f63ebc0bb679, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemyShieldLook
+  _owner: {fileID: 1435930878618558212}
+  _renderer: {fileID: 2789301820359871446}
+  _idle: {fileID: 6187212962386196835}
+  _hitFrames:
+  - {fileID: 1199284736, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  - {fileID: 91316301, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  - {fileID: -164501175, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  _hitFrameSeconds: 0.07
+  _breakFrames:
+  - {fileID: -1891866016, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  - {fileID: -990611163, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  - {fileID: -1077522997, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  - {fileID: -868554783, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  - {fileID: 703493378, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  - {fileID: -1761597884, guid: 858929a8096b1664b94b5c91652129c0, type: 3}
+  _breakFrameSeconds: 0.07
 --- !u!1 &7328185262829027814
 GameObject:
   m_ObjectHideFlags: 0

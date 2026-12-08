@@ -129,6 +129,8 @@ GameObject:
   - component: {fileID: 5336995317394550810}
   - component: {fileID: 1912275126781867839}
   - component: {fileID: 7238806936505798136}
+  - component: {fileID: 5654791611996637390}
+  - component: {fileID: 7155865799831041427}
   m_Layer: 0
   m_Name: Enemy_RollyPolly
   m_TagString: Untagged
@@ -174,8 +176,8 @@ MonoBehaviour:
   _rollDistance: 3
   _curledDamageShare: 0.4
   _curledSpeedMultiplier: 2
-  _curledScale: 0.75
-  _curledTint: {r: 0.55, g: 0.55, b: 0.65, a: 1}
+  _curledScale: 1
+  _curledTint: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &5103391622501576613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -243,3 +245,55 @@ MonoBehaviour:
   - {fileID: 149668947, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
   _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35
+--- !u!114 &5654791611996637390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3026445683941992430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25e8c4a27cc728f4c972d989719e2614, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemySpriteStates
+  _body: {fileID: 8688600909394740444}
+  _walk: {fileID: 4722995850698434349}
+  _states:
+  - Name: Roll
+    Fallback: 
+    Frames:
+    - {fileID: 183838563, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    - {fileID: 1907653468, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    - {fileID: -964890112, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    - {fileID: -530842051, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    - {fileID: -1913467152, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    FrameSeconds: 0.07
+    Loop: 0
+    BareSeconds: 0.25
+    UseTint: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+  - Name: Rolled
+    Fallback: 
+    Frames:
+    - {fileID: -468388682, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    - {fileID: 1841846387, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    - {fileID: 1459153483, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    - {fileID: -1493304431, guid: 1d94a530b8709224bbd81725f3aa39e1, type: 3}
+    FrameSeconds: 0.07
+    Loop: 1
+    BareSeconds: 0.25
+    UseTint: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7155865799831041427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3026445683941992430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87dc2c6f4896545458d45de72ab83919, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.RollyPollyRollLook

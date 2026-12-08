@@ -24,9 +24,10 @@ namespace HoldTheHill.Features.Siege
         private SiegeHud _hud;
         private int _index;
         private int _costShown = -1;
+        private bool _ready = true;
 
         public int Index => _index;
-        public bool Ready => _button != null && _button.interactable;
+        public bool Ready => _ready;
 
         private void Awake()
         {
@@ -75,19 +76,13 @@ namespace HoldTheHill.Features.Siege
             }
         }
 
-        /// <summary>Shows whether the card can be mustered now.</summary>
+        /// <summary>
+        /// Shows whether the card can be mustered now. The button stays clickable either way, so a click
+        /// on a card that cannot be mustered still reaches the HUD and shows why (queue full, no brood).
+        /// </summary>
         public void SetReady(bool ready)
         {
-            if (_button == null)
-            {
-                _button = GetComponent<Button>();
-            }
-
-            if (_button.interactable != ready)
-            {
-                _button.interactable = ready;
-            }
-
+            _ready = ready;
             if (_wash != null && _wash.enabled == ready)
             {
                 _wash.enabled = !ready;

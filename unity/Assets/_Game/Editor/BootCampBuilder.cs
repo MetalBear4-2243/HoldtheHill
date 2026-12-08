@@ -55,7 +55,8 @@ namespace HoldTheHill.EditorTools
 
         private static readonly Color BoxColor = new Color(0.08f, 0.07f, 0.06f, 0.88f);
         private static readonly Color CardColor = new Color(0.1f, 0.085f, 0.07f, 0.96f);
-        private static readonly Color SpeakerColor = new Color(1f, 0.82f, 0.3f, 1f);
+        // White on the dark box (visual critique 12-08: yellow titles were hard to read).
+        private static readonly Color SpeakerColor = new Color(0.97f, 0.97f, 0.95f, 1f);
         private static readonly Color RingColor = new Color(1f, 0.85f, 0.25f, 1f);
         private static readonly Vector2 BoxSize = new Vector2(880f, 84f);
         // Under the wave counter and the Queen bar, where the wave line sits on other levels (Boot Camp leaves that blank).
@@ -804,6 +805,7 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_objectiveWaves").objectReferenceValue = objectiveWaves;
             so.FindProperty("_hintBox").objectReferenceValue = hint.gameObject;
             so.FindProperty("_hintText").objectReferenceValue = hintText;
+            so.FindProperty("_objectiveSeconds").floatValue = 4f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
