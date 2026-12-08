@@ -637,13 +637,20 @@ namespace HoldTheHill.EditorTools
         // reads the same on every kingdom's kit; drawn over the control, and never takes a click.
         private static TextMeshProUGUI KeyTag(Transform parent, string key, Vector2 corner, Vector2 offset, int layer)
         {
+            // A rerun keeps the tag it made last time (made anew, every rerun rewrote TowerCardBase.prefab's ids).
             Transform old = parent.Find(ShopPlacerBinding.KeyTagName);
-            if (old != null)
+            Image plate = old != null ? old.GetComponent<Image>() : null;
+            if (plate == null)
             {
-                Object.DestroyImmediate(old.gameObject);
+                if (old != null)
+                {
+                    Object.DestroyImmediate(old.gameObject);
+                }
+
+                plate = B.MakeImage(parent, ShopPlacerBinding.KeyTagName, KeyTagColor, layer);
             }
 
-            Image plate = B.MakeImage(parent, ShopPlacerBinding.KeyTagName, KeyTagColor, layer);
+            plate.color = KeyTagColor;
             plate.raycastTarget = false;
             RectTransform rect = plate.rectTransform;
             rect.anchorMin = corner;
@@ -653,7 +660,16 @@ namespace HoldTheHill.EditorTools
             rect.sizeDelta = new Vector2(Mathf.Max(KeyTagHeight, 12f + 12f * key.Length), KeyTagHeight);
             plate.transform.SetAsLastSibling();
 
-            TextMeshProUGUI text = B.MakeText(plate.transform, "Key", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
+            Transform oldText = plate.transform.Find("Key");
+            TextMeshProUGUI text = oldText != null ? oldText.GetComponent<TextMeshProUGUI>() : null;
+            if (text == null)
+            {
+                text = B.MakeText(plate.transform, "Key", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
+            }
+
+            text.text = key;
+            text.fontSize = MinReadable;
+            text.alignment = TextAlignmentOptions.Center;
             B.Stretch(text.rectTransform, Vector2.zero);
             text.color = Color.white;
             text.textWrappingMode = TextWrappingModes.NoWrap;
