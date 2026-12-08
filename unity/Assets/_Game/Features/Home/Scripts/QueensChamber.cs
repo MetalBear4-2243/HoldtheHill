@@ -1,4 +1,6 @@
+using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.Tutorial;
 using HoldTheHill.Features.UI;
 using Nilly.GameUiKit.UGui;
 using UnityEngine;
@@ -150,6 +152,13 @@ namespace HoldTheHill.Features.Home
             if (notice.Length > 0)
             {
                 Toast(notice);
+            }
+
+            // The first time the player comes in with amber to spend: the Queen points at the table (Amber Sky).
+            // Once ever (the lesson store remembers); a later visit says nothing.
+            if (_table != null && SaveStore.Data != null && SaveStore.Data.amber > 0)
+            {
+                Lessons.Coach("amber", target: (RectTransform)_table.transform);
             }
         }
 
