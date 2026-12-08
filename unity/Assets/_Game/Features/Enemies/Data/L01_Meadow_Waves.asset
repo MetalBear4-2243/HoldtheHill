@@ -15,7 +15,7 @@ MonoBehaviour:
   mapId: L01_Meadow
   waves:
   - waveName: Wave 1
-    waveDescription: Default Description
+    waveDescription: The Meadow is wide. Spread your ants along the road.
     enemies:
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
       delayBeforeNext: 1.2
@@ -99,7 +99,7 @@ MonoBehaviour:
       delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 4
-    waveDescription: Bees can only be targeted by bullets.
+    waveDescription: Wasps fly. Only Bullet Ants can hit them.
     enemies:
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
       delayBeforeNext: 1.2
@@ -189,7 +189,7 @@ MonoBehaviour:
       delayBeforeNext: 0.35
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 7
-    waveDescription: Default Description
+    waveDescription: Two roads of trouble. Check your target orders.
     enemies:
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
       delayBeforeNext: 0.6
@@ -228,7 +228,7 @@ MonoBehaviour:
       delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 8
-    waveDescription: Default Description
+    waveDescription: Dust again. Build where it can't reach.
     enemies:
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
       delayBeforeNext: 1.4
@@ -273,7 +273,7 @@ MonoBehaviour:
       delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 9
-    waveDescription: Default Description
+    waveDescription: The bird is back. Keep a finger on B.
     enemies:
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
       delayBeforeNext: 0.3
