@@ -150,12 +150,23 @@ namespace HoldTheHill.Core.Save
             }
         }
 
-        /// <summary>Throws away all progress, on disk too (the old file is kept as the backup).</summary>
-        public void ResetToNew()
+        /// <summary>
+        /// Throws away all progress, on disk too (the dev console's reset; the old file is kept as the
+        /// backup). The fresh save counts the old campaign.json as already imported, so a reset campaign
+        /// does not come back from it. A read-only file (a newer build's, or one that could not be read)
+        /// is never overwritten: nothing changes and it returns false.
+        /// </summary>
+        public bool ResetToNew()
         {
+            if (ReadOnly)
+            {
+                Debug.LogWarning($"Save file {_path} is read-only this session (from a newer build, or unreadable), so it was not reset.");
+                return false;
+            }
+
             Data = SaveData.CreateNew();
-            ReadOnly = false;
-            Save();
+            Data.campaignImported = true;
+            return Save();
         }
 
         /// <summary>

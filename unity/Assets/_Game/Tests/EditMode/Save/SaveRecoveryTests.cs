@@ -204,6 +204,40 @@ namespace HoldTheHill.Tests
             CollectionAssert.AreEqual(SaveFixtures.Bytes("future-v99.json"), File.ReadAllBytes(_f.BackupPath));
         }
 
+        // ---- The dev console's reset ----
+
+        [Test]
+        public void ResetToNew_DoesNotBringBackTheOldCampaignJson()
+        {
+            _f.Put("v5-full.json", _f.SavePath);
+            _f.Put("legacy-campaign.json", _f.LegacyCampaignPath);
+            SaveFile file = _f.Load();
+
+            Assert.IsTrue(file.ResetToNew());
+
+            Assert.IsFalse(_f.Campaign(file).HasStart, "the reset campaign stays reset");
+            SaveFile again = _f.Load();
+            Assert.IsTrue(again.Data.campaignImported, "the fresh save on disk counts campaign.json as imported");
+            Assert.IsFalse(_f.Campaign(again).HasStart);
+            Assert.IsEmpty(again.Data.levels);
+            CollectionAssert.AreEqual(SaveFixtures.Bytes("v5-full.json"), File.ReadAllBytes(_f.BackupPath), "the reset save is kept as the backup");
+            CollectionAssert.AreEqual(SaveFixtures.Bytes("legacy-campaign.json"), File.ReadAllBytes(_f.LegacyCampaignPath));
+        }
+
+        [Test]
+        public void ResetToNew_OnANewerBuildsFile_WritesNothing()
+        {
+            _f.Put("future-v99.json", _f.SavePath);
+            SaveFile file = _f.Load();
+
+            Assert.IsFalse(file.ResetToNew());
+
+            Assert.IsTrue(file.ReadOnly, "still read-only");
+            Assert.IsFalse(file.Save());
+            CollectionAssert.AreEqual(SaveFixtures.Bytes("future-v99.json"), File.ReadAllBytes(_f.SavePath));
+            Assert.AreEqual(1, Directory.GetFiles(_f.Folder).Length);
+        }
+
         // ---- Writing ----
 
         [Test]
