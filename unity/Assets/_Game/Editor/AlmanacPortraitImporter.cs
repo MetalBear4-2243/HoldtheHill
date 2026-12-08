@@ -8,10 +8,11 @@ using UnityEngine;
 namespace HoldTheHill.EditorTools
 {
     /// <summary>
-    /// Brings in the art export's framed Almanac portraits (F5: 96 px, enemies, bosses, hazards, power-ups) and
-    /// shows each on its Almanac entry in place of the creature's body sprite. Touches only the portrait files and
-    /// the entry assets, not the UI scene. Entries with no portrait keep their icon. The 8 plain-class tower icons are
-    /// not used: the Almanac's towers are the named towers, which have no matching icon.
+    /// Brings in the art export's framed Almanac portraits (F5: 96 px enemies, bosses, hazards, power-ups; 64 px
+    /// plain-set towers) and shows each on its Almanac entry in place of the creature's body sprite or the tower's
+    /// card icon. Touches only the portrait files and the entry assets, not the UI scene. Entries with no portrait
+    /// keep their icon. A tower's portrait is its art class's (<see cref="KingdomTowerArtBuilder.Map"/>: the Ant is
+    /// the tank, the Fire Ant the alchemist, and so on).
     /// </summary>
     internal static class AlmanacPortraitImporter
     {
@@ -52,7 +53,7 @@ namespace HoldTheHill.EditorTools
                 Sprite portrait = PortraitFor(Path.GetFileNameWithoutExtension(path), entry);
                 if (portrait == null)
                 {
-                    if (!path.Contains("/Tower_")) missing.Add(Path.GetFileNameWithoutExtension(path));
+                    missing.Add(Path.GetFileNameWithoutExtension(path));
                     continue;
                 }
 
@@ -80,6 +81,20 @@ namespace HoldTheHill.EditorTools
             if (entryName.StartsWith("PowerUp_"))
             {
                 return PowerUps.TryGetValue(entryName.Substring("PowerUp_".Length), out string id) ? Load("powerup_" + id) : null;
+            }
+
+            if (entryName.StartsWith("Tower_"))
+            {
+                string data = entryName.Substring("Tower_".Length);
+                foreach ((string tower, string artClass) in KingdomTowerArtBuilder.Map)
+                {
+                    if (tower == data)
+                    {
+                        return Load("tower_plain_" + artClass);
+                    }
+                }
+
+                return null;
             }
 
             if (!entryName.StartsWith("Enemy_"))
@@ -118,7 +133,7 @@ namespace HoldTheHill.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>($"{PortraitFolder}/almanac_{id}.png");
         }
 
-        // Copies new or changed portraits in and gives them the pixel-art import (no tower icons).
+        // Copies new or changed portraits in and gives them the pixel-art import.
         private static void CopyPortraits()
         {
             Directory.CreateDirectory(PortraitFolder);
@@ -127,11 +142,6 @@ namespace HoldTheHill.EditorTools
                 foreach (string source in Directory.GetFiles(ExportFolder, "almanac_*.png"))
                 {
                     string name = Path.GetFileName(source);
-                    if (name.StartsWith("almanac_tower_"))
-                    {
-                        continue;
-                    }
-
                     string target = $"{PortraitFolder}/{name}";
                     byte[] bytes = File.ReadAllBytes(source);
                     if (!File.Exists(target) || !File.ReadAllBytes(target).AsSpan().SequenceEqual(bytes))
