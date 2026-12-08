@@ -680,7 +680,9 @@ namespace HoldTheHill.EditorTools
             // -- Left rail: hill, time and brood; the muster queue; the hint.
             float top = HudLayoutBuilder.RailPad + 84f + 8f; // under the objective block
             Image stats = HudLayoutBuilder.Block(leftRail, StatsBlockName, top, StatsBlockHeight, layer);
-            TextMeshProUGUI hillText = StatRow(stats.transform, 0, "icon_objective", SiegeStrings.HillLabel, layer);
+            // I-D (12-08): the hill row names its frame. With no tag it took the sheet's "first" sprite, and the order
+            // LoadAllAssetsAtPath gives is not fixed: one rerun gave it "boss", the same face as the towers row.
+            TextMeshProUGUI hillText = StatRow(stats.transform, 0, "icon_objective", SiegeStrings.HillLabel, layer, "hold");
             TextMeshProUGUI timeText = StatRow(stats.transform, 1, "icon_hud_timer", SiegeStrings.TimeLabel, layer);
             TextMeshProUGUI broodText = StatRow(stats.transform, 2, "icon_hud_brood", SiegeStrings.BroodLabel, layer);
 
