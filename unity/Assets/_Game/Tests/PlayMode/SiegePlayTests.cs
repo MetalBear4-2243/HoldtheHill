@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using HoldTheHill.Core;
 using HoldTheHill.Core.Save;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
@@ -109,6 +110,15 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(tuning.Brood, siege.BroodLeft);
             Assert.IsNotEmpty(siege.Defenders, "the hill has defenders");
             Assert.AreEqual(siege.Defenders.Count, TowerRegistry.All.Count, "every tower on the field is a defender");
+            // Counted in towers and levels, not at shop prices (SG): the real shop data cannot add one.
+            Assert.AreEqual(tuning.Defenders(1), siege.Defenders.Count, "the step's defender count");
+            int startLevels = 0;
+            foreach (Tower defender in siege.Defenders)
+            {
+                startLevels += defender.Level - 1;
+            }
+
+            Assert.AreEqual(tuning.StartLevels(1), startLevels, "the step's start levels");
             Assert.AreEqual("leafcutter", KingdomTowerLook.DefenderOverrideId, "the defenders wear the besieged kingdom's art");
             Assert.IsFalse(run.Spawner.enabled, "no waves come in a siege");
             Assert.AreEqual(0, run.Spawner.TotalWaves);
@@ -232,6 +242,10 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(string.Empty, KingdomTowerLook.DefenderOverrideId);
             Assert.IsNull(SiegeDirector.Active);
             Assert.IsTrue(LevelRun.Current.Placer.AcceptsInput, "building is on again");
+            // The siege's weaker defenders (DefenderDamageFactor) do not follow the player into a defence fight.
+            float towerDamage = Stats.Get(StatId.TowerDamage, 100f);
+            Stats.Remove(SiegeDirector.StatSource);
+            Assert.AreEqual(Stats.Get(StatId.TowerDamage, 100f), towerDamage, 1e-4f, "the siege's damage factor is gone");
 
             Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
         }
@@ -274,7 +288,23 @@ namespace HoldTheHill.Tests
             [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
             [Values(11, 29)] int seed)
         {
-            yield return LoadSiege(new SiegeDirector.Request { KingdomId = step == 1 ? "leafcutter" : "army", Step = step, Seed = seed });
+            yield return Balance(new SiegeDirector.Request { KingdomId = step == 1 ? "leafcutter" : "army", Step = step, Seed = seed }, strategy);
+        }
+
+        /// <summary>The campaign's last fight: the Moon Hill at step 9 (SG; target: Balanced wins about half the seeds, narrowly).</summary>
+        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
+        public IEnumerator Balance_MoonHill_ThreeStrategies(
+            [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
+            [Values(11, 29, 47, 83)] int seed)
+        {
+            yield return Balance(new SiegeDirector.Request { KingdomId = "moon", Moon = true, Step = 9, Seed = seed }, strategy);
+        }
+
+        private static IEnumerator Balance(SiegeDirector.Request request, SiegeBot.Strategy strategy)
+        {
+            int step = request.Step;
+            int seed = request.Seed;
+            yield return LoadSiege(request);
             LevelRun run = LevelRun.Current;
             SiegeDirector siege = SiegeDirector.Active;
             run.Wallet.Honeydew.Set(150);
@@ -300,7 +330,7 @@ namespace HoldTheHill.Tests
             Debug.Log($"[SiegeBalance] step={step} seed={seed} strategy={strategy} outcome={run.Outcome} " +
                       $"secondsLeft={Mathf.Max(0f, siege.SecondsLeft):0} hill={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} " +
                       $"broodLeft={siege.BroodLeft} antsSent={siege.Muster.AntsSent} charges={bot.Charges} " +
-                      $"towers={towers} startUpgrades={levels}");
+                      $"towers={towers} startUpgrades={levels}" + (request.Moon ? " moon=True" : string.Empty));
         }
 
         // ---- Helpers --------------------------------------------------------------------------

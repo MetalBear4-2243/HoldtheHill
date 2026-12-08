@@ -461,8 +461,8 @@ namespace HoldTheHill.Features.Siege
                     return _placer.IsFree(cell) && (centre - hill).sqrMagnitude > 2.4f * 2.4f && (centre - camp).sqrMagnitude > 2f * 2f;
                 },
                 specs,
-                _tuning.DefenceBudget(_request.Step),
-                _tuning.DefenceTowerShare);
+                _tuning.Defenders(_request.Step),
+                _tuning.StartLevels(_request.Step));
 
             foreach (SiegeDefencePlan.Placement placement in plan)
             {

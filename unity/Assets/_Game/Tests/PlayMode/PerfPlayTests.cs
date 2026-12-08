@@ -261,10 +261,12 @@ namespace HoldTheHill.Tests
             yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
             yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
             yield return NestSceneTestKit.WaitForIdle(FrameCap);
-            // A bigger defence budget than the scene's (about 18 defenders instead of 5) and a brood that lasts the run.
+            // A bigger defence than the scene's (18 defenders instead of 5, as the old 3000 Honeydew budget
+            // bought) and a brood that lasts the run.
             SiegeDirector.Forced = new SiegeDirector.Request
             {
-                KingdomId = "army", Step = 8, Seed = 11, BroodBonus = 2000, Tuning = new SiegeTuning { DefenceBudgetBase = 3000 },
+                KingdomId = "army", Step = 8, Seed = 11, BroodBonus = 2000,
+                Tuning = new SiegeTuning { DefendersBase = 18, StepsPerExtraDefender = 0, StartLevelsBase = 10, StepsPerExtraStartLevel = 0 },
             };
             SceneLoader.Current.LoadLevel(LevelCatalogue.FieldLevelId);
             yield return NestSceneTestKit.WaitForIdle(FrameCap);

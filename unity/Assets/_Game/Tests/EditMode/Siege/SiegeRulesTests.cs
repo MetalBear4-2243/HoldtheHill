@@ -3,7 +3,9 @@ using HoldTheHill.Core.Save;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Siege;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HoldTheHill.Tests.Siege
 {
@@ -190,8 +192,35 @@ namespace HoldTheHill.Tests.Siege
             Assert.AreEqual(tuning.HillHealthBase + tuning.HillHealthPerStep, tuning.HillHealth(1, false));
             Assert.Greater(tuning.HillHealth(6, false), tuning.HillHealth(1, false));
             Assert.AreEqual(Mathf.RoundToInt(tuning.HillHealth(6, false) * tuning.MoonHillFactor), tuning.HillHealth(6, true));
-            Assert.AreEqual(tuning.DefenceBudgetBase + 3 * tuning.DefenceBudgetPerStep, tuning.DefenceBudget(3));
+            Assert.GreaterOrEqual(tuning.Defenders(8), tuning.Defenders(1), "a far hill has no fewer defenders");
+            Assert.GreaterOrEqual(tuning.StartLevels(8), tuning.StartLevels(1));
+            Assert.AreEqual(tuning.DefendersBase, new SiegeTuning { StepsPerExtraDefender = 0 }.Defenders(8), "0 steps: never one more");
             Assert.AreEqual(tuning.Brood + 20, tuning.BroodFor(20), "two Brood tiles");
+        }
+
+        /// <summary>
+        /// The battle scene keeps its own copy of the numbers. Build Siege writes the code's into it; this
+        /// fails when a tuning change reached the code but not the scene (the balance runs read the scene's).
+        /// </summary>
+        [Test]
+        public void FieldScene_KeepsTheCodesSiegeNumbers()
+        {
+            Scene scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Levels/L10_Field/L10_Field_Gameplay.unity", OpenSceneMode.Additive);
+            try
+            {
+                SiegeDirector director = null;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    director = director != null ? director : root.GetComponentInChildren<SiegeDirector>(true);
+                }
+
+                Assert.IsNotNull(director, "the field scene has a siege director");
+                Assert.AreEqual(JsonUtility.ToJson(new SiegeTuning(), true), JsonUtility.ToJson(director.Tuning, true));
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
         }
 
         [TestCase(180f, "3:00")]
