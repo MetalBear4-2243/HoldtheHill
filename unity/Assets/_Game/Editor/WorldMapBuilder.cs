@@ -1180,8 +1180,10 @@ namespace HoldTheHill.EditorTools
 
             FramePiece(ui, "Left Rail", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(RailThickness, -TopBarHeight), uiLayer);
             FramePiece(ui, "Bottom Rail", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(-PanelWidth, RailThickness), uiLayer);
-            Image topBar = FramePiece(ui, "Top Bar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -TopBarHeight), new Vector2(0f, 0f), uiLayer);
-            Image side = FramePiece(ui, "Side Panel", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-PanelWidth, 0f), new Vector2(0f, -TopBarHeight), uiLayer);
+            Image topBar = FramePiece(ui, "Top Bar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -TopBarHeight), new Vector2(0f, 0f), uiLayer,
+                KitSlot.MapTopBar);
+            Image side = FramePiece(ui, "Side Panel", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-PanelWidth, 0f), new Vector2(0f, -TopBarHeight), uiLayer,
+                KitSlot.MapSidePanel);
             WindowEdge(ui, uiLayer);
 
             MapSidePanel panel = MakeSidePanel(side, uiLayer);
@@ -1193,10 +1195,10 @@ namespace HoldTheHill.EditorTools
             Button newCampaign = FrameButton(topBar.transform, "New Campaign Button", WorldMapStrings.NewCampaignShort, 30, uiLayer);
             AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(218f, barMid), new Vector2(220f, 72f));
 
-            TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, 16), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, 16), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
             AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0f, 0.5f), new Vector2(480f, 0f), new Vector2(400f, 64f));
             threads.textWrappingMode = TextWrappingModes.NoWrap;
-            TextMeshProUGUI amber = FrameText(topBar.transform, "Amber", string.Format(WorldMapStrings.AmberFormat, 0), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            TextMeshProUGUI amber = FrameText(topBar.transform, "Amber", string.Format(WorldMapStrings.AmberFormat, 0), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
             AlphaRunFrameBuilder.Anchor(amber.rectTransform, new Vector2(0f, 0.5f), new Vector2(900f, 0f), new Vector2(300f, 64f));
             amber.textWrappingMode = TextWrappingModes.NoWrap;
 
@@ -1207,7 +1209,7 @@ namespace HoldTheHill.EditorTools
             AlphaRunFrameBuilder.Anchor(crest.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
             crest.preserveAspect = true;
             crest.raycastTarget = false;
-            TextMeshProUGUI kingdomName = FrameText(badgeGo.transform, "Name", string.Empty, 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            TextMeshProUGUI kingdomName = FrameText(badgeGo.transform, "Name", string.Empty, 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
             kingdomName.rectTransform.anchorMin = Vector2.zero;
             kingdomName.rectTransform.anchorMax = Vector2.one;
             kingdomName.rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -1296,7 +1298,8 @@ namespace HoldTheHill.EditorTools
         }
 
         // One opaque piece of the frame, in the kit's panel art once a kingdom is chosen.
-        private static Image FramePiece(Transform ui, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, int layer)
+        private static Image FramePiece(Transform ui, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, int layer,
+            KitSlot slot = KitSlot.Panel)
         {
             Image piece = AlphaRunFrameBuilder.MakeImage(ui, name, HudLayoutBuilder.FrameColor, layer);
             RectTransform rect = piece.rectTransform;
@@ -1305,7 +1308,7 @@ namespace HoldTheHill.EditorTools
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.offsetMin = offsetMin;
             rect.offsetMax = offsetMax;
-            KitDressing.Image(piece, KitSlot.Panel);
+            KitDressing.Image(piece, slot);
             return piece;
         }
 
@@ -1327,7 +1330,8 @@ namespace HoldTheHill.EditorTools
             edge.raycastTarget = false;
             edge.type = Image.Type.Sliced;
             edge.fillCenter = false;
-            KitDressing.Image(edge, KitSlot.Well, animate: false);
+            // F6: the kit's map-window border (centre clear), like the battle board's.
+            KitDressing.Image(edge, KitSlot.RailInnerEdge, animate: false);
 
             float inset = EdgeOverlap - strip;
             for (int i = 0; i < 4; i++)
@@ -1381,11 +1385,12 @@ namespace HoldTheHill.EditorTools
         private static Button ActionButton(Transform parent, string name, string label, float size, int layer)
         {
             Button button = AlphaRunFrameBuilder.MakeButton(parent, name, label, layer);
-            Style(button, ActionBase, ActionText, size);
+            Style(button, ActionBase, ActionText, size, fight: true);
             return button;
         }
 
-        private static void Style(Button button, Color fill, Color textColour, float size)
+        // fight: the kit's own Fight looks (F6, accent face) instead of its plain buttons.
+        private static void Style(Button button, Color fill, Color textColour, float size, bool fight = false)
         {
             if (button.targetGraphic is Image graphic)
             {
@@ -1403,13 +1408,22 @@ namespace HoldTheHill.EditorTools
             colours.fadeDuration = 0.05f;
             button.colors = colours;
 
-            KitDressing.Button(button);
+            KitSlot normal = fight ? KitSlot.FightNormal : KitSlot.ButtonNormal;
+            if (fight)
+            {
+                KitDressing.Button(button, KitSlot.FightNormal, KitSlot.FightHover, KitSlot.FightPressed, KitSlot.FightDisabled);
+            }
+            else
+            {
+                KitDressing.Button(button);
+            }
+
             foreach (TMP_Text text in button.GetComponentsInChildren<TMP_Text>(true))
             {
                 text.fontSize = size;
                 text.color = textColour;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
-                KitDressing.Text(text, KitText.Role.Small, KitSlot.ButtonNormal);
+                KitDressing.Text(text, KitText.Role.Small, normal);
             }
         }
 
@@ -1508,7 +1522,7 @@ namespace HoldTheHill.EditorTools
             AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 128f), new Vector2(320f, 60f));
 
             // The colony's bonuses: a heading and two rows of four picture-and-total chips.
-            TextMeshProUGUI colony = FrameText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, TextSize, TextAlignmentOptions.BottomLeft, layer, KitSlot.Panel);
+            TextMeshProUGUI colony = FrameText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, TextSize, TextAlignmentOptions.BottomLeft, layer, KitSlot.MapSidePanel);
             AlphaRunFrameBuilder.Anchor(colony.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 190f), new Vector2(PanelInner, 30f));
             colony.textWrappingMode = TextWrappingModes.NoWrap;
 
@@ -1526,7 +1540,7 @@ namespace HoldTheHill.EditorTools
                 TopLeft(icon.rectTransform, new Vector2(x, y), new Vector2(32f, 32f));
                 icon.preserveAspect = true;
                 icon.raycastTarget = false;
-                TextMeshProUGUI text = FrameText(colonyRow.transform, $"Chip {i + 1} Text", string.Empty, TextSize, TextAlignmentOptions.Left, layer, KitSlot.Panel);
+                TextMeshProUGUI text = FrameText(colonyRow.transform, $"Chip {i + 1} Text", string.Empty, TextSize, TextAlignmentOptions.Left, layer, KitSlot.MapSidePanel);
                 TopLeft(text.rectTransform, new Vector2(x + 36f, y), new Vector2(chipWidth - 38f, 32f));
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 chipIcons[i] = icon;
@@ -1588,7 +1602,7 @@ namespace HoldTheHill.EditorTools
 
         private static TextMeshProUGUI PanelText(Transform parent, string name, float fontSize, float top, float height, int layer)
         {
-            TextMeshProUGUI text = FrameText(parent, name, string.Empty, fontSize, TextAlignmentOptions.TopLeft, layer, KitSlot.Panel);
+            TextMeshProUGUI text = FrameText(parent, name, string.Empty, fontSize, TextAlignmentOptions.TopLeft, layer, KitSlot.MapSidePanel);
             TopLeft(text.rectTransform, new Vector2(PanelPad, top), new Vector2(PanelInner, height));
             return text;
         }
