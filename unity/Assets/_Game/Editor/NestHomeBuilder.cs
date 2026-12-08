@@ -664,6 +664,12 @@ namespace HoldTheHill.EditorTools
             Rect seat = ((RectTransform)throne.transform).rect;
             PlaceTopLeft(rt, Mathf.Round((seat.width - ThroneQueenSize) / 2f),
                 seat.height - ThroneQueenSize - ThroneQueenSeatFromBottom, ThroneQueenSize, ThroneQueenSize);
+            // The 96 px queens are drawn top-down, facing right: a quarter turn stands her up on the throne, head
+            // up, abdomen on the cushion (lying on her side next to the painting's own queen read wrong). A quarter
+            // turn keeps every pixel on the grid.
+            rt.pivot = new Vector2(0.5f, 0.5f);   // turn about her middle, not the corner
+            rt.anchoredPosition += new Vector2(ThroneQueenSize / 2f, -ThroneQueenSize / 2f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, 90f);
             Image image = Ensure<Image>(go);
             image.raycastTarget = false;
             image.color = Color.white;
