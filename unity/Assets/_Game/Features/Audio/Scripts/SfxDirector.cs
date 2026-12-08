@@ -59,6 +59,7 @@ namespace HoldTheHill.Features.Audio
         {
             HazardAnnouncer.HazardWarning += HandleHazardWarning;
             HazardAnnouncer.HazardStarted += HandleHazardStarted;
+            TowerCardUI.AnyRefused += HandleRefused;
             _enemies.Enable();
             _bosses.Enable();
             _siege.Enable();
@@ -74,6 +75,7 @@ namespace HoldTheHill.Features.Audio
 
             HazardAnnouncer.HazardWarning -= HandleHazardWarning;
             HazardAnnouncer.HazardStarted -= HandleHazardStarted;
+            TowerCardUI.AnyRefused -= HandleRefused;
             _map.Disable();
             _siege.Disable();
             _bosses.Disable();
@@ -133,6 +135,7 @@ namespace HoldTheHill.Features.Audio
         {
             _enemies.Bind(run);
             run.Finished += HandleRunFinished;
+            run.UpgradeRefused += HandleRefused;
 
             _powerUps = run.PowerUps;
             if (_powerUps != null)
@@ -148,11 +151,13 @@ namespace HoldTheHill.Features.Audio
         protected override void Unbind(LevelRun run)
         {
             // The level's objects may already be gone.
+            // The siege binding is left to the next SiegeDirector.Began (or OnDisable): a new siege may
+            // begin before its run starts, and unbinding it here would drop it.
             _enemies.Unbind();
-            _siege.Unbind();
             if (run != null)
             {
                 run.Finished -= HandleRunFinished;
+                run.UpgradeRefused -= HandleRefused;
             }
 
             if (_powerUps != null)

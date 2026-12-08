@@ -7,9 +7,10 @@ namespace HoldTheHill.Features.Audio
 {
     /// <summary>
     /// The siege sounds of <see cref="SfxDirector"/>, bound to each siege's director when it begins
-    /// (<see cref="SiegeDirector.Began"/>): ants hitting the enemy hill, the moon thread fraying when
-    /// the hill drops under the siege's fray share, a defender digging in, and, when the siege is won,
-    /// the hill breaking and the thread snapping.
+    /// (<see cref="SiegeDirector.Began"/>): a card mustered, sent back or refused (too dear, queue full,
+    /// no brood), the Charge, ants hitting the enemy hill, the moon thread fraying when the hill drops
+    /// under the siege's fray share, a defender digging in, and, when the siege is won, the hill
+    /// breaking and the thread snapping.
     /// </summary>
     internal sealed class SiegeSfxListener
     {
@@ -56,6 +57,9 @@ namespace HoldTheHill.Features.Audio
             if (_siege != null)
             {
                 _siege.DugIn -= HandleDugIn;
+                _siege.MusterTried -= HandleMusterTried;
+                _siege.Unmustered -= HandleUnmustered;
+                _siege.Charged -= HandleCharged;
             }
 
             if (_hill != null)
@@ -77,6 +81,9 @@ namespace HoldTheHill.Features.Audio
 
             _siege = siege;
             _siege.DugIn += HandleDugIn;
+            _siege.MusterTried += HandleMusterTried;
+            _siege.Unmustered += HandleUnmustered;
+            _siege.Charged += HandleCharged;
 
             _hill = siege.Hill;
             if (_hill != null)
@@ -110,6 +117,31 @@ namespace HoldTheHill.Features.Audio
         private void HandleDugIn(Tower defender)
         {
             _play(SfxEvent.SiegeDigIn);
+        }
+
+        private void HandleMusterTried(SiegeMuster.Verdict verdict)
+        {
+            switch (verdict)
+            {
+                case SiegeMuster.Verdict.Ready:
+                    _play(SfxEvent.SiegeMusterClick);
+                    break;
+                case SiegeMuster.Verdict.TooDear:
+                case SiegeMuster.Verdict.QueueFull:
+                case SiegeMuster.Verdict.NoBrood:
+                    _play(SfxEvent.UiRefuse);
+                    break;
+            }
+        }
+
+        private void HandleUnmustered()
+        {
+            _play(SfxEvent.SiegeMusterUndo);
+        }
+
+        private void HandleCharged()
+        {
+            _play(SfxEvent.SiegeChargeHorn);
         }
     }
 }
