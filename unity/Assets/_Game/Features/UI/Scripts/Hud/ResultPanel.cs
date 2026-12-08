@@ -114,11 +114,11 @@ namespace HoldTheHill.Features.UI
                 _nextLevelId = next.Id;
             }
 
-            // First run: First Dig won from the Map Room with no kingdom chosen yet. The kingdom comes before
-            // the next lesson, so the button goes home, where the nest opens the throne.
+            // First run: Boot Camp's last lesson (B4) won from the Map Room with no kingdom chosen yet. The kingdom
+            // comes before the next level, so the button goes home, where the nest opens the throne.
             _nextIsKingdomChoice = false;
             if (outcome == RunOutcome.Won && !MapBattle.Active && loader != null
-                && loader.OpenLevelId == FirstRun.FirstLevelId && !ColonyGrowth.HasChosen)
+                && loader.OpenLevelId == FirstRun.KingdomLevelId && !ColonyGrowth.HasChosen)
             {
                 hasNext = true;
                 _nextIsKingdomChoice = true;

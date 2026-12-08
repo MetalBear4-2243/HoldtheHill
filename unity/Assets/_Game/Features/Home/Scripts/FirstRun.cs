@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Progression;
 
@@ -10,12 +11,22 @@ namespace HoldTheHill.Features.Home
     public static class FirstRun
     {
         /// <summary>The first lesson, played from the Map Room.</summary>
-        public const string FirstLevelId = TutorialPhase.LastLevelId;
+        public const string FirstLevelId = TutorialPhase.FirstLevelId;
 
-        /// <summary>First Dig is not won yet.</summary>
-        public static bool FirstDigDue => !ColonyGrowth.KingdomsOpen;
+        /// <summary>The level whose win opens the kingdoms (Boot Camp's last, B4): its result offers the throne.</summary>
+        public const string KingdomLevelId = TutorialPhase.LastLevelId;
 
-        /// <summary>First Dig is won and no kingdom is chosen yet: the throne is next.</summary>
+        /// <summary>First Dig is not won yet (and the kingdoms are not open some other way).</summary>
+        public static bool FirstDigDue
+        {
+            get
+            {
+                LevelRecord record = SaveStore.Data != null ? SaveStore.Data.FindLevel(FirstLevelId) : null;
+                return (record == null || !record.completed) && !ColonyGrowth.KingdomsOpen;
+            }
+        }
+
+        /// <summary>Boot Camp is won and no kingdom is chosen yet: the throne is next.</summary>
         public static bool KingdomChoiceDue
         {
             get

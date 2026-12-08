@@ -21,9 +21,12 @@ namespace HoldTheHill.Tests
 {
     /// <summary>
     /// A new player's first steps, played by script from a fresh save: the nest opens on the Map Room
-    /// highlighted, the Map Room opens on First Dig, Defend starts it; after the win the result panel offers
-    /// "Choose your kingdom", which goes home straight to the throne's kingdom page; after the choice the
-    /// campaign's start hex already counts First Dig, so its first fight is Know Your Ants.
+    /// highlighted, the Map Room opens on First Dig, Defend starts it; after each Boot Camp win the result
+    /// panel's Next Level goes on to the next lesson (B2, B3, B4); after B4 it offers "Choose your kingdom"
+    /// (the kingdoms open after B4 since 2026-12-08), which goes home straight to the throne's kingdom page;
+    /// after the choice the campaign's start hex already counts the four lessons, so its next fight is the
+    /// fifth. Also: the Moon's siege won shows the campaign's ending, and a restart with a campaign going
+    /// opens on the map.
     /// The player's real save and settings are set aside and put back. Lessons are marked as seen, so no
     /// name card holds the clock; fights are won with the dev console's win hook; waits go by real time.
     /// </summary>
@@ -44,8 +47,11 @@ namespace HoldTheHill.Tests
             public void AddCard(string key) { }
         }
 
+        private static readonly string[] LaterLessons = { "B2_KnowYourAnts", "B3_WeatherTheHill", "B4_RoyalDecree" };
+
         private byte[] _savedSave;
         private byte[] _savedSaveBackup;
+        private string _savedLastScreen;
         private readonly List<string> _errors = new List<string>();
 
         [SetUp]
@@ -63,6 +69,7 @@ namespace HoldTheHill.Tests
             Lessons.Store = new EverythingSeen();
             MapBattle.Clear();
             MapBattleResult.ClearNotice();
+            _savedLastScreen = PlayerPrefs.HasKey(CampaignResume.PrefsKey) ? PlayerPrefs.GetString(CampaignResume.PrefsKey) : null;
             _errors.Clear();
             Application.logMessageReceived += NoteLog;
         }
@@ -75,6 +82,10 @@ namespace HoldTheHill.Tests
             MapBattle.Clear();
             MapBattleResult.ClearNotice();
             Lessons.Store = null;
+            CampaignResume.EnabledInEditor = false;
+            if (_savedLastScreen != null) PlayerPrefs.SetString(CampaignResume.PrefsKey, _savedLastScreen);
+            else PlayerPrefs.DeleteKey(CampaignResume.PrefsKey);
+            PlayerPrefs.Save();
             yield return NestSceneTestKit.UnloadGameScenesAndRestore("FirstRunPlayTests_Clean");
             SaveFile save = SaveStore.File;
             PutBack(save.Path, _savedSave);
@@ -94,7 +105,7 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
-        public IEnumerator NewPlayer_FirstDig_ThenTheThrone_ThenTheStartHexGoesOnWithLessonTwo()
+        public IEnumerator NewPlayer_BootCampToB4_ThenTheThrone_ThenTheStartHexGoesOnWithFightFive()
         {
             yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
             yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
@@ -113,7 +124,7 @@ namespace HoldTheHill.Tests
             yield return Until(() => mapRoom.GetComponent<NestRoomScreen>().Screen.IsTop && !home.IsGliding, 10f, "the Map Room did not open");
             Assert.AreEqual(FirstRun.FirstLevelId, mapRoom.SelectedLevelId, "the Map Room opens on First Dig");
 
-            // ---- First Dig, won: the result panel's next step is the kingdom ----
+            // ---- First Dig, won: Next Level goes on to B2, the kingdoms stay shut ----
             LevelRun before = LevelRun.Current;
             mapRoom.DefendButton.Clicked.Invoke();
             yield return WaitForFight(before, "First Dig");
@@ -121,9 +132,25 @@ namespace HoldTheHill.Tests
             Assert.IsFalse(MapBattle.Active);
             yield return Win(LevelRun.Current);
             ResultPanel result = Result();
-            Assert.IsTrue(result.KingdomChoiceShown, "after First Dig the result panel offers the kingdom");
+
+            // ---- B2, B3, B4 through Next Level; only B4 offers the kingdom ----
+            foreach (string lesson in LaterLessons)
+            {
+                Assert.IsFalse(result.KingdomChoiceShown, $"the kingdom waits for B4 (before {lesson})");
+                Assert.IsFalse(ColonyGrowth.KingdomsOpen, $"the kingdoms are shut before {lesson}");
+                Assert.AreEqual(lesson, result.NextLevelId, "Next Level goes on through Boot Camp");
+                before = LevelRun.Current;
+                Press(result, "_next");
+                yield return WaitForFight(before, lesson);
+                Assert.AreEqual(lesson, SceneLoader.Current.OpenLevelId);
+                yield return Win(LevelRun.Current);
+                result = Result();
+            }
+
+            Assert.IsTrue(ColonyGrowth.KingdomsOpen, "B4 opens the kingdoms");
+            Assert.IsTrue(result.KingdomChoiceShown, "after B4 the result panel offers the kingdom");
             Assert.AreEqual(UiStrings.ChooseKingdom, ButtonLabel(result, "_next"));
-            Assert.IsNull(result.NextLevelId, "the next lesson waits for the kingdom");
+            Assert.IsNull(result.NextLevelId, "the next level waits for the kingdom");
             Press(result, "_next");
 
             // ---- Step 2: home opens on the throne's kingdom page ----
@@ -131,7 +158,7 @@ namespace HoldTheHill.Tests
             yield return NestSceneTestKit.WaitForIdle(FrameCap);
             Assert.IsTrue(FirstRun.KingdomChoiceDue);
             QueensChamber chamber = UnityEngine.Object.FindAnyObjectByType<QueensChamber>(FindObjectsInactive.Include);
-            yield return Until(() => chamber.PageOpen, 10f, "the kingdom page did not open after First Dig");
+            yield return Until(() => chamber.PageOpen, 10f, "the kingdom page did not open after B4");
 
             KingdomSelectPage page = UnityEngine.Object.FindAnyObjectByType<KingdomSelectPage>(FindObjectsInactive.Include);
             var roster = (KingdomRoster)typeof(KingdomSelectPage).GetField("_roster", Hidden).GetValue(page);
@@ -143,37 +170,116 @@ namespace HoldTheHill.Tests
             yield return Until(() => !chamber.PageOpen, 5f, "the kingdom page stayed open after the choice");
             Assert.IsFalse(FirstRun.KingdomChoiceDue);
 
-            // ---- Step 3: the campaign's start hex already counts First Dig ----
+            // ---- Step 3: the campaign's start hex already counts the four lessons ----
             SceneLoader.Current.OpenWorldMap();
-            yield return Until(() => Map() != null && Map().State != null && !SceneLoader.Current.Busy, 20f, "the world map did not open");
-            yield return null;
+            yield return WaitForMap();
             WorldMapScreen map = Map();
             Assert.AreEqual(WorldMapScreen.Mode.ChoosingStart, map.CurrentMode);
             Assert.IsTrue(map.Select(Start));
             before = LevelRun.Current;
             map.PressAction();
 
-            // First Dig already won: the start is chosen and the map waits with the next fight ready.
             yield return null;
             Assert.AreEqual(WorldMapScreen.Mode.TutorialPending, map.CurrentMode, "the start hex is not won yet");
-            Assert.AreEqual(1, map.State.WinsOn(Start), "First Dig counts as the start hex's first fight");
+            Assert.AreEqual(4, map.State.WinsOn(Start), "Boot Camp B1-B4 count as the start hex's first four fights");
             Assert.IsTrue(map.Panel.ActionEnabled, "the next fight is ready");
             map.PressAction();
-            yield return WaitForFight(before, "the start hex's first fight");
-            Assert.AreEqual(2, MapBattle.Wedge, "First Dig counts as the start hex's first fight");
-            Assert.AreEqual(CampaignRules.BootCampLevels[1], SceneLoader.Current.OpenLevelId, "then Know Your Ants");
+            yield return WaitForFight(before, "the start hex's fifth fight");
+            Assert.AreEqual(5, MapBattle.Wedge);
             yield return Win(LevelRun.Current);
             result = Result();
             Assert.IsFalse(result.KingdomChoiceShown);
-            Assert.IsTrue(result.NextFightShown, "the start hex goes on with the next lesson");
+            Assert.IsTrue(result.NextFightShown, "the start hex goes on with its sixth fight");
             Press(result, "_backToMap");
 
-            yield return Until(() => Map() != null && Map().State != null && !SceneLoader.Current.Busy, 20f, "back to the map");
-            yield return null;
-            Assert.AreEqual(2, Map().State.WinsOn(Start));
+            yield return WaitForMap();
+            Assert.AreEqual(5, Map().State.WinsOn(Start));
             Assert.AreEqual(Start, Map().Selected.Coord, "the map comes back on the hex just fought");
 
             Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
+        }
+
+        [UnityTest]
+        public IEnumerator MoonSiege_Won_ShowsTheEnding_WithKeepPlayingFocused()
+        {
+            HexCoord moon = MoonOneFightFromTheEnd();
+            yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
+            yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+
+            SceneLoader.Current.OpenWorldMap();
+            yield return WaitForMap();
+            WorldMapScreen map = Map();
+            Assert.AreEqual(HexStatus.Contested, map.StatusAt(moon), "the Moon is open with its six fights won");
+            Assert.IsTrue(map.Select(moon));
+            Assert.IsTrue(map.Panel.ActionEnabled, "the Moon's siege is ready");
+            LevelRun before = LevelRun.Current;
+            map.PressAction();
+            yield return WaitForFight(before, "the Moon's siege");
+            Assert.IsTrue(LevelRun.Current.IsSiege, "the Moon's seventh fight is a siege");
+
+            yield return Win(LevelRun.Current);
+            Press(Result(), "_backToMap");
+            yield return WaitForMap();
+            map = Map();
+            Assert.IsTrue(map.State.Owns(moon), "the siege claims the Moon");
+            Assert.IsTrue(map.EndingShown, "the campaign's ending shows on the map");
+            Assert.AreEqual(WorldMapScreen.Mode.Complete, map.CurrentMode);
+
+            Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_WithACampaignGoing_LandsOnTheMap()
+        {
+            MoonOneFightFromTheEnd();
+            CampaignResume.MarkMap();
+            CampaignResume.EnabledInEditor = true;
+            CampaignResume.ForgetLaunchForTests();
+
+            yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
+            yield return Until(() => Map() != null && Map().State != null && !SceneLoader.Current.Busy, 30f,
+                "a restart with a campaign going did not land on the map");
+            Assert.IsTrue(CampaignResume.LastWasMap);
+
+            // Home from the map stays home: the resume is once per launch.
+            SceneLoader.Current.GoHome();
+            yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            Assert.IsNull(Map(), "going home from the map must stay home");
+            Assert.IsFalse(CampaignResume.LastWasMap, "the nest marks itself");
+
+            Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
+        }
+
+        // A campaign one fight from the end: Boot Camp done and a kingdom chosen, the start owned, a hex
+        // beside the Moon owned, enough threads cut, and the Moon's six fights won (the Moon Queen beaten),
+        // so only its siege is left. Returns the Moon.
+        private static HexCoord MoonOneFightFromTheEnd()
+        {
+            SaveData data = SaveStore.Data;
+            foreach (string id in CampaignRules.BootCampLevels) data.RecordWin(id, 1f);
+            ColonyGrowth.Refresh();
+            data.chosenKingdom = data.unlockedKingdoms[0];
+
+            HexCoord moon = At(7, 0);
+            var state = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v1" };
+            state.ChooseStart(Start);
+            for (int w = 1; w <= FightTuning.WedgesPerHex; w++) state.RecordWedge(Start, w);
+            state.Claim(Start);
+            state.Claim(HexGrid.Neighbours(moon)[0]);
+            List<string> kingdoms = KingdomCatalogue.AllIds();
+            for (int i = 0; i < 16 && i < kingdoms.Count; i++) state.Sever(kingdoms[i]);
+            for (int w = 1; w <= FightTuning.WedgesPerHex; w++) state.RecordWedge(moon, w);
+            state.MoonQueenBeaten = true;   // wedge 6 of the Moon beats her (CampaignRules.ApplyWin); the siege claims it
+            Assert.IsTrue(CampaignSave.SaveCurrent(state), "the test campaign was not saved");
+            return moon;
+        }
+
+        private static IEnumerator WaitForMap()
+        {
+            yield return Until(() => Map() != null && Map().State != null && !SceneLoader.Current.Busy, 20f, "the world map did not open");
+            yield return null;
         }
 
         private static WorldMapScreen Map() => UnityEngine.Object.FindAnyObjectByType<WorldMapScreen>();
