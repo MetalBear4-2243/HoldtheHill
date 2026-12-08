@@ -3,6 +3,7 @@ using HoldTheHill.Core.Audio;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Hazards;
 using HoldTheHill.Features.PowerUps;
+using HoldTheHill.Features.Towers;
 using HoldTheHill.Features.UI;
 using UnityEngine;
 
@@ -30,6 +31,7 @@ namespace HoldTheHill.Features.Audio
         private SiegeSfxListener _siege;
         private MapSfxListener _map;
         private LevelPowerUps _powerUps;
+        private TowerPlacer _placer;
 
         public SfxCatalog Catalog
         {
@@ -135,7 +137,14 @@ namespace HoldTheHill.Features.Audio
         {
             _enemies.Bind(run);
             run.Finished += HandleRunFinished;
-            run.UpgradeRefused += HandleRefused;
+
+            // The placer's one refusal: a build click without the Honeydew, or an upgrade without it.
+            // Each refusal raises it once, so each plays the sound once.
+            _placer = run.Placer;
+            if (_placer != null)
+            {
+                _placer.Refused += HandleRefused;
+            }
 
             _powerUps = run.PowerUps;
             if (_powerUps != null)
@@ -157,8 +166,14 @@ namespace HoldTheHill.Features.Audio
             if (run != null)
             {
                 run.Finished -= HandleRunFinished;
-                run.UpgradeRefused -= HandleRefused;
             }
+
+            if (_placer != null)
+            {
+                _placer.Refused -= HandleRefused;
+            }
+
+            _placer = null;
 
             if (_powerUps != null)
             {

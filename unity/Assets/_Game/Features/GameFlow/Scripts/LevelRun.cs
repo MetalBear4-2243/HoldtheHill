@@ -55,9 +55,6 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Raised once, when the run is won or lost.</summary>
         public event Action<RunOutcome> Finished;
 
-        /// <summary>Raised when an upgrade was asked for but the wallet could not cover it. The refusal sound listens.</summary>
-        public event Action UpgradeRefused;
-
         /// <summary>The hill's health pool.</summary>
         public Queen Queen => _queen;
 
@@ -216,10 +213,10 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Buys the next level of the selected tower, if any. The U key and the card's Upgrade button come here.</summary>
         public void UpgradeSelectedTower()
         {
-            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && Siege == null
-                && _placer.UpgradeSelectedTower() == TowerUpgradeRule.Verdict.CannotAfford)
+            // A refused upgrade is the placer's Refused, which the refusal sound hears.
+            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && Siege == null)
             {
-                UpgradeRefused?.Invoke();
+                _placer.UpgradeSelectedTower();
             }
         }
 
