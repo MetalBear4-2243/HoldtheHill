@@ -68,6 +68,9 @@ namespace HoldTheHill.Features.Home
 
         private NestRoomScreen Room => _room != null ? _room : _room = GetComponent<NestRoomScreen>();
 
+        /// <summary>True when the Map Room has a pin for the level (campaign fights such as L10_Field have none).</summary>
+        public bool HasPin(string levelId) => IndexOf(levelId) >= 0;
+
         /// <summary>
         /// Picks a hill: focuses its pin and shows the hill panel with its title and "Defend {title}". Works while
         /// the room is closed too (the pin is focused when the room opens). Unknown ids are ignored with a warning.

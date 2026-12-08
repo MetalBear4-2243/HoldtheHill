@@ -183,7 +183,8 @@ namespace HoldTheHill.Features.Home
             {
                 OpenAtOnce(NestRoom.MapRoom, map);
                 MapRoom mapRoom = map.GetComponent<MapRoom>();
-                if (mapRoom != null) mapRoom.Select(last);
+                // A campaign fight (L10_Field) has no pin: the room keeps its own pick, quietly.
+                if (mapRoom != null && mapRoom.HasPin(last)) mapRoom.Select(last);
             }
             // Opening the game: the nest, with the Map Room highlighted; the Map Room says the first-run
             // objective when it opens (MapRoom), so no toast here queues in front of a room's own.
