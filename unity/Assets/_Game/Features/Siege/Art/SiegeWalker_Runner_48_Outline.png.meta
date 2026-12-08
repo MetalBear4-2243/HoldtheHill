@@ -1,0 +1,568 @@
+fileFormatVersion: 2
+guid: 963155dc57aad1247becfd042c7d63af
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -57421674573117074
+    second: SiegeWalker_Runner_48_Outline_0
+  - first:
+      213: -1776184657372717242
+    second: SiegeWalker_Runner_48_Outline_1
+  - first:
+      213: -3296372280734681847
+    second: SiegeWalker_Runner_48_Outline_2
+  - first:
+      213: -6073310616900686902
+    second: SiegeWalker_Runner_48_Outline_3
+  - first:
+      213: -439633320126088165
+    second: SiegeWalker_Runner_48_Outline_4
+  - first:
+      213: 8560649093169556267
+    second: SiegeWalker_Runner_48_Outline_5
+  - first:
+      213: -6125547474474990065
+    second: SiegeWalker_Runner_48_Outline_6
+  - first:
+      213: -7477646686054101125
+    second: SiegeWalker_Runner_48_Outline_7
+  - first:
+      213: 7475894755245263904
+    second: SiegeWalker_Runner_48_Outline_8
+  - first:
+      213: 7130725185906428150
+    second: SiegeWalker_Runner_48_Outline_9
+  - first:
+      213: 1042464219808090111
+    second: SiegeWalker_Runner_48_Outline_10
+  - first:
+      213: 3422507586663690383
+    second: SiegeWalker_Runner_48_Outline_11
+  - first:
+      213: 440811361969425518
+    second: SiegeWalker_Runner_48_Outline_12
+  - first:
+      213: 3151424211173139755
+    second: SiegeWalker_Runner_48_Outline_13
+  - first:
+      213: 414525595201794351
+    second: SiegeWalker_Runner_48_Outline_14
+  - first:
+      213: -3381631882354498990
+    second: SiegeWalker_Runner_48_Outline_15
+  - first:
+      213: -9101142403282660947
+    second: SiegeWalker_Runner_48_Outline_16
+  - first:
+      213: 1339824950317731608
+    second: SiegeWalker_Runner_48_Outline_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: VisionOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: tvOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Walk 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 96
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8de0cf4504e8750376c51033a5def168
+      internalID: -1341807127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Walk 1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 96
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6fb012f4cd95abb2329eb407c5b9986
+      internalID: 948158040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Walk 2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 96
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8120a25d3fb0b942ee51fc8961f7c43a
+      internalID: -2023785157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Walk 3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 96
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4498999dfeb4f3a9ac065910aa500f71
+      internalID: 1385058747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Walk 4
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 96
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6308e96e230678180a22a3ee8b2033c5
+      internalID: -1126150348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Walk 5
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 96
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6e5e36e5b7aac3fc89a09e73169d880
+      internalID: 1538714643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Hurt 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 48
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 394914cdd56968420c7568d0e63ef075
+      internalID: 2115923348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Hurt 1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 48
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49730068e47f73a72313ef828836e8c1
+      internalID: -1686000328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Death 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebd9f05abfe47d490e5b304a8b5acbf7
+      internalID: 798829885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Death 1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef57af6058af20df05b2a845256b1298
+      internalID: 385671481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Death 2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef08864f26a61adeb4d2873f5052daec
+      internalID: 659215478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Death 3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 999910b4a77707e687f26aa2e5e32b25
+      internalID: 957783441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_Runner_48_Outline Death 4
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef2a9fce58c92f92524840d7f38af877
+      internalID: 1335356165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 78ee76d97761808448dee57b1aea241a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SiegeWalker_Runner_48_Outline Death 0: 798829885
+      SiegeWalker_Runner_48_Outline Death 1: 385671481
+      SiegeWalker_Runner_48_Outline Death 2: 659215478
+      SiegeWalker_Runner_48_Outline Death 3: 957783441
+      SiegeWalker_Runner_48_Outline Death 4: 1335356165
+      SiegeWalker_Runner_48_Outline Hurt 0: 2115923348
+      SiegeWalker_Runner_48_Outline Hurt 1: -1686000328
+      SiegeWalker_Runner_48_Outline Walk 0: -1341807127
+      SiegeWalker_Runner_48_Outline Walk 1: 948158040
+      SiegeWalker_Runner_48_Outline Walk 2: -2023785157
+      SiegeWalker_Runner_48_Outline Walk 3: 1385058747
+      SiegeWalker_Runner_48_Outline Walk 4: -1126150348
+      SiegeWalker_Runner_48_Outline Walk 5: 1538714643
+      SiegeWalker_Runner_48_Outline_0: -57421674573117074
+      SiegeWalker_Runner_48_Outline_1: -1776184657372717242
+      SiegeWalker_Runner_48_Outline_10: 1042464219808090111
+      SiegeWalker_Runner_48_Outline_11: 3422507586663690383
+      SiegeWalker_Runner_48_Outline_12: 440811361969425518
+      SiegeWalker_Runner_48_Outline_13: 3151424211173139755
+      SiegeWalker_Runner_48_Outline_14: 414525595201794351
+      SiegeWalker_Runner_48_Outline_15: -3381631882354498990
+      SiegeWalker_Runner_48_Outline_16: -9101142403282660947
+      SiegeWalker_Runner_48_Outline_17: 1339824950317731608
+      SiegeWalker_Runner_48_Outline_2: -3296372280734681847
+      SiegeWalker_Runner_48_Outline_3: -6073310616900686902
+      SiegeWalker_Runner_48_Outline_4: -439633320126088165
+      SiegeWalker_Runner_48_Outline_5: 8560649093169556267
+      SiegeWalker_Runner_48_Outline_6: -6125547474474990065
+      SiegeWalker_Runner_48_Outline_7: -7477646686054101125
+      SiegeWalker_Runner_48_Outline_8: 7475894755245263904
+      SiegeWalker_Runner_48_Outline_9: 7130725185906428150
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

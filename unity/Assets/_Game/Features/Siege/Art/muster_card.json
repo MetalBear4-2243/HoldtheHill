@@ -179,7 +179,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/siege.py",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "muster_card.png",
   "format": "RGBA8888",
   "size": {
@@ -238,6 +238,7 @@
     "direction": "forward"
    }
   ],
-  "note": "glyph window 48x46 at (4,4); cost text strip 48x14 at (4,54)"
+  "note": "glyph window 48x46 at (4,4); cost text strip 48x14 at (4,54)",
+  "replaces": "content/muster_card"
  }
 }

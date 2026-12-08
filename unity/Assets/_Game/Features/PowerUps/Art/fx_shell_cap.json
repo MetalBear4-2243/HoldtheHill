@@ -179,7 +179,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/powerups.py",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "fx_shell_cap.png",
   "format": "RGBA8888",
   "size": {
@@ -207,6 +207,8 @@
     "to": 7,
     "direction": "forward"
    }
-  ]
+  ],
+  "note": "on 3, idle 2, off 3. Pivot centre, PPU 64.",
+  "replaces": "content/fx_shell_cap"
  }
 }

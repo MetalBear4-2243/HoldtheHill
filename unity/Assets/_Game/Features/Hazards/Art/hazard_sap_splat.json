@@ -91,7 +91,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/hazards.py",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "hazard_sap_splat.png",
   "format": "RGBA8888",
   "size": {
@@ -107,6 +107,9 @@
     "to": 3,
     "direction": "forward"
    }
-  ]
+  ],
+  "note": "REPLACEMENT: the splash stays inside the 1.6-unit gum area (radius 51 px at 64 PPU; the old drops flew to 2.5 units). Last frame = the puddle's amber rim at the gum radius.",
+  "ppu": 64,
+  "replaces": "content/hazard_sap_splat"
  }
 }

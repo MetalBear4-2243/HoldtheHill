@@ -179,7 +179,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/fixes",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "hazard_gust_streak.png",
   "format": "RGBA8888",
   "size": {
@@ -202,6 +202,8 @@
     "direction": "forward"
    }
   ],
-  "note": "FRAME SIZE CHANGED 64x16 -> 256x192 (same tags and counts). Tiles in x and y; 192 px = the 3-unit band, so the band shows one tile high. Each frame shifts the streaks 64 px east."
+  "note": "REPLACEMENT: a bordered band, not wallpaper. Top and bottom rows are the band's edges (192 px = the 3-unit band, one tile high). Three streaks and two leaves per 256 px tile, moving 64 px east a frame (flipX for a westward gust). Streaks carry a dark underline so they read on the pale Moon road. Tiles in x. Draw it at renderer alpha 0.85 (today's 0.6 is faint on the Moon).",
+  "ppu": 64,
+  "replaces": "content/hazard_gust_streak"
  }
 }

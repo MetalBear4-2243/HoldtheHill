@@ -179,7 +179,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/hazards.py",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "hazard_sunbeam.png",
   "format": "RGBA8888",
   "size": {
@@ -201,6 +201,9 @@
     "to": 7,
     "direction": "forward"
    }
-  ]
+  ],
+  "note": "REPLACEMENT (drop-in): ring + sparse fill in one sheet, same canvas and tags. The ring's outer keyline is the area's edge. ",
+  "ppu": 128,
+  "replaces": "content/hazard_sunbeam"
  }
 }

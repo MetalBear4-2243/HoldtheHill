@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1698216114, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  m_Sprite: {fileID: 1566830416, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -107,12 +107,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 8063169714902096327}
   _frames:
-  - {fileID: 1698216114, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: 1990743910, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: -820873702, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: 1904544595, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: -1310993980, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: -1423877861, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: 1566830416, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: -1528153368, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: -26088018, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: -1169185422, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: 279066086, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: -2012475992, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
   _frameSeconds: 0.1
   _randomStart: 1
 --- !u!1 &7656621260601221166
@@ -231,8 +231,8 @@ MonoBehaviour:
   - Name: Clink
     Fallback: 
     Frames:
-    - {fileID: -2146942779, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-    - {fileID: -1375940877, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+    - {fileID: 1479161171, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+    - {fileID: -919944146, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
     FrameSeconds: 0.07
     Loop: 0
     BareSeconds: 0.12
@@ -253,14 +253,14 @@ MonoBehaviour:
   _body: {fileID: 8063169714902096327}
   _walk: {fileID: 2495637752932558502}
   _hurtFrames:
-  - {fileID: -733933890, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: 273312250, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: -937587163, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: -1091450299, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
   _hurtFrameSeconds: 0.08
   _deathFrames:
-  - {fileID: 1722944501, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: -423859611, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: -894740979, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: -1013844456, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
-  - {fileID: -1615039126, guid: 36afb519ba66d6942866a6b78fb7c012, type: 3}
+  - {fileID: 302974541, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: -235801991, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: 302506840, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: -859397341, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
+  - {fileID: 1233551002, guid: 0645d1e4cc4fab54da3adf5df3ed3433, type: 3}
   _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35

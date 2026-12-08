@@ -101,14 +101,14 @@ MonoBehaviour:
   _body: {fileID: 253965404207634499}
   _walk: {fileID: 4053469996494783697}
   _hurtFrames:
-  - {fileID: -752519315, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
-  - {fileID: 2021960715, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
+  - {fileID: 41400363, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
+  - {fileID: 609247137, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
   _hurtFrameSeconds: 0.08
   _deathFrames:
-  - {fileID: 1182241472, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
-  - {fileID: 1385532405, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
-  - {fileID: -947816156, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
-  - {fileID: -1394039265, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
+  - {fileID: -1566869810, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
+  - {fileID: 179522963, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
+  - {fileID: 1638299135, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
+  - {fileID: -343459154, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
   _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35
 --- !u!114 &1124448505704234221
@@ -209,7 +209,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1227602628, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
+  m_Sprite: {fileID: 866989250, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -234,9 +234,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 253965404207634499}
   _frames:
-  - {fileID: 1227602628, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
-  - {fileID: 1816699604, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
-  - {fileID: -1854086556, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
-  - {fileID: 1469086893, guid: 35cb47dfb53289a4bb809f308a8fd2d4, type: 3}
+  - {fileID: 866989250, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
+  - {fileID: -1662894223, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
+  - {fileID: 2066975765, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
+  - {fileID: 676722365, guid: ca014649f92880b4085b37e49026a6f9, type: 3}
   _frameSeconds: 0.07
   _randomStart: 1
