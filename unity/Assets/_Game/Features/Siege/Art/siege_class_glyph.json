@@ -179,7 +179,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/siege.py",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "siege_class_glyph.png",
   "format": "RGBA8888",
   "size": {
@@ -237,6 +237,7 @@
     "to": 7,
     "direction": "forward"
    }
-  ]
+  ],
+  "replaces": "content/siege_class_glyph"
  }
 }

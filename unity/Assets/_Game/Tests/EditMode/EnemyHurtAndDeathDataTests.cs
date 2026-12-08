@@ -58,7 +58,8 @@ namespace HoldTheHill.Tests
             {
                 Object frame = frames.GetArrayElementAtIndex(i).objectReferenceValue;
                 Assert.That(frame, Is.Not.Null);
-                Assert.That(frame.name, Is.EqualTo($"{sheet} {row} {i}"));
+                // F7 / P1a-2: the builder draws the outlined (or outlined and rimmed) copy of the sheet when it has one.
+                Assert.That(frame.name, Is.EqualTo($"{sheet} {row} {i}").Or.EqualTo($"{sheet}_Outline {row} {i}").Or.EqualTo($"{sheet}_Rim {row} {i}"));
             }
         }
     }

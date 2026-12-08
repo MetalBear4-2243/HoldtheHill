@@ -223,7 +223,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/fixes",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "fx_royal_gift.png",
   "format": "RGBA8888",
   "size": {
@@ -246,6 +246,7 @@
     "direction": "forward"
    }
   ],
-  "note": "use: once. loop: while the gift lasts (a small crown over the tower). Pivot centre, PPU 64."
+  "note": "use: once. loop: while the gift lasts (a small gold queen's head over the tower). Pivot centre, PPU 64.",
+  "replaces": "fixes/fx_royal_gift"
  }
 }

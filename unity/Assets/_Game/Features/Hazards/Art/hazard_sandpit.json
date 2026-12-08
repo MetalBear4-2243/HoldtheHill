@@ -135,7 +135,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/hazards.py",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "hazard_sandpit.png",
   "format": "RGBA8888",
   "size": {
@@ -157,6 +157,9 @@
     "to": 5,
     "direction": "forward"
    }
-  ]
+  ],
+  "note": "REPLACEMENT (drop-in): ring + sparse fill in one sheet, same canvas and tags. The ring's outer keyline is the area's edge. Only the 26 px pit at the centre is solid.",
+  "ppu": 176,
+  "replaces": "content/hazard_sandpit"
  }
 }

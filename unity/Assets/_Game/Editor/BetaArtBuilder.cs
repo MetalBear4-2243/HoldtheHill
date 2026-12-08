@@ -9,6 +9,7 @@ using HoldTheHill.Features.GameFeel;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Hazards;
 using HoldTheHill.Features.HoneydewDrops;
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Features.PowerUps;
 using HoldTheHill.Features.Towers;
@@ -43,7 +44,6 @@ namespace HoldTheHill.EditorTools
     internal static class BetaArtBuilder
     {
         private const string DefaultArtSource = @"B:\Projects\GameDev\Source\2D\hold-the-hill-beta-build-art\export";
-        private const string FireHillSource = @"B:\Projects\GameDev\Source\2D\hold-the-hill-ant-kingdoms\homes\kingdoms\fire\export";
 
         internal const string CreatureArt = "Assets/_Game/Features/Enemies/Art/Creatures";
         internal const string HillArtFolder = "Assets/_Game/Features/Levels/Art/Hills";
@@ -131,6 +131,28 @@ namespace HoldTheHill.EditorTools
             "Shield_Rhino", "Shield_Antlion", "Shield_MoonQueen", "BossToad_Mark", "Boss_DizzyStars",
         };
 
+        internal const string OutlineSuffix = "_Outline";
+
+        /// <summary>
+        /// The creature sheet to draw for <paramref name="name"/>: F7's outlined copy when it is in the project
+        /// (same frames, tags and timing, plus a 1 px dark edge that keeps a bug apart from any ground), else the sheet itself.
+        /// </summary>
+        internal static string CreatureSheet(string name)
+        {
+            // P1a-2 (12-08): the darkest bugs also get a light rim outside the outline; the black edge alone
+            // did not lift them off the dark Garden and grey Moon roads.
+            string rimmed = In(CreatureArt, name + RimSuffix);
+            if (File.Exists(rimmed))
+            {
+                return rimmed;
+            }
+
+            string outlined = In(CreatureArt, name + OutlineSuffix);
+            return File.Exists(outlined) ? outlined : In(CreatureArt, name);
+        }
+
+        internal const string RimSuffix = "_Rim";
+
         /// <summary>The colony buffs with a drawn 32 px icon ("icon32_buff_honeydew").</summary>
         internal static readonly string[] BuffIcons =
         {
@@ -158,6 +180,18 @@ namespace HoldTheHill.EditorTools
             foreach (string name in CreatureSheets)
             {
                 sheets.Add(new Sheet("creatures", CreatureArt, name));
+                // F7 (12-08): a 1 px dark outline copy of every enemy and boss sheet, drawn in its place.
+                if (File.Exists(Path.Combine(ArtSource(), "creatures", name + OutlineSuffix + ".png"))
+                    || File.Exists(In(CreatureArt, name + OutlineSuffix)))
+                {
+                    sheets.Add(new Sheet("creatures", CreatureArt, name + OutlineSuffix));
+                }
+
+                if (File.Exists(Path.Combine(ArtSource(), "creatures", name + RimSuffix + ".png"))
+                    || File.Exists(In(CreatureArt, name + RimSuffix)))
+                {
+                    sheets.Add(new Sheet("creatures", CreatureArt, name + RimSuffix));
+                }
             }
 
             // Tiles: laid out by a tiled SpriteRenderer, so their mesh is the full rectangle.
@@ -166,13 +200,10 @@ namespace HoldTheHill.EditorTools
 
             sheets.Add(new Sheet("", HillArtFolder, "enemy_hill"));
             sheets.Add(new Sheet("", HillArtFolder, "plain_hill"));
-            sheets.Add(new Sheet("fire", HillArtFolder, "fire_hill"));
+            // F5 (12-08): Fire's hill (with the hit and fall rows) lives in the export's hills folder like the rest.
             foreach (string kingdom in HillKingdoms)
             {
-                if (kingdom != "fire")
-                {
-                    sheets.Add(new Sheet("hills", HillArtFolder, kingdom + "_hill"));
-                }
+                sheets.Add(new Sheet("hills", HillArtFolder, kingdom + "_hill"));
             }
 
             // Hazards whose script sizes the sprite as "one unit across" are imported one unit across:
@@ -192,6 +223,8 @@ namespace HoldTheHill.EditorTools
             sheets.Add(new Sheet("content", HazardArt, "hazard_sap_ring"));
             sheets.Add(new Sheet("content", HazardArt, "hazard_sap_drop"));
             sheets.Add(new Sheet("content", HazardArt, "hazard_sap_splat"));
+            // F7 (12-08): the Sap Drip's own puddle (it borrowed the Sap Ant's honey glob): one unit across at 96 px.
+            sheets.Add(new Sheet("content", HazardArt, "hazard_sap_puddle", 96f));
             sheets.Add(new Sheet("content", HazardArt, "hazard_sunbeam_dot"));
             // 380 x 190, drawn over the 20 x 10 map: 19 px per unit (the art is made for 4x).
             sheets.Add(new Sheet("content", HazardArt, "hazard_eclipse_veil", 19f));
@@ -255,6 +288,8 @@ namespace HoldTheHill.EditorTools
             sheets.Add(new Sheet("content", TowerBetaArt, "tower_burrow"));
             sheets.Add(new Sheet("content", TowerBetaArt, "place_marker"));
             sheets.Add(new Sheet("content", TowerBetaArt, "select_outline"));
+            // F7 (12-08): the base pad under every tower, one 64 px frame per kingdom ("plain" for the brown set).
+            sheets.Add(new Sheet("content", TowerBetaArt, "tower_pad"));
             // One unit across, as the placeholder ring it replaces: code sizes it by its radius.
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_256", 256f));
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_tile", BattlePpu, fullRect: true));
@@ -293,6 +328,7 @@ namespace HoldTheHill.EditorTools
             WireHazards();
             WirePowerUps();
             WireHoneydew();
+            WireTowerPads();
             foreach (string path in GameplayScenes)
             {
                 if (File.Exists(path))
@@ -334,7 +370,7 @@ namespace HoldTheHill.EditorTools
             foreach (Sheet sheet in sheets)
             {
                 AlphaCoreLoopBuilder.EnsureFolder(sheet.Folder);
-                string from = sheet.Source == "fire" ? FireHillSource : Path.Combine(source, sheet.Source);
+                string from = Path.Combine(source, sheet.Source);
                 foreach (string extension in new[] { ".png", ".json" })
                 {
                     string src = Path.Combine(from, sheet.Name + extension);
@@ -722,7 +758,7 @@ namespace HoldTheHill.EditorTools
 
         private static void WireEnemy(GameObject root, EnemyLook look)
         {
-            string sheet = In(CreatureArt, look.Sheet);
+            string sheet = CreatureSheet(look.Sheet);
             Sprite[] walk = Frames(sheet, look.Walk);
             Transform bodyTransform = root.transform.Find("Body");
             SpriteRenderer body = bodyTransform != null ? bodyTransform.GetComponent<SpriteRenderer>() : null;
@@ -879,7 +915,7 @@ namespace HoldTheHill.EditorTools
         // shrink and grey tint go.
         private static void RollyExtra(GameObject root, SpriteRenderer body)
         {
-            string sheet = In(CreatureArt, "CritterPillbug");
+            string sheet = CreatureSheet("CritterPillbug");
             AddState(root, body, sheet, RollyPollyRollLook.RollState, loop: false);
             AddState(root, body, sheet, RollyPollyRollLook.RolledState, loop: true);
             Ensure<RollyPollyRollLook>(root);
@@ -895,7 +931,10 @@ namespace HoldTheHill.EditorTools
             WaspShadow(root, body);
             if (root.GetComponent<WaspStingerDropper>() != null)
             {
-                AddState(root, body, In(CreatureArt, "EnemyWasp"), WaspStingLook.StingState, loop: false);
+                AddState(root, body, CreatureSheet("EnemyWasp"), WaspStingLook.StingState, loop: false);
+                // F5 (12-08): the drop's Attack row and the take-off Spawn row.
+                AddState(root, body, CreatureSheet("EnemyWasp"), WaspStingLook.AttackState, loop: false);
+                AddState(root, body, CreatureSheet("EnemyWasp"), WaspStingLook.SpawnState, loop: false);
                 Ensure<WaspStingLook>(root);
             }
         }
@@ -1094,8 +1133,8 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
-            string white = In(CreatureArt, "QueenMantisTopDown_White");
-            string black = In(CreatureArt, "QueenMantisTopDown_Black");
+            string white = CreatureSheet("QueenMantisTopDown_White");
+            string black = CreatureSheet("QueenMantisTopDown_Black");
             data.WhiteWalk = Frames(white, "Walk");
             data.BlackWalk = Frames(black, "Walk");
             data.WalkFrameSeconds = Seconds(white, "Walk");
@@ -1103,9 +1142,9 @@ namespace HoldTheHill.EditorTools
             data.BlackSprite = First(black, "Walk");
             data.ShiftFrames = new[]
             {
-                First(In(CreatureArt, "QueenMantisTopDown_Shift1"), "Walk"),
-                First(In(CreatureArt, "QueenMantisTopDown_Shift2"), "Walk"),
-                First(In(CreatureArt, "QueenMantisTopDown_Shift3"), "Walk"),
+                First(CreatureSheet("QueenMantisTopDown_Shift1"), "Walk"),
+                First(CreatureSheet("QueenMantisTopDown_Shift2"), "Walk"),
+                First(CreatureSheet("QueenMantisTopDown_Shift3"), "Walk"),
             };
             data.ArtFacingDegrees = 0f;
             data.RingSprite = First(In(TowerBetaArt, "range_ring_256"), "ring");
@@ -1116,7 +1155,7 @@ namespace HoldTheHill.EditorTools
                 Transform body = root.transform.Find("Body");
                 if (body != null && body.TryGetComponent(out SpriteRenderer renderer))
                 {
-                    renderer.sprite = First(In(CreatureArt, "QueenMantisTopDown_White"), "Walk");
+                    renderer.sprite = First(CreatureSheet("QueenMantisTopDown_White"), "Walk");
                     renderer.color = Color.white;
                     SetWorldScale(body, root, CreatureScale);
                     body.localRotation = Quaternion.identity;
@@ -1151,33 +1190,11 @@ namespace HoldTheHill.EditorTools
             art.Hills.Clear();
             foreach (string kingdom in HillKingdoms)
             {
-                string sheet = In(HillArtFolder, kingdom + "_hill");
-                Sprite[] ruined = Frames(sheet, "ruined");
-                art.Hills.Add(new HillArt.Hill
-                {
-                    KingdomId = kingdom,
-                    Build = Frames(sheet, "build"),
-                    Idle = Frames(sheet, "idle"),
-                    Damaged = Frames(sheet, "damaged"),
-                    Critical = Frames(sheet, "critical"),
-                    Ruined = ruined.Length > 0 ? ruined[0] : null,
-                    BuildFrameSeconds = Seconds(sheet, "build"),
-                    FrameSeconds = Seconds(sheet, "idle"),
-                });
+                art.Hills.Add(HillFrom(In(HillArtFolder, kingdom + "_hill"), kingdom));
             }
 
-            string plain = In(HillArtFolder, "plain_hill");
-            Sprite[] plainRuined = Frames(plain, "ruined");
-            art.Plain = new HillArt.Hill
-            {
-                KingdomId = string.Empty,
-                Build = Array.Empty<Sprite>(),
-                Idle = Frames(plain, "idle"),
-                Damaged = Frames(plain, "damaged"),
-                Critical = Frames(plain, "critical"),
-                Ruined = plainRuined.Length > 0 ? plainRuined[0] : null,
-                FrameSeconds = Seconds(plain, "idle"),
-            };
+            // F5 (12-08): the plain hill has a build row now too (a rising mound).
+            art.Plain = HillFrom(In(HillArtFolder, "plain_hill"), string.Empty);
 
             string enemy = In(HillArtFolder, "enemy_hill");
             art.EnemyIdle = Frames(enemy, "idle");
@@ -1189,6 +1206,32 @@ namespace HoldTheHill.EditorTools
             EditorUtility.SetDirty(art);
             AssetDatabase.SaveAssets();
             return art;
+        }
+
+        /// <summary>
+        /// One friendly hill's rows from its sheet: build, the three loops, the ruin, and (F5, 12-08) the hit
+        /// rows over each loop and the fall before the ruin. A row the sheet does not draw stays empty.
+        /// </summary>
+        internal static HillArt.Hill HillFrom(string sheet, string kingdomId)
+        {
+            Sprite[] ruined = Frames(sheet, "ruined");
+            return new HillArt.Hill
+            {
+                KingdomId = kingdomId,
+                Build = Frames(sheet, "build"),
+                Idle = Frames(sheet, "idle"),
+                Damaged = Frames(sheet, "damaged"),
+                Critical = Frames(sheet, "critical"),
+                Ruined = ruined.Length > 0 ? ruined[0] : null,
+                Hurt = Frames(sheet, "hurt"),
+                HurtDamaged = Frames(sheet, "hurt_damaged"),
+                HurtCritical = Frames(sheet, "hurt_critical"),
+                Fallen = Frames(sheet, "fallen"),
+                BuildFrameSeconds = Seconds(sheet, "build"),
+                FrameSeconds = Seconds(sheet, "idle"),
+                HurtFrameSeconds = Seconds(sheet, "hurt"),
+                FallenFrameSeconds = Seconds(sheet, "fallen"),
+            };
         }
 
         private static void WireLevelScene(string path)
@@ -1428,7 +1471,8 @@ namespace HoldTheHill.EditorTools
                 band.localScale = Vector3.one;
                 renderer.color = new Color(1f, 1f, 1f, 0f);
                 SetFlipbook(Ensure<SpriteFlipbook>(band.gameObject), renderer, blow, Seconds(sheet, "blow"), randomStart: false);
-                Set(root.GetComponent<WindGust>(), so => so.FindProperty("_peakAlpha").floatValue = 0.6f);
+                // F7 (12-08): the redrawn band (bordered top and bottom rows) is drawn for 0.85; at 0.6 it is faint on the Moon.
+                Set(root.GetComponent<WindGust>(), so => so.FindProperty("_peakAlpha").floatValue = 0.85f);
             });
 
             Hazard("Hazard_SapDrip", root =>
@@ -1440,6 +1484,32 @@ namespace HoldTheHill.EditorTools
                 // The last (largest) frame; the script grows it by scale. Pure black: alpha makes the shadow.
                 renderer.sprite = grow[grow.Length - 1];
                 renderer.color = new Color(1f, 1f, 1f, 0.45f);
+            });
+
+            // F7 (12-08): the drip's puddle wears its own art, kept inside its gum area (it borrowed the Sap Ant's glob).
+            Hazard("Hazard_SapDrip_Puddle", root =>
+            {
+                string sheet = In(HazardArt, "hazard_sap_puddle");
+                Sprite[] stuck = Frames(sheet, "stuck");
+                var puddle = root.GetComponent<SapPuddle>();
+                var renderer = root.GetComponentInChildren<SpriteRenderer>();
+                if (stuck.Length == 0 || puddle == null || renderer == null)
+                {
+                    Debug.LogError("[BetaArtBuilder] Hazard_SapDrip_Puddle: no puddle, renderer or stuck frames.");
+                    return;
+                }
+
+                renderer.sprite = stuck[0];
+                renderer.color = Color.white;
+                float radius = 0.35f;
+                Set(puddle, so =>
+                {
+                    radius = so.FindProperty("_radius").floatValue;
+                    SetSprites(so.FindProperty("_splatFrames"), stuck);
+                    so.FindProperty("_splatFrameSeconds").floatValue = Seconds(sheet, "stuck");
+                });
+                // The art's outer keyline is the area's edge: one unit across, so the root is the diameter.
+                root.transform.localScale = Vector3.one * (radius * 2f);
             });
 
             Hazard("Hazard_Eclipse", root =>
@@ -1608,6 +1678,71 @@ namespace HoldTheHill.EditorTools
                     so.FindProperty("_frameSeconds").floatValue = Seconds(good, "shimmer");
                 });
             });
+        }
+
+        // F7 (12-08): a pad under every tower prefab that has a kingdom mound, one sorting step under the mound.
+        // The pad picks the frame of the kingdom whose art the towers wear (KingdomTowerPad). Adam's tower
+        // prefabs get one child and one component; nothing of theirs is changed.
+        private const string TowerPrefabFolder = "Assets/_Game/Features/Towers/Prefabs";
+        internal const string PadChildName = "Pad";
+
+        private static void WireTowerPads()
+        {
+            string sheet = In(TowerBetaArt, "tower_pad");
+            AseSheet data = ReadSheet(sheet);
+            if (data == null || data.frames == null)
+            {
+                Debug.LogError("[BetaArtBuilder] tower_pad is missing; towers keep no pad.");
+                return;
+            }
+
+            var pads = new List<KingdomTowerPad.Entry>();
+            foreach (AseFrame frame in data.frames)
+            {
+                string[] parts = frame.filename.Split(' ');
+                Sprite first = parts.Length >= 2 ? First(sheet, parts[1]) : null;
+                if (first != null && !pads.Exists(p => p.KingdomId == parts[1]))
+                {
+                    pads.Add(new KingdomTowerPad.Entry { KingdomId = parts[1], Sprite = first });
+                }
+            }
+
+            int wired = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { TowerPrefabFolder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null || prefab.GetComponent<KingdomTowerMound>() == null || prefab.GetComponent<SpriteRenderer>() == null)
+                {
+                    continue;
+                }
+
+                EditPrefab(path, root =>
+                {
+                    var tower = root.GetComponent<SpriteRenderer>();
+                    Transform pad = root.transform.Find(PadChildName);
+                    if (pad == null)
+                    {
+                        pad = new GameObject(PadChildName, typeof(SpriteRenderer)).transform;
+                        pad.SetParent(root.transform, false);
+                    }
+
+                    pad.localPosition = Vector3.zero;
+                    pad.localRotation = Quaternion.identity;
+                    pad.localScale = Vector3.one;
+                    var renderer = pad.GetComponent<SpriteRenderer>();
+                    renderer.sharedMaterial = tower.sharedMaterial;
+                    renderer.sortingLayerID = tower.sortingLayerID;
+                    // Under the mound (tower - 1), over the hills (7) and the road and bugs (0 to 6).
+                    renderer.sortingOrder = tower.sortingOrder - 2;
+                    renderer.color = Color.white;
+                    renderer.sprite = pads.Find(p => p.KingdomId == KingdomTowerPad.PlainId)?.Sprite;
+                    Ensure<KingdomTowerPad>(root).SetForBuilder(renderer, pads.ToArray());
+                });
+                wired++;
+            }
+
+            Debug.Log($"[BetaArtBuilder] tower pads on {wired} tower prefab(s).");
         }
 
         // ---- 5. The UI scene: rail icons and the HUD feel pieces --------------------------------------

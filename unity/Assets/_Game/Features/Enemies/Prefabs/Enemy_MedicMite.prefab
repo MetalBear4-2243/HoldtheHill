@@ -204,15 +204,15 @@ MonoBehaviour:
   _body: {fileID: 3774591077376644126}
   _walk: {fileID: 7401042922028720892}
   _hurtFrames:
-  - {fileID: 1229607947, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: 1247168424, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
+  - {fileID: -305405164, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: -1529710635, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
   _hurtFrameSeconds: 0.08
   _deathFrames:
-  - {fileID: 1049113458, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: 75255263, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: -1146117448, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: -1176751192, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: 703284536, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
+  - {fileID: 1989053629, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: 1677672982, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: 1407224381, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: -466051064, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: -1486482719, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
   _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35
 --- !u!114 &1240085061638560606
@@ -249,10 +249,10 @@ MonoBehaviour:
   - Name: Heal
     Fallback: 
     Frames:
-    - {fileID: 824683196, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-    - {fileID: -292768247, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-    - {fileID: -900116368, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-    - {fileID: 1674779169, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
+    - {fileID: -184378502, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+    - {fileID: -1560819898, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+    - {fileID: 1909477408, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+    - {fileID: 964932429, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
     FrameSeconds: 0.09
     Loop: 0
     BareSeconds: 0.3
@@ -357,7 +357,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 145476698, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
+  m_Sprite: {fileID: -122200279, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -382,11 +382,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 3774591077376644126}
   _frames:
-  - {fileID: 145476698, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: -653423615, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: 718449104, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: -976304065, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: 704506744, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
-  - {fileID: -149192403, guid: fece1f0197cb9f94f803f8518b46370b, type: 3}
+  - {fileID: -122200279, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: -818774321, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: -510522456, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: 2110667733, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: -627091861, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
+  - {fileID: -1743676264, guid: 0a11ccb844c71b54bb3ccd0cda964aa1, type: 3}
   _frameSeconds: 0.1
   _randomStart: 1

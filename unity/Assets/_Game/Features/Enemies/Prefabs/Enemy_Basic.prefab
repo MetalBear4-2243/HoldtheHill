@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1044446095, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
+  m_Sprite: {fileID: -1853607853, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -107,12 +107,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 5424481429315448366}
   _frames:
-  - {fileID: 1044446095, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: 1595983550, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: -2142999401, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: 582482892, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: -1566302082, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: 1214545383, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
+  - {fileID: -1853607853, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: -762559100, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: -217647290, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: 116445233, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: 1639349970, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: 1335437031, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
   _frameSeconds: 0.1
   _randomStart: 1
 --- !u!1 &6967988903673393095
@@ -226,14 +226,14 @@ MonoBehaviour:
   _body: {fileID: 5424481429315448366}
   _walk: {fileID: 8567175548221819682}
   _hurtFrames:
-  - {fileID: -1439612340, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: -596306315, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
+  - {fileID: 1953407240, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: 1404920688, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
   _hurtFrameSeconds: 0.08
   _deathFrames:
-  - {fileID: 212768698, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: 1492720126, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: 319615828, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: -1732477844, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
-  - {fileID: -1844486563, guid: bdffd3d88bf9bc14ba00b0a486658586, type: 3}
+  - {fileID: -407585966, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: -1229220211, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: -1477673368, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: -45958747, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
+  - {fileID: -789833090, guid: 68fe563793dd490479aa6e3dc6454fe2, type: 3}
   _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35

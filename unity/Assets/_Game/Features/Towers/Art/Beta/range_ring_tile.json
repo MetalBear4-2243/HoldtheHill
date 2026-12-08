@@ -6,7 +6,7 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 4
+    "h": 6
    },
    "rotated": false,
    "trimmed": false,
@@ -14,23 +14,23 @@
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 4
+    "h": 6
    },
    "sourceSize": {
     "w": 16,
-    "h": 4
+    "h": 6
    },
    "duration": 100
   }
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/feel.py",
+  "source": "hold-the-hill-beta-build-art/f5",
   "image": "range_ring_tile.png",
   "format": "RGBA8888",
   "size": {
    "w": 16,
-   "h": 4
+   "h": 6
   },
   "scale": "1",
   "palette": "Cartridge 64",
@@ -42,6 +42,6 @@
     "direction": "forward"
    }
   ],
-  "note": "white: tint in code; wrap mode Repeat"
+  "note": "16x6 (was 16x4): 4 px white dash, black edges and end caps"
  }
 }

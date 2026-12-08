@@ -6,6 +6,9 @@ namespace HoldTheHill.Features.UI
         public const string HoneydewFormat = "Honeydew {0}";
         public const string WaveFormat = "Wave {0} / {1}";
         public const string QueenHealth = "Queen";
+        // AX 2 (12-08): the bar's title and its numbers ("Queen 14/20"), and the mark added at low health.
+        public const string QueenHealthFormat = "{0}  {1}/{2}";
+        public const string QueenHealthLowMark = "  !";
         public const string NextWave = "Next Wave";
         public const string Paused = "Paused";
         public const string Resume = "Resume";

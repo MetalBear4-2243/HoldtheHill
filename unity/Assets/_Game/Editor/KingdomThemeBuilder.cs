@@ -14,7 +14,7 @@ namespace HoldTheHill.EditorTools
     /// <item>Next Wave, the power-up slot, every menu and tower-card button: button pieces, labels in the body font.</item>
     /// <item>Pause and result menus: a dialog frame behind them (clear without a kit), titles in the title font.</item>
     /// <item>Tower card: panel. Controls help: tooltip. Queen bar: health bar frame and fill.</item>
-    /// <item>Shop (Adam's TowerList and TowerCardBase prefabs): panel, resource plate, button pieces, tooltip.</item>
+    /// <item>Shop (Adam's TowerList and TowerCardBase prefabs): panel, resource plate, card pad and well, button pieces, tooltip.</item>
     /// </list>
     /// The Honeydew and wave lines float on the map with the team's outlined font and are left alone; so are the
     /// home title and level pages (Nilly's rule: Title and Settings keep the shared look).
@@ -148,7 +148,8 @@ namespace HoldTheHill.EditorTools
                 // lines sit straight on it. The click Button is a child.
                 if (root.TryGetComponent(out Image background))
                 {
-                    KitDressing.Image(background, KitSlot.Panel);
+                    // F6 (12-08): the card's own pad (HudLayoutBuilder dresses it the same way).
+                    KitDressing.Image(background, KitSlot.CardPad);
                 }
 
                 // Small text keeps the team font and takes the kit colour (Nilly 12-06: the pixel fonts
@@ -163,7 +164,7 @@ namespace HoldTheHill.EditorTools
 
                 foreach (Image image in FindAll<Image>(root.transform, "TowerIconPad"))
                 {
-                    KitDressing.Image(image, KitSlot.IconFrame);
+                    KitDressing.Image(image, KitSlot.CardWell, animate: false);
                 }
 
                 foreach (Image image in FindAll<Image>(root.transform, "DescriptionBox"))

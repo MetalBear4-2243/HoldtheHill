@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2.5142858
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.5142858
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2.5142858
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -72,6 +72,26 @@ PrefabInstance:
       propertyPath: _seconds
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 3452179475792764068, guid: 699125be475c984419257bf858c1f4b1, type: 3}
+      propertyPath: _splatFrameSeconds
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3452179475792764068, guid: 699125be475c984419257bf858c1f4b1, type: 3}
+      propertyPath: _splatFrames.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3452179475792764068, guid: 699125be475c984419257bf858c1f4b1, type: 3}
+      propertyPath: '_splatFrames.Array.data[0]'
+      value: 
+      objectReference: {fileID: -536990683, guid: a8a509df79ef8914a832da89d6959805, type: 3}
+    - target: {fileID: 3452179475792764068, guid: 699125be475c984419257bf858c1f4b1, type: 3}
+      propertyPath: '_splatFrames.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1992274298, guid: a8a509df79ef8914a832da89d6959805, type: 3}
+    - target: {fileID: 5595812155856913363, guid: 699125be475c984419257bf858c1f4b1, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -536990683, guid: a8a509df79ef8914a832da89d6959805, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

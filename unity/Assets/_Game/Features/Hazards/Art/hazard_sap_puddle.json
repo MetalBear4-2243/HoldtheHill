@@ -1,0 +1,70 @@
+{
+ "frames": [
+  {
+   "filename": "hazard_sap_puddle stuck 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 450
+  },
+  {
+   "filename": "hazard_sap_puddle stuck 1",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 96
+   },
+   "duration": 450
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/f7",
+  "image": "hazard_sap_puddle.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 192,
+   "h": 96
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "stuck",
+    "from": 0,
+    "to": 1,
+    "direction": "forward"
+   }
+  ],
+  "note": "NEW. Hazard_SapDrip_Puddle (a variant of Fx_SapPuddle, radius 0.8): 96 PPU, scale 1.6 like hazard_sap_shadow. Ring + fill in one sheet.",
+  "ppu": 96
+ }
+}

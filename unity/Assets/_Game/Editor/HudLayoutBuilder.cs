@@ -102,11 +102,12 @@ namespace HoldTheHill.EditorTools
         private const float BadgeHeight = 128f;
         private const float SlotHeight = 152f;
         private const float BuffsHeight = 40f + BuffRows * 52f;
-        private const float BurrowAllHeight = 88f;
+        // F6 (12-08): a kit button is at least 96 tall, or Unity shrinks its borders onto the label.
+        private const float BurrowAllHeight = 108f;
         // Clear of a kit button's side art (Carpenter's posts are the widest).
         private const float RailButtonInset = 26f;
         internal const float NextWaveHeight = 120f;
-        private const float AlmanacButtonHeight = 56f;
+        private const float AlmanacButtonHeight = 96f;
         private const float RailTitleSize = 22f;
         private const float RailTextSize = 20f;
         private const int PipCount = 24;
@@ -302,6 +303,24 @@ namespace HoldTheHill.EditorTools
                     costText.fontSize = CardCostSize;
                 }
 
+                // F6 (12-08): the card's own pad, icon well and price plate replace the general panel
+                // and icon frame the theme builder put on it.
+                if (root.TryGetComponent(out Image cardPad))
+                {
+                    KitDressing.Image(cardPad, KitSlot.CardPad);
+                }
+
+                if (t.Find("TowerIconPad") is Transform iconPad && iconPad.TryGetComponent(out Image iconPadImage))
+                {
+                    KitDressing.Image(iconPadImage, KitSlot.CardWell, animate: false);
+                }
+
+                AddPricePlate(root);
+                if (t.Find("realcost") is Transform priced && priced.TryGetComponent(out TMP_Text pricedText))
+                {
+                    KitDressing.Text(pricedText, KitText.Role.Body, KitSlot.CardPricePlate);
+                }
+
                 AddTooDearMark(root);
 
                 if (t.Find("Button") is RectTransform button)
@@ -440,7 +459,8 @@ namespace HoldTheHill.EditorTools
             rect.pivot = new Vector2(x, 0.5f);
             rect.offsetMin = new Vector2(left ? 0f : -RailWidth, BottomBarHeight);
             rect.offsetMax = new Vector2(left ? RailWidth : 0f, -TopBarHeight);
-            KitDressing.Image(rail, KitSlot.Panel);
+            // F6 (12-08): the rail's own text-safe column piece, drawn Tiled.
+            KitDressing.Image(rail, KitSlot.RailPanel);
             return rail;
         }
 
@@ -458,7 +478,7 @@ namespace HoldTheHill.EditorTools
             edge.raycastTarget = false;
             edge.type = Image.Type.Sliced;
             edge.fillCenter = false;
-            KitDressing.Image(edge, KitSlot.Well, animate: false);
+            KitDressing.Image(edge, KitSlot.RailInnerEdge, animate: false);
 
             const float strip = 3f;
             float inset = InnerEdgeOverlap - strip;
@@ -498,7 +518,7 @@ namespace HoldTheHill.EditorTools
             Image block = B.MakeImage(rail, name, BlockColor, layer);
             B.Anchor(block.rectTransform, new Vector2(0f, 1f), new Vector2(RailPad, -top), new Vector2(RailInner, height));
             block.raycastTarget = false;
-            KitDressing.Image(block, KitSlot.Well, animate: false);
+            KitDressing.Image(block, KitSlot.RailBlock, animate: false);
             return block;
         }
 
@@ -591,6 +611,7 @@ namespace HoldTheHill.EditorTools
 
             // Objective plate: one line.
             Image objective = Block(rail, ObjectiveBlockName, top, ObjectiveHeight, layer);
+            KitDressing.Image(objective, KitSlot.RailPlaque);
             TextMeshProUGUI objectiveLine = RailText(objective.transform, "Line", FrameStrings.ObjectiveDefend, 26f, TextAlignmentOptions.Center, layer);
             B.Stretch(objectiveLine.rectTransform, new Vector2(12f, 8f));
             Shrinks(objectiveLine, 16f, 26f);
@@ -677,7 +698,7 @@ namespace HoldTheHill.EditorTools
             hazardFrame.raycastTarget = false;
             // A smaller icon leaves the line room for a whole word ("Rotten Honeydew" broke mid-word).
             B.Anchor(hazardFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(48f, 48f));
-            KitDressing.Image(hazardFrame, KitSlot.IconFrame, animate: false);
+            KitDressing.Image(hazardFrame, KitSlot.RailForecastSocket, animate: false);
             Image hazardIcon = B.MakeImage(hazardFrame.transform, "Icon", Color.white, layer);
             hazardIcon.raycastTarget = false;
             hazardIcon.preserveAspect = true;
@@ -818,6 +839,7 @@ namespace HoldTheHill.EditorTools
             if (next != null)
             {
                 B.Anchor((RectTransform)next.transform, new Vector2(1f, 0f), new Vector2(-RailPad, BottomBarHeight + foot), new Vector2(RailInner, NextWaveHeight));
+                KitDressing.Button(next.GetComponent<Button>(), KitSlot.NextWaveNormal, KitSlot.NextWaveHover, KitSlot.NextWavePressed, KitSlot.NextWaveDisabled);
                 Flat(next.GetComponent<Button>());
                 KeyHint(next.GetComponent<Button>(), FrameStrings.NextWaveKey, layer);
             }
@@ -825,7 +847,7 @@ namespace HoldTheHill.EditorTools
             foot += NextWaveHeight + BlockGap;
             Button burrowAll = B.MakeButton(rail, "Burrow All Button", FrameStrings.BurrowAll, layer);
             B.Anchor((RectTransform)burrowAll.transform, new Vector2(1f, 0f), new Vector2(-RailPad, foot), new Vector2(RailInner, BurrowAllHeight));
-            KitDressing.Button(burrowAll);
+            KitDressing.Button(burrowAll, KitSlot.BurrowAllNormal, KitSlot.BurrowAllHover, KitSlot.BurrowAllPressed, KitSlot.BurrowAllDisabled);
             Flat(burrowAll);
             KeyHint(burrowAll, FrameStrings.BurrowAllKey, layer);
 
@@ -941,6 +963,12 @@ namespace HoldTheHill.EditorTools
                     B.Anchor((RectTransform)plate, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(196f, QueenLabelSize + 6f));
                     plate.SetSiblingIndex(label.GetSiblingIndex());
                     label.SetAsLastSibling();
+
+                    // AX 2 (12-08): the bar writes "Queen  14/20" on the label and sizes the plate to it.
+                    var healthSo = new SerializedObject(health);
+                    healthSo.FindProperty("_label").objectReferenceValue = label.GetComponent<TMP_Text>();
+                    healthSo.FindProperty("_plate").objectReferenceValue = plate;
+                    healthSo.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
 
@@ -1388,6 +1416,37 @@ namespace HoldTheHill.EditorTools
         // The shop card's "not enough Honeydew" look is TowerCardUI's own: dimmed art and a red cost. The
         // dark wash and red X badge this used to add (with ShopCardTooDear) stacked with it into four
         // signals (visual critique 12-08), so they are taken off, and the dim is set darker and opaque.
+        private const string PricePlateName = "Price Plate";
+        private static readonly Vector2 PricePlatePosition = new Vector2(4f, 47f);
+        private static readonly Vector2 PricePlateSize = new Vector2(120f, 42f);
+
+        // F6 (12-08): a plate behind the drops and the cost, so the price reads on any card pad.
+        private static void AddPricePlate(GameObject card)
+        {
+            Transform t = card.transform;
+            Transform plate = t.Find(PricePlateName);
+            if (plate == null)
+            {
+                var plateObject = new GameObject(PricePlateName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)) { layer = card.layer };
+                plateObject.transform.SetParent(t, false);
+                plate = plateObject.transform;
+            }
+
+            var image = plate.GetComponent<Image>();
+            image.raycastTarget = false;
+            Place(plate, new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), PricePlatePosition, PricePlateSize);
+            KitDressing.Image(image, KitSlot.CardPricePlate, animate: false);
+
+            // Behind the drops and the cost: only moved when it is in front, so a rerun leaves the order alone.
+            Transform cluster = t.Find("HoneydewCluster");
+            Transform cost = t.Find("realcost");
+            int behind = Mathf.Min(cluster != null ? cluster.GetSiblingIndex() : int.MaxValue, cost != null ? cost.GetSiblingIndex() : int.MaxValue);
+            if (behind != int.MaxValue && plate.GetSiblingIndex() > behind)
+            {
+                plate.SetSiblingIndex(behind);
+            }
+        }
+
         private static void AddTooDearMark(GameObject card)
         {
             foreach (string name in new[] { "Too Dear Wash", "Too Dear Mark" })

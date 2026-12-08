@@ -91,7 +91,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/hazards.py",
+  "source": "hold-the-hill-beta-build-art/f7",
   "image": "hazard_eclipse_veil.png",
   "format": "RGBA8888",
   "size": {
@@ -114,6 +114,7 @@
     "direction": "forward"
    }
   ],
-  "note": "flat bands, no alpha in the art: draw at 4x over the window and fade the Image alpha 0 -> 0.6"
+  "note": "REPLACEMENT: no halo band. A crisp indigo rim 2 px in from the window edge (dashed over 'warn') and small crescents along it on 'full'; the middle is empty, so road, enemies and hill stay clear. Same 4x window overlay, Image alpha 0 -> 0.8.",
+  "replaces": "content/hazard_eclipse_veil"
  }
 }

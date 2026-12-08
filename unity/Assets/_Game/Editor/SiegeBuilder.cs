@@ -165,7 +165,46 @@ namespace HoldTheHill.EditorTools
             {
                 BetaArtBuilder.ImportExtra("fixes", ArtFolder, Walker(spec), 64f);
                 BetaArtBuilder.ImportExtra("fixes", ArtFolder, Walker(spec) + "_Tint", 64f);
+                // F5 (12-08): the 48 px walkers (1 px legs, the whole body in the band colour) and F7's
+                // outlined copy of each; the 64 px set stays as the fallback.
+                foreach (string size in new[] { "_48", "_Tint_48", "_48_Outline" })
+                {
+                    BetaArtBuilder.ImportExtra("fixes", ArtFolder, Walker(spec) + size, 64f);
+                }
             }
+
+            // F5 (12-08): one collar per kingdom hill, fitted to its silhouette (same tags as the Moon's).
+            foreach (string kingdom in CollarKingdoms())
+            {
+                BetaArtBuilder.ImportExtra("hills", BetaArtBuilder.HillArtFolder, kingdom + "_hill_thread", 64f);
+            }
+        }
+
+        private static IEnumerable<string> CollarKingdoms()
+        {
+            foreach (string kingdom in BetaArtBuilder.HillKingdoms)
+            {
+                yield return kingdom;
+            }
+
+            yield return MoonId;
+        }
+
+        // The walker sheet to draw: F7's outlined 48 px one, else the 48 px one, else the 64 px set.
+        private static string WalkerSheet(UnitSpec spec, out string tintSheet)
+        {
+            string name = Walker(spec);
+            foreach (string size in new[] { "_48_Outline", "_48" })
+            {
+                if (File.Exists(Art(name + size)))
+                {
+                    tintSheet = Art(name + "_Tint_48");
+                    return Art(name + size);
+                }
+            }
+
+            tintSheet = Art(name + "_Tint");
+            return Art(name);
         }
 
         // "crazy_swarm" -> "SiegeWalker_CrazySwarm".
@@ -217,17 +256,7 @@ namespace HoldTheHill.EditorTools
 
             string sheet = $"{BetaArtBuilder.HillArtFolder}/moon_hill.png";
             art.Hills.RemoveAll(hill => hill != null && hill.KingdomId == MoonId);
-            art.Hills.Add(new HillArt.Hill
-            {
-                KingdomId = MoonId,
-                Build = BetaArtBuilder.Frames(sheet, "build"),
-                Idle = BetaArtBuilder.Frames(sheet, "idle"),
-                Damaged = BetaArtBuilder.Frames(sheet, "damaged"),
-                Critical = BetaArtBuilder.Frames(sheet, "critical"),
-                Ruined = One(sheet, "ruined"),
-                BuildFrameSeconds = BetaArtBuilder.Seconds(sheet, "build"),
-                FrameSeconds = BetaArtBuilder.Seconds(sheet, "idle"),
-            });
+            art.Hills.Add(BetaArtBuilder.HillFrom(sheet, MoonId));
             EditorUtility.SetDirty(art);
         }
 
@@ -341,8 +370,7 @@ namespace HoldTheHill.EditorTools
 
             // The siege walker of this unit: it carries what it does (a torch, a sap drop, a shield), which
             // a tower's idle loop walking down the road never showed. Without the art, the plain brown set.
-            string walker = Art(Walker(spec));
-            string tintSheet = Art(Walker(spec) + "_Tint");
+            string walker = WalkerSheet(spec, out string tintSheet);
             Sprite[] walkerWalk = File.Exists(walker) ? BetaArtBuilder.Frames(walker, "Walk") : Array.Empty<Sprite>();
             bool drawn = walkerWalk.Length > 0;
             Sprite[] frames = drawn ? walkerWalk : plain != null && plain.Idle != null ? plain.Idle : Array.Empty<Sprite>();
@@ -512,6 +540,24 @@ namespace HoldTheHill.EditorTools
                 SetSprites(so.FindProperty("_intact"), BetaArtBuilder.Frames(threadSheet, "intact"));
                 SetSprites(so.FindProperty("_fraying"), BetaArtBuilder.Frames(threadSheet, "fraying"));
                 SetSprites(so.FindProperty("_cut"), BetaArtBuilder.Frames(threadSheet, "cut"));
+                SerializedProperty collars = so.FindProperty("_collars");
+                collars.arraySize = 0;
+                foreach (string kingdom in CollarKingdoms())
+                {
+                    string sheet = $"{BetaArtBuilder.HillArtFolder}/{kingdom}_hill_thread.png";
+                    Sprite[] intact = File.Exists(sheet) ? BetaArtBuilder.Frames(sheet, "intact") : Array.Empty<Sprite>();
+                    if (intact.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    collars.arraySize++;
+                    SerializedProperty collar = collars.GetArrayElementAtIndex(collars.arraySize - 1);
+                    collar.FindPropertyRelative("KingdomId").stringValue = kingdom;
+                    SetSprites(collar.FindPropertyRelative("Intact"), intact);
+                    SetSprites(collar.FindPropertyRelative("Fraying"), BetaArtBuilder.Frames(sheet, "fraying"));
+                    SetSprites(collar.FindPropertyRelative("Cut"), BetaArtBuilder.Frames(sheet, "cut"));
+                }
                 so.FindProperty("_intactFrameSeconds").floatValue = BetaArtBuilder.Seconds(threadSheet, "intact");
                 so.FindProperty("_frayingFrameSeconds").floatValue = BetaArtBuilder.Seconds(threadSheet, "fraying");
                 so.FindProperty("_cutFrameSeconds").floatValue = BetaArtBuilder.Seconds(threadSheet, "cut");
@@ -705,6 +751,8 @@ namespace HoldTheHill.EditorTools
             var chargeNav = charge.navigation;
             chargeNav.mode = Navigation.Mode.None;
             charge.navigation = chargeNav;
+            // F6 (12-08): the kit's own Charge looks; with no kit the button keeps btn_charge above.
+            KitDressing.Button(charge, KitSlot.ChargeNormal, KitSlot.ChargeHover, KitSlot.ChargePressed, KitSlot.ChargeDisabled);
             TextMeshProUGUI chargeLabel = B.MakeText(chargeImage.transform, "Label",
                 $"{SiegeStrings.Charge}  <size=70%>{SiegeStrings.ChargeKey}</size>", 26, TextAlignmentOptions.Center, layer);
             chargeLabel.rectTransform.anchorMin = Vector2.zero;
@@ -714,7 +762,7 @@ namespace HoldTheHill.EditorTools
             chargeLabel.rectTransform.offsetMax = new Vector2(-8f, 40f);
             chargeLabel.color = HudLayoutBuilder.PlateTextColor;
             chargeLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            KitDressing.Text(chargeLabel, KitText.Role.Small, KitSlot.ButtonNormal);
+            KitDressing.Text(chargeLabel, KitText.Role.Small, KitSlot.ChargeNormal);
 
             // -- Top bar: "Siege 2:41" where the wave count is.
             WaveLabel waveLabel = B.FindInScene<WaveLabel>(ui);

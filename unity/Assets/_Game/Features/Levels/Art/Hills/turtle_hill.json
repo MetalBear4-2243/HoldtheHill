@@ -637,16 +637,346 @@
     "h": 192
    },
    "duration": 1000
+  },
+  {
+   "filename": "turtle_hill hurt 0",
+   "frame": {
+    "x": 1664,
+    "y": 192,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 70
+  },
+  {
+   "filename": "turtle_hill hurt 1",
+   "frame": {
+    "x": 1792,
+    "y": 192,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 90
+  },
+  {
+   "filename": "turtle_hill hurt 2",
+   "frame": {
+    "x": 1920,
+    "y": 192,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 120
+  },
+  {
+   "filename": "turtle_hill hurt_damaged 0",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 70
+  },
+  {
+   "filename": "turtle_hill hurt_damaged 1",
+   "frame": {
+    "x": 128,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 90
+  },
+  {
+   "filename": "turtle_hill hurt_damaged 2",
+   "frame": {
+    "x": 256,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 120
+  },
+  {
+   "filename": "turtle_hill hurt_critical 0",
+   "frame": {
+    "x": 384,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 70
+  },
+  {
+   "filename": "turtle_hill hurt_critical 1",
+   "frame": {
+    "x": 512,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 90
+  },
+  {
+   "filename": "turtle_hill hurt_critical 2",
+   "frame": {
+    "x": 640,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 120
+  },
+  {
+   "filename": "turtle_hill fallen 0",
+   "frame": {
+    "x": 768,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 110
+  },
+  {
+   "filename": "turtle_hill fallen 1",
+   "frame": {
+    "x": 896,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 110
+  },
+  {
+   "filename": "turtle_hill fallen 2",
+   "frame": {
+    "x": 1024,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 110
+  },
+  {
+   "filename": "turtle_hill fallen 3",
+   "frame": {
+    "x": 1152,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 110
+  },
+  {
+   "filename": "turtle_hill fallen 4",
+   "frame": {
+    "x": 1280,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 110
+  },
+  {
+   "filename": "turtle_hill fallen 5",
+   "frame": {
+    "x": 1408,
+    "y": 384,
+    "w": 128,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 192
+   },
+   "duration": 300
   }
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/kingdom_hills.py",
+  "source": "hold-the-hill-beta-build-art/f5",
   "image": "turtle_hill.png",
   "format": "RGBA8888",
   "size": {
    "w": 2048,
-   "h": 384
+   "h": 576
   },
   "scale": "1",
   "palette": "Cartridge 64",
@@ -680,7 +1010,32 @@
     "from": 28,
     "to": 28,
     "direction": "forward"
+   },
+   {
+    "name": "hurt",
+    "from": 29,
+    "to": 31,
+    "direction": "forward"
+   },
+   {
+    "name": "hurt_damaged",
+    "from": 32,
+    "to": 34,
+    "direction": "forward"
+   },
+   {
+    "name": "hurt_critical",
+    "from": 35,
+    "to": 37,
+    "direction": "forward"
+   },
+   {
+    "name": "fallen",
+    "from": 38,
+    "to": 43,
+    "direction": "forward"
    }
-  ]
+  ],
+  "note": "frames 0-28 copied from the current sheet; hurt, hurt_damaged, hurt_critical and fallen appended"
  }
 }

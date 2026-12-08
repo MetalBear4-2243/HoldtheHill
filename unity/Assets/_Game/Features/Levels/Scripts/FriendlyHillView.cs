@@ -47,8 +47,17 @@ namespace HoldTheHill.Features.Levels
         private int _shown = -1;
         private bool _fixed;
 
+        // A one-shot played over the loop (the hit flash, the fall), then the loop or the ruin again.
+        private Sprite[] _oneShot;
+        private float _oneShotSeconds = 0.1f;
+        private float _oneShotClock;
+        private double _lastHealth = -1.0;
+
         /// <summary>The state on show.</summary>
         public HillState State { get; private set; } = HillState.Idle;
+
+        /// <summary>True while a hit or the fall plays over the loop.</summary>
+        public bool PlayingOneShot => _oneShot != null;
 
         /// <summary>The kingdom whose hill is on show; empty for the plain hill.</summary>
         public string KingdomId => _hill != null ? _hill.KingdomId : string.Empty;
@@ -106,6 +115,7 @@ namespace HoldTheHill.Features.Levels
             }
 
             _hill = _art.For(kingdomId);
+            _lastHealth = _queen != null ? _queen.CurrentHealth : -1.0;
             bool canBuild = build && _hill.Build != null && _hill.Build.Length > 0;
             Enter(canBuild ? HillState.Build : StateFromQueen(), force: true);
         }
@@ -132,12 +142,68 @@ namespace HoldTheHill.Features.Levels
 
         private void HandleHealthChanged(double current, double max)
         {
+            bool hit = _lastHealth >= 0.0 && current < _lastHealth;
+            _lastHealth = current;
             if (_hill == null || State == HillState.Build)
             {
                 return;
             }
 
+            HillState before = State;
             Enter(StateFromQueen(), force: false);
+            if (State == HillState.Ruined)
+            {
+                if (before != HillState.Ruined)
+                {
+                    PlayOnce(_hill.Fallen, _hill.FallenFrameSeconds);
+                }
+            }
+            else if (hit)
+            {
+                // The hit row of the loop on show: a flash and a jolt, then the loop again.
+                PlayOnce(_hill.HurtFor(State == HillState.Damaged, State == HillState.Critical), _hill.HurtFrameSeconds);
+            }
+        }
+
+        private void PlayOnce(Sprite[] frames, float seconds)
+        {
+            if (frames == null || frames.Length == 0 || frames[0] == null)
+            {
+                return;
+            }
+
+            _oneShot = frames;
+            _oneShotSeconds = Mathf.Max(0.01f, seconds);
+            _oneShotClock = 0f;
+            _renderer.sprite = frames[0];
+        }
+
+        // Advances the one-shot; true while it is still on show.
+        private bool StepOneShot()
+        {
+            if (_oneShot == null)
+            {
+                return false;
+            }
+
+            _oneShotClock += Time.deltaTime;
+            int index = (int)(_oneShotClock / _oneShotSeconds);
+            if (index < _oneShot.Length)
+            {
+                if (_oneShot[index] != null)
+                {
+                    _renderer.sprite = _oneShot[index];
+                }
+                return true;
+            }
+
+            _oneShot = null;
+            _shown = -1;
+            if (State == HillState.Ruined && _hill != null && _hill.Ruined != null)
+            {
+                _renderer.sprite = _hill.Ruined;
+            }
+            return false;
         }
 
         private HillState StateFromQueen()
@@ -161,6 +227,7 @@ namespace HoldTheHill.Features.Levels
             State = state;
             _clock = 0f;
             _shown = -1;
+            _oneShot = null;
             _frameSeconds = state == HillState.Build ? _hill.BuildFrameSeconds : _hill.FrameSeconds;
             switch (state)
             {
@@ -188,7 +255,7 @@ namespace HoldTheHill.Features.Levels
 
         private void Update()
         {
-            if (_frames == null || _frames.Length == 0)
+            if (StepOneShot() || _frames == null || _frames.Length == 0)
             {
                 return;
             }
