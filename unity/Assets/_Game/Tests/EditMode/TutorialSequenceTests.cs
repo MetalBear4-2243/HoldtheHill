@@ -49,77 +49,107 @@ namespace HoldTheHill.Tests
         {
             var steps = new List<TutorialStep>
             {
-                Step("upgrade", TutorialTrigger.WaveCleared, TutorialDone.TowerUpgraded, wave: 1),
+                Step("build", TutorialTrigger.WaveCleared, TutorialDone.TowerBuilt, wave: 1),
             };
             var sequence = new TutorialSequence(steps, gatesOn: true);
-            var c = new TutorialCounters { Upgrades = 1 };
+            var c = new TutorialCounters { TowersBuilt = 1 };
 
             sequence.Tick(c, 0f);
             Assert.IsNull(sequence.Current, "waits for wave 1 to clear");
 
             c.WavesCleared = 1;
             sequence.Tick(c, 1f);
-            Assert.AreEqual("upgrade", sequence.Current.Id);
+            Assert.AreEqual("build", sequence.Current.Id);
 
             sequence.Tick(c, 2f);
-            Assert.AreEqual("upgrade", sequence.Current.Id, "the upgrade made before the step does not count");
+            Assert.AreEqual("build", sequence.Current.Id, "the tower built before the step does not count");
 
-            c.Upgrades = 2;
+            c.TowersBuilt = 2;
             sequence.Tick(c, 3f);
             Assert.IsTrue(sequence.Finished);
         }
 
         [Test]
-        public void Timer_EndsATimerStep_AndGivesUpOnAnActionStep()
+        public void UpgradeLesson_StaysUpToRead_WhenTheyAlreadyUpgraded()
         {
             var steps = new List<TutorialStep>
             {
-                Step("note", TutorialTrigger.Immediately, TutorialDone.Timer, seconds: 3f),
-                Step("sell", TutorialTrigger.Immediately, TutorialDone.TowerSold, seconds: 8f),
+                Step("upgrade", TutorialTrigger.WaveCleared, TutorialDone.TowerUpgraded, wave: 1, gate: true),
+            };
+            var sequence = new TutorialSequence(steps, gatesOn: true);
+            var c = new TutorialCounters { Upgrades = 1, WavesCleared = 1 };
+
+            sequence.Tick(c, 0f);
+            Assert.AreEqual("upgrade", sequence.Current.Id);
+            sequence.Tick(c, 0.1f);
+            Assert.AreEqual("upgrade", sequence.Current.Id, "the tip stays up to be read");
+            Assert.IsTrue(sequence.Reading);
+            Assert.IsFalse(sequence.Holding, "a lesson counting down never freezes the game");
+            Assert.AreEqual(1f, sequence.ReadLeft, 0.001f);
+
+            sequence.Tick(c, 0.1f + TutorialSequence.ReadSeconds / 2f);
+            Assert.AreEqual(0.5f, sequence.ReadLeft, 0.001f);
+
+            sequence.Tick(c, 0.1f + TutorialSequence.ReadSeconds);
+            Assert.IsTrue(sequence.Finished);
+            Assert.AreEqual(0f, sequence.ReadLeft);
+        }
+
+        [Test]
+        public void HeldUpgradeLesson_CountsDown_WhenNoUpgradeIsPossible()
+        {
+            var steps = new List<TutorialStep>
+            {
+                Step("upgrade", TutorialTrigger.Immediately, TutorialDone.TowerUpgraded, gate: true),
             };
             var sequence = new TutorialSequence(steps, gatesOn: true);
             var c = new TutorialCounters();
 
-            sequence.Tick(c, 10f);
-            sequence.Tick(c, 12.9f);
-            Assert.AreEqual("note", sequence.Current.Id);
+            sequence.Tick(c, 0f);
+            sequence.Tick(c, 30f);
+            Assert.IsTrue(sequence.Holding, "still waiting while an upgrade is possible");
+            Assert.IsFalse(sequence.Reading);
 
-            sequence.Tick(c, 13f);
-            Assert.AreEqual("sell", sequence.Current.Id);
+            c.UpgradeBlocked = true;
+            sequence.Tick(c, 31f);
+            Assert.IsTrue(sequence.Reading, "top level or too little Honeydew must not freeze the game");
+            Assert.IsFalse(sequence.Holding);
 
-            sequence.Tick(c, 20.9f);
-            Assert.AreEqual("sell", sequence.Current.Id);
-            sequence.Tick(c, 21f);
-            Assert.IsTrue(sequence.Finished, "gave up after 8 s without a sale");
+            sequence.Tick(c, 31f + TutorialSequence.ReadSeconds);
+            Assert.IsTrue(sequence.Finished);
         }
 
         [Test]
-        public void QueenHurt_FallsBackToTheWaveClear()
+        public void DoingTheAction_StillEndsTheLessonAtOnce()
         {
-            TutorialStep step = Step("queen", TutorialTrigger.QueenHurt, TutorialDone.Timer, wave: 1);
-            Assert.IsFalse(TutorialSequence.HasTriggered(step, new TutorialCounters()));
-            Assert.IsTrue(TutorialSequence.HasTriggered(step, new TutorialCounters { QueenHurt = true }));
-            Assert.IsTrue(TutorialSequence.HasTriggered(step, new TutorialCounters { WavesCleared = 1 }));
+            var steps = new List<TutorialStep>
+            {
+                Step("upgrade", TutorialTrigger.Immediately, TutorialDone.TowerUpgraded, gate: true),
+            };
+            var sequence = new TutorialSequence(steps, gatesOn: true);
+            var c = new TutorialCounters();
 
-            step.Wave = 0;
-            Assert.IsFalse(TutorialSequence.HasTriggered(step, new TutorialCounters { WavesCleared = 3 }), "no fallback at wave 0");
+            sequence.Tick(c, 0f);
+            c.Upgrades = 1;
+            sequence.Tick(c, 1f);
+            Assert.IsTrue(sequence.Finished);
         }
 
-        [TestCase(TutorialTrigger.WaveStarted, 2)]
-        [TestCase(TutorialTrigger.FirstKill, 1)]
-        [TestCase(TutorialTrigger.HoneydewAtLeast, 100)]
-        [TestCase(TutorialTrigger.PlacementStarted, 1)]
-        [TestCase(TutorialTrigger.TowersBuilt, 2)]
-        public void Triggers_HoldOnceTheirCountIsReached(TutorialTrigger trigger, int value)
+        [TestCase(TutorialDone.TowerSold)]
+        [TestCase(TutorialDone.SpeedToggled)]
+        public void SellAndSpeedLessons_CountDown_WhenAlreadyDone(TutorialDone done)
         {
-            TutorialStep step = Step("t", trigger, TutorialDone.Timer, wave: 2, amount: trigger == TutorialTrigger.TowersBuilt ? 2 : 100);
-            Assert.IsFalse(TutorialSequence.HasTriggered(step, new TutorialCounters()));
+            var steps = new List<TutorialStep> { Step("t", TutorialTrigger.Immediately, done, seconds: 8f) };
+            var sequence = new TutorialSequence(steps, gatesOn: true);
+            var c = new TutorialCounters { Sells = 1, SpeedToggles = 1 };
 
-            var c = new TutorialCounters
-            {
-                WavesStarted = value, Kills = value, Honeydew = value, PlacementsStarted = value, TowersBuilt = value,
-            };
-            Assert.IsTrue(TutorialSequence.HasTriggered(step, c));
+            sequence.Tick(c, 0f);
+            sequence.Tick(c, 0.1f);
+            Assert.IsTrue(sequence.Reading);
+            Assert.IsFalse(sequence.Finished);
+
+            sequence.Tick(c, 0.1f + TutorialSequence.ReadSeconds);
+            Assert.IsTrue(sequence.Finished);
         }
 
         [Test]

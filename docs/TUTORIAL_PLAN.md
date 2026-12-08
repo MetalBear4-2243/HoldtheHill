@@ -53,16 +53,20 @@ role field is meant to carry the eight kingdom classes later.
 |---|---|---|---|---|---|
 | 1 | level start | "Enemies are marching on our hill. Build an Ant: press 1 or click its card." | Ant card | a placement starts | yes |
 | 2 | Ant is in hand | "Click a bright square beside the road. Red means you can't build there." | a free cell by the first bend | tower placed | yes |
-| 3 | first tower placed | "Ready? Press Space to send the wave." | Next Wave button | wave 1 sent | yes |
-| 4 | first kill | "Each kill pays Honeydew. Spend it on more ants." | Honeydew counter | 3 s pass | no |
-| 5 | first enemy reaches the Queen (or wave 1 ends) | "That bar is me. If it empties, the hill falls." | Queen bar | 3 s pass | no |
-| 6 | wave 1 cleared | "Clearing a wave pays 50 more. Click your Ant, then press U to upgrade it." | the first tower | tower upgraded | yes |
-| 7 | wave 2 starts | "Scarabs! Fast, weak, and many. More ants help more than bigger ones." | first scarab | 3 s pass | no |
-| 8 | wave 2 cleared | "Ants in the wrong place? Select one and press Sell for 75% back." | Sell button | sold, or 8 s | no (optional) |
-| 9 | wave 3 starts | "Press T to double the speed. Press it again to slow down." | speed hint | speed toggled, or 8 s | no |
-| 10 | Bullet Ant affordable | "The Bullet Ant shoots from far away. Try one on a long straight." | Bullet Ant card | 5 s | no |
+| 3 | first tower placed | "One Ant is weak. Click your Ant, then press U to make it stronger." | the Ant, then the Upgrade button | upgraded (see the read timer below) | yes |
+| 4 | right after | "Honeydew left over? Build a second Ant near the bend." | Ant card | tower placed, or 12 s | no |
+| 5 | right after | "Ready? Press Space to send the wave." | Next Wave button | wave 1 sent | yes |
+| 6 | first kill | "Each kill pays Honeydew. Spend it on more ants." | Honeydew counter | 3 s pass | no |
+| 7 | first enemy reaches the Queen (or wave 1 ends) | "That bar is me. If it empties, the hill falls." | Queen bar | 3.5 s pass | no |
+| 8 | wave 1 cleared | "Clearing a wave pays 50 more. Spend it before the next one." | Honeydew counter | 4 s pass | no |
+| 9 | wave 2 starts | "Scarabs! Fast, weak, and many. More ants help more than bigger ones." | none | 4 s pass | no |
+| 10 | wave 2 cleared | "Ants in the wrong place? Select one and press Sell for 75% back." | Sell button | sold, or 8 s | no (optional) |
+| 11 | wave 3 starts | "Press T to double the speed. Press it again to slow down." | none | speed toggled, or 8 s | no |
+| 12 | Bullet Ant affordable | "The Bullet Ant shoots from far away. Try one on a long straight." | Bullet Ant card | 5 s | no |
 
-The waves: (1) 4 Basic. (2) 3 Basic, then 8 Scarabs. (3) a mix of 6 Basic and 10 Scarabs.
+Changed after Nilly's first playtest (12-04): upgrading moved before wave 1, because a fresh Ant alone can't finish a Basic (8 damage every 0.8 s against 30 health). If the player already did a lesson's action before it showed (maybe by accident), or the upgrade can't happen (top level, or too little Honeydew), the lesson stays up for 4 s with a small draining ring at the right of the box, lets go of the game, and then moves on. Doing the action while the lesson is up still ends it at once.
+
+The waves: (1) 3 Basic, 2.6 s apart. (2) 3 Basic, then 8 Scarabs. (3) a mix of 6 Basic and 10 Scarabs.
 
 ## B2 Know Your Ants
 

@@ -19,7 +19,7 @@ namespace HoldTheHill.EditorTools
     /// <summary>
     /// Boot Camp B1, First Dig (docs/TUTORIAL_PLAN.md). Turns L00 into the first Boot Camp level:
     /// three waves of Basics and Scarabs with no hazards, 200 Honeydew to start, a shop of just the
-    /// Ant and the Bullet Ant, and a <see cref="TutorialRunner"/> that plays the Queen's ten lessons.
+    /// Ant and the Bullet Ant, and a <see cref="TutorialRunner"/> that plays the Queen's twelve lessons.
     /// In the UI scene it adds the lesson box and the pointer ring.
     /// </summary>
     /// <remarks>
@@ -105,9 +105,24 @@ namespace HoldTheHill.EditorTools
                     Target = TutorialTarget.MapPoint, WorldPoint = FirstBuildCell,
                     Done = TutorialDone.TowerBuilt, Gate = true,
                 },
+                // Upgrade before the first fight: a fresh Ant alone can't finish a Basic.
                 new TutorialStep
                 {
-                    Id = "send-wave", Trigger = TutorialTrigger.TowersBuilt, Amount = 1,
+                    Id = "upgrade", Trigger = TutorialTrigger.TowersBuilt, Amount = 1,
+                    Line = "One Ant is weak. Click your Ant, then press U to make it stronger.",
+                    Target = TutorialTarget.UpgradeFlow,
+                    Done = TutorialDone.TowerUpgraded, Gate = true,
+                },
+                new TutorialStep
+                {
+                    Id = "second-ant", Trigger = TutorialTrigger.Immediately,
+                    Line = "Honeydew left over? Build a second Ant near the bend.",
+                    Target = TutorialTarget.ShopCard, Tower = ant,
+                    Done = TutorialDone.TowerBuilt, Seconds = 12f,
+                },
+                new TutorialStep
+                {
+                    Id = "send-wave", Trigger = TutorialTrigger.Immediately,
                     Line = "Ready? Press Space to send the wave.",
                     Target = TutorialTarget.NextWaveButton,
                     Done = TutorialDone.WaveSent, Gate = true,
@@ -128,10 +143,10 @@ namespace HoldTheHill.EditorTools
                 },
                 new TutorialStep
                 {
-                    Id = "upgrade", Trigger = TutorialTrigger.WaveCleared, Wave = 1,
-                    Line = "Clearing a wave pays 50 more. Click your Ant, then press U to upgrade it.",
-                    Target = TutorialTarget.UpgradeFlow,
-                    Done = TutorialDone.TowerUpgraded, Gate = true,
+                    Id = "wave-pay", Trigger = TutorialTrigger.WaveCleared, Wave = 1,
+                    Line = "Clearing a wave pays 50 more. Spend it before the next one.",
+                    Target = TutorialTarget.Honeydew,
+                    Done = TutorialDone.Timer, Seconds = 4f,
                 },
                 new TutorialStep
                 {
@@ -193,7 +208,8 @@ namespace HoldTheHill.EditorTools
             // The Queen's lessons speak between waves, so the wave lines stay blank (blank shows nothing).
             waves.waves = new List<Wave>
             {
-                MakeWave(1, (basic, 4, 1.4f)),
+                // Three Basics, spaced so one upgraded Ant finishes each before the next arrives.
+                MakeWave(1, (basic, 3, 2.6f)),
                 MakeWave(2, (basic, 3, 1.2f), (scarab, 8, 0.35f)),
                 MakeWave(3, (basic, 3, 1f), (scarab, 5, 0.35f), (basic, 3, 1f), (scarab, 5, 0.35f)),
             };
@@ -370,7 +386,26 @@ namespace HoldTheHill.EditorTools
             line.rectTransform.anchorMax = Vector2.one;
             line.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             line.rectTransform.offsetMin = new Vector2(24f, 8f);
-            line.rectTransform.offsetMax = new Vector2(-24f, -28f);
+            line.rectTransform.offsetMax = new Vector2(-64f, -28f);
+
+            // A small ring at the box's right end that drains while a lesson counts down to move on.
+            Transform timerTransform = box.transform.Find("Read Timer");
+            Image readTimer = timerTransform != null ? timerTransform.GetComponent<Image>() : null;
+            if (readTimer == null)
+            {
+                readTimer = AlphaRunFrameBuilder.MakeImage(box.transform, "Read Timer", SpeakerColor, layer);
+            }
+
+            readTimer.raycastTarget = false;
+            readTimer.sprite = ring;
+            readTimer.color = SpeakerColor;
+            readTimer.type = Image.Type.Filled;
+            readTimer.fillMethod = Image.FillMethod.Radial360;
+            readTimer.fillOrigin = (int)Image.Origin360.Top;
+            readTimer.fillClockwise = false;
+            readTimer.fillAmount = 1f;
+            AlphaRunFrameBuilder.Anchor(readTimer.rectTransform, new Vector2(1f, 0.5f), new Vector2(-32f, -6f), new Vector2(38f, 38f));
+            readTimer.gameObject.SetActive(false);
 
             pointer.sprite = ring;
             pointer.color = RingColor;
@@ -398,6 +433,7 @@ namespace HoldTheHill.EditorTools
             var so = new SerializedObject(hud);
             so.FindProperty("_lineBox").objectReferenceValue = box;
             so.FindProperty("_lineText").objectReferenceValue = line;
+            so.FindProperty("_readTimer").objectReferenceValue = readTimer;
             so.FindProperty("_pointer").objectReferenceValue = pointer.rectTransform;
             so.FindProperty("_nextWaveButton").objectReferenceValue = next != null ? next.transform : null;
             so.FindProperty("_honeydew").objectReferenceValue = honeydew != null ? honeydew.transform : null;
@@ -472,7 +508,7 @@ namespace HoldTheHill.EditorTools
             {
                 var so = new SerializedObject(hud);
                 var missing = new List<string>();
-                foreach (string field in new[] { "_lineBox", "_lineText", "_pointer", "_nextWaveButton", "_honeydew", "_queenBar", "_upgradeButton", "_sellButton", "_shopCards" })
+                foreach (string field in new[] { "_lineBox", "_lineText", "_readTimer", "_pointer", "_nextWaveButton", "_honeydew", "_queenBar", "_upgradeButton", "_sellButton", "_shopCards" })
                 {
                     if (so.FindProperty(field).objectReferenceValue == null)
                     {

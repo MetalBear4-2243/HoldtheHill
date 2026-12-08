@@ -18,5 +18,8 @@ namespace HoldTheHill.Features.Tutorial
         public int Upgrades;
         public int Sells;
         public int SpeedToggles;
+
+        /// <summary>True when no tower can be upgraded right now (none built, all at top level, or none affordable).</summary>
+        public bool UpgradeBlocked;
     }
 }

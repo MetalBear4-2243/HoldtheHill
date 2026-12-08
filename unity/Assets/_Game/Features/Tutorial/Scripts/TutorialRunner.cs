@@ -60,6 +60,9 @@ namespace HoldTheHill.Features.Tutorial
         /// <summary>True while the step on screen holds the game still.</summary>
         public bool Holding => !_ended && _sequence != null && _sequence.Holding;
 
+        /// <summary>The share of a read-only countdown left (1 to 0), or 0 when the step isn't counting down.</summary>
+        public float ReadLeft => _ended || _sequence == null ? 0f : _sequence.ReadLeft;
+
         /// <summary>True under the pause menu or the result panel; the HUD hides the lesson then.</summary>
         public bool RunPaused => _run != null && _run.Clock != null && _run.Clock.Paused;
 
@@ -206,14 +209,20 @@ namespace HoldTheHill.Features.Tutorial
 
                 int levelSum = 0;
                 int count = 0;
+                bool canUpgrade = false;
                 foreach (KeyValuePair<Vector2Int, Tower> pair in _placer.Towers)
                 {
-                    if (pair.Value != null)
+                    Tower tower = pair.Value;
+                    if (tower != null)
                     {
-                        levelSum += pair.Value.Level - 1;
+                        levelSum += tower.Level - 1;
                         count++;
+                        canUpgrade |= tower.Level < tower.MaxLevel && tower.NextUpgradeCost <= _counters.Honeydew;
                     }
                 }
+
+                // A held upgrade lesson must not wait on an upgrade that can't happen.
+                _counters.UpgradeBlocked = !canUpgrade;
 
                 // A tower that left takes its levels with it; only a rise is an upgrade.
                 if (count < _lastTowerCount)

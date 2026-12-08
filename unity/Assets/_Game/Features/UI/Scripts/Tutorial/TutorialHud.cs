@@ -2,6 +2,7 @@ using HoldTheHill.Features.Towers;
 using HoldTheHill.Features.Tutorial;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HoldTheHill.Features.UI
 {
@@ -19,6 +20,9 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private GameObject _lineBox;
 
         [SerializeField] private TMP_Text _lineText;
+
+        [Tooltip("A radial-filled ring on the line box that drains while a lesson counts down to move on by itself.")]
+        [SerializeField] private Image _readTimer;
 
         [Header("Pointer")]
         [Tooltip("The ring that marks the target. Its parent must be a screen-space overlay canvas.")]
@@ -83,6 +87,11 @@ namespace HoldTheHill.Features.UI
             {
                 _pointer.gameObject.SetActive(false);
             }
+
+            if (!showing && _readTimer != null)
+            {
+                _readTimer.gameObject.SetActive(false);
+            }
         }
 
         // Unscaled: a held step stops game time but the ring keeps pulsing.
@@ -97,6 +106,17 @@ namespace HoldTheHill.Features.UI
             if (_lineBox != null && _lineBox.activeSelf != (step != null && !string.IsNullOrEmpty(step.Line)))
             {
                 _lineBox.SetActive(step != null && !string.IsNullOrEmpty(step.Line));
+            }
+
+            if (_readTimer != null)
+            {
+                float left = step != null ? _runner.ReadLeft : 0f;
+                if (_readTimer.gameObject.activeSelf != left > 0f)
+                {
+                    _readTimer.gameObject.SetActive(left > 0f);
+                }
+
+                _readTimer.fillAmount = left;
             }
 
             Vector2 point = default;
