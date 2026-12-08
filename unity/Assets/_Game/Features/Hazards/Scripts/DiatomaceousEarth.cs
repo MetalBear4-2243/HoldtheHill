@@ -11,6 +11,9 @@ namespace HoldTheHill.Features.Hazards
     /// Then, while it lasts, it hurts every enemy on the ground inside it on a tick, and stuns every
     /// tower inside it (the stun is renewed each tick, so a tower is free again right after the patch
     /// is gone or it is no longer inside).
+    /// The same class is the Sunbeam (a spot that drifts across the map once it has settled and
+    /// leaves burrowed towers alone) and the Antlion's sand pit (no damage, spares burrowed towers):
+    /// prefab variants with other numbers and another <see cref="Kind"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public class DiatomaceousEarth : MonoBehaviour
@@ -30,18 +33,47 @@ namespace HoldTheHill.Features.Hazards
         [Tooltip("Damage dealt to each enemy inside on every tick.")]
         [SerializeField, Min(0f)] private float _damagePerTick = 4f;
 
+        [Tooltip("What this patch is announced as: Dust, Sunbeam or SandPit.")]
+        [SerializeField] private HazardKind _kind = HazardKind.Dust;
+
+        [Tooltip("World units per second the patch moves once it has settled. Zero for a patch that lies still.")]
+        [SerializeField] private Vector2 _drift = Vector2.zero;
+
+        [Tooltip("When on, a burrowed tower inside the patch is not stunned.")]
+        [SerializeField] private bool _sparesBurrowed;
+
         private readonly List<BasicEnemy> _hit = new List<BasicEnemy>();
         private SpriteRenderer _sprite;
         private Color _settledColor;
         private float _age;
         private float _untilNextTick;
         private bool _settledShown;
+        private bool _announcedLanding;
+        private Vector3 _start;
 
         /// <summary>Radius of the patch in world units.</summary>
         public float Radius => _radius;
 
         /// <summary>True once the dust has settled and hurts and stuns.</summary>
         public bool Settled => _age >= _settleSeconds;
+
+        /// <summary>What this patch is announced as.</summary>
+        public HazardKind Kind => _kind;
+
+        /// <summary>
+        /// Where a patch that started at <paramref name="start"/> is <paramref name="age"/> seconds on:
+        /// still while it settles, then moving by <paramref name="drift"/> each second.
+        /// </summary>
+        public static Vector2 DriftedPosition(Vector2 start, Vector2 drift, float age, float settleSeconds)
+        {
+            return start + drift * Mathf.Max(0f, age - settleSeconds);
+        }
+
+        /// <summary>True when a tower in the patch is stunned: always, unless the patch spares burrowed towers and it is burrowed.</summary>
+        public static bool StunsTower(bool towerBurrowed, bool sparesBurrowed)
+        {
+            return !(sparesBurrowed && towerBurrowed);
+        }
 
         private void Start()
         {
@@ -52,6 +84,9 @@ namespace HoldTheHill.Features.Hazards
                 _settledColor = _sprite.color;
                 ShowSettling();
             }
+
+            _start = transform.position;
+            HazardAnnouncer.Warn(_kind, _settleSeconds, transform.position);
         }
 
         private void Update()
@@ -73,6 +108,18 @@ namespace HoldTheHill.Features.Hazards
             if (!Settled)
             {
                 return;
+            }
+
+            if (!_announcedLanding)
+            {
+                _announcedLanding = true;
+                HazardAnnouncer.Start(_kind, transform.position);
+            }
+
+            if (_drift != Vector2.zero)
+            {
+                Vector2 at = DriftedPosition(_start, _drift, _age, _settleSeconds);
+                transform.position = new Vector3(at.x, at.y, _start.z);
             }
 
             _untilNextTick -= Time.deltaTime;
@@ -148,7 +195,8 @@ namespace HoldTheHill.Features.Hazards
             for (int i = 0; i < towers.Count; i++)
             {
                 Tower tower = towers[i];
-                if (tower != null && (tower.transform.position - here).sqrMagnitude <= radiusSqr)
+                if (tower != null && (tower.transform.position - here).sqrMagnitude <= radiusSqr
+                    && StunsTower(tower.Burrowed, _sparesBurrowed))
                 {
                     tower.Stun(_tickInterval * 2f);
                 }

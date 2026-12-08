@@ -28,6 +28,12 @@ namespace HoldTheHill.Features.Hazards
         private float _age;
         private bool _landed;
 
+        // The cloud thickening is the warning; the notice says to burrow.
+        private void Start()
+        {
+            HazardAnnouncer.Warn(HazardKind.Pesticide, _warningSeconds, transform.position);
+        }
+
         private void Update()
         {
             _age += Time.deltaTime;
@@ -36,6 +42,7 @@ namespace HoldTheHill.Features.Hazards
             {
                 _landed = true;
                 Spray();
+                HazardAnnouncer.Start(HazardKind.Pesticide, transform.position);
             }
 
             float end = _warningSeconds + _stunSeconds;

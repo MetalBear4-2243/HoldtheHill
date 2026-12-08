@@ -1,0 +1,138 @@
+using System.Collections.Generic;
+using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.Towers;
+using UnityEngine;
+
+namespace HoldTheHill.Features.Hazards
+{
+    /// <summary>
+    /// A gust that rips across one strip of the map. It is placed at the strip's height; the band
+    /// shows for a warning spell (time to burrow), then the gust blows once: every enemy in the band
+    /// is pushed back along the road, and every tower in it that is not burrowed misses for a while.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class WindGust : MonoBehaviour
+    {
+        [Tooltip("Seconds the band shows before the gust blows. Time enough to burrow.")]
+        [SerializeField, Min(0f)] private float _warningSeconds = 2f;
+
+        [Tooltip("Half the band's height in world units. 1.5 makes a band 3 tiles tall.")]
+        [SerializeField, Min(0.1f)] private float _bandHalfHeight = 1.5f;
+
+        [Tooltip("How far each enemy in the band is pushed back along the road, in world units.")]
+        [SerializeField, Min(0f)] private float _knockback = 1.5f;
+
+        [Tooltip("Seconds every unburrowed tower in the band keeps missing.")]
+        [SerializeField, Min(0.1f)] private float _missSeconds = 5f;
+
+        [Tooltip("Seconds the band stays, fading, after the gust has blown.")]
+        [SerializeField, Min(0f)] private float _fadeSeconds = 0.8f;
+
+        [Tooltip("The band's picture (art: hazard_gust_streak). Stretched to the band's height; fades in over the warning.")]
+        [SerializeField] private SpriteRenderer _band;
+
+        [Tooltip("How opaque the band is at its strongest.")]
+        [SerializeField, Range(0f, 1f)] private float _peakAlpha = 0.4f;
+
+        private readonly List<BasicEnemy> _pushed = new List<BasicEnemy>();
+        private float _age;
+        private bool _blown;
+
+        /// <summary>True once the gust has blown.</summary>
+        public bool Blown => _blown;
+
+        /// <summary>True when a thing at height <paramref name="y"/> is inside a band centred on <paramref name="bandY"/>.</summary>
+        public static bool InBand(float y, float bandY, float halfHeight)
+        {
+            return Mathf.Abs(y - bandY) <= halfHeight;
+        }
+
+        private void Start()
+        {
+            if (_band != null)
+            {
+                // The band's sprite is drawn one unit tall; it is stretched to the band's real height.
+                Vector3 scale = _band.transform.localScale;
+                scale.y = _bandHalfHeight * 2f;
+                _band.transform.localScale = scale;
+                // The band crosses the whole map whatever x the schedule gave.
+                Vector3 centre = _band.transform.position;
+                centre.x = 0f;
+                _band.transform.position = centre;
+                SetAlpha(0f);
+            }
+
+            HazardAnnouncer.Warn(HazardKind.WindGust, _warningSeconds, transform.position);
+        }
+
+        private void Update()
+        {
+            _age += Time.deltaTime;
+
+            if (!_blown && _age >= _warningSeconds)
+            {
+                _blown = true;
+                Blow();
+                HazardAnnouncer.Start(HazardKind.WindGust, transform.position);
+            }
+
+            if (_blown)
+            {
+                float left = _fadeSeconds > 0f ? 1f - (_age - _warningSeconds) / _fadeSeconds : 0f;
+                SetAlpha(_peakAlpha * Mathf.Clamp01(left));
+                if (_age >= _warningSeconds + _fadeSeconds)
+                {
+                    Destroy(gameObject);
+                }
+            }
+            else
+            {
+                SetAlpha(_peakAlpha * (_warningSeconds > 0f ? Mathf.Clamp01(_age / _warningSeconds) : 1f));
+            }
+        }
+
+        private void SetAlpha(float alpha)
+        {
+            if (_band == null)
+            {
+                return;
+            }
+
+            Color colour = _band.color;
+            colour.a = alpha;
+            _band.color = colour;
+        }
+
+        private void Blow()
+        {
+            float bandY = transform.position.y;
+
+            // Collect first: a push moves enemies while the registry is read.
+            _pushed.Clear();
+            IReadOnlyList<BasicEnemy> enemies = EnemyRegistry.All;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                BasicEnemy enemy = enemies[i];
+                if (enemy != null && enemy.IsActive && InBand(enemy.transform.position.y, bandY, _bandHalfHeight))
+                {
+                    _pushed.Add(enemy);
+                }
+            }
+
+            for (int i = 0; i < _pushed.Count; i++)
+            {
+                _pushed[i].Knockback(_knockback);
+            }
+
+            IReadOnlyList<Tower> towers = TowerRegistry.All;
+            for (int i = 0; i < towers.Count; i++)
+            {
+                Tower tower = towers[i];
+                if (tower != null && !tower.Burrowed && InBand(tower.transform.position.y, bandY, _bandHalfHeight))
+                {
+                    tower.Miss(_missSeconds);
+                }
+            }
+        }
+    }
+}
