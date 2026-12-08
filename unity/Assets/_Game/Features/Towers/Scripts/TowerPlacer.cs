@@ -313,7 +313,7 @@ namespace HoldTheHill.Features.Towers
         /// <summary>The Honeydew a card costs now: the shop price through the stat book. The card label, the affordability check, the charge and the spent record all use this.</summary>
         public static int BuildCost(TowerData data)
         {
-            return data != null ? Stats.GetInt(StatId.TowerBuildCost, data.honeydewCost, data.name) : 0;
+            return data != null ? Stats.GetInt(StatId.TowerBuildCost, data.honeydewCost, data.Id) : 0;
         }
 
         /// <summary>
@@ -343,7 +343,7 @@ namespace HoldTheHill.Features.Towers
         /// <summary>True when building <paramref name="data"/> would use up a free build token: the Ant, with a token held.</summary>
         public static bool UsesFreeToken(TowerData data, int freeTokens)
         {
-            return freeTokens > 0 && data != null && data.name == FreeTokenTower;
+            return freeTokens > 0 && data != null && data.Id == FreeTokenTower;
         }
 
         /// <summary>The share of Honeydew a sale gives back, from the serialized value through the stat book, kept between 0 and 1.</summary>
@@ -504,7 +504,7 @@ namespace HoldTheHill.Features.Towers
             {
                 // The prefab has no shop data, so ask it with the card's id: tower-only range bonuses show too.
                 Offer offer = _offers[_selected];
-                _rangeRing.Show(_preview.transform.position, offer.Prefab.RangeFor(offer.Data != null ? offer.Data.name : null));
+                _rangeRing.Show(_preview.transform.position, offer.Prefab.RangeFor(offer.Data != null ? offer.Data.Id : null));
             }
             else if (_selected < 0 && _selectedTower != null)
             {

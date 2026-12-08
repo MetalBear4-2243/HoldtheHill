@@ -84,9 +84,14 @@ namespace HoldTheHill.Core.Save
         /// <summary>The record for a level, or null if it has none yet.</summary>
         public LevelRecord FindLevel(string levelId)
         {
+            if (levels == null)
+            {
+                return null;
+            }
+
             foreach (LevelRecord record in levels)
             {
-                if (record.id == levelId)
+                if (record != null && record.id == levelId)
                 {
                     return record;
                 }
@@ -107,6 +112,7 @@ namespace HoldTheHill.Core.Save
             }
 
             float clamped = Math.Max(0f, Math.Min(1f, hillHealthLeft));
+            levels ??= new List<LevelRecord>();
             LevelRecord record = FindLevel(levelId);
             if (record == null)
             {
