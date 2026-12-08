@@ -2,17 +2,20 @@ using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.PowerUps;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The HUD's one power-up slot: a button with the held power-up's icon and name. Clicking it uses
-    /// the power-up through the run. While a Royal Gift waits for a tower it says so; while a Swarm
-    /// Frenzy runs it counts the seconds down. A gift aimed at a tower at its last level, or a drop
+    /// The HUD's one power-up slot: a button with the held power-up's icon, its name and its one-line
+    /// description (words from <see cref="PowerUpStrings"/>). Clicking it uses the power-up through the
+    /// run; the icon breathes while something is held, and the pointer on the slot adds "Click to use".
+    /// While a Royal Gift waits for a tower it says so; while a Swarm Frenzy or a Hard Shell runs it
+    /// counts the seconds down. A used power-up, a gift aimed at a tower at its last level, or a drop
     /// clicked while the slot is full, shows a short notice instead.
     /// </summary>
-    public class PowerUpSlotPanel : LevelRunListener
+    public class PowerUpSlotPanel : LevelRunListener, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private Button _button;
         [SerializeField] private Image _icon;
@@ -25,6 +28,9 @@ namespace HoldTheHill.Features.UI
         private LevelPowerUps _powerUps;
         private bool _noticeShown;
         private int _frenzySecondsShown = NoCountdown;
+        private int _shellSecondsShown = NoCountdown;
+        private bool _hovered;
+        private bool _pulsing;
 
         private const int NoCountdown = -1;
 
@@ -37,8 +43,53 @@ namespace HoldTheHill.Features.UI
             return secondsLeft > 0f ? (int)System.Math.Ceiling(secondsLeft) : NoCountdown;
         }
 
+        /// <summary>
+        /// What a tooltip on the slot should say right now: the held power-up's name and description,
+        /// or the empty-slot line. The rail's tooltip can read it.
+        /// </summary>
+        public string HoverText => HoverTextFor(_powerUps != null ? _powerUps.Slot.Held : null, _powerUps != null ? _powerUps.Settings : null);
+
+        /// <summary>The tooltip text for a slot holding <paramref name="held"/>.</summary>
+        public static string HoverTextFor(PowerUpKind? held, PowerUpSettings settings)
+        {
+            return held == null
+                ? UiStrings.PowerUpEmpty
+                : PowerUpStrings.Name(held.Value) + ": " + PowerUpStrings.Description(held.Value, settings);
+        }
+
+        /// <summary>
+        /// The slot's label for a held power-up: its name over its description in smaller type; with
+        /// the pointer on it, "Click to use" is added.
+        /// </summary>
+        public static string HeldLabel(PowerUpKind held, PowerUpSettings settings, bool hovered)
+        {
+            string text = PowerUpStrings.Name(held) + "\n<size=65%>" + PowerUpStrings.Description(held, settings);
+            if (hovered)
+            {
+                text += "\n" + PowerUpStrings.ClickToUse;
+            }
+
+            return text + "</size>";
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _hovered = true;
+            Refresh();
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _hovered = false;
+            Refresh();
+        }
+
         protected override void OnEnable()
         {
+            // Two or three lines must fit the slot whatever size the layout gives it.
+            _label.enableAutoSizing = true;
+            _label.fontSizeMin = 10f;
+            _label.textWrappingMode = TextWrappingModes.Normal;
             _button.onClick.AddListener(Use);
             Refresh();
             base.OnEnable();
@@ -48,6 +99,8 @@ namespace HoldTheHill.Features.UI
         {
             base.OnDisable();
             _button.onClick.RemoveListener(Use);
+            _hovered = false;
+            StopPulse();
         }
 
         protected override void Bind(LevelRun run)
@@ -60,6 +113,7 @@ namespace HoldTheHill.Features.UI
                 _powerUps.Changed += Refresh;
                 _powerUps.GiftRefused += ShowGiftRefused;
                 _powerUps.SlotFull += ShowSlotFull;
+                _powerUps.Used += ShowUsed;
             }
 
             Refresh();
@@ -72,6 +126,7 @@ namespace HoldTheHill.Features.UI
                 _powerUps.Changed -= Refresh;
                 _powerUps.GiftRefused -= ShowGiftRefused;
                 _powerUps.SlotFull -= ShowSlotFull;
+                _powerUps.Used -= ShowUsed;
                 _powerUps = null;
             }
 
@@ -85,9 +140,27 @@ namespace HoldTheHill.Features.UI
             // when its shown second changes, not every frame. A notice that was up at the last
             // refresh gets one more, on the frame it runs out, to put the label back.
             if (_powerUps != null
-                && (_noticeShown || CountdownSeconds(_powerUps.FrenzySecondsLeft) != _frenzySecondsShown))
+                && (_noticeShown
+                    || CountdownSeconds(_powerUps.FrenzySecondsLeft) != _frenzySecondsShown
+                    || CountdownSeconds(_powerUps.ShellSecondsLeft) != _shellSecondsShown))
             {
                 Refresh();
+            }
+
+            // The held icon breathes (unscaled, so it keeps going under a pause): "this can be clicked".
+            if (_pulsing)
+            {
+                float scale = 1f + 0.1f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
+                _icon.rectTransform.localScale = new Vector3(scale, scale, 1f);
+            }
+        }
+
+        private void StopPulse()
+        {
+            _pulsing = false;
+            if (_icon != null)
+            {
+                _icon.rectTransform.localScale = Vector3.one;
             }
         }
 
@@ -96,6 +169,7 @@ namespace HoldTheHill.Features.UI
             string notice = _notice.TextAt(Time.unscaledTime);
             _noticeShown = notice != null;
             _frenzySecondsShown = _powerUps != null ? CountdownSeconds(_powerUps.FrenzySecondsLeft) : NoCountdown;
+            _shellSecondsShown = _powerUps != null ? CountdownSeconds(_powerUps.ShellSecondsLeft) : NoCountdown;
 
             PowerUpKind? held = _powerUps != null ? _powerUps.Slot.Held : null;
             bool hasIcon = held != null && _powerUps.Settings != null;
@@ -107,34 +181,66 @@ namespace HoldTheHill.Features.UI
                 _icon.color = _powerUps.Settings.ColorFor(held.Value);
             }
 
+            if (held != null)
+            {
+                _pulsing = true;
+            }
+            else if (_pulsing)
+            {
+                StopPulse();
+            }
+
             _button.interactable = held != null;
             _label.text = notice ?? LabelFor(held);
         }
 
         private string LabelFor(PowerUpKind? held)
         {
-
-            if (held == PowerUpKind.RoyalGift)
+            if (held == PowerUpKind.RoyalGift && _powerUps.PickingGiftTarget)
             {
-                return _powerUps.PickingGiftTarget ? UiStrings.PickTowerForGift : UiStrings.RoyalGift;
+                return PowerUpStrings.PickTower;
             }
 
-            if (held == PowerUpKind.SwarmFrenzy)
+            if (held != null)
             {
-                return UiStrings.SwarmFrenzy;
+                return HeldLabel(held.Value, _powerUps.Settings, _hovered);
             }
 
-            if (_powerUps != null && _powerUps.FrenzyActive)
+            return RunningLabel(
+                _powerUps != null ? _powerUps.FrenzySecondsLeft : 0f,
+                _powerUps != null ? _powerUps.ShellSecondsLeft : 0f);
+        }
+
+        /// <summary>
+        /// The empty slot's label: the countdown of whatever is still running (Frenzy, Hard Shell or
+        /// both, one per line), or the empty-slot line.
+        /// </summary>
+        public static string RunningLabel(float frenzySecondsLeft, float shellSecondsLeft)
+        {
+            string frenzy = frenzySecondsLeft > 0f
+                ? string.Format(PowerUpStrings.FrenzyRunningFormat, CountdownSeconds(frenzySecondsLeft))
+                : null;
+            string shell = shellSecondsLeft > 0f
+                ? string.Format(PowerUpStrings.ShellRunningFormat, CountdownSeconds(shellSecondsLeft))
+                : null;
+
+            if (frenzy != null && shell != null)
             {
-                return string.Format(UiStrings.FrenzyActiveFormat, CountdownSeconds(_powerUps.FrenzySecondsLeft));
+                return frenzy + "\n" + shell;
             }
 
-            return UiStrings.PowerUpEmpty;
+            return frenzy ?? shell ?? UiStrings.PowerUpEmpty;
         }
 
         private void ShowGiftRefused()
         {
             _notice.Show(UiStrings.GiftAtMaxLevel, Time.unscaledTime, _noticeSeconds);
+            Refresh();
+        }
+
+        private void ShowUsed(PowerUpKind kind)
+        {
+            _notice.Show(PowerUpStrings.Used(kind, _powerUps != null ? _powerUps.Settings : null), Time.unscaledTime, _noticeSeconds);
             Refresh();
         }
 

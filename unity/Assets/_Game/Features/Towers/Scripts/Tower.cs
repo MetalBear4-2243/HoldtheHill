@@ -135,7 +135,21 @@ namespace HoldTheHill.Features.Towers
 
         // The stat book is rebuilt on every Play (Stats.ResetStatics); the mirror here follows it.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetDamageFactor() => s_damageFactor = 1f;
+        private static void ResetDamageFactor()
+        {
+            s_damageFactor = 1f;
+            HazardImmuneUntil = 0f;
+        }
+
+        /// <summary>
+        /// The Hard Shell power-up: until this moment (<see cref="Time.time"/>) no tower can be stunned
+        /// or made to miss, and the bird leaves them alone. 0 when no shell is up. The level's power-ups
+        /// set it and put it back to 0 when the level goes away.
+        /// </summary>
+        public static float HazardImmuneUntil { get; set; }
+
+        /// <summary>True while a Hard Shell covers the colony.</summary>
+        public static bool HazardImmune => Time.time < HazardImmuneUntil;
 
         /// <summary>Damage dealt per hit, with the skill tree and the campaign bonus.</summary>
         public float Damage => Stats.Get(StatId.TowerDamage, _damage, TowerId);
@@ -338,6 +352,11 @@ namespace HoldTheHill.Features.Towers
         /// <summary>A hazard stuns the tower for <paramref name="seconds"/>: it does nothing meanwhile.</summary>
         public void Stun(float seconds)
         {
+            if (HazardImmune)
+            {
+                return;
+            }
+
             _condition.Stun(seconds);
             RefreshTint();
 
@@ -360,6 +379,11 @@ namespace HoldTheHill.Features.Towers
         /// <summary>A hazard makes the tower miss for <paramref name="seconds"/>: it fires, to no effect.</summary>
         public void Miss(float seconds)
         {
+            if (HazardImmune)
+            {
+                return;
+            }
+
             _condition.Miss(seconds);
             RefreshTint();
         }

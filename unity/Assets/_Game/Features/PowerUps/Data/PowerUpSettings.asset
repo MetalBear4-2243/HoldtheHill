@@ -12,11 +12,56 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 739821f98a8048a1a69c68831b0718a5, type: 3}
   m_Name: PowerUpSettings
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.PowerUps.PowerUpSettings
-  DropChance: 0.08
+  DropChance: 0.06
   DropLifetime: 15
+  Weights:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 0.8
+  - 0.8
   FrenzyDuration: 10
   FrenzyFireRateFactor: 2
+  JellyHeal: 20
+  FloodSlow: 0.5
+  FloodDuration: 6
+  RainDamage: 30
+  ShellDuration: 10
+  Looks:
+  - Kind: 0
+    HudIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    PickupSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    FxSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    Tint: {r: 1, g: 0.75, b: 0.2, a: 1}
+  - Kind: 1
+    HudIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    PickupSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    FxSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    Tint: {r: 0.75, g: 0.45, b: 1, a: 1}
+  - Kind: 2
+    HudIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    PickupSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    FxSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    Tint: {r: 1, g: 0.55, b: 0.75, a: 1}
+  - Kind: 3
+    HudIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    PickupSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    FxSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    Tint: {r: 0.95, g: 0.65, b: 0.15, a: 1}
+  - Kind: 4
+    HudIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    PickupSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    FxSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
+    Tint: {r: 0.55, g: 0.9, b: 0.3, a: 1}
+  - Kind: 5
+    HudIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    PickupSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    FxSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    Tint: {r: 0.7, g: 0.72, b: 0.75, a: 1}
   FrenzyIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
   GiftIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
   FrenzyColor: {r: 1, g: 0.75, b: 0.2, a: 1}
   GiftColor: {r: 0.75, g: 0.45, b: 1, a: 1}
+  CollectSound: {fileID: 0}
+  UseSound: {fileID: 0}
