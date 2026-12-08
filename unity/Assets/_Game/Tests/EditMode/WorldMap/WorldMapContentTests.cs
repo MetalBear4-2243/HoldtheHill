@@ -163,14 +163,25 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void EveryNormalAndBossHex_HasABuff_StartAndMoonHaveNone()
+        public void EveryNormalAndBossHex_HasABuffOrAKingdom_StartAndMoonHaveNone()
         {
+            // Six-fights campaign: a normal hex gives a bonus or frees a kingdom, never both and never neither.
             foreach (HexEntry e in LoadLayout().Hexes)
             {
                 if (e.Kind == HexKind.Start || e.Kind == HexKind.Moon)
+                {
                     Assert.That(e.Buff, Is.Null, $"{e.Kind} hex at {e.Coord} carries a buff.");
+                    Assert.That(e.IsKingdomTile, Is.False, $"{e.Kind} hex at {e.Coord} is a kingdom tile.");
+                }
+                else if (e.Kind == HexKind.Boss)
+                {
+                    Assert.That(e.Buff, Is.Not.Null, $"Boss hex at {e.Coord} has no buff.");
+                    Assert.That(e.IsKingdomTile, Is.False, $"Boss hex at {e.Coord} is a kingdom tile.");
+                }
                 else
-                    Assert.That(e.Buff, Is.Not.Null, $"{e.Kind} hex at {e.Coord} has no buff.");
+                {
+                    Assert.That(e.Buff != null, Is.Not.EqualTo(e.IsKingdomTile), $"Normal hex at {e.Coord}: one prize, a bonus or a kingdom.");
+                }
             }
         }
 
@@ -196,12 +207,14 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void AllFourKinds_AppearOnTheMap()
+        public void AllNineKinds_AppearOnTheMap()
         {
+            // Six-fights campaign: the four first kinds and the five new ones (DESIGN 3.5).
             var kinds = LoadLayout().Hexes.Where(e => e.Buff != null && e.Kind == HexKind.Normal).Select(e => e.Buff.Kind).Distinct().ToList();
             Assert.That(kinds, Is.EquivalentTo(new[]
             {
                 HexBuffKind.StartingHoneydew, HexBuffKind.TowerDamagePercent, HexBuffKind.AttackSpeedPercent, HexBuffKind.QueenHealth,
+                HexBuffKind.BuildCostPercent, HexBuffKind.WaveReward, HexBuffKind.SiegeBrood, HexBuffKind.AmberCache, HexBuffKind.StartPowerUp,
             }));
         }
 

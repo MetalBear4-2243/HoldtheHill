@@ -21,7 +21,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void StartHexWhileChoosing_ReadsStartHere()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Start, true, false, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Start, true, 0, _region);
             Assert.AreEqual("Start here", a.label);
             Assert.IsTrue(a.enabled);
         }
@@ -29,23 +29,23 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void NonStartHexWhileChoosing_IsDisabled()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, true, false, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, true, 0, _region);
             Assert.IsFalse(a.enabled);
         }
 
         [Test]
-        public void AttackableHex_ReadsAttack()
+        public void AttackableHex_ReadsFight()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Attackable, HexKind.Normal, false, false, _region);
-            Assert.AreEqual("Attack", a.label);
+            var a = WorldMapScreen.ActionFor(HexStatus.Attackable, HexKind.Normal, false, 1, _region);
+            Assert.AreEqual("Fight", a.label);
             Assert.IsTrue(a.enabled);
         }
 
         [Test]
         public void BorderClosedHex_IsDisabledWithBossNote()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.BorderClosed, HexKind.Normal, false, false, _region);
-            Assert.AreEqual("Attack", a.label);
+            var a = WorldMapScreen.ActionFor(HexStatus.BorderClosed, HexKind.Normal, false, 0, _region);
+            Assert.AreEqual("Fight", a.label);
             Assert.IsFalse(a.enabled);
             Assert.AreEqual("Border closed: beat the Queen Mantis", a.note);
         }
@@ -53,7 +53,7 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void MoonHex_ReadsLocked()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Locked, HexKind.Moon, false, false, null);
+            var a = WorldMapScreen.ActionFor(HexStatus.Locked, HexKind.Moon, false, 0, null);
             Assert.AreEqual("Locked", a.label);
             Assert.IsFalse(a.enabled);
         }
@@ -61,16 +61,16 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void UnreachableHex_ReadsLocked()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, false, false, _region);
+            var a = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, false, 0, _region);
             Assert.AreEqual("Locked", a.label);
             Assert.IsFalse(a.enabled);
         }
 
         [Test]
-        public void OwnedHex_ReadsOwned_DisabledWithNoNote()
+        public void OwnedHex_ReadsYours_DisabledWithNoNote()
         {
-            var a = WorldMapScreen.ActionFor(HexStatus.Owned, HexKind.Normal, false, false, _region);
-            Assert.AreEqual("Owned", a.label);
+            var a = WorldMapScreen.ActionFor(HexStatus.Owned, HexKind.Normal, false, 0, _region);
+            Assert.AreEqual("Yours", a.label);
             Assert.IsFalse(a.enabled);
             Assert.AreEqual("", a.note);
         }
@@ -159,13 +159,13 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void ActionFor_TutorialPending_StartHexPlaysTutorial_OthersLocked()
+        public void ActionFor_TutorialPending_StartHexFights_OthersLocked()
         {
-            var start = WorldMapScreen.ActionFor(HexStatus.Attackable, HexKind.Start, false, true, _region);
-            Assert.AreEqual("Play tutorial", start.label);
+            var start = WorldMapScreen.ActionFor(HexStatus.Attackable, HexKind.Start, false, 1, _region);
+            Assert.AreEqual("Fight", start.label);
             Assert.IsTrue(start.enabled);
 
-            var other = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, false, true, _region);
+            var other = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Normal, false, 0, _region);
             Assert.AreEqual("Locked", other.label);
             Assert.IsFalse(other.enabled);
         }
@@ -200,10 +200,34 @@ namespace HoldTheHill.Tests.WorldMap
         [Test]
         public void ActionFor_TutorialPending_OtherStartHexIsLocked()
         {
-            // Another region's start is inspectable but only the chosen start (Attackable) plays the tutorial.
-            var other = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Start, false, true, _region);
+            // Another region's start is inspectable but only the chosen start (Attackable) can be fought.
+            var other = WorldMapScreen.ActionFor(HexStatus.Unreachable, HexKind.Start, false, 0, _region);
             Assert.AreEqual("Locked", other.label);
             Assert.IsFalse(other.enabled);
+        }
+
+        [Test]
+        public void SiegeNext_ReadsSiege_AndContestedHexCanBeFought()
+        {
+            var siege = WorldMapScreen.ActionFor(HexStatus.Contested, HexKind.Normal, false, FightTuning.SiegeFight, _region);
+            Assert.AreEqual("Siege", siege.label);
+            Assert.IsTrue(siege.enabled);
+
+            var wedge = WorldMapScreen.ActionFor(HexStatus.Contested, HexKind.Normal, false, 4, _region);
+            Assert.AreEqual("Fight", wedge.label);
+            Assert.IsTrue(wedge.enabled);
+        }
+
+        [Test]
+        public void LockedMoon_SaysHowManyThreadsStillHoldHer()
+        {
+            var held = WorldMapScreen.ActionFor(HexStatus.Locked, HexKind.Moon, false, 0, null, threadsLeft: 14, threadsToCut: 4);
+            Assert.IsFalse(held.enabled);
+            StringAssert.Contains("14", held.note);
+            StringAssert.Contains("4", held.note);
+
+            var needsLand = WorldMapScreen.ActionFor(HexStatus.Locked, HexKind.Moon, false, 0, null, threadsLeft: 10, threadsToCut: 0);
+            Assert.AreEqual(CampaignStrings.MoonNeedsLand, needsLand.note);
         }
     }
 }
