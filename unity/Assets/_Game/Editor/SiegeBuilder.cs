@@ -730,6 +730,13 @@ namespace HoldTheHill.EditorTools
             hint.overflowMode = TextOverflowModes.Truncate;
             HudLayoutBuilder.Shrinks(hint, HudLayoutBuilder.MinReadable, HudLayoutBuilder.MinReadable);
 
+            // -- Right rail (P1a-4): the Colony list is put away in a siege and its place stood empty. Your ants on
+            // the road and their towers still standing, as two rows like the left rail's stats. The rails are made
+            // anew before this runs, so there is no old block to take away.
+            Image road = HudLayoutBuilder.Block(rightRail, RoadBlockName, HudLayoutBuilder.RailPad, RoadBlockHeight, layer);
+            TextMeshProUGUI roadText = StatRow(road.transform, 0, "icon_hud_wave", SiegeStrings.RoadLabel, layer);
+            TextMeshProUGUI towersText = StatRow(road.transform, 1, "icon_objective", SiegeStrings.TowersLabel, layer, "boss");
+
             // -- Charge: Next Wave's place at the right rail's foot, the button art at its own size.
             string chargeSheet = Art("btn_charge");
             Image chargeImage = B.MakeImage(hud, ChargeName, Color.white, layer);
@@ -753,16 +760,13 @@ namespace HoldTheHill.EditorTools
             charge.navigation = chargeNav;
             // F6 (12-08): the kit's own Charge looks; with no kit the button keeps btn_charge above.
             KitDressing.Button(charge, KitSlot.ChargeNormal, KitSlot.ChargeHover, KitSlot.ChargePressed, KitSlot.ChargeDisabled);
-            TextMeshProUGUI chargeLabel = B.MakeText(chargeImage.transform, "Label",
-                $"{SiegeStrings.Charge}  <size=70%>{SiegeStrings.ChargeKey}</size>", 26, TextAlignmentOptions.Center, layer);
-            chargeLabel.rectTransform.anchorMin = Vector2.zero;
-            chargeLabel.rectTransform.anchorMax = new Vector2(1f, 0f);
-            chargeLabel.rectTransform.pivot = new Vector2(0.5f, 0f);
-            chargeLabel.rectTransform.offsetMin = new Vector2(8f, 6f);
-            chargeLabel.rectTransform.offsetMax = new Vector2(-8f, 40f);
+            // P1a-4: laid out as Next Wave's is, the word in the button and "Space" under it (it sat at the foot
+            // beside "Space", under an empty face); the words take the disabled piece's grey while it can't charge.
+            TextMeshProUGUI chargeLabel = B.MakeText(chargeImage.transform, "Label", SiegeStrings.Charge, 26, TextAlignmentOptions.Center, layer);
             chargeLabel.color = HudLayoutBuilder.PlateTextColor;
-            chargeLabel.textWrappingMode = TextWrappingModes.NoWrap;
             KitDressing.Text(chargeLabel, KitText.Role.Small, KitSlot.ChargeNormal);
+            HudLayoutBuilder.KeyHint(charge, SiegeStrings.ChargeKey, layer, KitSlot.ChargeNormal);
+            HudLayoutBuilder.RailLabels(charge, KitSlot.ChargeNormal, KitSlot.ChargeDisabled);
 
             // -- Top bar: "Siege 2:41" where the wave count is.
             WaveLabel waveLabel = B.FindInScene<WaveLabel>(ui);
@@ -848,8 +852,10 @@ namespace HoldTheHill.EditorTools
             SetObjects(so.FindProperty("_hidden"), hidden.ToArray());
             SetObjects(so.FindProperty("_shown"), new Object[]
             {
-                barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, chargeImage.gameObject, topTag.gameObject,
+                barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, road.gameObject, chargeImage.gameObject, topTag.gameObject,
             });
+            so.FindProperty("_roadText").objectReferenceValue = roadText;
+            so.FindProperty("_towersText").objectReferenceValue = towersText;
             so.FindProperty("_hillBarLabel").objectReferenceValue = hillBarLabel;
             so.FindProperty("_topTag").objectReferenceValue = topTag;
             SetObjects(so.FindProperty("_cards"), cards);
@@ -867,7 +873,7 @@ namespace HoldTheHill.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // Off until a siege starts, so a defence fight never shows them for a frame.
-            foreach (GameObject piece in new[] { barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, chargeImage.gameObject, topTag.gameObject, banner.gameObject })
+            foreach (GameObject piece in new[] { barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, road.gameObject, chargeImage.gameObject, topTag.gameObject, banner.gameObject })
             {
                 piece.SetActive(false);
             }
@@ -943,14 +949,18 @@ namespace HoldTheHill.EditorTools
         private const float StatRowHeight = 54f;
         private const float StatWordHeight = 26f;
         private const float StatsBlockHeight = 8f + 3f * StatRowHeight + 2f;
+        private const string RoadBlockName = "Siege Road";
+        private const float RoadBlockHeight = 8f + 2f * StatRowHeight + 2f;
 
-        // One row of the stats block: icon and word, then the value on the line under them, on the right.
-        private static TextMeshProUGUI StatRow(Transform block, int row, string iconSheet, string word, int layer)
+        // One row of the stats block: icon and word, then the value on the line under them, on the right. A tag
+        // picks one frame of an icon sheet (icon_objective holds hold, boss and siege).
+        private static TextMeshProUGUI StatRow(Transform block, int row, string iconSheet, string word, int layer, string tag = null)
         {
             float y = 8f + row * StatRowHeight;
             float valueWidth = HudLayoutBuilder.RailInner - 8f - 8f;
             Image icon = B.MakeImage(block, $"{word} Icon", Color.white, layer);
-            icon.sprite = FirstSprite($"{BetaArtBuilder.FrameArt}/{iconSheet}.png");
+            string sheet = $"{BetaArtBuilder.FrameArt}/{iconSheet}.png";
+            icon.sprite = (tag != null ? NamedSprite(sheet, $"{iconSheet} {tag} 0") : null) ?? FirstSprite(sheet);
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             icon.enabled = icon.sprite != null;
@@ -972,6 +982,19 @@ namespace HoldTheHill.EditorTools
             foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
             {
                 if (asset is Sprite sprite)
+                {
+                    return sprite;
+                }
+            }
+
+            return null;
+        }
+
+        private static Sprite NamedSprite(string path, string name)
+        {
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (asset is Sprite sprite && sprite.name == name)
                 {
                     return sprite;
                 }
