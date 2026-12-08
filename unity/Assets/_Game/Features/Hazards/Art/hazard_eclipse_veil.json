@@ -1,0 +1,119 @@
+{
+ "frames": [
+  {
+   "filename": "hazard_eclipse_veil warn 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 190
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "hazard_eclipse_veil warn 1",
+   "frame": {
+    "x": 380,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 190
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "hazard_eclipse_veil warn 2",
+   "frame": {
+    "x": 760,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 190
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "hazard_eclipse_veil full 0",
+   "frame": {
+    "x": 1140,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 190
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/content/hazards.py",
+  "image": "hazard_eclipse_veil.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1520,
+   "h": 190
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "warn",
+    "from": 0,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "full",
+    "from": 3,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "note": "flat bands, no alpha in the art: draw at 4x over the window and fade the Image alpha 0 -> 0.6"
+ }
+}

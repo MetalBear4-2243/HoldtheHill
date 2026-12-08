@@ -1,0 +1,316 @@
+fileFormatVersion: 2
+guid: eb63357de7bbbd04fa5e8472113e20d5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -663215744320904975
+    second: range_ring_256_0
+  - first:
+      213: 7748848119737537633
+    second: range_ring_256_1
+  - first:
+      213: -577097433392975130
+    second: range_ring_256_2
+  - first:
+      213: 8625433028204487375
+    second: range_ring_256_3
+  - first:
+      213: -878207007805255478
+    second: range_ring_256_4
+  - first:
+      213: 5567616011386429422
+    second: range_ring_256_5
+  - first:
+      213: 9057067482055645823
+    second: range_ring_256_6
+  - first:
+      213: 2717976615375066912
+    second: range_ring_256_7
+  - first:
+      213: 7712439809317512983
+    second: range_ring_256_8
+  - first:
+      213: 4498887235292388581
+    second: range_ring_256_9
+  - first:
+      213: -5809393219097142489
+    second: range_ring_256_10
+  - first:
+      213: -2906117945873976518
+    second: range_ring_256_11
+  - first:
+      213: -4417764388302910411
+    second: range_ring_256_12
+  - first:
+      213: -7544829201338444139
+    second: range_ring_256_13
+  - first:
+      213: 8072246887231405372
+    second: range_ring_256_14
+  - first:
+      213: 3490873959353648015
+    second: range_ring_256_15
+  - first:
+      213: 6671249609423652479
+    second: range_ring_256_16
+  - first:
+      213: -8480976555472153990
+    second: range_ring_256_17
+  - first:
+      213: 2162779054672610554
+    second: range_ring_256_18
+  - first:
+      213: 5689588749282516220
+    second: range_ring_256_19
+  - first:
+      213: 2437140948905917121
+    second: range_ring_256_20
+  - first:
+      213: -552766370016869482
+    second: range_ring_256_21
+  - first:
+      213: -8456578790578097610
+    second: range_ring_256_22
+  - first:
+      213: 4979174071249423652
+    second: range_ring_256_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: VisionOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: tvOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: range_ring_256 ring 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b23642049e50496cc206712025e01496
+      internalID: 239242600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b785d292b6202ee4181a978faab50c85
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      range_ring_256 ring 0: 239242600
+      range_ring_256_0: -663215744320904975
+      range_ring_256_1: 7748848119737537633
+      range_ring_256_10: -5809393219097142489
+      range_ring_256_11: -2906117945873976518
+      range_ring_256_12: -4417764388302910411
+      range_ring_256_13: -7544829201338444139
+      range_ring_256_14: 8072246887231405372
+      range_ring_256_15: 3490873959353648015
+      range_ring_256_16: 6671249609423652479
+      range_ring_256_17: -8480976555472153990
+      range_ring_256_18: 2162779054672610554
+      range_ring_256_19: 5689588749282516220
+      range_ring_256_2: -577097433392975130
+      range_ring_256_20: 2437140948905917121
+      range_ring_256_21: -552766370016869482
+      range_ring_256_22: -8456578790578097610
+      range_ring_256_23: 4979174071249423652
+      range_ring_256_3: 8625433028204487375
+      range_ring_256_4: -878207007805255478
+      range_ring_256_5: 5567616011386429422
+      range_ring_256_6: 9057067482055645823
+      range_ring_256_7: 2717976615375066912
+      range_ring_256_8: 7712439809317512983
+      range_ring_256_9: 4498887235292388581
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

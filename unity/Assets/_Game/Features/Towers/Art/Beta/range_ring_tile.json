@@ -1,0 +1,47 @@
+{
+ "frames": [
+  {
+   "filename": "range_ring_tile tile 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 4
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 4
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 4
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/content/feel.py",
+  "image": "range_ring_tile.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 16,
+   "h": 4
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "tile",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "note": "white: tint in code; wrap mode Repeat"
+ }
+}

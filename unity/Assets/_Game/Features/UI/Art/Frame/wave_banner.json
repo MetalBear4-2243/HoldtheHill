@@ -1,0 +1,52 @@
+{
+ "frames": [
+  {
+   "filename": "wave_banner idle 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 48
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/content/feel.py",
+  "image": "wave_banner.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 96,
+   "h": 48
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "idle",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "slice9": {
+   "left": 32,
+   "top": 0,
+   "right": 32,
+   "bottom": 0
+  }
+ }
+}
