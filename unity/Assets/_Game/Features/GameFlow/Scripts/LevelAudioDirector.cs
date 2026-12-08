@@ -95,7 +95,7 @@ namespace HoldTheHill.Features.GameFlow
         {
             BasicEnemy.OnAnyDied += HandleEnemyDied;
             CentipedeEnemy.OnAnyCentipedeSplit += HandleCentipedeSplit;
-            QueenMantisBoss.Appeared += HandleBossAppeared;
+            BossBars.Appeared += HandleBossAppeared; // every boss: the Mantis, the Centipede and the four Beta bosses
 
             if (_run != null)
             {
@@ -117,7 +117,7 @@ namespace HoldTheHill.Features.GameFlow
         {
             BasicEnemy.OnAnyDied -= HandleEnemyDied;
             CentipedeEnemy.OnAnyCentipedeSplit -= HandleCentipedeSplit;
-            QueenMantisBoss.Appeared -= HandleBossAppeared;
+            BossBars.Appeared -= HandleBossAppeared;
 
             if (_run == null)
             {
@@ -275,7 +275,7 @@ namespace HoldTheHill.Features.GameFlow
             }
         }
 
-        private void HandleBossAppeared(QueenMantisBoss boss)
+        private void HandleBossAppeared(IBossBarSource boss)
         {
             _bossAppearedSfx?.Play();
         }
