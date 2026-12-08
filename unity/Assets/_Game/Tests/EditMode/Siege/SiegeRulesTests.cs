@@ -1,0 +1,207 @@
+using System.Collections.Generic;
+using HoldTheHill.Core.Save;
+using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Siege;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HoldTheHill.Tests.Siege
+{
+    /// <summary>The siege's plain rules: the muster, the win and lose rule, the amber, the numbers.</summary>
+    public class SiegeRulesTests
+    {
+        // Worker 20/1, Crazy Swarm 30/4, Fire Sapper 60/1.
+        private static SiegeMuster Muster(int brood = 50, int cap = 12) => new SiegeMuster(
+            new[] { new SiegeMuster.Card(20, 1), new SiegeMuster.Card(30, 4), new SiegeMuster.Card(60, 1) }, brood, cap);
+
+        // ---- Muster: Honeydew, brood, the queue ----
+
+        [Test]
+        public void Add_PaysTheCardAndTakesItsBrood()
+        {
+            SiegeMuster muster = Muster();
+            int honeydew = 150;
+
+            Assert.AreEqual(SiegeMuster.Verdict.Ready, muster.Add(1, ref honeydew));
+
+            Assert.AreEqual(120, honeydew);
+            Assert.AreEqual(46, muster.BroodLeft, "the Crazy Swarm takes four ants");
+            CollectionAssert.AreEqual(new[] { 1 }, muster.Queue);
+            Assert.AreEqual(4, muster.QueuedAnts);
+        }
+
+        [Test]
+        public void Add_TooDear_ChangesNothing()
+        {
+            SiegeMuster muster = Muster();
+            int honeydew = 59;
+
+            Assert.AreEqual(SiegeMuster.Verdict.TooDear, muster.Add(2, ref honeydew));
+
+            Assert.AreEqual(59, honeydew);
+            Assert.AreEqual(50, muster.BroodLeft);
+            Assert.IsEmpty(muster.Queue);
+        }
+
+        [Test]
+        public void Add_WithoutTheBrood_IsRefused()
+        {
+            SiegeMuster muster = Muster(brood: 3);
+            int honeydew = 500;
+
+            Assert.AreEqual(SiegeMuster.Verdict.NoBrood, muster.Add(1, ref honeydew), "four ants out of three");
+            Assert.AreEqual(SiegeMuster.Verdict.Ready, muster.Add(0, ref honeydew));
+            Assert.AreEqual(2, muster.BroodLeft);
+        }
+
+        [Test]
+        public void Add_StopsAtTheQueueCap()
+        {
+            SiegeMuster muster = Muster(cap: 2);
+            int honeydew = 500;
+            muster.Add(0, ref honeydew);
+            muster.Add(0, ref honeydew);
+
+            Assert.IsTrue(muster.QueueFull);
+            Assert.AreEqual(SiegeMuster.Verdict.QueueFull, muster.Add(0, ref honeydew));
+            Assert.AreEqual(460, honeydew);
+        }
+
+        [Test]
+        public void Add_UnknownCard_IsRefused()
+        {
+            SiegeMuster muster = Muster();
+            int honeydew = 500;
+
+            Assert.AreEqual(SiegeMuster.Verdict.NoSuchCard, muster.Add(7, ref honeydew));
+            Assert.AreEqual(SiegeMuster.Verdict.NoSuchCard, muster.Add(-1, ref honeydew));
+        }
+
+        [Test]
+        public void Remove_RefundsInFull()
+        {
+            SiegeMuster muster = Muster();
+            int honeydew = 150;
+            muster.Add(0, ref honeydew);
+            muster.Add(1, ref honeydew);
+
+            Assert.IsTrue(muster.Remove(1, ref honeydew));
+
+            Assert.AreEqual(130, honeydew);
+            Assert.AreEqual(49, muster.BroodLeft);
+            CollectionAssert.AreEqual(new[] { 0 }, muster.Queue);
+            Assert.IsFalse(muster.Remove(5, ref honeydew));
+        }
+
+        [Test]
+        public void Charge_ReleasesTheQueueInOrder_AndTheBroodStaysSpent()
+        {
+            SiegeMuster muster = Muster();
+            int honeydew = 500;
+            muster.Add(2, ref honeydew);
+            muster.Add(0, ref honeydew);
+            muster.Add(1, ref honeydew);
+            var released = new List<int>();
+
+            Assert.AreEqual(3, muster.Charge(released));
+
+            CollectionAssert.AreEqual(new[] { 2, 0, 1 }, released);
+            Assert.IsEmpty(muster.Queue);
+            Assert.AreEqual(6, muster.AntsSent);
+            Assert.AreEqual(44, muster.BroodLeft, "sent ants do not come back");
+            Assert.AreEqual(50, muster.BroodTotal);
+        }
+
+        [Test]
+        public void BroodSpent_WhenNoCardFitsWhatIsLeft()
+        {
+            SiegeMuster muster = Muster(brood: 1);
+            int honeydew = 500;
+            Assert.IsFalse(muster.BroodSpent);
+
+            muster.Add(0, ref honeydew);
+
+            Assert.IsTrue(muster.BroodSpent);
+        }
+
+        // ---- Win and lose ----
+
+        [Test]
+        public void DecideSiege_HillDown_Wins_EvenAsTheClockRunsOut()
+        {
+            Assert.AreEqual(RunOutcome.Won, RunOutcomeRule.DecideSiege(true, 0f, 0, 0, 0));
+            Assert.AreEqual(RunOutcome.Won, RunOutcomeRule.DecideSiege(true, 90f, 20, 3, 2));
+        }
+
+        [Test]
+        public void DecideSiege_TimeOut_Loses()
+        {
+            Assert.AreEqual(RunOutcome.Lost, RunOutcomeRule.DecideSiege(false, 0f, 20, 5, 3));
+            Assert.AreEqual(RunOutcome.Lost, RunOutcomeRule.DecideSiege(false, -0.1f, 20, 5, 3));
+        }
+
+        [Test]
+        public void DecideSiege_BroodGone_LosesOnlyWhenNothingIsLeftOnTheRoadOrInTheMuster()
+        {
+            Assert.AreEqual(RunOutcome.Lost, RunOutcomeRule.DecideSiege(false, 60f, 0, 0, 0));
+            Assert.AreEqual(RunOutcome.Playing, RunOutcomeRule.DecideSiege(false, 60f, 0, 1, 0), "an ant still walks");
+            Assert.AreEqual(RunOutcome.Playing, RunOutcomeRule.DecideSiege(false, 60f, 0, 0, 1), "a card still waits");
+            Assert.AreEqual(RunOutcome.Playing, RunOutcomeRule.DecideSiege(false, 60f, 1, 0, 0), "brood is left");
+        }
+
+        // ---- Amber ----
+
+        [TestCase(240, 240, 0)]
+        [TestCase(181, 240, 0)]
+        [TestCase(180, 240, 1)]
+        [TestCase(120, 240, 2)]
+        [TestCase(1, 240, 3)]
+        [TestCase(0, 240, 4)]
+        [TestCase(-5, 240, 4)]
+        [TestCase(10, 0, 0)]
+        public void QuartersBroken(double health, double max, int quarters)
+        {
+            Assert.AreEqual(quarters, SiegeAmber.QuartersBroken(health, max));
+        }
+
+        [Test]
+        public void Amber_CountsQuartersAsWaves_SoALostSiegeStillPays()
+        {
+            AmberBreakdown lost = SiegeAmber.For(120, 240, won: false, firstWin: false);
+            AmberBreakdown expectedLost = AmberPayout.For(2, false, false, false);
+            Assert.AreEqual(expectedLost.Total, lost.Total);
+            Assert.Greater(lost.Total, 0);
+
+            AmberBreakdown won = SiegeAmber.For(0, 240, won: true, firstWin: true);
+            Assert.AreEqual(AmberPayout.For(4, true, true, false).Total, won.Total);
+            Assert.Greater(won.Total, lost.Total);
+
+            AmberBreakdown again = SiegeAmber.For(0, 240, won: true, firstWin: false);
+            Assert.Less(again.Total, won.Total, "the first-win bonus is paid once");
+        }
+
+        // ---- Numbers (DESIGN 9.4) ----
+
+        [Test]
+        public void Tuning_HillAndDefenceGrowWithDistance()
+        {
+            var tuning = new SiegeTuning();
+
+            Assert.AreEqual(tuning.HillHealthBase + tuning.HillHealthPerStep, tuning.HillHealth(1, false));
+            Assert.Greater(tuning.HillHealth(6, false), tuning.HillHealth(1, false));
+            Assert.AreEqual(Mathf.RoundToInt(tuning.HillHealth(6, false) * tuning.MoonHillFactor), tuning.HillHealth(6, true));
+            Assert.AreEqual(tuning.DefenceBudgetBase + 3 * tuning.DefenceBudgetPerStep, tuning.DefenceBudget(3));
+            Assert.AreEqual(tuning.Brood + 20, tuning.BroodFor(20), "two Brood tiles");
+        }
+
+        [TestCase(180f, "3:00")]
+        [TestCase(160.2f, "2:41")]
+        [TestCase(59f, "0:59")]
+        [TestCase(0f, "0:00")]
+        [TestCase(-3f, "0:00")]
+        public void Clock(float seconds, string text)
+        {
+            Assert.AreEqual(text, SiegeTuning.Clock(seconds));
+        }
+    }
+}

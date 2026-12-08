@@ -1,0 +1,330 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using HoldTheHill.Core;
+using HoldTheHill.Core.Save;
+using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.Levels;
+using HoldTheHill.Features.Siege;
+using HoldTheHill.Features.Towers;
+using HoldTheHill.Features.Tutorial;
+using HoldTheHill.Features.UI;
+using HoldTheHill.Features.WorldMap;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace HoldTheHill.Tests
+{
+    /// <summary>
+    /// The siege played by script in the real battle scene, from its start to a win and to a loss,
+    /// and the balance runs (three ways of playing against a near and a far hill; run by name, they
+    /// print their numbers to the log). Waits go by game time, so a faster clock shortens them.
+    /// Lessons are marked as seen, so no card holds the clock. The player's save is set aside.
+    /// </summary>
+    public class SiegePlayTests
+    {
+        private const int FrameCap = 1200;
+
+        private sealed class EverythingSeen : ILessonStore
+        {
+            public bool HasLesson(string key) => true;
+            public bool HasCard(string key) => true;
+            public void AddLesson(string key) { }
+            public void AddCard(string key) { }
+        }
+
+        private byte[] _savedSave;
+        private byte[] _savedSaveBackup;
+        private readonly List<string> _errors = new List<string>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            NestSceneTestKit.BackUpSettings();
+            SaveFile save = SaveStore.File;
+            _savedSave = File.Exists(save.Path) ? File.ReadAllBytes(save.Path) : null;
+            _savedSaveBackup = File.Exists(save.BackupPath) ? File.ReadAllBytes(save.BackupPath) : null;
+            save.ResetToNew();
+            save.Save();
+
+            Lessons.Store = new EverythingSeen();
+            MapBattle.Clear();
+            _errors.Clear();
+            Application.logMessageReceived += NoteLog;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Application.logMessageReceived -= NoteLog;
+            Time.timeScale = 1f;
+            Time.captureDeltaTime = 0f;
+            SiegeDirector.Forced = null;
+            MapBattle.Clear();
+            Lessons.Store = null;
+            yield return NestSceneTestKit.UnloadGameScenesAndRestore("SiegePlayTests_Clean");
+            SaveFile save = SaveStore.File;
+            PutBack(save.Path, _savedSave);
+            PutBack(save.BackupPath, _savedSaveBackup);
+            save.Load();
+        }
+
+        private static void PutBack(string path, byte[] bytes)
+        {
+            if (bytes != null)
+            {
+                File.WriteAllBytes(path, bytes);
+            }
+            else if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+
+        private void NoteLog(string text, string stack, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            {
+                _errors.Add(text);
+            }
+        }
+
+        // ---- Start to win ----------------------------------------------------------------------
+
+        [UnityTest]
+        public IEnumerator Siege_FromItsStart_ToABrokenHill()
+        {
+            yield return LoadSiege(new SiegeDirector.Request { KingdomId = "leafcutter", Step = 1, Seed = 11 });
+            LevelRun run = LevelRun.Current;
+            SiegeDirector siege = SiegeDirector.Active;
+            var tuning = siege.Tuning;
+
+            // The roles are reversed, and the frame says so.
+            Assert.IsTrue(run.IsSiege);
+            Assert.AreEqual(tuning.HillHealth(1, false), run.Queen.MaxHealth, 0.001, "the Queen object is the enemy hill");
+            Assert.AreEqual(tuning.Brood, siege.BroodLeft);
+            Assert.IsNotEmpty(siege.Defenders, "the hill has defenders");
+            Assert.AreEqual(siege.Defenders.Count, TowerRegistry.All.Count, "every tower on the field is a defender");
+            Assert.AreEqual("leafcutter", KingdomTowerLook.DefenderOverrideId, "the defenders wear the besieged kingdom's art");
+            Assert.IsFalse(run.Spawner.enabled, "no waves come in a siege");
+            Assert.AreEqual(0, run.Spawner.TotalWaves);
+            Assert.IsFalse(run.CanSendNextWave, "nothing to charge with yet");
+            Assert.AreEqual(SiegeThreadView.ThreadState.Intact, siege.Thread.State);
+
+            SiegeHud hud = UnityEngine.Object.FindAnyObjectByType<SiegeHud>();
+            Assert.IsNotNull(hud, "the UI scene has the siege HUD");
+            Assert.IsTrue(hud.Showing);
+            Assert.AreEqual(SiegeStrings.Banner, hud.BannerLine);
+            TowerShopManager shop = UnityEngine.Object.FindAnyObjectByType<TowerShopManager>(FindObjectsInactive.Include);
+            Assert.IsNotNull(shop);
+            Assert.IsFalse(shop.gameObject.activeInHierarchy, "the tower shop is put away");
+            NextWaveButton next = UnityEngine.Object.FindAnyObjectByType<NextWaveButton>(FindObjectsInactive.Include);
+            Assert.IsFalse(next.gameObject.activeInHierarchy, "Charge takes Next Wave's place");
+            StringAssert.Contains(SiegeStrings.Objective, RailFeed.Objective);
+
+            // Mustering pays and takes brood; taking a card back refunds it.
+            run.Wallet.Honeydew.Set(150);
+            Assert.AreEqual(SiegeMuster.Verdict.Ready, siege.TryMuster(0));
+            Assert.AreEqual(130, run.Wallet.Honeydew.Amount);
+            Assert.AreEqual(tuning.Brood - 1, siege.BroodLeft);
+            Assert.IsTrue(run.CanSendNextWave);
+            Assert.IsTrue(siege.Unmuster(0));
+            Assert.AreEqual(150, run.Wallet.Honeydew.Amount);
+            Assert.AreEqual(tuning.Brood, siege.BroodLeft);
+
+            // Building is off: the player's towers have no part in this.
+            Assert.IsFalse(run.Placer.AcceptsInput);
+
+            // The Honeydew drips in once the hill has woken.
+            int before = run.Wallet.Honeydew.Amount;
+            Time.timeScale = 4f;
+            yield return WaitGameSeconds(tuning.WakeSeconds + 2f);
+            Assert.Greater(run.Wallet.Honeydew.Amount, before, "Honeydew drips in");
+            Assert.Less(siege.SecondsLeft, tuning.TimerSeconds, "the clock runs");
+
+            // A rich swarm: this test is about the flow, the balance runs are about the numbers.
+            run.Wallet.Honeydew.Set(4000);
+            var bot = new SiegeBot(SiegeBot.Strategy.TanksThenDamage);
+            double hillBefore = run.Queen.CurrentHealth;
+            bool sawAnts = false;
+            float deadline = Time.time + tuning.TimerSeconds;
+            float realDeadline = Time.realtimeSinceStartup + 120f;
+            while (run.Outcome == RunOutcome.Playing && Time.time < deadline && Time.realtimeSinceStartup < realDeadline)
+            {
+                bot.Tick(run, siege);
+                sawAnts |= siege.LivingAnts > 0;
+                yield return null;
+            }
+
+            Assert.IsTrue(sawAnts, "ants walked the road");
+            Assert.Greater(bot.Charges, 0);
+            Assert.AreEqual(RunOutcome.Won, run.Outcome, $"hill {run.Queen.CurrentHealth}/{run.Queen.MaxHealth}, {siege.SecondsLeft:0} s left, brood {siege.BroodLeft}");
+            Assert.Less(run.Queen.CurrentHealth, hillBefore);
+            Assert.IsTrue(run.Queen.IsGameOver, "the hill fell");
+            Assert.AreNotEqual(SiegeThreadView.ThreadState.Intact, siege.Thread.State, "the thread is cut");
+            Assert.AreEqual(SiegeStrings.WonTitle, hud.BannerLine);
+            yield return null;
+            ResultPanel result = UnityEngine.Object.FindAnyObjectByType<ResultPanel>();
+            Assert.IsNotNull(result);
+
+            // The snap plays under the result panel, on unscaled time, and ends on the loose stub.
+            float snapDeadline = Time.realtimeSinceStartup + 5f;
+            while (siege.Thread.State != SiegeThreadView.ThreadState.Cut && Time.realtimeSinceStartup < snapDeadline)
+            {
+                yield return null;
+            }
+
+            Assert.AreEqual(SiegeThreadView.ThreadState.Cut, siege.Thread.State);
+            Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
+        }
+
+        // ---- Start to loss ---------------------------------------------------------------------
+
+        [UnityTest]
+        public IEnumerator Siege_WithTheBroodSpent_IsLost_AndLeavesTheFrameAsItWas()
+        {
+            // Two ants in the whole brood: they cannot break the hill.
+            yield return LoadSiege(new SiegeDirector.Request { KingdomId = "fire", Step = 1, Seed = 3, BroodBonus = 2 - new SiegeTuning().Brood });
+            LevelRun run = LevelRun.Current;
+            SiegeDirector siege = SiegeDirector.Active;
+            Assert.AreEqual(2, siege.BroodLeft);
+
+            run.Wallet.Honeydew.Set(150);
+            Assert.AreEqual(SiegeMuster.Verdict.Ready, siege.TryMuster(0));
+            Assert.AreEqual(SiegeMuster.Verdict.Ready, siege.TryMuster(0));
+            Assert.AreEqual(SiegeMuster.Verdict.NoBrood, siege.TryMuster(0), "the brood is spent");
+            Assert.AreEqual(RunOutcome.Playing, run.Outcome, "the muster still holds two ants");
+            run.StartNextWave();
+            Assert.AreEqual(0, siege.Mustered);
+
+            Time.timeScale = 4f;
+            float deadline = Time.time + 90f;
+            float realDeadline = Time.realtimeSinceStartup + 90f;
+            while (run.Outcome == RunOutcome.Playing && Time.time < deadline && Time.realtimeSinceStartup < realDeadline)
+            {
+                yield return null;
+            }
+
+            Assert.AreEqual(RunOutcome.Lost, run.Outcome, "no brood, no ants, nothing mustered");
+            Assert.IsFalse(run.Queen.IsGameOver, "the hill stands");
+            Assert.Greater(siege.SecondsLeft, 0f, "it was the brood, not the clock");
+            SiegeHud hud = UnityEngine.Object.FindAnyObjectByType<SiegeHud>();
+            Assert.AreEqual(SiegeStrings.LostTitle, hud.BannerLine);
+            Assert.AreEqual(SiegeThreadView.ThreadState.Intact, siege.Thread.State, "two workers do not fray the thread");
+
+            // Leaving for a defence fight puts the frame back: shop on, siege pieces off, no override.
+            Time.timeScale = 1f;
+            SceneLoader.Current.LoadLevel("L01_Meadow");
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            yield return NestSceneTestKit.WaitFor(() => LevelRun.Current != null && LevelRun.Current != run, FrameCap, "Meadow never started");
+            yield return null;
+            Assert.IsFalse(LevelRun.Current.IsSiege);
+            Assert.IsFalse(hud.Showing);
+            Assert.AreEqual(string.Empty, hud.BannerLine);
+            TowerShopManager shop = UnityEngine.Object.FindAnyObjectByType<TowerShopManager>(FindObjectsInactive.Include);
+            Assert.IsTrue(shop.gameObject.activeInHierarchy, "the tower shop is back");
+            NextWaveButton next = UnityEngine.Object.FindAnyObjectByType<NextWaveButton>(FindObjectsInactive.Include);
+            Assert.IsTrue(next.gameObject.activeInHierarchy, "Next Wave is back");
+            Assert.AreEqual(string.Empty, KingdomTowerLook.DefenderOverrideId);
+            Assert.IsNull(SiegeDirector.Active);
+            Assert.IsTrue(LevelRun.Current.Placer.AcceptsInput, "building is on again");
+
+            Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
+        }
+
+        [UnityTest]
+        public IEnumerator Siege_WhenTheClockRunsOut_IsLost()
+        {
+            yield return LoadSiege(new SiegeDirector.Request { KingdomId = "fire", Step = 1, Seed = 3 });
+            LevelRun run = LevelRun.Current;
+            SiegeDirector siege = SiegeDirector.Active;
+
+            // Nothing is sent. Twenty times the clock: three minutes in about ten seconds.
+            Time.timeScale = 20f;
+            float deadline = Time.time + siege.Tuning.TimerSeconds + siege.Tuning.WakeSeconds + 10f;
+            float realDeadline = Time.realtimeSinceStartup + 60f;
+            while (run.Outcome == RunOutcome.Playing && Time.time < deadline && Time.realtimeSinceStartup < realDeadline)
+            {
+                yield return null;
+            }
+
+            Assert.AreEqual(RunOutcome.Lost, run.Outcome);
+            Assert.LessOrEqual(siege.SecondsLeft, 0f);
+            Assert.IsTrue(siege.LostToTime);
+            Assert.AreEqual(siege.Tuning.Brood, siege.BroodLeft, "no ant was sent");
+            int upgraded = 0;
+            foreach (Tower tower in siege.Defenders)
+            {
+                upgraded += tower.Level - 1;
+            }
+
+            Assert.Greater(upgraded, 1, "the defenders dug in while the clock ran");
+            Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
+        }
+
+        // ---- Balance runs (run by name; they print "[SiegeBalance] ..." lines) -------------------
+
+        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
+        public IEnumerator Balance_ThreeStrategies_NearAndFar(
+            [Values(1, 8)] int step,
+            [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
+            [Values(11, 29)] int seed)
+        {
+            yield return LoadSiege(new SiegeDirector.Request { KingdomId = step == 1 ? "leafcutter" : "army", Step = step, Seed = seed });
+            LevelRun run = LevelRun.Current;
+            SiegeDirector siege = SiegeDirector.Active;
+            run.Wallet.Honeydew.Set(150);
+
+            int towers = siege.Defenders.Count;
+            int levels = 0;
+            foreach (Tower tower in siege.Defenders)
+            {
+                levels += tower.Level - 1;
+            }
+
+            // Fixed steps of a thirtieth of a second, as fast as the machine draws them.
+            Time.captureDeltaTime = 1f / 30f;
+            var bot = new SiegeBot(strategy);
+            float realDeadline = Time.realtimeSinceStartup + 400f;
+            while (run.Outcome == RunOutcome.Playing && Time.realtimeSinceStartup < realDeadline)
+            {
+                bot.Tick(run, siege);
+                yield return null;
+            }
+
+            Time.captureDeltaTime = 0f;
+            Debug.Log($"[SiegeBalance] step={step} seed={seed} strategy={strategy} outcome={run.Outcome} " +
+                      $"secondsLeft={Mathf.Max(0f, siege.SecondsLeft):0} hill={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} " +
+                      $"broodLeft={siege.BroodLeft} antsSent={siege.Muster.AntsSent} charges={bot.Charges} " +
+                      $"towers={towers} startUpgrades={levels}");
+        }
+
+        // ---- Helpers --------------------------------------------------------------------------
+
+        private static IEnumerator LoadSiege(SiegeDirector.Request request)
+        {
+            yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
+            yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            SiegeDirector.Forced = request;
+            SceneLoader.Current.LoadLevel(LevelCatalogue.FieldLevelId);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            yield return NestSceneTestKit.WaitFor(() => LevelRun.Current != null && SiegeDirector.Active != null, FrameCap, "The siege never started");
+            yield return null;
+        }
+
+        private static IEnumerator WaitGameSeconds(float seconds)
+        {
+            float until = Time.time + seconds;
+            float realDeadline = Time.realtimeSinceStartup + seconds + 30f;
+            while (Time.time < until && Time.realtimeSinceStartup < realDeadline)
+            {
+                yield return null;
+            }
+        }
+    }
+}

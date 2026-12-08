@@ -7,6 +7,7 @@ using HoldTheHill.Core;
 using HoldTheHill.Core.Save;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Levels;
+using HoldTheHill.Features.Siege;
 using HoldTheHill.Features.Tutorial;
 using HoldTheHill.Features.UI;
 using HoldTheHill.Features.WorldMap;
@@ -22,7 +23,8 @@ namespace HoldTheHill.Tests
     /// A fresh campaign played by script through the real flow: choose a start on the map, win the
     /// start hex's six fights (Boot Camp's four, then two generated ones) with the result panel's
     /// "Next fight", claim the hex, see its neighbours open, then take a kingdom tile (six wedges and
-    /// the stand-in siege) and see that kingdom unlock. Fights are won with the dev console's win hook.
+    /// the real siege, played by script until the enemy hill falls) and see that kingdom unlock. Defence
+    /// fights are won with the dev console's win hook.
     /// The player's real save and settings are set aside and put back. Lessons are marked as seen, so
     /// no name card holds the clock; waits go by real time.
     /// </summary>
@@ -194,7 +196,17 @@ namespace HoldTheHill.Tests
                 Assert.AreEqual("leafcutter", MapBattle.KingdomId);
                 Assert.AreEqual(LevelCatalogue.FieldLevelId, SceneLoader.Current.OpenLevelId);
 
-                yield return Win(run);
+                if (fight == FightTuning.SiegeFight)
+                {
+                    // The seventh fight is the real siege: the roles are reversed and the hill must be broken.
+                    yield return BreakTheHill(run);
+                }
+                else
+                {
+                    Assert.IsFalse(run.IsSiege, $"fight {fight} is a defence fight");
+                    yield return Win(run);
+                }
+
                 CampaignState saved = CampaignSave.LoadCurrent();
                 ResultPanel result = Result();
                 if (fight < FightTuning.SiegeFight)
@@ -265,6 +277,37 @@ namespace HoldTheHill.Tests
             Assert.IsNotNull(end, "LevelRun.EndRunForDev is gone");
             end.Invoke(run, new object[] { RunOutcome.Won });
             Assert.AreEqual(RunOutcome.Won, run.Outcome);
+            yield return Until(() => Result() != null && ButtonShown(Result(), "_backToMap"), 5f, "the result panel did not show");
+        }
+
+        // Plays the siege for real: ants are mustered and charged until the enemy hill falls. The swarm
+        // is given plenty of Honeydew: this test is about the campaign's flow, not the siege's balance.
+        private static IEnumerator BreakTheHill(LevelRun run)
+        {
+            SiegeDirector siege = SiegeDirector.Active;
+            Assert.IsNotNull(siege, "fight 7 has a siege director");
+            Assert.IsTrue(run.IsSiege);
+            Assert.AreEqual("leafcutter", siege.Fight.KingdomId);
+            Assert.AreEqual(1, siege.Fight.Step, "the tile beside the start hex");
+            Assert.AreEqual(150, run.Wallet.Honeydew.Amount, "a siege starts with 150 Honeydew");
+            Assert.AreEqual(siege.Tuning.Brood, siege.BroodLeft);
+            Assert.AreEqual(0, run.Spawner.TotalWaves, "no waves in a siege");
+            Assert.IsNotEmpty(siege.Defenders);
+
+            run.Wallet.Honeydew.Set(4000);
+            var bot = new SiegeBot(SiegeBot.Strategy.TanksThenDamage);
+            Time.timeScale = 4f;
+            float deadline = Time.time + siege.Tuning.TimerSeconds;
+            float realDeadline = Time.realtimeSinceStartup + 120f;
+            while (run.Outcome == RunOutcome.Playing && Time.time < deadline && Time.realtimeSinceStartup < realDeadline)
+            {
+                bot.Tick(run, siege);
+                yield return null;
+            }
+
+            Assert.AreEqual(RunOutcome.Won, run.Outcome,
+                $"the siege was not won: hill {run.Queen.CurrentHealth}/{run.Queen.MaxHealth}, {siege.SecondsLeft:0} s left, brood {siege.BroodLeft}");
+            Assert.IsTrue(run.Queen.IsGameOver, "the enemy hill fell");
             yield return Until(() => Result() != null && ButtonShown(Result(), "_backToMap"), 5f, "the result panel did not show");
         }
 

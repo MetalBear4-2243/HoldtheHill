@@ -328,14 +328,18 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void SiegeStub_IsAChampionStyleFight_FlaggedAsTheSiege()
+        public void Siege_HasNoWavesChampionOrHazards_AndCarriesStepAndSeed()
         {
-            FightPlan plan = FightGenerator.BuildSiegeStub(Garden(), Tuning, 4, false, 21);
+            FightPlan plan = FightGenerator.BuildSiege(Garden(), Tuning, 4, 21);
 
             Assert.IsTrue(plan.IsSiege);
             Assert.AreEqual(FightTuning.SiegeFight, plan.Wedge);
-            Assert.AreEqual(5, plan.Waves.Count);
-            Assert.IsNotNull(plan.Champion);
+            Assert.AreEqual(4, plan.Step);
+            Assert.AreEqual(21, plan.Seed);
+            Assert.IsEmpty(plan.Waves);
+            Assert.IsEmpty(plan.Hazards);
+            Assert.IsNull(plan.Champion);
+            Assert.AreEqual(Tuning.StartingHoneydew, plan.StartingHoneydew);
         }
 
         [Test]
