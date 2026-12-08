@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Almanac;
@@ -452,6 +453,9 @@ namespace HoldTheHill.EditorTools
             BetaArtBuilder.LayOutFeel(hud);
             // The siege's own pieces (muster bar, queue, Charge, banner) are made and placed by its builder.
             SiegeBuilder.LayOutHud(ui, hud, layer);
+            // After the siege, so its Charge button is there to hide too.
+            LayOutPauseMenu(ui);
+            WireResultHides(ui, hud);
 
             // The rails and the top bar buttons were just remade, so their one-line tooltips are gone:
             // the tutorial builder puts them back by name (it only adds a component, it moves nothing).
@@ -1382,6 +1386,7 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
+            Scrim(panel);
             const string rowName = "Button Row";
             Transform rowTransform = panel.transform.Find(rowName);
             if (rowTransform == null)
@@ -1436,6 +1441,112 @@ namespace HoldTheHill.EditorTools
                 joined.color = Color.white;
                 EditorUtility.SetDirty(joined);
             }
+        }
+
+        // VC 9 (P1a-3, 12-08): the pause and result scrims were black at 0.6, which in linear blending dims the map
+        // only about a third; 0.85 dims it about 60%, so the panel reads as the one thing on screen.
+        internal const float ScrimAlpha = 0.85f;
+
+        // The pause buttons sit inside the kit's dialog frame (Home sat on the frame's bottom edge): the frame grows
+        // to 600 and the four buttons go one step apart under the title.
+        private const string DialogFrameName = "Kit Frame"; // KingdomThemeBuilder's name for it
+        private static readonly Vector2 PauseFrameSize = new Vector2(780f, 600f);
+        private const float PauseTitleY = 200f;
+        private const float PauseFirstButtonY = 90f;
+        private const float PauseButtonStep = 92f;
+
+        private static void Scrim(GameObject panel)
+        {
+            if (panel != null && panel.TryGetComponent(out Image image))
+            {
+                image.color = new Color(0f, 0f, 0f, ScrimAlpha);
+                EditorUtility.SetDirty(image);
+            }
+        }
+
+        private static void LayOutPauseMenu(Scene ui)
+        {
+            PauseMenu menu = B.FindInScene<PauseMenu>(ui);
+            if (menu == null)
+            {
+                return;
+            }
+
+            var so = new SerializedObject(menu);
+            if (!(so.FindProperty("_panel").objectReferenceValue is GameObject panel))
+            {
+                return;
+            }
+
+            Scrim(panel);
+            Vector2 middle = new Vector2(0.5f, 0.5f);
+            if (panel.transform.Find(DialogFrameName) is RectTransform frame)
+            {
+                B.Anchor(frame, middle, Vector2.zero, PauseFrameSize);
+            }
+
+            if (panel.transform.Find("Title") is RectTransform title)
+            {
+                title.anchoredPosition = new Vector2(0f, PauseTitleY);
+            }
+
+            int row = 0;
+            foreach (string field in new[] { "_resume", "_restart", "_settings", "_home" })
+            {
+                if (so.FindProperty(field).objectReferenceValue is Button button)
+                {
+                    B.Anchor((RectTransform)button.transform, middle, new Vector2(0f, PauseFirstButtonY - row * PauseButtonStep), B.MenuButtonSize);
+                    row++;
+                }
+            }
+        }
+
+        // The HUD pieces the result panel hides while it shows (VC 9): each gets a CanvasGroup the panel fades out.
+        private static void WireResultHides(Scene ui, Transform hud)
+        {
+            ResultPanel result = B.FindInScene<ResultPanel>(ui);
+            if (result == null)
+            {
+                return;
+            }
+
+            var groups = new List<Object>();
+            void Add(GameObject piece)
+            {
+                if (piece == null)
+                {
+                    return;
+                }
+
+                if (!piece.TryGetComponent(out CanvasGroup group))
+                {
+                    group = piece.AddComponent<CanvasGroup>();
+                }
+
+                groups.Add(group);
+            }
+
+            NextWaveButton next = B.FindInScene<NextWaveButton>(ui);
+            Add(next != null ? next.gameObject : null);
+            Transform burrowAll = hud.Find(RightRailName + "/Burrow All Button");
+            Add(burrowAll != null ? burrowAll.gameObject : null);
+            Transform charge = hud.Find("Siege Charge Button");
+            Add(charge != null ? charge.gameObject : null);
+            ControlsOverlay overlay = B.FindInScene<ControlsOverlay>(ui);
+            Add(overlay != null ? new SerializedObject(overlay).FindProperty("_panel").objectReferenceValue as GameObject : null);
+            TowerCardPanel card = B.FindInScene<TowerCardPanel>(ui);
+            Add(card != null ? new SerializedObject(card).FindProperty("_panel").objectReferenceValue as GameObject : null);
+
+            var so = new SerializedObject(result);
+            SerializedProperty list = so.FindProperty("_hiddenWhileShown");
+            list.arraySize = groups.Count;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = groups[i];
+            }
+
+            so.FindProperty("_buttonSize").vector2Value = B.MenuButtonSize;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void PlaceMiddle(TMP_Text text, float y)
