@@ -9,6 +9,7 @@ using HoldTheHill.Features.GameFeel;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Hazards;
 using HoldTheHill.Features.HoneydewDrops;
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Features.PowerUps;
 using HoldTheHill.Features.Towers;
@@ -206,6 +207,8 @@ namespace HoldTheHill.EditorTools
             sheets.Add(new Sheet("content", HazardArt, "hazard_sap_ring"));
             sheets.Add(new Sheet("content", HazardArt, "hazard_sap_drop"));
             sheets.Add(new Sheet("content", HazardArt, "hazard_sap_splat"));
+            // F7 (12-08): the Sap Drip's own puddle (it borrowed the Sap Ant's honey glob): one unit across at 96 px.
+            sheets.Add(new Sheet("content", HazardArt, "hazard_sap_puddle", 96f));
             sheets.Add(new Sheet("content", HazardArt, "hazard_sunbeam_dot"));
             // 380 x 190, drawn over the 20 x 10 map: 19 px per unit (the art is made for 4x).
             sheets.Add(new Sheet("content", HazardArt, "hazard_eclipse_veil", 19f));
@@ -269,6 +272,8 @@ namespace HoldTheHill.EditorTools
             sheets.Add(new Sheet("content", TowerBetaArt, "tower_burrow"));
             sheets.Add(new Sheet("content", TowerBetaArt, "place_marker"));
             sheets.Add(new Sheet("content", TowerBetaArt, "select_outline"));
+            // F7 (12-08): the base pad under every tower, one 64 px frame per kingdom ("plain" for the brown set).
+            sheets.Add(new Sheet("content", TowerBetaArt, "tower_pad"));
             // One unit across, as the placeholder ring it replaces: code sizes it by its radius.
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_256", 256f));
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_tile", BattlePpu, fullRect: true));
@@ -307,6 +312,7 @@ namespace HoldTheHill.EditorTools
             WireHazards();
             WirePowerUps();
             WireHoneydew();
+            WireTowerPads();
             foreach (string path in GameplayScenes)
             {
                 if (File.Exists(path))
@@ -1449,7 +1455,8 @@ namespace HoldTheHill.EditorTools
                 band.localScale = Vector3.one;
                 renderer.color = new Color(1f, 1f, 1f, 0f);
                 SetFlipbook(Ensure<SpriteFlipbook>(band.gameObject), renderer, blow, Seconds(sheet, "blow"), randomStart: false);
-                Set(root.GetComponent<WindGust>(), so => so.FindProperty("_peakAlpha").floatValue = 0.6f);
+                // F7 (12-08): the redrawn band (bordered top and bottom rows) is drawn for 0.85; at 0.6 it is faint on the Moon.
+                Set(root.GetComponent<WindGust>(), so => so.FindProperty("_peakAlpha").floatValue = 0.85f);
             });
 
             Hazard("Hazard_SapDrip", root =>
@@ -1461,6 +1468,32 @@ namespace HoldTheHill.EditorTools
                 // The last (largest) frame; the script grows it by scale. Pure black: alpha makes the shadow.
                 renderer.sprite = grow[grow.Length - 1];
                 renderer.color = new Color(1f, 1f, 1f, 0.45f);
+            });
+
+            // F7 (12-08): the drip's puddle wears its own art, kept inside its gum area (it borrowed the Sap Ant's glob).
+            Hazard("Hazard_SapDrip_Puddle", root =>
+            {
+                string sheet = In(HazardArt, "hazard_sap_puddle");
+                Sprite[] stuck = Frames(sheet, "stuck");
+                var puddle = root.GetComponent<SapPuddle>();
+                var renderer = root.GetComponentInChildren<SpriteRenderer>();
+                if (stuck.Length == 0 || puddle == null || renderer == null)
+                {
+                    Debug.LogError("[BetaArtBuilder] Hazard_SapDrip_Puddle: no puddle, renderer or stuck frames.");
+                    return;
+                }
+
+                renderer.sprite = stuck[0];
+                renderer.color = Color.white;
+                float radius = 0.35f;
+                Set(puddle, so =>
+                {
+                    radius = so.FindProperty("_radius").floatValue;
+                    SetSprites(so.FindProperty("_splatFrames"), stuck);
+                    so.FindProperty("_splatFrameSeconds").floatValue = Seconds(sheet, "stuck");
+                });
+                // The art's outer keyline is the area's edge: one unit across, so the root is the diameter.
+                root.transform.localScale = Vector3.one * (radius * 2f);
             });
 
             Hazard("Hazard_Eclipse", root =>
@@ -1629,6 +1662,71 @@ namespace HoldTheHill.EditorTools
                     so.FindProperty("_frameSeconds").floatValue = Seconds(good, "shimmer");
                 });
             });
+        }
+
+        // F7 (12-08): a pad under every tower prefab that has a kingdom mound, one sorting step under the mound.
+        // The pad picks the frame of the kingdom whose art the towers wear (KingdomTowerPad). Adam's tower
+        // prefabs get one child and one component; nothing of theirs is changed.
+        private const string TowerPrefabFolder = "Assets/_Game/Features/Towers/Prefabs";
+        internal const string PadChildName = "Pad";
+
+        private static void WireTowerPads()
+        {
+            string sheet = In(TowerBetaArt, "tower_pad");
+            AseSheet data = ReadSheet(sheet);
+            if (data == null || data.frames == null)
+            {
+                Debug.LogError("[BetaArtBuilder] tower_pad is missing; towers keep no pad.");
+                return;
+            }
+
+            var pads = new List<KingdomTowerPad.Entry>();
+            foreach (AseFrame frame in data.frames)
+            {
+                string[] parts = frame.filename.Split(' ');
+                Sprite first = parts.Length >= 2 ? First(sheet, parts[1]) : null;
+                if (first != null && !pads.Exists(p => p.KingdomId == parts[1]))
+                {
+                    pads.Add(new KingdomTowerPad.Entry { KingdomId = parts[1], Sprite = first });
+                }
+            }
+
+            int wired = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { TowerPrefabFolder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null || prefab.GetComponent<KingdomTowerMound>() == null || prefab.GetComponent<SpriteRenderer>() == null)
+                {
+                    continue;
+                }
+
+                EditPrefab(path, root =>
+                {
+                    var tower = root.GetComponent<SpriteRenderer>();
+                    Transform pad = root.transform.Find(PadChildName);
+                    if (pad == null)
+                    {
+                        pad = new GameObject(PadChildName, typeof(SpriteRenderer)).transform;
+                        pad.SetParent(root.transform, false);
+                    }
+
+                    pad.localPosition = Vector3.zero;
+                    pad.localRotation = Quaternion.identity;
+                    pad.localScale = Vector3.one;
+                    var renderer = pad.GetComponent<SpriteRenderer>();
+                    renderer.sharedMaterial = tower.sharedMaterial;
+                    renderer.sortingLayerID = tower.sortingLayerID;
+                    // Under the mound (tower - 1), over the hills (7) and the road and bugs (0 to 6).
+                    renderer.sortingOrder = tower.sortingOrder - 2;
+                    renderer.color = Color.white;
+                    renderer.sprite = pads.Find(p => p.KingdomId == KingdomTowerPad.PlainId)?.Sprite;
+                    Ensure<KingdomTowerPad>(root).SetForBuilder(renderer, pads.ToArray());
+                });
+                wired++;
+            }
+
+            Debug.Log($"[BetaArtBuilder] tower pads on {wired} tower prefab(s).");
         }
 
         // ---- 5. The UI scene: rail icons and the HUD feel pieces --------------------------------------
