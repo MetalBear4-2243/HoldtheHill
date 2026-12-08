@@ -104,8 +104,9 @@ namespace HoldTheHill.EditorTools
         private const float BadgeHeight = 128f;
         private const float SlotHeight = 152f;
         private const float BuffsHeight = 40f + BuffRows * 52f;
-        // F6 (12-08): a kit button is at least 96 tall, or Unity shrinks its borders onto the label.
-        private const float BurrowAllHeight = 108f;
+        // F6 (12-08): a kit button is at least 96 tall, or Unity shrinks its borders onto the label. Burrow All is
+        // that floor (P1a-4): the docked tower card ends just above it, so every unit it gives is the card's.
+        private const float BurrowAllHeight = 96f;
         // Clear of a kit button's side art (Carpenter's posts are the widest).
         private const float RailButtonInset = 26f;
         internal const float NextWaveHeight = 120f;
@@ -1281,14 +1282,14 @@ namespace HoldTheHill.EditorTools
                 var rect = (RectTransform)panel.transform;
                 var so = new SerializedObject(card);
                 // VC 1 (P1a-3, 12-08): docked on the right rail while a tower is picked, from under the top bar down
-                // to Next Wave, which stays in sight. It covers the Colony list, the Almanac button and Burrow All
-                // whole (half-covered, Burrow All's "B" stuck out under the card); B still burrows them all.
-                LayOutTowerCard(rect, so, layer);
+                // to Burrow All (P1a-4: it ended at Next Wave and covered Burrow All). Next Wave and Burrow All stay in
+                // sight and clickable; the Colony list and the Almanac button are covered while a tower is picked.
                 rect.anchorMin = new Vector2(1f, 0f);
                 rect.anchorMax = new Vector2(1f, 1f);
                 rect.pivot = new Vector2(1f, 1f);
-                rect.offsetMin = new Vector2(-(RailPad + RailInner), BottomBarHeight + RailPad + NextWaveHeight + BlockGap);
+                rect.offsetMin = new Vector2(-(RailPad + RailInner), DockedCardBottom);
                 rect.offsetMax = new Vector2(-RailPad, -(TopBarHeight + RailPad));
+                LayOutTowerCard(rect, so, layer);
                 BackTowerCard(rect, layer);
                 so.FindProperty("_sideOffset").vector2Value = new Vector2(RailWidth + Gap, BottomBarHeight + 4f);
                 so.FindProperty("_docked").boolValue = true;
@@ -1315,18 +1316,23 @@ namespace HoldTheHill.EditorTools
         // blocks, top to bottom: name, level, the four stat lines, Upgrade, Burrow, Sell, the "Target" heading and
         // the three orders stacked full width (AX 7: side by side they had 104 units each and the kit posts hid
         // their words). Every place is a fixed number, so a rerun changes nothing.
-        // 22 in and 24 down: the kit panels' borders (Winter's snow and icicles, Fire's flames, Carpenter's planks)
-        // are drawn inside the card, and 18 and 12 put the name and the stat lines on them.
+        // 22 in: the card is drawn with the rail block piece, whose frame is 5 kit px (15 units) on each side.
+        // P1a-4 (12-08): the card ends above Burrow All, so it has 512 units, not 616. The rows are tighter to fit:
+        // the plates keep 9 units of frame and a 21 px label inside, and the four stat lines are 24 apart (the
+        // team font's line at 21 px is about 24.3, so the box only places them).
+        private const float DockedCardBottom = BottomBarHeight + RailPad + NextWaveHeight + BlockGap + BurrowAllHeight + BlockGap;
+        private const float DockedCardHeight = 1080f - (TopBarHeight + RailPad) - DockedCardBottom;
         private const float DockedCardInset = 22f;
-        private const float DockedCardTop = 24f;
-        private const float DockedNameHeight = 32f;
-        private const float DockedLevelHeight = 26f;
-        private const float DockedStatLine = 26f;
-        private const float DockedButtonHeight = 56f;
-        private const float DockedButtonStep = 62f;
-        private const float DockedTitleHeight = 28f;
-        private const float DockedOrderHeight = 48f;
-        private const float DockedOrderStep = 52f;
+        private const float DockedCardTop = 20f;
+        private const float DockedNameHeight = 30f;
+        private const float DockedLevelHeight = 24f;
+        private const float DockedStatLine = 24f;
+        private const float DockedButtonHeight = 48f;
+        private const float DockedButtonStep = 52f;
+        private const float DockedTitleHeight = 26f;
+        private const float DockedOrderHeight = 42f;
+        private const float DockedOrderStep = 46f;
+        private const float DockedRowGap = 2f;
 
         private static void TopLeft(RectTransform rect, float x, float top, float width, float height)
         {
@@ -1364,7 +1370,7 @@ namespace HoldTheHill.EditorTools
                 level.textWrappingMode = TextWrappingModes.NoWrap;
             }
 
-            top += DockedLevelHeight + 4f;
+            top += DockedLevelHeight + DockedRowGap;
             Transform old = card.Find(statsName);
             if (old != null)
             {
@@ -1379,7 +1385,7 @@ namespace HoldTheHill.EditorTools
             Shrinks(stats, MinReadable, MinReadable);
             KitDressing.Text(stats, KitText.Role.Small, KitSlot.RailBlock);
             so.FindProperty("_stats").objectReferenceValue = stats;
-            top += 4f * DockedStatLine + 8f;
+            top += 4f * DockedStatLine + 3f * DockedRowGap;
 
             foreach (Button plain in card.GetComponentsInChildren<Button>(true))
             {
@@ -1402,13 +1408,13 @@ namespace HoldTheHill.EditorTools
                 }
             }
 
-            top += 4f;
+            top += DockedRowGap;
             if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject title)
             {
                 TopLeft((RectTransform)title.transform, DockedCardInset, top, inner, DockedTitleHeight);
             }
 
-            top += DockedTitleHeight + 4f;
+            top += DockedTitleHeight + DockedRowGap;
             SerializedProperty orders = so.FindProperty("_orderButtons");
             for (int i = 0; i < orders.arraySize; i++)
             {
@@ -1424,6 +1430,18 @@ namespace HoldTheHill.EditorTools
 
                     top += DockedOrderStep;
                 }
+            }
+
+            // P1a-4: the rows must end inside the card, clear of the rail block's 15-unit frame.
+            float end = top - (DockedOrderStep - DockedOrderHeight);
+            string fit = $"[HudLayoutBuilder] docked tower card: rows end at {end:0} of {DockedCardHeight:0} units.";
+            if (end > DockedCardHeight - 8f)
+            {
+                Debug.LogWarning(fit);
+            }
+            else
+            {
+                Debug.Log(fit);
             }
 
             // AX 8 (12-08): U and S on the buttons they press, R by the target order it cycles.
@@ -1449,7 +1467,7 @@ namespace HoldTheHill.EditorTools
         // The kit button pieces are 32 kit px tall with 11 px frames top and bottom: 33 units each at 3x, so on the
         // card's 56 and 48-unit buttons the frame motifs ran through the words in argentine, sugar, odorous, acrobat,
         // grease, turtle, pharaoh, field and army. 96-unit buttons (the map's fix) need about 850 units for the six
-        // and the card has 616 above Next Wave. So these six use the kit's price plate instead: a dark face with a
+        // and the card has 512 above Burrow All. So these six use the kit's price plate instead: a dark face with a
         // 3 kit px frame (9 units, 12 at the sides) that keeps clear of the label, white words in every kit, and a
         // tint for hover, press and disabled (the plate has no state pieces of its own).
         private const float PlateFrameX = 12f;
