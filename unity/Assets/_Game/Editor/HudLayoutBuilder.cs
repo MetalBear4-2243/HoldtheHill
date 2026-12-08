@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.IO;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Almanac;
+using HoldTheHill.Features.Home;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Features.UI;
@@ -102,8 +104,9 @@ namespace HoldTheHill.EditorTools
         private const float BadgeHeight = 128f;
         private const float SlotHeight = 152f;
         private const float BuffsHeight = 40f + BuffRows * 52f;
-        // F6 (12-08): a kit button is at least 96 tall, or Unity shrinks its borders onto the label.
-        private const float BurrowAllHeight = 108f;
+        // F6 (12-08): a kit button is at least 96 tall, or Unity shrinks its borders onto the label. Burrow All is
+        // that floor (P1a-4): the docked tower card ends just above it, so every unit it gives is the card's.
+        private const float BurrowAllHeight = 96f;
         // Clear of a kit button's side art (Carpenter's posts are the widest).
         private const float RailButtonInset = 26f;
         internal const float NextWaveHeight = 120f;
@@ -323,6 +326,11 @@ namespace HoldTheHill.EditorTools
 
                 AddTooDearMark(root);
 
+                // AX 8 (12-08): the card's number key in its top-left corner; ShopPlacerBinding writes the number
+                // (the card's place in the level's offers) and hides the tag between levels.
+                TextMeshProUGUI cardKey = KeyTag(t, "1", new Vector2(0f, 1f), new Vector2(4f, -4f), root.layer);
+                cardKey.transform.parent.gameObject.SetActive(false);
+
                 if (t.Find("Button") is RectTransform button)
                 {
                     B.Stretch(button, Vector2.zero);
@@ -352,7 +360,7 @@ namespace HoldTheHill.EditorTools
                             {
                                 description.richText = true;
                                 description.enableAutoSizing = true;
-                                description.fontSizeMin = 16f;
+                                description.fontSizeMin = MinReadable;
                                 description.fontSizeMax = DescriptionTextSize;
                                 description.fontSize = DescriptionTextSize;
                                 description.alignment = TextAlignmentOptions.TopLeft;
@@ -387,6 +395,13 @@ namespace HoldTheHill.EditorTools
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = B.ReferenceResolution;
                 scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            }
+
+            // AX 5 (12-08): the Settings UI size reaches the battle HUD the way it reaches the world map: the words
+            // grow or shrink inside the same boxes (the frame has no room to grow).
+            if (!canvas.TryGetComponent(out SettingsTextSize _))
+            {
+                canvas.gameObject.AddComponent<SettingsTextSize>();
             }
 
             // The wave line lives in the queen corner; bring it out before the corner is remade.
@@ -439,6 +454,9 @@ namespace HoldTheHill.EditorTools
             BetaArtBuilder.LayOutFeel(hud);
             // The siege's own pieces (muster bar, queue, Charge, banner) are made and placed by its builder.
             SiegeBuilder.LayOutHud(ui, hud, layer);
+            // After the siege, so its Charge button is there to hide too.
+            LayOutPauseMenu(ui);
+            WireResultHides(ui, hud);
 
             // The rails and the top bar buttons were just remade, so their one-line tooltips are gone:
             // the tutorial builder puts them back by name (it only adds a component, it moves nothing).
@@ -557,7 +575,9 @@ namespace HoldTheHill.EditorTools
 
         // A button with no art of its own: a flat plate, so nothing in the frame wears Unity's default
         // button sprite when no kingdom kit is on. A kit still swaps in its own button pieces.
-        private static void Flat(Button button)
+        // P1a-4: colourFrom is the piece the button's face shows. The rail buttons (Next Wave, Burrow All) wear their
+        // own pieces, whose text is white; their words took the plain button's colour (dark in pharaoh, field, army).
+        private static void Flat(Button button, KitSlot colourFrom = KitSlot.ButtonNormal)
         {
             if (button.targetGraphic is Image graphic)
             {
@@ -572,11 +592,36 @@ namespace HoldTheHill.EditorTools
             foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
             {
                 label.color = PlateTextColor;
-                KitDressing.Text(label, KitText.Role.Small, KitSlot.ButtonNormal);
+                KitDressing.Text(label, KitText.Role.Small, colourFrom);
             }
         }
 
-        // The small key name under a button's label ("Space", "B").
+        /// <summary>
+        /// A rail button's label and key hint in its own pieces' text colours, the disabled piece's while it cannot
+        /// be pressed (P1a-4: a disabled Next Wave read dark grey on grey). Every kit's disabled text is 190 grey,
+        /// at least 4.9:1 on its disabled face; the normal text is white.
+        /// </summary>
+        internal static void RailLabels(Button button, KitSlot normal, KitSlot disabled)
+        {
+            RailButtonLabels labels = button.GetComponent<RailButtonLabels>();
+            if (labels == null)
+            {
+                labels = button.gameObject.AddComponent<RailButtonLabels>();
+            }
+
+            var texts = new List<TMP_Text>();
+            foreach (TMP_Text text in button.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.transform.parent == button.transform)
+                {
+                    texts.Add(text);
+                }
+            }
+
+            labels.SetForBuilder(normal, disabled, texts.ToArray());
+            EditorUtility.SetDirty(labels);
+        }
+
         // Writes a piece's label from the strings tables, so a rerun picks up changed words for pieces made by an
         // older builder (Next wave, Next level, Target order) that only lay them out. The key hint is skipped.
         private static void SetLabel(Component piece, string text)
@@ -596,7 +641,8 @@ namespace HoldTheHill.EditorTools
             }
         }
 
-        private static void KeyHint(Button button, string key, int layer)
+        // The small key name under a button's label ("Space", "B").
+        internal static void KeyHint(Button button, string key, int layer, KitSlot colourFrom = KitSlot.ButtonNormal)
         {
             Transform old = button.transform.Find("Key Hint");
             if (old != null)
@@ -614,14 +660,76 @@ namespace HoldTheHill.EditorTools
                 Shrinks(label, 14f, 26f);
             }
 
-            TextMeshProUGUI hint = B.MakeText(button.transform, "Key Hint", key, 18, TextAlignmentOptions.Center, layer);
+            TextMeshProUGUI hint = B.MakeText(button.transform, "Key Hint", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
             hint.rectTransform.anchorMin = Vector2.zero;
             hint.rectTransform.anchorMax = new Vector2(1f, 0f);
             hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-            hint.rectTransform.anchoredPosition = new Vector2(0f, 16f);
-            hint.rectTransform.sizeDelta = new Vector2(0f, 22f);
+            hint.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+            hint.rectTransform.sizeDelta = new Vector2(0f, 24f);
             hint.color = label != null ? label.color : PlateTextColor;
-            KitDressing.Text(hint, KitText.Role.Small, KitSlot.ButtonNormal);
+            KitDressing.Text(hint, KitText.Role.Small, colourFrom);
+        }
+
+        // AX 8 (12-08): the keys named on the controls they press. Key names are not words to translate, so they
+        // live here, not in a strings file.
+        private const string SpeedKey = "T";
+        private const string HelpKey = "F1";
+        private const string PauseKey = "Esc";
+        private const string UpgradeKey = "U";
+        private const string SellKey = "S";
+        private const string CycleTargetKey = "R";
+        private const float KeyTagHeight = 26f;
+        private static readonly Color KeyTagColor = new Color(0.02f, 0.02f, 0.02f, 0.85f);
+
+        // A key's name in white on a small dark plate at one corner of a control (AX 8). Not kit-dressed, so it
+        // reads the same on every kingdom's kit; drawn over the control, and never takes a click.
+        private static TextMeshProUGUI KeyTag(Transform parent, string key, Vector2 corner, Vector2 offset, int layer)
+        {
+            // A rerun keeps the tag it made last time (made anew, every rerun rewrote TowerCardBase.prefab's ids).
+            Transform old = parent.Find(ShopPlacerBinding.KeyTagName);
+            Image plate = old != null ? old.GetComponent<Image>() : null;
+            if (plate == null)
+            {
+                if (old != null)
+                {
+                    Object.DestroyImmediate(old.gameObject);
+                }
+
+                plate = B.MakeImage(parent, ShopPlacerBinding.KeyTagName, KeyTagColor, layer);
+            }
+
+            plate.color = KeyTagColor;
+            plate.raycastTarget = false;
+            RectTransform rect = plate.rectTransform;
+            rect.anchorMin = corner;
+            rect.anchorMax = corner;
+            rect.pivot = corner;
+            rect.anchoredPosition = offset;
+            rect.sizeDelta = new Vector2(Mathf.Max(KeyTagHeight, 12f + 12f * key.Length), KeyTagHeight);
+            plate.transform.SetAsLastSibling();
+
+            Transform oldText = plate.transform.Find("Key");
+            TextMeshProUGUI text = oldText != null ? oldText.GetComponent<TextMeshProUGUI>() : null;
+            if (text == null)
+            {
+                text = B.MakeText(plate.transform, "Key", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
+            }
+
+            // Flat and the theme builder dress every label under a button; the key's letter stays white on its dark tag.
+            if (text.TryGetComponent(out KitText dressed))
+            {
+                Object.DestroyImmediate(dressed);
+            }
+
+            text.text = key;
+            text.fontSize = MinReadable;
+            text.alignment = TextAlignmentOptions.Center;
+            B.Stretch(text.rectTransform, Vector2.zero);
+            text.color = Color.white;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.enableAutoSizing = false;
+            text.raycastTarget = false;
+            return text;
         }
 
         private static void LayOutLeftRail(Scene ui, Transform hud, Transform rail, int layer)
@@ -859,17 +967,19 @@ namespace HoldTheHill.EditorTools
             {
                 B.Anchor((RectTransform)next.transform, new Vector2(1f, 0f), new Vector2(-RailPad, BottomBarHeight + foot), new Vector2(RailInner, NextWaveHeight));
                 KitDressing.Button(next.GetComponent<Button>(), KitSlot.NextWaveNormal, KitSlot.NextWaveHover, KitSlot.NextWavePressed, KitSlot.NextWaveDisabled);
-                Flat(next.GetComponent<Button>());
+                Flat(next.GetComponent<Button>(), KitSlot.NextWaveNormal);
                 SetLabel(next, UiStrings.NextWave);
-                KeyHint(next.GetComponent<Button>(), FrameStrings.NextWaveKey, layer);
+                KeyHint(next.GetComponent<Button>(), FrameStrings.NextWaveKey, layer, KitSlot.NextWaveNormal);
+                RailLabels(next.GetComponent<Button>(), KitSlot.NextWaveNormal, KitSlot.NextWaveDisabled);
             }
 
             foot += NextWaveHeight + BlockGap;
             Button burrowAll = B.MakeButton(rail, "Burrow All Button", FrameStrings.BurrowAll, layer);
             B.Anchor((RectTransform)burrowAll.transform, new Vector2(1f, 0f), new Vector2(-RailPad, foot), new Vector2(RailInner, BurrowAllHeight));
             KitDressing.Button(burrowAll, KitSlot.BurrowAllNormal, KitSlot.BurrowAllHover, KitSlot.BurrowAllPressed, KitSlot.BurrowAllDisabled);
-            Flat(burrowAll);
-            KeyHint(burrowAll, FrameStrings.BurrowAllKey, layer);
+            Flat(burrowAll, KitSlot.BurrowAllNormal);
+            KeyHint(burrowAll, FrameStrings.BurrowAllKey, layer, KitSlot.BurrowAllNormal);
+            RailLabels(burrowAll, KitSlot.BurrowAllNormal, KitSlot.BurrowAllDisabled);
 
             foot += BurrowAllHeight + BlockGap;
             AlmanacPanel almanac = B.FindInScene<AlmanacPanel>(ui);
@@ -1020,7 +1130,7 @@ namespace HoldTheHill.EditorTools
                     name.rectTransform.offsetMin = new Vector2(BadgeCrestSize + 12f, 0f);
                     name.rectTransform.offsetMax = Vector2.zero;
                     name.enableAutoSizing = true;
-                    name.fontSizeMin = 20f;
+                    name.fontSizeMin = MinReadable;
                     name.fontSizeMax = TopLabelSize;
                     name.textWrappingMode = TextWrappingModes.NoWrap;
                     name.overflowMode = TextOverflowModes.Ellipsis;
@@ -1037,6 +1147,9 @@ namespace HoldTheHill.EditorTools
             Button speed = TopButton(group.transform, "Speed Button", string.Format(UiStrings.SpeedFormat, "1"), 0, layer);
             Button help = TopButton(group.transform, "Help Button", UiStrings.HelpButton, 1, layer);
             Button pause = TopButton(group.transform, "Pause Button", UiStrings.PauseButton, 2, layer);
+            KeyTag(speed.transform, SpeedKey, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
+            KeyTag(help.transform, HelpKey, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
+            KeyTag(pause.transform, PauseKey, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
 
             var controls = group.AddComponent<RunControlButtons>();
             var so = new SerializedObject(controls);
@@ -1171,9 +1284,13 @@ namespace HoldTheHill.EditorTools
                 var rect = (RectTransform)box.transform;
                 // Polish 12-09: sized to its twelve lines at a readable size (the text ran out of the top
                 // of the old box), and drawn above the objective banner, which crossed it.
-                int lines = UiStrings.ControlsText.Split('\n').Length;
-                var size = new Vector2(Mathf.Max(rect.sizeDelta.x, 600f), 32f + lines * 28f);
-                B.Anchor(rect, new Vector2(1f, 1f), new Vector2(-RailWidth - Gap, -TopBarHeight - Gap), size);
+                // VC 1 (P1a-3, 12-08): docked over the left rail, off the map; as tall as the rail, so the lines wrap
+                // to its width and still fit.
+                rect.anchorMin = new Vector2(0f, 0f);
+                rect.anchorMax = new Vector2(0f, 1f);
+                rect.pivot = new Vector2(0f, 1f);
+                rect.offsetMin = new Vector2(RailPad, BottomBarHeight + RailPad);
+                rect.offsetMax = new Vector2(RailPad + RailInner, -(TopBarHeight + RailPad));
                 if (!box.TryGetComponent(out Canvas boxLayer))
                 {
                     boxLayer = box.AddComponent<Canvas>();
@@ -1190,14 +1307,19 @@ namespace HoldTheHill.EditorTools
                         helpText.text = UiStrings.ControlsText;
                     }
 
+                    // 16 in from the sides: the kit tooltip frames (Winter's icicles, Carpenter's posts) are wider than 12.
                     if (helpText.transform.IsChildOf(box.transform))
                     {
-                        B.Stretch(helpText.rectTransform, new Vector2(16f, 14f));
+                        B.Stretch(helpText.rectTransform, new Vector2(16f, 16f));
                     }
 
                     helpText.enableAutoSizing = false;
                     helpText.fontSize = MinReadable;
                     helpText.alignment = TextAlignmentOptions.TopLeft;
+                    helpText.textWrappingMode = TextWrappingModes.Normal;
+                    // At the rail's width most controls wrap onto a second line; a gap between controls (30 is in
+                    // hundredths of an em, about 6 units at 21) keeps a wrapped line from reading as a control of its own.
+                    helpText.paragraphSpacing = 30f;
                     EditorUtility.SetDirty(helpText);
                 }
             }
@@ -1209,9 +1331,19 @@ namespace HoldTheHill.EditorTools
             {
                 var rect = (RectTransform)panel.transform;
                 var so = new SerializedObject(card);
+                // VC 1 (P1a-3, 12-08): docked on the right rail while a tower is picked, from under the top bar down
+                // to Burrow All (P1a-4: it ended at Next Wave and covered Burrow All). Next Wave and Burrow All stay in
+                // sight and clickable; the Colony list and the Almanac button are covered while a tower is picked.
+                rect.anchorMin = new Vector2(1f, 0f);
+                rect.anchorMax = new Vector2(1f, 1f);
+                rect.pivot = new Vector2(1f, 1f);
+                rect.offsetMin = new Vector2(-(RailPad + RailInner), DockedCardBottom);
+                rect.offsetMax = new Vector2(-RailPad, -(TopBarHeight + RailPad));
                 LayOutTowerCard(rect, so, layer);
-                B.Anchor(rect, new Vector2(1f, 0f), new Vector2(-(RailWidth + Gap), BottomBarHeight + 4f), rect.sizeDelta);
+                BackTowerCard(rect, layer);
                 so.FindProperty("_sideOffset").vector2Value = new Vector2(RailWidth + Gap, BottomBarHeight + 4f);
+                so.FindProperty("_docked").boolValue = true;
+                so.FindProperty("_statsOneColumn").boolValue = true;
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 // Kingdom tower names run up to two words (Nilly 12-07): keep the name on one line and
@@ -1223,94 +1355,365 @@ namespace HoldTheHill.EditorTools
                     name.overflowMode = TextOverflowModes.Ellipsis;
                     name.enableAutoSizing = true;
                     name.fontSizeMax = full;
-                    name.fontSizeMin = Mathf.Round(full * 0.6f);
-                    // End the name's box where the level label's begins, so the two never overlap.
-                    if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
-                    {
-                        RectTransform n = name.rectTransform;
-                        float levelLeft = rect.sizeDelta.x + level.rectTransform.anchoredPosition.x - level.rectTransform.sizeDelta.x;
-                        n.sizeDelta = new Vector2(levelLeft - 8f - n.anchoredPosition.x, n.sizeDelta.y);
-                    }
-
+                    name.fontSizeMin = Mathf.Max(MinReadable, Mathf.Round(full * 0.6f));
+                    // The level has its own line under the name on the docked card, so the name has the card's width.
                     EditorUtility.SetDirty(name);
                 }
             }
         }
 
-        // The selected tower's card, top to bottom: name and level, two stat lines (damage and rate, range
-        // and hits flying), Upgrade, Burrow, Sell, then the target order at the foot. Every place is set
-        // from fixed numbers, so a rerun changes nothing.
+        // The selected tower's card, docked on the right rail (VC 1, P1a-3 12-08): one column as wide as the rail's
+        // blocks, top to bottom: name, level, the four stat lines, Upgrade, Burrow, Sell, the "Target" heading and
+        // the three orders stacked full width (AX 7: side by side they had 104 units each and the kit posts hid
+        // their words). Every place is a fixed number, so a rerun changes nothing.
+        // 22 in: the card is drawn with the rail block piece, whose frame is 5 kit px (15 units) on each side.
+        // P1a-4 (12-08): the card ends above Burrow All, so it has 512 units, not 616. The rows are tighter to fit:
+        // the plates keep 9 units of frame and a 21 px label inside, and the four stat lines are 24 apart (the
+        // team font's line at 21 px is about 24.3, so the box only places them).
+        private const float DockedCardBottom = BottomBarHeight + RailPad + NextWaveHeight + BlockGap + BurrowAllHeight + BlockGap;
+        private const float DockedCardHeight = 1080f - (TopBarHeight + RailPad) - DockedCardBottom;
+        private const float DockedCardInset = 22f;
+        private const float DockedCardTop = 20f;
+        private const float DockedNameHeight = 30f;
+        private const float DockedLevelHeight = 24f;
+        private const float DockedStatLine = 24f;
+        private const float DockedButtonHeight = 48f;
+        private const float DockedButtonStep = 52f;
+        private const float DockedTitleHeight = 26f;
+        private const float DockedOrderHeight = 42f;
+        private const float DockedOrderStep = 46f;
+        private const float DockedRowGap = 2f;
+
+        private static void TopLeft(RectTransform rect, float x, float top, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(x, -top);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void TopCentre(RectTransform rect, float top, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -top);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
         private static void LayOutTowerCard(RectTransform card, SerializedObject so, int layer)
         {
             const string statsName = "Stats";
-            const float statsTop = 54f;
-            const float statsHeight = 60f;
-            const float buttonsTop = statsTop + statsHeight + 6f;
-            const float buttonStep = 64f;
-            const float textInset = 28f;
+            float width = RailInner;
+            float inner = width - 2f * DockedCardInset;
+            float buttonWidth = width - 16f;
+            float top = DockedCardTop;
 
+            if (so.FindProperty("_name").objectReferenceValue is TMP_Text name)
+            {
+                TopLeft(name.rectTransform, DockedCardInset, top, inner, DockedNameHeight);
+                name.alignment = TextAlignmentOptions.MidlineLeft;
+            }
+
+            top += DockedNameHeight;
+            if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
+            {
+                TopLeft(level.rectTransform, DockedCardInset, top, inner, DockedLevelHeight);
+                level.alignment = TextAlignmentOptions.MidlineLeft;
+                level.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+
+            top += DockedLevelHeight + DockedRowGap;
             Transform old = card.Find(statsName);
             if (old != null)
             {
                 Object.DestroyImmediate(old.gameObject);
             }
 
-            TextMeshProUGUI stats = B.MakeText(card, statsName, TowerCardPanel.StatLines(12f, 0.8f, 1.5f, true), 20, TextAlignmentOptions.TopLeft, layer);
-            stats.rectTransform.anchorMin = new Vector2(0f, 1f);
-            stats.rectTransform.anchorMax = new Vector2(1f, 1f);
-            stats.rectTransform.pivot = new Vector2(0.5f, 1f);
-            stats.rectTransform.offsetMin = new Vector2(textInset, -(statsTop + statsHeight));
-            stats.rectTransform.offsetMax = new Vector2(-textInset, -statsTop);
+            string preview = TowerCardPanel.OneColumn(TowerCardPanel.StatLines(12f, 0.8f, 1.5f, true));
+            TextMeshProUGUI stats = B.MakeText(card, statsName, preview, (int)MinReadable, TextAlignmentOptions.TopLeft, layer);
+            TopLeft(stats.rectTransform, DockedCardInset, top, inner, 4f * DockedStatLine);
             stats.color = PlateTextColor;
             stats.textWrappingMode = TextWrappingModes.NoWrap;
-            Shrinks(stats, 14f, 20f);
-            KitDressing.Text(stats, KitText.Role.Small, KitSlot.Panel);
+            Shrinks(stats, MinReadable, MinReadable);
+            KitDressing.Text(stats, KitText.Role.Small, KitSlot.RailBlock);
             so.FindProperty("_stats").objectReferenceValue = stats;
-
-            // The card's loose text clears a kit panel's border art.
-            if (so.FindProperty("_name").objectReferenceValue is TMP_Text name)
-            {
-                name.rectTransform.anchoredPosition = new Vector2(textInset, name.rectTransform.anchoredPosition.y);
-            }
-
-            if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
-            {
-                level.rectTransform.anchoredPosition = new Vector2(-textInset, level.rectTransform.anchoredPosition.y);
-            }
-
-            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject title)
-            {
-                var titleRect = (RectTransform)title.transform;
-                titleRect.anchoredPosition = new Vector2(textInset, titleRect.anchoredPosition.y);
-                SetLabel(title.transform, UiStrings.StandingOrder);
-            }
+            top += 4f * DockedStatLine + 3f * DockedRowGap;
 
             foreach (Button plain in card.GetComponentsInChildren<Button>(true))
             {
                 Flat(plain);
             }
 
-            string[] buttons = { "_upgrade", "_burrow", "_sell" };
-            float bottom = buttonsTop;
-            for (int i = 0; i < buttons.Length; i++)
+            foreach (string field in new[] { "_upgrade", "_burrow", "_sell" })
             {
-                if (so.FindProperty(buttons[i]).objectReferenceValue is Button button)
+                if (so.FindProperty(field).objectReferenceValue is Button button)
                 {
-                    var rect = (RectTransform)button.transform;
-                    rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -(buttonsTop + i * buttonStep));
-                    bottom = buttonsTop + i * buttonStep + rect.sizeDelta.y;
+                    TopCentre((RectTransform)button.transform, top, buttonWidth, DockedButtonHeight);
+                    PlateButton(button);
+                    if (button.GetComponentInChildren<TMP_Text>(true) is TMP_Text label)
+                    {
+                        Shrinks(label, MinReadable, 24f);
+                        label.textWrappingMode = TextWrappingModes.NoWrap;
+                    }
+
+                    top += DockedButtonStep;
                 }
             }
 
-            // The target order keeps its place at the card's foot; the card is as tall as both parts need.
-            float foot = 0f;
-            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject orderTitle)
+            top += DockedRowGap;
+            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject title)
             {
-                var rect = (RectTransform)orderTitle.transform;
-                foot = rect.anchoredPosition.y + rect.sizeDelta.y;
+                TopLeft((RectTransform)title.transform, DockedCardInset, top, inner, DockedTitleHeight);
+                SetLabel(title.transform, UiStrings.StandingOrder);
             }
 
-            card.sizeDelta = new Vector2(card.sizeDelta.x, bottom + 8f + foot);
+            top += DockedTitleHeight + DockedRowGap;
+            SerializedProperty orders = so.FindProperty("_orderButtons");
+            for (int i = 0; i < orders.arraySize; i++)
+            {
+                if (orders.GetArrayElementAtIndex(i).objectReferenceValue is Button order)
+                {
+                    TopCentre((RectTransform)order.transform, top, buttonWidth, DockedOrderHeight);
+                    PlateButton(order);
+                    if (order.GetComponentInChildren<TMP_Text>(true) is TMP_Text label)
+                    {
+                        Shrinks(label, MinReadable, 22f);
+                        label.textWrappingMode = TextWrappingModes.NoWrap;
+                    }
+
+                    top += DockedOrderStep;
+                }
+            }
+
+            // P1a-4: the chosen order wears the kit's selection ring (the shop card's), with the ">" mark.
+            var rings = new Object[orders.arraySize];
+            for (int i = 0; i < orders.arraySize; i++)
+            {
+                if (orders.GetArrayElementAtIndex(i).objectReferenceValue is Button order)
+                {
+                    rings[i] = ChosenRing(order.transform, layer).gameObject;
+                }
+            }
+
+            SetArray(so.FindProperty("_orderChosen"), rings);
+
+            // P1a-4: the rows must end inside the card, clear of the rail block's 15-unit frame.
+            float end = top - (DockedOrderStep - DockedOrderHeight);
+            string fit = $"[HudLayoutBuilder] docked tower card: rows end at {end:0} of {DockedCardHeight:0} units.";
+            if (end > DockedCardHeight - 8f)
+            {
+                Debug.LogWarning(fit);
+            }
+            else
+            {
+                Debug.Log(fit);
+            }
+
+            // AX 8 (12-08): U and S on the buttons they press, R by the target order it cycles.
+            if (so.FindProperty("_upgrade").objectReferenceValue is Button upgradeButton)
+            {
+                KeyTag(upgradeButton.transform, UpgradeKey, new Vector2(1f, 1f), new Vector2(0f, 4f), layer);
+            }
+
+            if (so.FindProperty("_sell").objectReferenceValue is Button sellButton)
+            {
+                KeyTag(sellButton.transform, SellKey, new Vector2(1f, 1f), new Vector2(0f, 4f), layer);
+            }
+
+            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject cycleTitle)
+            {
+                KeyTag(cycleTitle.transform, CycleTargetKey, new Vector2(1f, 0.5f), Vector2.zero, layer);
+            }
+
+            CheckPlateLabels(so, buttonWidth);
+        }
+
+        // ---- The docked card's short buttons on the kit's price plate (P1a-3, 12-08; PM-polish Job 4) ------------
+        // The kit button pieces are 32 kit px tall with 11 px frames top and bottom: 33 units each at 3x, so on the
+        // card's 56 and 48-unit buttons the frame motifs ran through the words in argentine, sugar, odorous, acrobat,
+        // grease, turtle, pharaoh, field and army. 96-unit buttons (the map's fix) need about 850 units for the six
+        // and the card has 512 above Burrow All. So these six use the kit's price plate instead: a dark face with a
+        // 3 kit px frame (9 units, 12 at the sides) that keeps clear of the label, white words in every kit, and a
+        // tint for hover, press and disabled (the plate has no state pieces of its own).
+        private const float PlateFrameX = 12f;
+        private const float PlateFrameY = 9f;
+        private const float PlateLabelPad = 2f;
+
+        private static readonly ColorBlock PlateColours = new ColorBlock
+        {
+            normalColor = new Color(0.85f, 0.85f, 0.85f, 1f),
+            highlightedColor = Color.white,
+            pressedColor = new Color(0.6f, 0.6f, 0.6f, 1f),
+            selectedColor = new Color(0.85f, 0.85f, 0.85f, 1f),
+            disabledColor = new Color(0.45f, 0.45f, 0.45f, 0.8f),
+            colorMultiplier = 1.2f,
+            fadeDuration = 0.08f,
+        };
+
+        private static void PlateButton(Button button)
+        {
+            if (button.TryGetComponent(out KitButton swap))
+            {
+                Object.DestroyImmediate(swap);
+            }
+
+            if (button.targetGraphic is Image face)
+            {
+                KitDressing.Image(face, KitSlot.CardPricePlate);
+                EditorUtility.SetDirty(face);
+            }
+
+            button.transition = Selectable.Transition.ColorTint;
+            button.colors = PlateColours;
+            foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.transform.parent != button.transform)
+                {
+                    continue; // the U / S key tag's letter
+                }
+
+                KitDressing.Text(label, KitText.Role.Small, KitSlot.CardPricePlate);
+                B.Stretch(label.rectTransform, new Vector2(PlateFrameX + PlateLabelPad, PlateFrameY - 3f));
+                label.alignment = TextAlignmentOptions.Center;
+                EditorUtility.SetDirty(label);
+            }
+
+            EditorUtility.SetDirty(button);
+        }
+
+        private const string ChosenRingName = "Chosen Ring";
+        private const float ChosenRingOutset = 3f;
+
+        // The kit's selection ring around a target order plate, over its words (the ring's middle is see-through).
+        // Off until TowerCardPanel shows the order is the chosen one. Clear with no kit. A rerun keeps the ring it
+        // made before, so the scene's ids stay put.
+        private static Image ChosenRing(Transform order, int layer)
+        {
+            Transform found = order.Find(ChosenRingName);
+            Image ring = found != null ? found.GetComponent<Image>() : null;
+            if (ring == null)
+            {
+                if (found != null)
+                {
+                    Object.DestroyImmediate(found.gameObject);
+                }
+
+                ring = B.MakeImage(order, ChosenRingName, new Color(1f, 1f, 1f, 0f), layer);
+            }
+
+            ring.color = new Color(1f, 1f, 1f, 0f);
+            ring.raycastTarget = false;
+            B.Stretch(ring.rectTransform, new Vector2(-ChosenRingOutset, -ChosenRingOutset));
+            ring.transform.SetAsLastSibling();
+            KitDressing.Image(ring, KitSlot.CardSelectedRing, animate: false);
+            ring.gameObject.SetActive(false);
+            EditorUtility.SetDirty(ring);
+            return ring;
+        }
+
+        // The label fit check (as PM's on the map): the longest words each button can show, at the label's smallest
+        // size, against the plate's inside (the button less 3 x the plate's 9-slice border on each side).
+        private static void CheckPlateLabels(SerializedObject so, float buttonWidth)
+        {
+            var words = new List<(string Field, string Text)>
+            {
+                ("_upgrade", string.Format(UiStrings.UpgradeFormat, 999)),
+                ("_upgrade", UiStrings.MaxLevel),
+                ("_burrow", UiStrings.Burrow),
+                ("_burrow", UiStrings.Unburrow),
+                ("_sell", string.Format(UiStrings.SellFormat, 999)),
+            };
+
+            float room = buttonWidth - 2f * PlateFrameX;
+            float worst = float.MaxValue;
+            string worstText = string.Empty;
+            void Measure(Button button, string text)
+            {
+                if (button == null || !(button.GetComponentInChildren<TMP_Text>(true) is TMP_Text label))
+                {
+                    return;
+                }
+
+                float size = label.enableAutoSizing ? label.fontSizeMin : label.fontSize;
+                float saved = label.fontSize;
+                bool auto = label.enableAutoSizing;
+                label.enableAutoSizing = false;
+                label.fontSize = size;
+                float spare = room - label.GetPreferredValues(text, 9999f, 9999f).x;
+                label.fontSize = saved;
+                label.enableAutoSizing = auto;
+                if (spare < worst)
+                {
+                    worst = spare;
+                    worstText = text;
+                }
+            }
+
+            foreach ((string field, string text) in words)
+            {
+                Measure(so.FindProperty(field).objectReferenceValue as Button, text);
+            }
+
+            SerializedProperty orders = so.FindProperty("_orderButtons");
+            string[] names = { UiStrings.OrderFirst, UiStrings.OrderLast, UiStrings.OrderClosest };
+            for (int i = 0; i < orders.arraySize && i < names.Length; i++)
+            {
+                Measure(orders.GetArrayElementAtIndex(i).objectReferenceValue as Button, UiStrings.CurrentOrderMark + names[i]);
+            }
+
+            string line = $"[HudLayoutBuilder] tower card plate labels: smallest spare width {worst:0} units (\"{worstText}\").";
+            if (worst < 0f)
+            {
+                Debug.LogWarning(line);
+            }
+            else
+            {
+                Debug.Log(line);
+            }
+        }
+
+        private const string TowerCardFrameName = "Card Frame";
+        private static readonly Color TowerCardBacking = new Color(0.08f, 0.08f, 0.1f, 1f);
+
+        // The docked card lies on the rail's own blocks, and kit art has see-through rims: the Colony list's title,
+        // icons and words showed through. So the card itself is a solid backing, and the kit piece is drawn by a child
+        // on top of it. KingdomThemeBuilder dresses the card itself as a Panel, and it runs before this builder, so
+        // its KitImage is taken off here every run.
+        // The piece is the rail's block, not the panel: the panel's frame is 14 kit px (42 units at 3x) on each side,
+        // and on a 184-wide card it ran through the name and the stat lines in argentine, sugar, pharaoh and field.
+        // The block's is 5 (15 units), and its words are white in every kit, so the card's words take its colour.
+        private static void BackTowerCard(RectTransform card, int layer)
+        {
+            if (card.TryGetComponent(out KitImage dressed))
+            {
+                Object.DestroyImmediate(dressed);
+            }
+
+            if (card.TryGetComponent(out Image backing))
+            {
+                backing.sprite = null;
+                backing.type = Image.Type.Simple;
+                backing.color = TowerCardBacking;
+                EditorUtility.SetDirty(backing);
+            }
+
+            Transform found = card.Find(TowerCardFrameName);
+            // With no kit the frame shows nothing (its own colour is clear), so the card is the plain backing.
+            Image frame = found != null ? found.GetComponent<Image>() : B.MakeImage(card, TowerCardFrameName, new Color(1f, 1f, 1f, 0f), layer);
+            frame.raycastTarget = false;
+            frame.rectTransform.SetAsFirstSibling();
+            B.Stretch(frame.rectTransform, Vector2.zero);
+            KitDressing.Image(frame, KitSlot.RailBlock, animate: false);
+            EditorUtility.SetDirty(frame);
+
+            foreach (TMP_Text text in card.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.GetComponentInParent<Button>(true) != null || text.transform.parent.name == ShopPlacerBinding.KeyTagName)
+                {
+                    continue;
+                }
+
+                KitDressing.Text(text, KitText.Role.Small, KitSlot.RailBlock);
+                EditorUtility.SetDirty(text);
+            }
         }
 
         // The result panel: title, the kingdom line, one row of buttons (Restart, Back to map, Home; the
@@ -1331,6 +1734,7 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
+            Scrim(panel);
             const string rowName = "Button Row";
             Transform rowTransform = panel.transform.Find(rowName);
             if (rowTransform == null)
@@ -1393,6 +1797,112 @@ namespace HoldTheHill.EditorTools
             }
         }
 
+        // VC 9 (P1a-3, 12-08): the pause and result scrims were black at 0.6, which in linear blending dims the map
+        // only about a third; 0.85 dims it about 60%, so the panel reads as the one thing on screen.
+        internal const float ScrimAlpha = 0.85f;
+
+        // The pause buttons sit inside the kit's dialog frame (Home sat on the frame's bottom edge): the frame grows
+        // to 600 and the four buttons go one step apart under the title.
+        private const string DialogFrameName = "Kit Frame"; // KingdomThemeBuilder's name for it
+        private static readonly Vector2 PauseFrameSize = new Vector2(780f, 600f);
+        private const float PauseTitleY = 200f;
+        private const float PauseFirstButtonY = 90f;
+        private const float PauseButtonStep = 92f;
+
+        private static void Scrim(GameObject panel)
+        {
+            if (panel != null && panel.TryGetComponent(out Image image))
+            {
+                image.color = new Color(0f, 0f, 0f, ScrimAlpha);
+                EditorUtility.SetDirty(image);
+            }
+        }
+
+        private static void LayOutPauseMenu(Scene ui)
+        {
+            PauseMenu menu = B.FindInScene<PauseMenu>(ui);
+            if (menu == null)
+            {
+                return;
+            }
+
+            var so = new SerializedObject(menu);
+            if (!(so.FindProperty("_panel").objectReferenceValue is GameObject panel))
+            {
+                return;
+            }
+
+            Scrim(panel);
+            Vector2 middle = new Vector2(0.5f, 0.5f);
+            if (panel.transform.Find(DialogFrameName) is RectTransform frame)
+            {
+                B.Anchor(frame, middle, Vector2.zero, PauseFrameSize);
+            }
+
+            if (panel.transform.Find("Title") is RectTransform title)
+            {
+                title.anchoredPosition = new Vector2(0f, PauseTitleY);
+            }
+
+            int row = 0;
+            foreach (string field in new[] { "_resume", "_restart", "_settings", "_home" })
+            {
+                if (so.FindProperty(field).objectReferenceValue is Button button)
+                {
+                    B.Anchor((RectTransform)button.transform, middle, new Vector2(0f, PauseFirstButtonY - row * PauseButtonStep), B.MenuButtonSize);
+                    row++;
+                }
+            }
+        }
+
+        // The HUD pieces the result panel hides while it shows (VC 9): each gets a CanvasGroup the panel fades out.
+        private static void WireResultHides(Scene ui, Transform hud)
+        {
+            ResultPanel result = B.FindInScene<ResultPanel>(ui);
+            if (result == null)
+            {
+                return;
+            }
+
+            var groups = new List<Object>();
+            void Add(GameObject piece)
+            {
+                if (piece == null)
+                {
+                    return;
+                }
+
+                if (!piece.TryGetComponent(out CanvasGroup group))
+                {
+                    group = piece.AddComponent<CanvasGroup>();
+                }
+
+                groups.Add(group);
+            }
+
+            NextWaveButton next = B.FindInScene<NextWaveButton>(ui);
+            Add(next != null ? next.gameObject : null);
+            Transform burrowAll = hud.Find(RightRailName + "/Burrow All Button");
+            Add(burrowAll != null ? burrowAll.gameObject : null);
+            Transform charge = hud.Find("Siege Charge Button");
+            Add(charge != null ? charge.gameObject : null);
+            ControlsOverlay overlay = B.FindInScene<ControlsOverlay>(ui);
+            Add(overlay != null ? new SerializedObject(overlay).FindProperty("_panel").objectReferenceValue as GameObject : null);
+            TowerCardPanel card = B.FindInScene<TowerCardPanel>(ui);
+            Add(card != null ? new SerializedObject(card).FindProperty("_panel").objectReferenceValue as GameObject : null);
+
+            var so = new SerializedObject(result);
+            SerializedProperty list = so.FindProperty("_hiddenWhileShown");
+            list.arraySize = groups.Count;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = groups[i];
+            }
+
+            so.FindProperty("_buttonSize").vector2Value = B.MenuButtonSize;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static void PlaceMiddle(TMP_Text text, float y)
         {
             if (text != null)
@@ -1440,10 +1950,15 @@ namespace HoldTheHill.EditorTools
             EditorUtility.SetDirty(backdrop);
         }
 
-        // The shop card's "not enough Honeydew" look is TowerCardUI's own: dimmed art and a red cost. The
-        // dark wash and red X badge this used to add (with ShopCardTooDear) stacked with it into four
-        // signals (visual critique 12-08), so they are taken off, and the dim is set darker and opaque.
+        // The shop card's "not enough Honeydew" look (P1a-3, 12-08). Round 1 took off the wash and X and left
+        // TowerCardUI's dimmed icon and red cost, but the dim never showed: the kingdom icons are dark art on the
+        // F6 card's light well, which was not dimmed. Now: a dark wash over the well, the kit's too-dear mark
+        // (F6 card_too_dear: a red inner line and an X badge in the corner) and the cost struck through, plus the
+        // red cost. The wash, X and strike are the cues that are not colour alone (AX 1).
         private const string PricePlateName = "Price Plate";
+        private const string TooDearWashName = "Too Dear Wash";
+        private const string TooDearMarkName = "Too Dear Mark";
+        private static readonly Color TooDearWashColor = new Color(0.02f, 0.02f, 0.02f, 0.7f);
         private static readonly Vector2 PricePlatePosition = new Vector2(4f, 47f);
         private static readonly Vector2 PricePlateSize = new Vector2(120f, 42f);
 
@@ -1476,24 +1991,52 @@ namespace HoldTheHill.EditorTools
 
         private static void AddTooDearMark(GameObject card)
         {
-            foreach (string name in new[] { "Too Dear Wash", "Too Dear Mark" })
+            Transform t = card.transform;
+            int layer = card.layer;
+
+            // Over the well and the tower (they are dimmed together), under the price plate.
+            Transform washT = t.Find(TooDearWashName);
+            Image wash = washT != null ? washT.GetComponent<Image>() : B.MakeImage(t, TooDearWashName, TooDearWashColor, layer);
+            wash.color = TooDearWashColor;
+            wash.sprite = null;
+            wash.raycastTarget = false;
+            Place(wash.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(CardIconPad, CardIconPad));
+            if (t.Find("TowerIconSprite") is Transform icon)
             {
-                Transform old = card.transform.Find(name);
-                if (old != null)
-                {
-                    Object.DestroyImmediate(old.gameObject);
-                }
+                wash.transform.SetSiblingIndex(icon.GetSiblingIndex() + 1);
             }
 
-            if (card.TryGetComponent(out ShopCardTooDear tooDear))
+            // The kit's mark over the whole card. Clear with no kit (KitImage then shows the original look).
+            Transform markT = t.Find(TooDearMarkName);
+            Image mark = markT != null ? markT.GetComponent<Image>() : B.MakeImage(t, TooDearMarkName, new Color(1f, 1f, 1f, 0f), layer);
+            mark.color = new Color(1f, 1f, 1f, 0f);
+            mark.raycastTarget = false;
+            B.Stretch(mark.rectTransform, Vector2.zero);
+            mark.transform.SetSiblingIndex(wash.transform.GetSiblingIndex() + 1);
+            KitDressing.Image(mark, KitSlot.CardTooDear, animate: false);
+
+            if (!card.TryGetComponent(out ShopCardTooDear tooDear))
             {
-                Object.DestroyImmediate(tooDear, true);
+                tooDear = card.AddComponent<ShopCardTooDear>();
             }
+
+            var dearSo = new SerializedObject(tooDear);
+            dearSo.FindProperty("_card").objectReferenceValue = card.GetComponent<TowerCardUI>();
+            dearSo.FindProperty("_dim").objectReferenceValue = wash.gameObject;
+            dearSo.FindProperty("_mark").objectReferenceValue = mark.gameObject;
+            dearSo.FindProperty("_cost").objectReferenceValue = t.Find("realcost") is Transform cost ? cost.GetComponent<TMP_Text>() : null;
+            // TowerCardUI reddens the cost; this one only strikes it through.
+            dearSo.FindProperty("_tooDearCost").colorValue = new Color(1f, 1f, 1f, 0f);
+            dearSo.FindProperty("_strike").boolValue = true;
+            dearSo.ApplyModifiedPropertiesWithoutUndo();
+            wash.gameObject.SetActive(false);
+            mark.gameObject.SetActive(false);
 
             if (card.TryGetComponent(out TowerCardUI ui))
             {
                 var so = new SerializedObject(ui);
-                so.FindProperty("tooDearTint").colorValue = new Color(0.45f, 0.45f, 0.45f, 1f);
+                // The wash dims the tower with its well; the icon's own tint stays light so the tower still reads.
+                so.FindProperty("tooDearTint").colorValue = new Color(0.85f, 0.85f, 0.85f, 1f);
                 so.FindProperty("tooDearMark").colorValue = new Color(1f, 0.31f, 0.31f, 1f);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }

@@ -42,16 +42,27 @@ namespace HoldTheHill.Features.UI
         [Tooltip("The 'Target' heading over the order buttons; hidden with them for a tower that doesn't aim.")]
         [SerializeField] private GameObject _orderTitle;
 
+        [Tooltip("Optional, one per order button: the kit's selection ring, shown on the chosen order only (P1a-4).")]
+        [SerializeField] private GameObject[] _orderChosen = new GameObject[0];
+
         [Tooltip("Gap between the card and the screen's side, and its height above the screen's bottom (clear of the bottom bar).")]
         [SerializeField] private Vector2 _sideOffset = new Vector2(12f, 220f);
 
+        [Tooltip("Docked on a rail (VC 1, 12-08): the card stays where the layout put it, off the map, instead of opening on the side away from the tower.")]
+        [SerializeField] private bool _docked;
+
+        [Tooltip("One stat per line, for a card as narrow as a rail.")]
+        [SerializeField] private bool _statsOneColumn;
+
         private static readonly string[] OrderNames = { UiStrings.OrderFirst, UiStrings.OrderLast, UiStrings.OrderClosest };
+        private const float DisabledLabelAlpha = 0.5f;
 
         private TowerPlacer _placer;
         private Honeydew _honeydew;
         private Tower _tower;
         private RectTransform _card;
         private TMP_Text[] _orderLabels;
+        private TargetingPriority _shownOrder;
 
         private void Awake()
         {
@@ -178,6 +189,12 @@ namespace HoldTheHill.Features.UI
         // or the shop can't cover it.
         private void PlaceCard(Tower tower)
         {
+            if (_docked)
+            {
+                _card.SetAsLastSibling();
+                return;
+            }
+
             Camera view = Camera.main;
             bool towerRight = view != null && view.WorldToScreenPoint(tower.transform.position).x > Screen.width * 0.5f;
 
@@ -200,9 +217,10 @@ namespace HoldTheHill.Features.UI
             if (_stats != null)
             {
                 // The Matabele Ant attacks nothing: its card says how much faster it makes its neighbours.
-                _stats.text = _tower.TryGetComponent(out RallyAura _)
+                string lines = _tower.TryGetComponent(out RallyAura _)
                     ? RallyStatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying)
                     : StatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying);
+                _stats.text = _statsOneColumn ? OneColumn(lines) : lines;
             }
 
             TowerUpgradeRule.Verdict verdict = RefreshUpgradeButton();
@@ -227,6 +245,7 @@ namespace HoldTheHill.Features.UI
                 _orderTitle.SetActive(aims);
             }
 
+            _shownOrder = _tower.Priority;
             for (int i = 0; i < _orderButtons.Length; i++)
             {
                 _orderButtons[i].gameObject.SetActive(aims);
@@ -234,10 +253,17 @@ namespace HoldTheHill.Features.UI
                 TMP_Text label = _orderLabels[i];
                 if (label != null)
                 {
-                    // A mark as well as the colour, so the choice never rides on colour alone.
+                    // A mark as well as the ring, so the choice never rides on colour alone.
                     label.text = (current ? UiStrings.CurrentOrderMark : string.Empty) + OrderNames[i];
                 }
-                _orderButtons[i].interactable = !current;
+
+                // P1a-4: every order stays pressable (choosing the current one again does nothing). The chosen one
+                // wears the kit's selection ring; before, it was disabled and so looked greyed out, not chosen.
+                _orderButtons[i].interactable = true;
+                if (i < _orderChosen.Length && _orderChosen[i] != null && _orderChosen[i].activeSelf != current)
+                {
+                    _orderChosen[i].SetActive(current);
+                }
             }
         }
 
@@ -271,6 +297,12 @@ namespace HoldTheHill.Features.UI
             return rally + "   " + every + '\n' + reach + "   " + flying;
         }
 
+        /// <summary>The same stat lines one stat per line ("Damage 12", "Rate 0.8 s", ...), for the narrow docked card.</summary>
+        public static string OneColumn(string statLines)
+        {
+            return statLines.Replace("   ", "\n");
+        }
+
         // Honeydew only decides whether the upgrade is affordable; the level, prices, refund and
         // order stay as they are, so only the button is updated.
         private void HandleHoneydewChanged(int amount)
@@ -287,6 +319,12 @@ namespace HoldTheHill.Features.UI
             TowerUpgradeRule.Verdict verdict = TowerUpgradeRule.Check(
                 _tower.Level, _tower.MaxLevel, _tower.NextUpgradeCost, honeydew);
             _upgrade.interactable = verdict == TowerUpgradeRule.Verdict.Ready;
+            // The docked card's plate has no disabled piece, only a darker tint: the words dim too (12-08).
+            if (_upgradeLabel != null)
+            {
+                _upgradeLabel.alpha = _upgrade.interactable ? 1f : DisabledLabelAlpha;
+            }
+
             return verdict;
         }
 
@@ -322,6 +360,16 @@ namespace HoldTheHill.Features.UI
             if (Run != null)
             {
                 Run.ToggleBurrowSelectedTower();
+            }
+        }
+
+        // The R key changes the order through the run, not through this card (AX 4, 12-08): a comparison per frame
+        // keeps the marked button in step.
+        private void Update()
+        {
+            if (_tower != null && _tower.Priority != _shownOrder)
+            {
+                Refresh();
             }
         }
 

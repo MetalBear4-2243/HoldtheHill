@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HoldTheHill.Core.Animation;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.Towers;
 using UnityEngine;
@@ -34,6 +35,15 @@ namespace HoldTheHill.Features.Hazards
         [Tooltip("How opaque the band is at its strongest.")]
         [SerializeField, Range(0f, 1f)] private float _peakAlpha = 0.4f;
 
+        [Tooltip("The band's frames while it warns (dashed edges and arrows: the area to burrow in). Empty: the band plays its blow frames throughout.")]
+        [SerializeField] private Sprite[] _warnFrames = new Sprite[0];
+
+        [SerializeField, Min(0.01f)] private float _warnFrameSeconds = 0.14f;
+
+        private SpriteFlipbook _flipbook;
+        private Sprite[] _blowFrames;
+        private float _blowFrameSeconds;
+
         private readonly List<BasicEnemy> _pushed = new List<BasicEnemy>();
         private float _age;
         private bool _blown;
@@ -68,6 +78,15 @@ namespace HoldTheHill.Features.Hazards
                 centre.x = 0f;
                 _band.transform.position = centre;
                 SetAlpha(0f);
+
+                // The warning shows the strip's edges (VC 6, 12-08); the streaks come when it blows.
+                _flipbook = _band.GetComponent<SpriteFlipbook>();
+                if (_flipbook != null && _warnFrames != null && _warnFrames.Length > 0)
+                {
+                    _blowFrames = _flipbook.Frames;
+                    _blowFrameSeconds = _flipbook.FrameSeconds;
+                    _flipbook.SetFrames(_warnFrames, _warnFrameSeconds);
+                }
             }
 
             HazardAnnouncer.Warn(HazardKind.WindGust, _warningSeconds, transform.position);
@@ -80,6 +99,11 @@ namespace HoldTheHill.Features.Hazards
             if (!_blown && _age >= _warningSeconds)
             {
                 _blown = true;
+                if (_flipbook != null && _blowFrames != null && _blowFrames.Length > 0)
+                {
+                    _flipbook.SetFrames(_blowFrames, _blowFrameSeconds);
+                }
+
                 Blow();
                 HazardAnnouncer.Start(HazardKind.WindGust, transform.position);
             }

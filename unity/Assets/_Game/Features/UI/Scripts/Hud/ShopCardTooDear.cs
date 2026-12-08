@@ -4,9 +4,11 @@ using UnityEngine;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The "not enough Honeydew" rule and an optional look (dim wash, red X badge, red cost). Since the
-    /// polish pass (12-08) the card prefab no longer carries it: <see cref="TowerCardUI"/> dims the art
-    /// and reddens the cost itself, and the extra wash and badge were too many signals.
+    /// The "not enough Honeydew" rule and the card's too-dear look: a dark wash over the tower's well, the kit's
+    /// too-dear mark (a red inner line and an X badge in the corner, F6 art) and the cost struck through.
+    /// <see cref="TowerCardUI"/> reddens the cost itself. The wash, mark and strike are the cues that are not
+    /// colour alone (accessibility AX 1, 12-08): the dimmed icon alone did not show, because the kingdom icons
+    /// are dark art on a light well and the well was not dimmed.
     /// </summary>
     public class ShopCardTooDear : MonoBehaviour
     {
@@ -18,10 +20,14 @@ namespace HoldTheHill.Features.UI
         [Tooltip("The red X badge.")]
         [SerializeField] private GameObject _mark;
 
-        [Tooltip("The cost text; red while too dear, its own colour otherwise.")]
+        [Tooltip("The cost text; struck through while too dear (and red, when the colour below is not clear).")]
         [SerializeField] private TMP_Text _cost;
 
+        [Tooltip("The cost's colour while too dear. Clear (alpha 0): the colour is left to TowerCardUI.")]
         [SerializeField] private Color _tooDearCost = new Color(1f, 0.36f, 0.3f, 1f);
+
+        [Tooltip("Strike the cost through while too dear.")]
+        [SerializeField] private bool _strike = true;
 
         private bool _shown;
         private Color _costColour;
@@ -52,6 +58,22 @@ namespace HoldTheHill.Features.UI
                 _shown = tooDear;
                 Apply(tooDear);
             }
+            else if (_strike && _cost != null && Struck(_cost.fontStyle) != _shown)
+            {
+                // A kit applied after the card (a fight's kit arrives after its cards) resets the cost's style.
+                _cost.fontStyle = WithStrike(_cost.fontStyle, _shown);
+            }
+        }
+
+        private static bool Struck(FontStyles style)
+        {
+            return (style & FontStyles.Strikethrough) != 0;
+        }
+
+        /// <summary><paramref name="style"/> with the strikethrough on or off.</summary>
+        public static FontStyles WithStrike(FontStyles style, bool strike)
+        {
+            return strike ? style | FontStyles.Strikethrough : style & ~FontStyles.Strikethrough;
         }
 
         private void Apply(bool tooDear)
@@ -66,7 +88,17 @@ namespace HoldTheHill.Features.UI
                 _mark.SetActive(tooDear);
             }
 
-            if (_cost != null && (tooDear || _costColour.a > 0f))
+            if (_cost == null)
+            {
+                return;
+            }
+
+            if (_strike)
+            {
+                _cost.fontStyle = WithStrike(_cost.fontStyle, tooDear);
+            }
+
+            if (_tooDearCost.a > 0f && (tooDear || _costColour.a > 0f))
             {
                 _cost.color = tooDear ? _tooDearCost : _costColour;
             }

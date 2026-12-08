@@ -31,6 +31,9 @@ namespace HoldTheHill.Features.Siege
         public const string TimeLabel = "Time";
         public const string BroodLabel = "Brood";
         public const string HillLabel = "Hill";
+        // The right rail's block (P1a-4): your ants on the road now, and the towers that stand against them.
+        public const string RoadLabel = "On the road";
+        public const string TowersLabel = "Their towers";
         public const string QueueTitle = "Muster";
         /// <summary>{0} = cards queued, {1} = cap.</summary>
         public const string QueueCountFormat = "Muster {0}/{1}";

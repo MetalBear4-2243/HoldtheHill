@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Economy;
 using HoldTheHill.Features.Enemies;
@@ -236,6 +237,99 @@ namespace HoldTheHill.Features.GameFlow
             {
                 _placer.SelectedTower.Burrowed = !_placer.SelectedTower.Burrowed;
             }
+        }
+
+        /// <summary>
+        /// The R key (AX 4, 12-08): the selected tower's standing order moves on one, First, Last, Closest, First.
+        /// A tower that aims at nothing (the Sap Ant, the Carpenter Ant) keeps its order.
+        /// </summary>
+        public void CycleSelectedTowerTarget()
+        {
+            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && _placer.SelectedTower != null && Siege == null
+                && _placer.SelectedTower.UsesTargeting)
+            {
+                _placer.SelectedTower.Priority = NextOrder(_placer.SelectedTower.Priority);
+            }
+        }
+
+        /// <summary>The standing order after <paramref name="order"/>, wrapping from the last back to the first.</summary>
+        public static TargetingPriority NextOrder(TargetingPriority order)
+        {
+            int count = Enum.GetValues(typeof(TargetingPriority)).Length;
+            return (TargetingPriority)(((int)order + 1) % count);
+        }
+
+        /// <summary>
+        /// The Tab key (AX 4, 12-08): selects the next standing tower, left to right then bottom to top, so the
+        /// card can be walked without the mouse. Wraps to the first; with nothing selected it starts there.
+        /// </summary>
+        public void SelectNextTower()
+        {
+            if (Outcome != RunOutcome.Playing || Clock.Paused || _placer == null || Siege != null)
+            {
+                return;
+            }
+
+            Tower next = NextTower(_placer.Towers.Values, _placer.SelectedTower);
+            if (next != null)
+            {
+                _placer.Select(-1);
+                _placer.SelectTower(next);
+            }
+        }
+
+        /// <summary>
+        /// The tower after <paramref name="current"/> in reading order (by cell: x, then y); the first one when
+        /// <paramref name="current"/> is null or the last. Null when there are none.
+        /// </summary>
+        public static Tower NextTower(IEnumerable<Tower> towers, Tower current)
+        {
+            Tower first = null;
+            Tower after = null;
+            foreach (Tower tower in towers)
+            {
+                if (tower == null)
+                {
+                    continue;
+                }
+
+                if (first == null || CellBefore(tower.Cell, first.Cell))
+                {
+                    first = tower;
+                }
+
+                if (current != null && CellBefore(current.Cell, tower.Cell) && (after == null || CellBefore(tower.Cell, after.Cell)))
+                {
+                    after = tower;
+                }
+            }
+
+            return after != null ? after : first;
+        }
+
+        private static bool CellBefore(Vector2Int a, Vector2Int b)
+        {
+            return a.x != b.x ? a.x < b.x : a.y < b.y;
+        }
+
+        /// <summary>
+        /// Esc (AX 4, 12-08): while a tower is in hand or selected, Esc puts it down first; the next Esc pauses.
+        /// True when it cancelled, so the caller does not also pause.
+        /// </summary>
+        public bool CancelPlacement()
+        {
+            if (Outcome != RunOutcome.Playing || Clock.Paused || _placer == null)
+            {
+                return false;
+            }
+
+            if (!_placer.Selected.HasValue && _placer.SelectedTower == null)
+            {
+                return false;
+            }
+
+            _placer.Cancel();
+            return true;
         }
 
         /// <summary>

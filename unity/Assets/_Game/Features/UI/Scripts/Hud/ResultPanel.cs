@@ -13,7 +13,13 @@ using UnityEngine.UI;
 
 namespace HoldTheHill.Features.UI
 {
-    /// <summary>The one result panel for both outcomes: a title that says won or lost, Restart and Home.</summary>
+    /// <summary>
+    /// The one result panel for both outcomes: a title that says won or lost, Restart and Home.
+    /// VC 9 (P1a-3, 12-08): one button is the primary one, bigger and first in the row (Next, else Back to map
+    /// after a map fight or siege, else Restart), and it takes the keyboard focus; while the panel shows, the
+    /// HUD pieces that would draw over it or invite a click (Next Wave, Burrow All, the controls box, the
+    /// tower card) are hidden through their CanvasGroups, and the hover box is put away.
+    /// </summary>
     public class ResultPanel : LevelRunListener
     {
         [Tooltip("The panel to show when the run ends. Inactive when the game starts.")]
@@ -37,6 +43,21 @@ namespace HoldTheHill.Features.UI
         [Tooltip("Optional: on to the next level of the level list. Shown only after a win on a listed level that has one.")]
         [SerializeField] private Button _next;
 
+        [Tooltip("HUD pieces hidden while the panel shows (each with its own CanvasGroup): Next Wave, Burrow All, the controls box, the tower card.")]
+        [SerializeField] private CanvasGroup[] _hiddenWhileShown = new CanvasGroup[0];
+
+        [Tooltip("The primary button's size; the other buttons take Button Size.")]
+        [SerializeField] private Vector2 _primarySize = new Vector2(400f, 96f);
+        [SerializeField] private Vector2 _buttonSize = new Vector2(320f, 72f);
+
+        /// <summary>Which button leads the row.</summary>
+        public enum Primary
+        {
+            Next,
+            BackToMap,
+            Restart
+        }
+
         private string _nextLevelId;
         private bool _nextIsMapFight;
         private bool _nextIsKingdomChoice;
@@ -52,6 +73,17 @@ namespace HoldTheHill.Features.UI
         /// <summary>True while the Next button is "Choose your kingdom" (First Dig just won, no kingdom yet). For tests.</summary>
         public bool KingdomChoiceShown => _next != null && _next.gameObject.activeSelf && _nextIsKingdomChoice;
 
+        /// <summary>The button that leads: on to what comes next when there is something, else back to the map after a map battle, else Restart.</summary>
+        public static Primary PrimaryFor(bool hasNext, bool backToMapShown)
+        {
+            return hasNext ? Primary.Next : backToMapShown ? Primary.BackToMap : Primary.Restart;
+        }
+
+        /// <summary>The primary button now shown, or null while the panel is hidden. For tests and the renders.</summary>
+        public Button PrimaryButton => _panel != null && _panel.activeSelf ? _primary : null;
+
+        private Button _primary;
+
         protected override void OnEnable()
         {
             _restart.onClick.AddListener(Restart);
@@ -59,6 +91,7 @@ namespace HoldTheHill.Features.UI
             if (_backToMap != null) _backToMap.onClick.AddListener(BackToMap);
             if (_next != null) _next.onClick.AddListener(NextLevel);
             _panel.SetActive(false);
+            HideHud(false);
             LevelProgressRecorder.PayoutRecorded += ShowAmber;
             base.OnEnable();
         }
@@ -83,6 +116,7 @@ namespace HoldTheHill.Features.UI
             else
             {
                 _panel.SetActive(false);
+                HideHud(false);
             }
         }
 
@@ -90,6 +124,43 @@ namespace HoldTheHill.Features.UI
         {
             run.Finished -= Show;
             _panel.SetActive(false);
+            HideHud(false);
+        }
+
+        private void HideHud(bool hidden)
+        {
+            if (_hiddenWhileShown == null)
+            {
+                return;
+            }
+
+            foreach (CanvasGroup group in _hiddenWhileShown)
+            {
+                if (group != null)
+                {
+                    group.alpha = hidden ? 0f : 1f;
+                    group.blocksRaycasts = !hidden;
+                    group.interactable = !hidden;
+                }
+            }
+        }
+
+        // The primary button is bigger and first; the others take the plain size in the order the builder set.
+        private void Lead(Button primary)
+        {
+            _primary = primary;
+            foreach (Button button in new[] { _next, _restart, _backToMap, _home })
+            {
+                if (button != null)
+                {
+                    ((RectTransform)button.transform).sizeDelta = button == primary ? _primarySize : _buttonSize;
+                }
+            }
+
+            if (primary != null)
+            {
+                primary.transform.SetAsFirstSibling();
+            }
         }
 
         private void Show(RunOutcome outcome)
@@ -152,11 +223,21 @@ namespace HoldTheHill.Features.UI
                 _next.gameObject.SetActive(hasNext);
             }
 
-            // Take the keyboard focus from whatever HUD button had it, so Enter means Restart, not Sell.
-            // After a win with somewhere to go, Enter means Next Level.
+            bool backToMapShown = _backToMap != null && _backToMap.gameObject.activeSelf;
+            Primary lead = PrimaryFor(hasNext && _next != null, backToMapShown);
+            Button primary = lead == Primary.Next ? _next : lead == Primary.BackToMap ? _backToMap : _restart;
+            Lead(primary);
+            HideHud(true);
+            HoverTipBox tips = HoverTipBox.Current;
+            if (tips != null)
+            {
+                tips.HideAll();
+            }
+
+            // Take the keyboard focus from whatever HUD button had it, so Enter means the primary button, not Sell.
             if (EventSystem.current != null)
             {
-                EventSystem.current.SetSelectedGameObject(hasNext && _next != null ? _next.gameObject : _restart.gameObject);
+                EventSystem.current.SetSelectedGameObject(primary.gameObject);
             }
         }
 

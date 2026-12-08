@@ -8,9 +8,9 @@ using UnityEngine.UI;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The HUD's one power-up slot: a button with the held power-up's icon, its name and its one-line
-    /// description (words from <see cref="PowerUpStrings"/>). Clicking it uses the power-up through the
-    /// run; the icon breathes while something is held, and the pointer on the slot adds "Click to use".
+    /// The HUD's one power-up slot: a button with the held power-up's icon and its name (words from
+    /// <see cref="PowerUpStrings"/>); the pointer on it opens the hover box with the description and "Click to
+    /// use". Clicking it uses the power-up through the run; the icon breathes while something is held.
     /// While a Royal Gift waits for a tower it says so; while a Swarm Frenzy or a Hard Shell runs it
     /// counts the seconds down. A used power-up, a gift aimed at a tower at its last level, or a drop
     /// clicked while the slot is full, shows a short notice instead.
@@ -73,23 +73,61 @@ namespace HoldTheHill.Features.UI
             return text + "</size>";
         }
 
+        /// <summary>
+        /// The slot's own label for a held power-up: its name only (P1a-3, 12-08). The description did not fit the
+        /// rail slot ("Flood! Every bug is slowed" spilled out, and on the Carpenter kit it could not be read), so it
+        /// opens in the hover box with "Click to use" (<see cref="HoverBoxText"/>).
+        /// </summary>
+        public static string NameLabel(PowerUpKind held)
+        {
+            return PowerUpStrings.Name(held);
+        }
+
+        /// <summary>The hover box while something is held: name, description, then "Click to use".</summary>
+        public static string HoverBoxText(PowerUpKind held, PowerUpSettings settings)
+        {
+            return HoverTextFor(held, settings) + "\n" + PowerUpStrings.ClickToUse;
+        }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             _hovered = true;
             Refresh();
+            ShowHoverBox();
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             _hovered = false;
             Refresh();
+            HideHoverBox();
+        }
+
+        private void ShowHoverBox()
+        {
+            PowerUpKind? held = _powerUps != null ? _powerUps.Slot.Held : null;
+            HoverTipBox box = HoverTipBox.Current;
+            if (box != null && held != null && !(held == PowerUpKind.RoyalGift && _powerUps.PickingGiftTarget))
+            {
+                box.Show(HoverBoxText(held.Value, _powerUps.Settings), (RectTransform)transform, this);
+            }
+        }
+
+        private void HideHoverBox()
+        {
+            HoverTipBox box = HoverTipBox.Current;
+            if (box != null)
+            {
+                box.Hide(this);
+            }
         }
 
         protected override void OnEnable()
         {
             // Two or three lines must fit the slot whatever size the layout gives it.
             _label.enableAutoSizing = true;
-            _label.fontSizeMin = 10f;
+            // AX 5 (12-08): nothing under 21 at 1080 (14 px at 720).
+            _label.fontSizeMin = 21f;
             _label.textWrappingMode = TextWrappingModes.Normal;
             _button.onClick.AddListener(Use);
             // The tutorial's one-line tooltip ("Your power-up. Click a drop ...") explains the empty
@@ -105,6 +143,7 @@ namespace HoldTheHill.Features.UI
             base.OnDisable();
             _button.onClick.RemoveListener(Use);
             _hovered = false;
+            HideHoverBox();
             StopPulse();
         }
 
@@ -196,6 +235,10 @@ namespace HoldTheHill.Features.UI
             }
 
             _button.interactable = held != null;
+            if (held == null && _hovered)
+            {
+                HideHoverBox();
+            }
             if (_slotTip != null && _slotTip.enabled != (held == null))
             {
                 _slotTip.enabled = held == null;
@@ -213,7 +256,7 @@ namespace HoldTheHill.Features.UI
 
             if (held != null)
             {
-                return HeldLabel(held.Value, _powerUps.Settings, _hovered);
+                return NameLabel(held.Value);
             }
 
             return RunningLabel(

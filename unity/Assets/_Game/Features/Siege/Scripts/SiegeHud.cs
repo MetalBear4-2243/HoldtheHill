@@ -12,8 +12,9 @@ namespace HoldTheHill.Features.Siege
     /// The HUD of a siege, in the persistent UI scene. When a run is a siege it puts away what a
     /// defence fight shows (the tower shop, the wave tracker, the hazard forecast, the fight badge,
     /// the power-up slot, Burrow All, Next Wave) and shows the siege's own pieces: the muster bar in
-    /// the shop's place, the muster queue and the hill, time and brood in the left rail, the Charge
-    /// button in Next Wave's place, and a banner that says the roles are reversed. On any other run
+    /// the shop's place, the muster queue and the hill, time and brood in the left rail, your ants on
+    /// the road and their towers in the right rail (the Colony list's place), the Charge button in Next
+    /// Wave's place, and a banner that says the roles are reversed. On any other run
     /// it shows nothing and touches nothing.
     /// </summary>
     [DisallowMultipleComponent]
@@ -42,6 +43,12 @@ namespace HoldTheHill.Features.Siege
         [SerializeField] private Sprite _slotEmpty;
         [SerializeField] private TMP_Text _hint;
 
+        [Header("Right rail")]
+        [Tooltip("Optional (P1a-4): your ants on the road now, in the Colony list's place.")]
+        [SerializeField] private TMP_Text _roadText;
+        [Tooltip("Optional (P1a-4): their towers still standing.")]
+        [SerializeField] private TMP_Text _towersText;
+
         [Header("Charge")]
         [SerializeField] private Button _charge;
 
@@ -64,6 +71,7 @@ namespace HoldTheHill.Features.Siege
         private float _bannerLeft;
         private bool _bannerStays;
         private int _hovered = -1;
+        private int _shownRoad = -1, _shownTowers = -1;
         private UnityEngine.Events.UnityAction[] _slotClicks;
 
         /// <summary>True while a siege's HUD is on show.</summary>
@@ -178,6 +186,7 @@ namespace HoldTheHill.Features.Siege
                 }
             }
 
+            _shownRoad = _shownTowers = -1;
             _bannerStays = false;
             _bannerLeft = _bannerSeconds;
             ShowBanner(_siege.Fight.Moon ? SiegeStrings.BannerMoon : SiegeStrings.Banner, SiegeStrings.BannerSub);
@@ -270,6 +279,8 @@ namespace HoldTheHill.Features.Siege
                     _charge.interactable = can;
                 }
             }
+
+            RefreshRail();
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && run != null && run.Outcome == RunOutcome.Playing && !run.Clock.Paused)
@@ -482,6 +493,34 @@ namespace HoldTheHill.Features.Siege
             }
 
             RefreshCards();
+        }
+
+        // The director raises nothing when an ant dies or a tower falls, so the two counts are read each frame and
+        // the words written only when a count changes.
+        private void RefreshRail()
+        {
+            int road = _siege.LivingAnts;
+            if (_roadText != null && road != _shownRoad)
+            {
+                _shownRoad = road;
+                _roadText.text = road.ToString();
+            }
+
+            int towers = 0;
+            var defenders = _siege.Defenders;
+            for (int i = 0; i < defenders.Count; i++)
+            {
+                if (defenders[i] != null)
+                {
+                    towers++;
+                }
+            }
+
+            if (_towersText != null && towers != _shownTowers)
+            {
+                _shownTowers = towers;
+                _towersText.text = towers.ToString();
+            }
         }
 
         private void RefreshCards()

@@ -54,6 +54,16 @@ namespace HoldTheHill.Features.UI
             }
         }
 
+        /// <summary>Puts the box away whoever opened it (the result panel covers the HUD, P1a-3 12-08).</summary>
+        public void HideAll()
+        {
+            _owner = null;
+            if (_box != null)
+            {
+                _box.gameObject.SetActive(false);
+            }
+        }
+
         /// <summary>Shows <paramref name="text"/> beside <paramref name="anchor"/> for <paramref name="owner"/>.</summary>
         public void Show(string text, RectTransform anchor, Object owner)
         {

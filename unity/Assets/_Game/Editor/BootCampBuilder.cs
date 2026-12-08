@@ -686,7 +686,7 @@ namespace HoldTheHill.EditorTools
                 back.raycastTarget = false;
                 box = back.gameObject;
 
-                TextMeshProUGUI speaker = AlphaRunFrameBuilder.MakeText(back.transform, "Speaker", LessonStrings.Speaker, 20,
+                TextMeshProUGUI speaker = AlphaRunFrameBuilder.MakeText(back.transform, "Speaker", LessonStrings.Speaker, (int)HudLayoutBuilder.MinReadable,
                     TextAlignmentOptions.TopLeft, layer);
                 speaker.color = SpeakerColor;
                 speaker.fontStyle = FontStyles.Bold;
@@ -718,6 +718,12 @@ namespace HoldTheHill.EditorTools
 
             RectTransform boxRect = (RectTransform)box.transform;
             AlphaRunFrameBuilder.Anchor(boxRect, new Vector2(0.5f, 1f), new Vector2(0f, BoxTopOffset), BoxSize);
+            // AX 5 (12-08): the speaker's name was 20; nothing under 21 at 1080.
+            Transform speakerName = box.transform.Find("Speaker");
+            if (speakerName != null && speakerName.TryGetComponent(out TMP_Text speakerText) && speakerText.fontSize < HudLayoutBuilder.MinReadable)
+            {
+                speakerText.fontSize = HudLayoutBuilder.MinReadable;
+            }
             line.textWrappingMode = TextWrappingModes.Normal;
             line.alignment = TextAlignmentOptions.Center;
             line.rectTransform.anchorMin = Vector2.zero;
@@ -727,7 +733,7 @@ namespace HoldTheHill.EditorTools
             line.rectTransform.offsetMax = new Vector2(-72f, -28f);
             // A long line wraps to two rows; it shrinks to stay under the speaker's name.
             line.enableAutoSizing = true;
-            line.fontSizeMin = 18f;
+            line.fontSizeMin = HudLayoutBuilder.MinReadable; // AX 5: nothing under 21 at 1080
             line.fontSizeMax = 26f;
 
             // A small ring at the box's right end that drains while a lesson counts down to move on.
@@ -830,7 +836,7 @@ namespace HoldTheHill.EditorTools
             objectiveText.fontStyle = FontStyles.Bold;
             objectiveText.text = LessonStrings.Objective;
             AlphaRunFrameBuilder.Anchor(objectiveText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(740f, 36f));
-            TextMeshProUGUI objectiveWaves = EnsureText(objective.transform, "Objective Waves", 20, TextAlignmentOptions.Center, layer);
+            TextMeshProUGUI objectiveWaves = EnsureText(objective.transform, "Objective Waves", (int)HudLayoutBuilder.MinReadable, TextAlignmentOptions.Center, layer);
             AlphaRunFrameBuilder.Anchor(objectiveWaves.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(740f, 28f));
 
             Image hint = EnsureImage(holder, "Loss Hint", BoxColor, layer);
@@ -910,7 +916,7 @@ namespace HoldTheHill.EditorTools
             Image back = EnsureImage(holder, "Box", CardColor, layer);
             back.raycastTarget = false;
             AlphaRunFrameBuilder.Anchor(back.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, MapCentreY), new Vector2(460f, 56f));
-            TextMeshProUGUI text = EnsureText(back.transform, "Text", 18, TextAlignmentOptions.Center, layer);
+            TextMeshProUGUI text = EnsureText(back.transform, "Text", (int)HudLayoutBuilder.MinReadable, TextAlignmentOptions.Center, layer);
             text.textWrappingMode = TextWrappingModes.Normal;
             AlphaRunFrameBuilder.Stretch(text.rectTransform, new Vector2(12f, 6f));
             back.gameObject.SetActive(false);
@@ -956,15 +962,15 @@ namespace HoldTheHill.EditorTools
             what.textWrappingMode = TextWrappingModes.Normal;
             AlphaRunFrameBuilder.Anchor(what.rectTransform, new Vector2(0f, 1f), new Vector2(196f, -72f), new Vector2(400f, 86f));
 
-            TextMeshProUGUI tip = EnsureText(card.transform, "Tip", 20, TextAlignmentOptions.TopLeft, layer);
+            TextMeshProUGUI tip = EnsureText(card.transform, "Tip", (int)HudLayoutBuilder.MinReadable, TextAlignmentOptions.TopLeft, layer);
             tip.color = SpeakerColor;
             tip.textWrappingMode = TextWrappingModes.Normal;
             AlphaRunFrameBuilder.Anchor(tip.rectTransform, new Vector2(0f, 1f), new Vector2(196f, -162f), new Vector2(400f, 58f));
 
-            TextMeshProUGUI go = EnsureText(card.transform, "Continue", 16, TextAlignmentOptions.BottomRight, layer);
+            TextMeshProUGUI go = EnsureText(card.transform, "Continue", (int)HudLayoutBuilder.MinReadable, TextAlignmentOptions.BottomRight, layer);
             go.text = LessonStrings.CardContinue;
             go.color = new Color(1f, 1f, 1f, 0.7f);
-            AlphaRunFrameBuilder.Anchor(go.rectTransform, new Vector2(1f, 0f), new Vector2(-18f, 10f), new Vector2(260f, 22f));
+            AlphaRunFrameBuilder.Anchor(go.rectTransform, new Vector2(1f, 0f), new Vector2(-18f, 8f), new Vector2(260f, 26f));
 
             card.gameObject.SetActive(false);
 

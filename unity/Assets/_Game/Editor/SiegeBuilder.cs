@@ -679,12 +679,12 @@ namespace HoldTheHill.EditorTools
 
             // -- Left rail: hill, time and brood; the muster queue; the hint.
             float top = HudLayoutBuilder.RailPad + 84f + 8f; // under the objective block
-            Image stats = HudLayoutBuilder.Block(leftRail, StatsBlockName, top, 124f, layer);
+            Image stats = HudLayoutBuilder.Block(leftRail, StatsBlockName, top, StatsBlockHeight, layer);
             TextMeshProUGUI hillText = StatRow(stats.transform, 0, "icon_objective", SiegeStrings.HillLabel, layer);
             TextMeshProUGUI timeText = StatRow(stats.transform, 1, "icon_hud_timer", SiegeStrings.TimeLabel, layer);
             TextMeshProUGUI broodText = StatRow(stats.transform, 2, "icon_hud_brood", SiegeStrings.BroodLabel, layer);
 
-            top += 124f + 8f;
+            top += StatsBlockHeight + 8f;
             const float slotWidth = 56f;
             const float slotHeight = 72f;
             const float slotGap = 4f;
@@ -724,11 +724,18 @@ namespace HoldTheHill.EditorTools
             top += queueHeight + 8f;
             float hintHeight = Mathf.Max(96f, 760f - top - HudLayoutBuilder.RailPad);
             Image hintBlock = HudLayoutBuilder.Block(leftRail, HintBlockName, top, hintHeight, layer);
-            TextMeshProUGUI hint = HudLayoutBuilder.RailText(hintBlock.transform, "Line", SiegeStrings.QueueHint, 18f, TextAlignmentOptions.TopLeft, layer);
+            TextMeshProUGUI hint = HudLayoutBuilder.RailText(hintBlock.transform, "Line", SiegeStrings.QueueHint, HudLayoutBuilder.MinReadable, TextAlignmentOptions.TopLeft, layer);
             B.Stretch(hint.rectTransform, new Vector2(8f, 6f));
             hint.richText = true;
             hint.overflowMode = TextOverflowModes.Truncate;
-            HudLayoutBuilder.Shrinks(hint, 14f, 18f);
+            HudLayoutBuilder.Shrinks(hint, HudLayoutBuilder.MinReadable, HudLayoutBuilder.MinReadable);
+
+            // -- Right rail (P1a-4): the Colony list is put away in a siege and its place stood empty. Your ants on
+            // the road and their towers still standing, as two rows like the left rail's stats. The rails are made
+            // anew before this runs, so there is no old block to take away.
+            Image road = HudLayoutBuilder.Block(rightRail, RoadBlockName, HudLayoutBuilder.RailPad, RoadBlockHeight, layer);
+            TextMeshProUGUI roadText = StatRow(road.transform, 0, "icon_hud_wave", SiegeStrings.RoadLabel, layer);
+            TextMeshProUGUI towersText = StatRow(road.transform, 1, "icon_objective", SiegeStrings.TowersLabel, layer, "boss");
 
             // -- Charge: Next Wave's place at the right rail's foot, the button art at its own size.
             string chargeSheet = Art("btn_charge");
@@ -753,16 +760,13 @@ namespace HoldTheHill.EditorTools
             charge.navigation = chargeNav;
             // F6 (12-08): the kit's own Charge looks; with no kit the button keeps btn_charge above.
             KitDressing.Button(charge, KitSlot.ChargeNormal, KitSlot.ChargeHover, KitSlot.ChargePressed, KitSlot.ChargeDisabled);
-            TextMeshProUGUI chargeLabel = B.MakeText(chargeImage.transform, "Label",
-                $"{SiegeStrings.Charge}  <size=70%>{SiegeStrings.ChargeKey}</size>", 26, TextAlignmentOptions.Center, layer);
-            chargeLabel.rectTransform.anchorMin = Vector2.zero;
-            chargeLabel.rectTransform.anchorMax = new Vector2(1f, 0f);
-            chargeLabel.rectTransform.pivot = new Vector2(0.5f, 0f);
-            chargeLabel.rectTransform.offsetMin = new Vector2(8f, 6f);
-            chargeLabel.rectTransform.offsetMax = new Vector2(-8f, 40f);
+            // P1a-4: laid out as Next Wave's is, the word in the button and "Space" under it (it sat at the foot
+            // beside "Space", under an empty face); the words take the disabled piece's grey while it can't charge.
+            TextMeshProUGUI chargeLabel = B.MakeText(chargeImage.transform, "Label", SiegeStrings.Charge, 26, TextAlignmentOptions.Center, layer);
             chargeLabel.color = HudLayoutBuilder.PlateTextColor;
-            chargeLabel.textWrappingMode = TextWrappingModes.NoWrap;
             KitDressing.Text(chargeLabel, KitText.Role.Small, KitSlot.ChargeNormal);
+            HudLayoutBuilder.KeyHint(charge, SiegeStrings.ChargeKey, layer, KitSlot.ChargeNormal);
+            HudLayoutBuilder.RailLabels(charge, KitSlot.ChargeNormal, KitSlot.ChargeDisabled);
 
             // -- Top bar: "Siege 2:41" where the wave count is.
             WaveLabel waveLabel = B.FindInScene<WaveLabel>(ui);
@@ -848,8 +852,10 @@ namespace HoldTheHill.EditorTools
             SetObjects(so.FindProperty("_hidden"), hidden.ToArray());
             SetObjects(so.FindProperty("_shown"), new Object[]
             {
-                barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, chargeImage.gameObject, topTag.gameObject,
+                barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, road.gameObject, chargeImage.gameObject, topTag.gameObject,
             });
+            so.FindProperty("_roadText").objectReferenceValue = roadText;
+            so.FindProperty("_towersText").objectReferenceValue = towersText;
             so.FindProperty("_hillBarLabel").objectReferenceValue = hillBarLabel;
             so.FindProperty("_topTag").objectReferenceValue = topTag;
             SetObjects(so.FindProperty("_cards"), cards);
@@ -867,7 +873,7 @@ namespace HoldTheHill.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // Off until a siege starts, so a defence fight never shows them for a frame.
-            foreach (GameObject piece in new[] { barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, chargeImage.gameObject, topTag.gameObject, banner.gameObject })
+            foreach (GameObject piece in new[] { barObject, stats.gameObject, queue.gameObject, hintBlock.gameObject, road.gameObject, chargeImage.gameObject, topTag.gameObject, banner.gameObject })
             {
                 piece.SetActive(false);
             }
@@ -905,7 +911,7 @@ namespace HoldTheHill.EditorTools
             KitDressing.Text(cost, KitText.Role.Small, KitSlot.Well);
             cost.color = new Color(0.97f, 0.97f, 0.95f, 1f);
 
-            TextMeshProUGUI key = B.MakeText(plate.transform, "Key", (index + 1).ToString(), 18, TextAlignmentOptions.Center, layer);
+            TextMeshProUGUI key = B.MakeText(plate.transform, "Key", (index + 1).ToString(), (int)HudLayoutBuilder.MinReadable, TextAlignmentOptions.Center, layer);
             B.Anchor(key.rectTransform, new Vector2(0f, 1f), new Vector2(2f, -2f), new Vector2(20f, 22f));
             key.color = HudLayoutBuilder.PlateTextColor;
             KitDressing.Text(key, KitText.Role.Small, KitSlot.Well);
@@ -937,25 +943,37 @@ namespace HoldTheHill.EditorTools
             return card;
         }
 
-        // One row of the stats block: icon, word, value on the right.
-        private static TextMeshProUGUI StatRow(Transform block, int row, string iconSheet, string word, int layer)
+        // Each stat row is two lines (P1a-3, 12-08): the icon and word on top, the value under them across the row.
+        // The old one-line row left the value 70 px, so "176 / 176" shrank to 14 px and still lost its end.
+        // The word's line is 26: TMP's Truncate drops a 21 px line from a 22-unit box, which hid the words.
+        private const float StatRowHeight = 54f;
+        private const float StatWordHeight = 26f;
+        private const float StatsBlockHeight = 8f + 3f * StatRowHeight + 2f;
+        private const string RoadBlockName = "Siege Road";
+        private const float RoadBlockHeight = 8f + 2f * StatRowHeight + 2f;
+
+        // One row of the stats block: icon and word, then the value on the line under them, on the right. A tag
+        // picks one frame of an icon sheet (icon_objective holds hold, boss and siege).
+        private static TextMeshProUGUI StatRow(Transform block, int row, string iconSheet, string word, int layer, string tag = null)
         {
-            float y = 8f + row * 36f;
+            float y = 8f + row * StatRowHeight;
+            float valueWidth = HudLayoutBuilder.RailInner - 8f - 8f;
             Image icon = B.MakeImage(block, $"{word} Icon", Color.white, layer);
-            icon.sprite = FirstSprite($"{BetaArtBuilder.FrameArt}/{iconSheet}.png");
+            string sheet = $"{BetaArtBuilder.FrameArt}/{iconSheet}.png";
+            icon.sprite = (tag != null ? NamedSprite(sheet, $"{iconSheet} {tag} 0") : null) ?? FirstSprite(sheet);
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             icon.enabled = icon.sprite != null;
-            B.Anchor(icon.rectTransform, new Vector2(0f, 1f), new Vector2(8f, -y), new Vector2(32f, 32f));
+            B.Anchor(icon.rectTransform, new Vector2(0f, 1f), new Vector2(8f, -y), new Vector2(StatWordHeight, StatWordHeight));
 
-            TextMeshProUGUI label = HudLayoutBuilder.RailText(block, $"{word} Label", word, 20f, TextAlignmentOptions.MidlineLeft, layer);
-            B.Anchor(label.rectTransform, new Vector2(0f, 1f), new Vector2(46f, -y), new Vector2(60f, 32f));
+            TextMeshProUGUI label = HudLayoutBuilder.RailText(block, $"{word} Label", word, HudLayoutBuilder.MinReadable, TextAlignmentOptions.MidlineLeft, layer);
+            B.Anchor(label.rectTransform, new Vector2(0f, 1f), new Vector2(8f + StatWordHeight + 6f, -y), new Vector2(valueWidth - StatWordHeight - 6f, StatWordHeight));
             label.textWrappingMode = TextWrappingModes.NoWrap;
 
-            TextMeshProUGUI value = HudLayoutBuilder.RailText(block, $"{word} Value", "0", 22f, TextAlignmentOptions.MidlineRight, layer);
-            B.Anchor(value.rectTransform, new Vector2(0f, 1f), new Vector2(106f, -y), new Vector2(HudLayoutBuilder.RailInner - 106f - 8f, 32f));
+            TextMeshProUGUI value = HudLayoutBuilder.RailText(block, $"{word} Value", "0", 24f, TextAlignmentOptions.MidlineRight, layer);
+            B.Anchor(value.rectTransform, new Vector2(0f, 1f), new Vector2(8f, -(y + StatWordHeight)), new Vector2(valueWidth, StatRowHeight - StatWordHeight));
             value.textWrappingMode = TextWrappingModes.NoWrap;
-            HudLayoutBuilder.Shrinks(value, 14f, 22f);
+            HudLayoutBuilder.Shrinks(value, HudLayoutBuilder.MinReadable, 24f);
             return value;
         }
 
@@ -964,6 +982,19 @@ namespace HoldTheHill.EditorTools
             foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
             {
                 if (asset is Sprite sprite)
+                {
+                    return sprite;
+                }
+            }
+
+            return null;
+        }
+
+        private static Sprite NamedSprite(string path, string name)
+        {
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (asset is Sprite sprite && sprite.name == name)
                 {
                     return sprite;
                 }
