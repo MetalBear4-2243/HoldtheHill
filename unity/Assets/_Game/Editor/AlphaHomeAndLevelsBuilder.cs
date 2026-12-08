@@ -84,7 +84,11 @@ namespace HoldTheHill.EditorTools
             EnsureCoreLoopAssets();
             foreach (LevelInfo level in LevelCatalogue.All)
             {
-                BuildLevel(level);
+                // Boot Camp B2 to B4 are on the level list too, but BootCampBuilder makes them.
+                if (Specs.ContainsKey(level.Id))
+                {
+                    BuildLevel(level);
+                }
             }
             BuildHome();
             AssetDatabase.SaveAssets();

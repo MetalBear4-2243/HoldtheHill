@@ -38,6 +38,9 @@ namespace HoldTheHill.Features.UI
         public const string BurrowAllKey = "B";
         public const string NextWaveKey = "Space";
 
+        // Result panel: on to the next level of the level list after a win.
+        public const string NextLevel = "Next Level";
+
         // Selected tower card: stat lines.
         public const string StatDamageFormat = "Damage {0}";
         public const string StatNoDamage = "Damage none";
@@ -63,10 +66,12 @@ namespace HoldTheHill.Features.UI
             string name = prefabName.StartsWith("Hazard_") ? prefabName.Substring("Hazard_".Length) : prefabName;
             switch (name)
             {
-                case "DiatomaceousEarth": return "Dust";
-                case "PesticideHuman": return "Pesticide";
-                case "BirdShadow": return "Bird";
-                case "WaspStinger": return "Stinger";
+                // One name per hazard: the same words its own warning uses (HazardStrings).
+                case "DiatomaceousEarth": return HoldTheHill.Features.Hazards.HazardStrings.Name(HoldTheHill.Features.Hazards.HazardKind.Dust);
+                case "PesticideHuman": return HoldTheHill.Features.Hazards.HazardStrings.Name(HoldTheHill.Features.Hazards.HazardKind.Pesticide);
+                case "BirdShadow": return HoldTheHill.Features.Hazards.HazardStrings.Name(HoldTheHill.Features.Hazards.HazardKind.Bird);
+                case "WaspStinger": return HoldTheHill.Features.Hazards.HazardStrings.Name(HoldTheHill.Features.Hazards.HazardKind.Stinger);
+                case "SandPit": return HoldTheHill.Features.Hazards.HazardStrings.Name(HoldTheHill.Features.Hazards.HazardKind.SandPit);
             }
 
             // "WindGust" -> "Wind Gust".

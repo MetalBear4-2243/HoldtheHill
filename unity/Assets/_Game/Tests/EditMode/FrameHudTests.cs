@@ -94,7 +94,8 @@ namespace HoldTheHill.Tests
         [Test]
         public void HazardNames_ReadAsWords()
         {
-            Assert.AreEqual("Pesticide", FrameStrings.HazardName("Hazard_PesticideHuman"));
+            // The forecast and the hazard's own warning use one name (HazardStrings): "Poison cloud".
+            Assert.AreEqual(HoldTheHill.Features.Hazards.HazardStrings.Name(HoldTheHill.Features.Hazards.HazardKind.Pesticide), FrameStrings.HazardName("Hazard_PesticideHuman"));
             Assert.AreEqual("Dust", FrameStrings.HazardName("Hazard_DiatomaceousEarth"));
             Assert.AreEqual("Wind Gust", FrameStrings.HazardName("Hazard_WindGust"));
             Assert.AreEqual(FrameStrings.HazardTitle, FrameStrings.HazardName(null));

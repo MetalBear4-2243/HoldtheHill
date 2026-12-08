@@ -7,11 +7,32 @@ namespace HoldTheHill.Tests
     public class LevelCatalogueTests
     {
         [Test]
-        public void HasTheTwoAlphaLevels_InOrder()
+        public void HasBootCampThenTheMeadow_InOrder()
         {
-            Assert.AreEqual(2, LevelCatalogue.All.Count);
+            // Boot Camp's four levels, then the Meadow (12-08: B2 to B4 joined the list).
+            Assert.AreEqual(5, LevelCatalogue.All.Count);
             Assert.AreEqual("L00_TutorialHill", LevelCatalogue.All[0].Id);
-            Assert.AreEqual("L01_Meadow", LevelCatalogue.All[1].Id);
+            Assert.AreEqual("B2_KnowYourAnts", LevelCatalogue.All[1].Id);
+            Assert.AreEqual("B3_WeatherTheHill", LevelCatalogue.All[2].Id);
+            Assert.AreEqual("B4_RoyalDecree", LevelCatalogue.All[3].Id);
+            Assert.AreEqual("L01_Meadow", LevelCatalogue.All[4].Id);
+        }
+
+        [Test]
+        public void TryNext_ChainsTheListedLevels_AndStopsAtTheLast()
+        {
+            Assert.IsTrue(LevelCatalogue.TryNext("L00_TutorialHill", out LevelInfo next));
+            Assert.AreEqual("B2_KnowYourAnts", next.Id);
+            Assert.IsTrue(LevelCatalogue.TryNext("B2_KnowYourAnts", out next));
+            Assert.AreEqual("B3_WeatherTheHill", next.Id);
+            Assert.IsTrue(LevelCatalogue.TryNext("B3_WeatherTheHill", out next));
+            Assert.AreEqual("B4_RoyalDecree", next.Id);
+            Assert.IsTrue(LevelCatalogue.TryNext("B4_RoyalDecree", out next));
+            Assert.AreEqual("L01_Meadow", next.Id);
+
+            Assert.IsFalse(LevelCatalogue.TryNext("L01_Meadow", out _), "The last level has no next.");
+            Assert.IsFalse(LevelCatalogue.TryNext(LevelCatalogue.FieldLevelId, out _), "A battlefield goes back to the map.");
+            Assert.IsFalse(LevelCatalogue.TryNext(null, out _));
         }
 
         [Test]

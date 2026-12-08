@@ -32,11 +32,20 @@ namespace HoldTheHill.Features.UI
         [Tooltip("World Map: back to the campaign map. Optional; shown only after a map battle.")]
         [SerializeField] private Button _backToMap;
 
+        [Tooltip("Optional: on to the next level of the level list. Shown only after a win on a listed level that has one.")]
+        [SerializeField] private Button _next;
+
+        private string _nextLevelId;
+
+        /// <summary>The level the Next Level button would open, or null while it is hidden. For tests.</summary>
+        public string NextLevelId => _next != null && _next.gameObject.activeSelf ? _nextLevelId : null;
+
         protected override void OnEnable()
         {
             _restart.onClick.AddListener(Restart);
             _home.onClick.AddListener(Home);
             if (_backToMap != null) _backToMap.onClick.AddListener(BackToMap);
+            if (_next != null) _next.onClick.AddListener(NextLevel);
             _panel.SetActive(false);
             LevelProgressRecorder.PayoutRecorded += ShowAmber;
             base.OnEnable();
@@ -49,6 +58,7 @@ namespace HoldTheHill.Features.UI
             _restart.onClick.RemoveListener(Restart);
             _home.onClick.RemoveListener(Home);
             if (_backToMap != null) _backToMap.onClick.RemoveListener(BackToMap);
+            if (_next != null) _next.onClick.RemoveListener(NextLevel);
         }
 
         protected override void Bind(LevelRun run)
@@ -77,10 +87,25 @@ namespace HoldTheHill.Features.UI
             _panel.SetActive(true);
             if (_backToMap != null) _backToMap.gameObject.SetActive(MapBattle.Active); // World Map
 
+            // Next Level: after a win on a level of the list (First Dig > B2 > B3 > B4 > Meadow). A map
+            // battle goes back to the map instead.
+            _nextLevelId = null;
+            SceneLoader loader = SceneLoader.Current;
+            bool hasNext = false;
+            if (outcome == RunOutcome.Won && !MapBattle.Active && loader != null
+                && LevelCatalogue.TryNext(loader.OpenLevelId, out LevelInfo next))
+            {
+                hasNext = true;
+                _nextLevelId = next.Id;
+            }
+
+            if (_next != null) _next.gameObject.SetActive(hasNext);
+
             // Take the keyboard focus from whatever HUD button had it, so Enter means Restart, not Sell.
+            // After a win with somewhere to go, Enter means Next Level.
             if (EventSystem.current != null)
             {
-                EventSystem.current.SetSelectedGameObject(_restart.gameObject);
+                EventSystem.current.SetSelectedGameObject(hasNext && _next != null ? _next.gameObject : _restart.gameObject);
             }
         }
 
@@ -118,6 +143,14 @@ namespace HoldTheHill.Features.UI
             if (Run != null)
             {
                 Run.GoHome();
+            }
+        }
+
+        private void NextLevel()
+        {
+            if (_nextLevelId != null && SceneLoader.Current != null)
+            {
+                SceneLoader.Current.LoadLevel(_nextLevelId);
             }
         }
 

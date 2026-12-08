@@ -29,7 +29,10 @@ namespace HoldTheHill.Core
         public bool IsBossLevel { get; }
     }
 
-    /// <summary>The levels the home screen offers, in order. The Alpha has two.</summary>
+    /// <summary>
+    /// The levels the home screen offers, in order: Boot Camp's four (First Dig, then B2 to B4 on the
+    /// same hill), then the Meadow. The result panel's Next Level button follows the same order.
+    /// </summary>
     public static class LevelCatalogue
     {
         public static readonly IReadOnlyList<LevelInfo> All = new[]
@@ -37,6 +40,9 @@ namespace HoldTheHill.Core
             // Boot Camp B1. The id stays so old saves still count it as won. The Queen's lessons teach
             // the keys now, so the F1 box stays shut until asked for (docs/TUTORIAL_PLAN.md).
             new LevelInfo("L00_TutorialHill", "First Dig"),
+            new LevelInfo("B2_KnowYourAnts", "Know Your Ants"),
+            new LevelInfo("B3_WeatherTheHill", "Weather the Hill"),
+            new LevelInfo("B4_RoyalDecree", "Royal Decree"),
             new LevelInfo("L01_Meadow", "Meadow", isBossLevel: true),
         };
 
@@ -51,6 +57,25 @@ namespace HoldTheHill.Core
         {
             new LevelInfo(FieldLevelId, "Battlefield"),
         };
+
+        /// <summary>
+        /// The level after <paramref name="levelId"/> on <see cref="All"/>. False for the last level and
+        /// for an id that is not listed (a campaign battlefield has no "next": it goes back to the map).
+        /// </summary>
+        public static bool TryNext(string levelId, out LevelInfo next)
+        {
+            for (int i = 0; i < All.Count - 1; i++)
+            {
+                if (All[i].Id == levelId)
+                {
+                    next = All[i + 1];
+                    return true;
+                }
+            }
+
+            next = default;
+            return false;
+        }
 
         /// <summary>True when the id is a boss level. False for an id that is not on the list.</summary>
         public static bool IsBossLevel(string levelId) => TryFind(levelId, out LevelInfo level) && level.IsBossLevel;
