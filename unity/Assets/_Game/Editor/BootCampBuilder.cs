@@ -27,7 +27,7 @@ namespace HoldTheHill.EditorTools
     /// and lessons. Every level offers all eight towers; the ones not taught yet are locked by the
     /// level's <see cref="TutorialScript"/>. In the UI scene it adds the lesson box and pointer, the
     /// objective banner, the loss hint, the name card, the coach mark and the tooltips. It also
-    /// corrects the Meadow's wave lines and adds hazard and power-up pages to the Almanac.
+    /// corrects the Meadow's wave lines and adds hazard and power-up pages (and any missing tower page) to the Almanac.
     /// </summary>
     /// <remarks>
     /// Safe to run again: assets are rewritten from the plan, scene objects are found by component or
@@ -354,7 +354,8 @@ namespace HoldTheHill.EditorTools
             }
         }
 
-        // A page in the Almanac for each hazard and power-up that exists in the project, from its name card.
+        // A page in the Almanac for each hazard and power-up that exists in the project, from its name card,
+        // and one for each tower that has none.
         /// <summary>The Almanac pages alone, for <see cref="BetaBuildAll"/> to run again once the art is on the prefabs.</summary>
         internal static void RefreshAlmanacPages()
         {
@@ -382,6 +383,7 @@ namespace HoldTheHill.EditorTools
 
                 AlmanacCategory category;
                 Sprite icon = null;
+                string what = card.What;
                 if (pair.Value.StartsWith("enemy-", StringComparison.Ordinal) || pair.Value.StartsWith("boss-", StringComparison.Ordinal))
                 {
                     // Enemies and bosses: Adam's Build Almanac owns the nine Alpha pages. A prefab that has
@@ -416,6 +418,8 @@ namespace HoldTheHill.EditorTools
 
                     category = AlmanacCategory.PowerUp;
                     icon = settings != null ? settings.IconFor(kind) : null;
+                    // The slot's own line with the asset's numbers, so the page can't disagree with it.
+                    what = PowerUpStrings.Description(kind, settings);
                 }
                 else
                 {
@@ -434,10 +438,32 @@ namespace HoldTheHill.EditorTools
                 so.FindProperty("_category").intValue = (int)category;
                 so.FindProperty("_displayName").stringValue = card.Title;
                 so.FindProperty("_icon").objectReferenceValue = icon;
-                so.FindProperty("_description").stringValue = card.What + "\n" + string.Format(LessonStrings.CardTipFormat, card.Tip);
-                so.FindProperty("_personality").stringValue = card.Line;
+                so.FindProperty("_description").stringValue = what + "\n" + string.Format(LessonStrings.CardTipFormat, card.Tip);
+                so.FindProperty("_personality").stringValue = AlmanacLines.TryGetValue(pair.Value, out string own) ? own : card.Line;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 made.Add(entry);
+            }
+
+            // A page for each tower that has none yet (the Trap-Jaw and Matabele Ants came after Adam's Build
+            // Almanac last ran). Made the way his builder makes them: the name and words come from the TowerData,
+            // and the personality line is left for him to write. A page that exists is never touched.
+            foreach (string guid in AssetDatabase.FindAssets("t:TowerData", new[] { TowerDataFolder }))
+            {
+                var tower = AssetDatabase.LoadAssetAtPath<TowerData>(AssetDatabase.GUIDToAssetPath(guid));
+                string towerPath = tower != null ? $"{AlmanacEntriesFolder}/Tower_{tower.name}.asset" : null;
+                if (towerPath == null || AssetDatabase.LoadAssetAtPath<AlmanacEntry>(towerPath) != null)
+                {
+                    continue;
+                }
+
+                var towerEntry = ScriptableObject.CreateInstance<AlmanacEntry>();
+                AssetDatabase.CreateAsset(towerEntry, towerPath);
+                var towerSo = new SerializedObject(towerEntry);
+                towerSo.FindProperty("_category").intValue = (int)AlmanacCategory.Tower;
+                towerSo.FindProperty("_isBoss").boolValue = false;
+                towerSo.FindProperty("_tower").objectReferenceValue = tower;
+                towerSo.ApplyModifiedPropertiesWithoutUndo();
+                made.Add(towerEntry);
             }
 
             var catalogueSo = new SerializedObject(catalogue);
@@ -459,6 +485,14 @@ namespace HoldTheHill.EditorTools
 
             catalogueSo.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        // A page's own line where the card's Queen line is a lesson that only makes sense in the moment: the Swarm
+        // Frenzy card's line is Royal Decree's slot lesson (approved words, kept), which read as a stray tutorial
+        // line in the Almanac.
+        private static readonly Dictionary<string, string> AlmanacLines = new Dictionary<string, string>
+        {
+            ["pu-frenzy"] = "Swarm Frenzy! Every ant bites faster.",
+        };
 
         private static readonly HashSet<string> AlphaAlmanacEnemies = new HashSet<string>
         {

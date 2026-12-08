@@ -229,7 +229,8 @@ namespace HoldTheHill.Features.Tutorial
             string kind = held.Value.ToString();
             Lessons.RaiseFlag("held");
             Lessons.RaiseFlag("held:" + kind);
-            Lessons.ShowOnceFor(kind, powerUps.Settings != null ? powerUps.Settings.IconFor(held.Value) : null);
+            Lessons.ShowOnceFor(kind, powerUps.Settings != null ? powerUps.Settings.IconFor(held.Value) : null,
+                PowerUpStrings.Description(held.Value, powerUps.Settings));
         }
 
         private void WatchClusters()
