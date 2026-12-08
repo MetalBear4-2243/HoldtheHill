@@ -382,7 +382,7 @@ namespace HoldTheHill.Features.WorldMap
             if (_panel != null)
             {
                 BuffTotals totals = HexBuffs.Sum(_layout, _state);
-                _panel.ShowColony(HexBuffs.ColonyChips(_layout, totals), _mode == Mode.ChoosingStart ? "" : WorldMapStrings.ColonyEmpty);
+                _panel.ShowColony(HexBuffs.ColonyChips(_layout, totals), WorldMapStrings.ColonyEmpty);
                 _panel.ShowSecondary(WorldMapStrings.ChangeStart, _mode == Mode.TutorialPending);
             }
 
@@ -502,7 +502,7 @@ namespace HoldTheHill.Features.WorldMap
             string threads = string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, _layout != null ? _layout.KingdomTileCount : 0);
             if (t == null)
             {
-                if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint);
+                if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint, "", WorldMapStrings.ChooseStartGuide);
                 else _panel.ShowHint(WorldMapStrings.PickNeighbourHint, threads);
                 return;
             }
@@ -547,6 +547,8 @@ namespace HoldTheHill.Features.WorldMap
             if (e.IsKingdomTile) return KingdomCatalogue.NameOf(e.KingdomId);
             if (e.Kind == HexKind.Boss && region != null && !string.IsNullOrEmpty(region.BossName)) return region.BossName;
             if (e.Kind == HexKind.Start && (!_state.HasStart || e.Coord == _state.Start)) return CampaignStrings.RewardStart;
+            // A bonus hex is named for its bonus; the line under the title says the region and distance.
+            if (e.Buff != null) return CampaignStrings.BuffTitle(e.Buff.Kind);
             return region != null ? region.DisplayName : "";
         }
 

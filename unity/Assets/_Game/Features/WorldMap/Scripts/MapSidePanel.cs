@@ -98,7 +98,7 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] Color _rowWon = new Color(0.13f, 0.27f, 0.15f, 0.95f);
         [SerializeField] Color _rowLocked = new Color(0f, 0f, 0f, 0.45f);
         [SerializeField] Color _textNormal = new Color(0.93f, 0.95f, 0.93f, 1f);
-        [SerializeField] Color _textOnNext = new Color(0.06f, 0.08f, 0.07f, 1f);
+        [SerializeField] Color _textOnNext = new Color(0f, 0f, 0f, 1f);   // black on the light Next row (AX 11: 4.5:1 or better)
         [SerializeField] Color _textLocked = new Color(0.93f, 0.95f, 0.93f, 0.62f);
         [SerializeField] Color _plate = new Color(0f, 0f, 0f, 0.35f);
         [SerializeField] Color _championPlate = new Color(0.95f, 0.72f, 0.2f, 1f);
@@ -125,6 +125,10 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>The action button itself, so the screen can give it keyboard focus.</summary>
         public Button ActionButton => _actionButton;
 
+        // The note's own place (under the fight rows). A hint has no rows, so its note moves up under the title.
+        Vector2 _notePosition;
+        bool _notePlaced;
+
         void Awake()
         {
             if (_actionButton != null) _actionButton.onClick.AddListener(() => ActionPressed?.Invoke());
@@ -150,6 +154,7 @@ namespace HoldTheHill.Features.WorldMap
                 ShowRow(i, view.Rows[i]);
             }
 
+            PlaceNote(false);
             Set(_note, view.Note);
             Set(_threads, view.Threads);
             Set(_actionLabel, view.ActionLabel);
@@ -268,7 +273,7 @@ namespace HoldTheHill.Features.WorldMap
         }
 
         /// <summary>Shows a plain message with no hex and no action (for example the choose-a-start hint).</summary>
-        public void ShowHint(string text, string threads = "")
+        public void ShowHint(string text, string threads = "", string note = "")
         {
             Set(_title, text);
             Set(_region, "");
@@ -276,10 +281,30 @@ namespace HoldTheHill.Features.WorldMap
             if (_emblem != null) _emblem.enabled = false;
             foreach (GameObject row in _rows)
                 if (row != null) row.SetActive(false);
-            Set(_note, "");
+            PlaceNote(!string.IsNullOrEmpty(note));
+            Set(_note, note);
             Set(_threads, threads);
             Set(_actionLabel, "");
             SetAction(false, false);
+        }
+
+        void PlaceNote(bool underTitle)
+        {
+            if (_note == null) return;
+            RectTransform rect = _note.rectTransform;
+            if (!_notePlaced)
+            {
+                _notePosition = rect.anchoredPosition;
+                _notePlaced = true;
+            }
+
+            Vector2 at = _notePosition;
+            if (underTitle && _rows.Length > 0 && _rows[0] != null)
+            {
+                at.y = ((RectTransform)_rows[0].transform).anchoredPosition.y;
+            }
+
+            rect.anchoredPosition = at;
         }
 
         // A disabled action reads as disabled: the button's own disabled look, and the label at half alpha.

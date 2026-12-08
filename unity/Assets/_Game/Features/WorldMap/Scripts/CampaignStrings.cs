@@ -27,6 +27,24 @@ namespace HoldTheHill.Features.WorldMap
         public const string RewardBuffFormat = "Gives {0}";
         public const string RewardBuffOwnedFormat = "Yours: {0}";
         public const string RewardStart = "Your home hill";
+
+        /// <summary>A bonus hex's title: the bonus it gives (the region and distance go on the line under it).</summary>
+        public static string BuffTitle(HexBuffKind kind)
+        {
+            switch (kind)
+            {
+                case HexBuffKind.StartingHoneydew: return "Honeydew Cache";
+                case HexBuffKind.TowerDamagePercent: return "Sharp Jaws";
+                case HexBuffKind.AttackSpeedPercent: return "Quick Jaws";
+                case HexBuffKind.QueenHealth: return "Royal Jelly";
+                case HexBuffKind.BuildCostPercent: return "Builder Ants";
+                case HexBuffKind.WaveReward: return "Honeypot Ants";
+                case HexBuffKind.SiegeBrood: return "Brood Chamber";
+                case HexBuffKind.AmberCache: return "Amber Find";
+                case HexBuffKind.StartPowerUp: return "Forager Gifts";
+                default: return "Bonus";
+            }
+        }
         public const string RewardStartLine = "Home ground: no prize, but every campaign starts here";
         public const string RewardNone = "Plain land: no prize";
         public const string RewardMoon = "The Moon Queen";

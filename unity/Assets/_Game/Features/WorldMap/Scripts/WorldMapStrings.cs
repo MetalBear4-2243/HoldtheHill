@@ -10,7 +10,8 @@ namespace HoldTheHill.Features.WorldMap
         public const string Campaign = "Campaign";
         public const string BackToMap = "Back to map";
         public const string BorderClosedFormat = "Border closed: beat the {0}";
-        public const string ChooseStartHint = "Choose where your campaign begins.";
+        public const string ChooseStartHint = "Pick your start";
+        public const string ChooseStartGuide = "Click a glowing hex (white ring) to begin your campaign. Each hex is six fights: win all six to hold it and take its prize.";
         public const string PickNeighbourHint = "Pick a hex next to your land.";
         public const string CompleteTitle = "Campaign complete, for now";
         public const string CompleteBody = "The Moon Ants stir...";
