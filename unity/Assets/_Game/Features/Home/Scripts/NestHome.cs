@@ -1,5 +1,6 @@
 using System;
 using HoldTheHill.Core;
+using HoldTheHill.Features.WorldMap;
 using Nilly.GameUiKit.UGui;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -164,6 +165,16 @@ namespace HoldTheHill.Features.Home
         {
             SceneLoader loader = SceneLoader.Current;
             string last = loader != null ? loader.LastLevelId : null;
+
+            // A returning player lands where they left off: straight back to the World Map when it was the last
+            // screen before the restart and the campaign goes on (CampaignResume). Asked once per launch.
+            if (CampaignResume.TakeLaunchResume() && last == null && loader != null)
+            {
+                loader.OpenWorldMap();
+                return;
+            }
+
+            CampaignResume.MarkNest();
             NestRoomScreen map = _rooms != null ? _rooms.Get(NestRoom.MapRoom) : null;
             NestRoomScreen chamber = _rooms != null ? _rooms.Get(NestRoom.QueensChamber) : null;
 

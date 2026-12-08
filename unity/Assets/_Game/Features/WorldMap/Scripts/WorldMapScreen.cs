@@ -282,6 +282,7 @@ namespace HoldTheHill.Features.WorldMap
 
             _state = Reconcile(CampaignSave.LoadCurrent(), _layout != null ? _layout.LayoutId : null);
             Repair();
+            CampaignResume.MarkMap();   // a restart comes back here while the campaign goes on
 
             // Back from a fight: its hex stays selected, with what the win changed in the note line.
             _notice = MapBattleResult.LastNotice;
