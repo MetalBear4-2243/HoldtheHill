@@ -217,17 +217,7 @@ namespace HoldTheHill.EditorTools
 
             string sheet = $"{BetaArtBuilder.HillArtFolder}/moon_hill.png";
             art.Hills.RemoveAll(hill => hill != null && hill.KingdomId == MoonId);
-            art.Hills.Add(new HillArt.Hill
-            {
-                KingdomId = MoonId,
-                Build = BetaArtBuilder.Frames(sheet, "build"),
-                Idle = BetaArtBuilder.Frames(sheet, "idle"),
-                Damaged = BetaArtBuilder.Frames(sheet, "damaged"),
-                Critical = BetaArtBuilder.Frames(sheet, "critical"),
-                Ruined = One(sheet, "ruined"),
-                BuildFrameSeconds = BetaArtBuilder.Seconds(sheet, "build"),
-                FrameSeconds = BetaArtBuilder.Seconds(sheet, "idle"),
-            });
+            art.Hills.Add(BetaArtBuilder.HillFrom(sheet, MoonId));
             EditorUtility.SetDirty(art);
         }
 

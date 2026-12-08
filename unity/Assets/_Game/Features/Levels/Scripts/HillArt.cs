@@ -34,8 +34,29 @@ namespace HoldTheHill.Features.Levels
             [Tooltip("Shown when the Queen is lost.")]
             public Sprite Ruined;
 
+            [Tooltip("Played once over the idle loop when the Queen is hit. May be empty.")]
+            public Sprite[] Hurt = Array.Empty<Sprite>();
+
+            [Tooltip("Played once over the damaged loop when the Queen is hit. May be empty.")]
+            public Sprite[] HurtDamaged = Array.Empty<Sprite>();
+
+            [Tooltip("Played once over the critical loop when the Queen is hit. May be empty.")]
+            public Sprite[] HurtCritical = Array.Empty<Sprite>();
+
+            [Tooltip("Played once when the Queen is lost, before the ruin stays. May be empty.")]
+            public Sprite[] Fallen = Array.Empty<Sprite>();
+
             [Min(0.01f)] public float BuildFrameSeconds = 0.12f;
             [Min(0.01f)] public float FrameSeconds = 0.2f;
+            [Min(0.01f)] public float HurtFrameSeconds = 0.07f;
+            [Min(0.01f)] public float FallenFrameSeconds = 0.12f;
+
+            /// <summary>The hit row for a loop: the damaged hit over the damaged loop, and so on; empty when not drawn.</summary>
+            public Sprite[] HurtFor(bool damaged, bool critical)
+            {
+                Sprite[] row = critical ? HurtCritical : damaged ? HurtDamaged : Hurt;
+                return row != null && row.Length > 0 ? row : Hurt ?? Array.Empty<Sprite>();
+            }
         }
 
         [Tooltip("One per kingdom that has a drawn hill.")]

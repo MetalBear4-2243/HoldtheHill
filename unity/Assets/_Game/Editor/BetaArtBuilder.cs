@@ -43,7 +43,6 @@ namespace HoldTheHill.EditorTools
     internal static class BetaArtBuilder
     {
         private const string DefaultArtSource = @"B:\Projects\GameDev\Source\2D\hold-the-hill-beta-build-art\export";
-        private const string FireHillSource = @"B:\Projects\GameDev\Source\2D\hold-the-hill-ant-kingdoms\homes\kingdoms\fire\export";
 
         internal const string CreatureArt = "Assets/_Game/Features/Enemies/Art/Creatures";
         internal const string HillArtFolder = "Assets/_Game/Features/Levels/Art/Hills";
@@ -166,13 +165,10 @@ namespace HoldTheHill.EditorTools
 
             sheets.Add(new Sheet("", HillArtFolder, "enemy_hill"));
             sheets.Add(new Sheet("", HillArtFolder, "plain_hill"));
-            sheets.Add(new Sheet("fire", HillArtFolder, "fire_hill"));
+            // F5 (12-08): Fire's hill (with the hit and fall rows) lives in the export's hills folder like the rest.
             foreach (string kingdom in HillKingdoms)
             {
-                if (kingdom != "fire")
-                {
-                    sheets.Add(new Sheet("hills", HillArtFolder, kingdom + "_hill"));
-                }
+                sheets.Add(new Sheet("hills", HillArtFolder, kingdom + "_hill"));
             }
 
             // Hazards whose script sizes the sprite as "one unit across" are imported one unit across:
@@ -334,7 +330,7 @@ namespace HoldTheHill.EditorTools
             foreach (Sheet sheet in sheets)
             {
                 AlphaCoreLoopBuilder.EnsureFolder(sheet.Folder);
-                string from = sheet.Source == "fire" ? FireHillSource : Path.Combine(source, sheet.Source);
+                string from = Path.Combine(source, sheet.Source);
                 foreach (string extension in new[] { ".png", ".json" })
                 {
                     string src = Path.Combine(from, sheet.Name + extension);
@@ -1151,33 +1147,11 @@ namespace HoldTheHill.EditorTools
             art.Hills.Clear();
             foreach (string kingdom in HillKingdoms)
             {
-                string sheet = In(HillArtFolder, kingdom + "_hill");
-                Sprite[] ruined = Frames(sheet, "ruined");
-                art.Hills.Add(new HillArt.Hill
-                {
-                    KingdomId = kingdom,
-                    Build = Frames(sheet, "build"),
-                    Idle = Frames(sheet, "idle"),
-                    Damaged = Frames(sheet, "damaged"),
-                    Critical = Frames(sheet, "critical"),
-                    Ruined = ruined.Length > 0 ? ruined[0] : null,
-                    BuildFrameSeconds = Seconds(sheet, "build"),
-                    FrameSeconds = Seconds(sheet, "idle"),
-                });
+                art.Hills.Add(HillFrom(In(HillArtFolder, kingdom + "_hill"), kingdom));
             }
 
-            string plain = In(HillArtFolder, "plain_hill");
-            Sprite[] plainRuined = Frames(plain, "ruined");
-            art.Plain = new HillArt.Hill
-            {
-                KingdomId = string.Empty,
-                Build = Array.Empty<Sprite>(),
-                Idle = Frames(plain, "idle"),
-                Damaged = Frames(plain, "damaged"),
-                Critical = Frames(plain, "critical"),
-                Ruined = plainRuined.Length > 0 ? plainRuined[0] : null,
-                FrameSeconds = Seconds(plain, "idle"),
-            };
+            // F5 (12-08): the plain hill has a build row now too (a rising mound).
+            art.Plain = HillFrom(In(HillArtFolder, "plain_hill"), string.Empty);
 
             string enemy = In(HillArtFolder, "enemy_hill");
             art.EnemyIdle = Frames(enemy, "idle");
@@ -1189,6 +1163,32 @@ namespace HoldTheHill.EditorTools
             EditorUtility.SetDirty(art);
             AssetDatabase.SaveAssets();
             return art;
+        }
+
+        /// <summary>
+        /// One friendly hill's rows from its sheet: build, the three loops, the ruin, and (F5, 12-08) the hit
+        /// rows over each loop and the fall before the ruin. A row the sheet does not draw stays empty.
+        /// </summary>
+        internal static HillArt.Hill HillFrom(string sheet, string kingdomId)
+        {
+            Sprite[] ruined = Frames(sheet, "ruined");
+            return new HillArt.Hill
+            {
+                KingdomId = kingdomId,
+                Build = Frames(sheet, "build"),
+                Idle = Frames(sheet, "idle"),
+                Damaged = Frames(sheet, "damaged"),
+                Critical = Frames(sheet, "critical"),
+                Ruined = ruined.Length > 0 ? ruined[0] : null,
+                Hurt = Frames(sheet, "hurt"),
+                HurtDamaged = Frames(sheet, "hurt_damaged"),
+                HurtCritical = Frames(sheet, "hurt_critical"),
+                Fallen = Frames(sheet, "fallen"),
+                BuildFrameSeconds = Seconds(sheet, "build"),
+                FrameSeconds = Seconds(sheet, "idle"),
+                HurtFrameSeconds = Seconds(sheet, "hurt"),
+                FallenFrameSeconds = Seconds(sheet, "fallen"),
+            };
         }
 
         private static void WireLevelScene(string path)
