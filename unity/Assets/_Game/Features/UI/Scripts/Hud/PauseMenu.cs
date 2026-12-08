@@ -16,13 +16,19 @@ namespace HoldTheHill.Features.UI
 
         [SerializeField] private Button _resume;
         [SerializeField] private Button _restart;
+        [SerializeField] private Button _settings;
         [SerializeField] private Button _home;
+
+        [Tooltip("The volume sliders, opened over the pause panel by Settings. A child of the panel, so it hides with it.")]
+        [SerializeField] private VolumeSettingsPanel _settingsPanel;
 
         protected override void OnEnable()
         {
             _resume.onClick.AddListener(Resume);
             _restart.onClick.AddListener(Restart);
+            _settings.onClick.AddListener(OpenSettings);
             _home.onClick.AddListener(Home);
+            _settingsPanel.Closed += HandleSettingsClosed;
             Hide();
             base.OnEnable();
         }
@@ -32,7 +38,9 @@ namespace HoldTheHill.Features.UI
             base.OnDisable();
             _resume.onClick.RemoveListener(Resume);
             _restart.onClick.RemoveListener(Restart);
+            _settings.onClick.RemoveListener(OpenSettings);
             _home.onClick.RemoveListener(Home);
+            _settingsPanel.Closed -= HandleSettingsClosed;
         }
 
         protected override void Bind(LevelRun run)
@@ -54,6 +62,11 @@ namespace HoldTheHill.Features.UI
             bool paused = Run != null && Run.Clock.Paused && Run.Outcome == RunOutcome.Playing;
             bool opening = paused && !_panel.activeSelf;
             _panel.SetActive(paused);
+            if (opening)
+            {
+                // Each pause starts on the buttons, not where the last one left off.
+                _settingsPanel.gameObject.SetActive(false);
+            }
 
             // Take the keyboard focus from whatever HUD button had it, so Enter means Resume, not Upgrade.
             if (opening && EventSystem.current != null)
@@ -71,6 +84,20 @@ namespace HoldTheHill.Features.UI
         private void Hide()
         {
             _panel.SetActive(false);
+        }
+
+        private void OpenSettings()
+        {
+            _settingsPanel.Open();
+        }
+
+        // Back from the sliders: focus returns to the pause buttons.
+        private void HandleSettingsClosed()
+        {
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(_settings.gameObject);
+            }
         }
 
         private void Resume()

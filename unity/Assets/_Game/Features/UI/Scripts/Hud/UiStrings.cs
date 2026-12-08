@@ -113,5 +113,10 @@ namespace HoldTheHill.Features.UI
         public const string NeededByFormat = "Needed by {0}";
         public const string NeededByCrownFormat = "Needed by {0} ({1} crown)";
         public const string AmountPointsFormat = "{0} points";
+        // The Settings panel (home screen and pause menu).
+        public const string Settings = "Settings";
+        public const string MasterVolume = "Master";
+        public const string MusicVolume = "Music";
+        public const string SfxVolume = "Sound effects";
     }
 }
