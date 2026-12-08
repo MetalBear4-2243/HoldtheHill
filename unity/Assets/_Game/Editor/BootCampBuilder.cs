@@ -285,25 +285,17 @@ namespace HoldTheHill.EditorTools
             EditorUtility.SetDirty(schedule);
         }
 
-        // Each level has its own copy of the power-up settings, so its drop chance can differ:
-        // none before power-ups are taught, generous in the level that teaches them.
+        // Every level reads the one PowerUpSettings asset; a Boot Camp level only overrides its drop
+        // chance on its own Power Ups object (none before power-ups are taught, 0.25 in the level that
+        // teaches them; see WireLevel). The per-level copies an earlier build made went stale as soon
+        // as the settings gained kinds, so they are removed.
         private static void WritePowerUps(BootCampPlan.Level level)
         {
             string path = PowerUpsPath(level);
-            var settings = AssetDatabase.LoadAssetAtPath<PowerUpSettings>(path);
-            if (settings == null)
+            if (AssetDatabase.LoadAssetAtPath<PowerUpSettings>(path) != null)
             {
-                if (!AssetDatabase.CopyAsset(PowerUpSettingsPath, path))
-                {
-                    Debug.LogError($"[BootCamp] Could not copy {PowerUpSettingsPath}; run Build Power-ups first.");
-                    return;
-                }
-
-                settings = AssetDatabase.LoadAssetAtPath<PowerUpSettings>(path);
+                AssetDatabase.DeleteAsset(path);
             }
-
-            settings.DropChance = level.DropChance;
-            EditorUtility.SetDirty(settings);
         }
 
         private static void WriteScript(BootCampPlan.Level level, int wavePay)
@@ -382,6 +374,19 @@ namespace HoldTheHill.EditorTools
 
                 AlmanacCategory category;
                 Sprite icon = null;
+                if (pair.Value.StartsWith("enemy-", StringComparison.Ordinal) || pair.Value.StartsWith("boss-", StringComparison.Ordinal))
+                {
+                    // Enemies and bosses: Adam's Build Almanac owns the nine Alpha pages. A prefab that has
+                    // no page yet (the Beta enemies and bosses) gets one here, from its name card.
+                    AlmanacEntry enemyEntry = WriteEnemyEntry(pair.Key, card, pair.Value.StartsWith("boss-", StringComparison.Ordinal));
+                    if (enemyEntry != null)
+                    {
+                        made.Add(enemyEntry);
+                    }
+
+                    continue;
+                }
+
                 if (pair.Value.StartsWith("haz-", StringComparison.Ordinal))
                 {
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{HazardPrefabFolder}/{pair.Key}.prefab");
@@ -447,6 +452,53 @@ namespace HoldTheHill.EditorTools
             catalogueSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static readonly HashSet<string> AlphaAlmanacEnemies = new HashSet<string>
+        {
+            "Enemy_Basic", "Enemy_Scarab", "Enemy_RhinoBeetle", "Enemy_Wasp", "Enemy_RollyPolly", "Enemy_Silverfish",
+            "Enemy_MantisSpawn", "Enemy_Centipede", "Enemy_QueenMantis",
+        };
+
+        // One Almanac page for a Beta enemy or boss, written like Build Almanac writes its own: the
+        // words from the name card, the numbers copied from the prefab (a rerun refreshes them).
+        private static AlmanacEntry WriteEnemyEntry(string prefabName, LessonText card, bool boss)
+        {
+            if (AlphaAlmanacEnemies.Contains(prefabName))
+            {
+                return null;
+            }
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyPrefabFolder}/{prefabName}.prefab");
+            BasicEnemy enemy = prefab != null ? prefab.GetComponent<BasicEnemy>() : null;
+            if (enemy == null)
+            {
+                return null;
+            }
+
+            string path = $"{AlmanacEntriesFolder}/{prefabName}.asset";
+            var entry = AssetDatabase.LoadAssetAtPath<AlmanacEntry>(path);
+            if (entry == null)
+            {
+                entry = ScriptableObject.CreateInstance<AlmanacEntry>();
+                AssetDatabase.CreateAsset(entry, path);
+            }
+
+            SpriteRenderer art = prefab.GetComponentInChildren<SpriteRenderer>(true);
+            var stats = new SerializedObject(enemy);
+            var so = new SerializedObject(entry);
+            so.FindProperty("_category").intValue = (int)AlmanacCategory.Enemy;
+            so.FindProperty("_isBoss").boolValue = boss;
+            so.FindProperty("_enemyPrefab").objectReferenceValue = prefab;
+            so.FindProperty("_displayName").stringValue = card.Title;
+            so.FindProperty("_icon").objectReferenceValue = art != null ? art.sprite : null;
+            so.FindProperty("_description").stringValue = card.What + "\n" + string.Format(LessonStrings.CardTipFormat, card.Tip);
+            so.FindProperty("_personality").stringValue = card.Line;
+            so.FindProperty("_health").doubleValue = stats.FindProperty("_maxHealth").doubleValue;
+            so.FindProperty("_damage").intValue = stats.FindProperty("_damage").intValue;
+            so.FindProperty("_speed").floatValue = stats.FindProperty("_moveSpeed").floatValue;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return entry;
+        }
+
         // ---- The level scenes -----------------------------------------------------------------
 
         private static void WireLevel(Scene scene, BootCampPlan.Level level, List<(string data, string prefab)> offers)
@@ -455,7 +507,7 @@ namespace HoldTheHill.EditorTools
             var script = AssetDatabase.LoadAssetAtPath<TutorialScript>(ScriptPath(level));
             var waves = AssetDatabase.LoadAssetAtPath<MapWaveDataSO>(WavesPath(level.Id));
             var hazards = AssetDatabase.LoadAssetAtPath<LevelHazardSchedule>(HazardsPath(level.Id));
-            var powerUps = AssetDatabase.LoadAssetAtPath<PowerUpSettings>(PowerUpsPath(level));
+            var powerUps = AssetDatabase.LoadAssetAtPath<PowerUpSettings>(PowerUpSettingsPath);
 
             LevelRun run = AlphaRunFrameBuilder.FindInScene<LevelRun>(scene);
             Camera camera = AlphaRunFrameBuilder.FindInScene<Camera>(scene);
@@ -495,6 +547,7 @@ namespace HoldTheHill.EditorTools
             {
                 var powerUpsSo = new SerializedObject(levelPowerUps);
                 powerUpsSo.FindProperty("_settings").objectReferenceValue = powerUps;
+                powerUpsSo.FindProperty("_dropChanceOverride").floatValue = level.DropChance;
                 powerUpsSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -870,7 +923,7 @@ namespace HoldTheHill.EditorTools
 
         // One-line tooltips on the HUD pieces that exist in the scene. A piece gets one only when it
         // (or its button) already draws something the mouse can be over; nothing is moved.
-        private static void AttachTips(Scene scene)
+        internal static void AttachTips(Scene scene)
         {
             Tip(AlphaRunFrameBuilder.FindInScene<HoneydewLabel>(scene), "tip-honeydew");
             Tip(AlphaRunFrameBuilder.FindInScene<QueenHealthBar>(scene), "tip-queen");

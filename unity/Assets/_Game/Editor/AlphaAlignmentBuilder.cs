@@ -204,8 +204,9 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
-            // The bands follow the battle layout (top and bottom bars since 12-04); one place sets them.
-            HudLayoutBuilder.SetCameraBands(level);
+            // The frame HUD owns the camera (12-08): it draws into the map window between the bars and
+            // rails. This builder no longer sets bands of its own; one place sets the window.
+            HudLayoutBuilder.SetCameraWindow(level);
         }
 
         // Nothing opens Hill01 any more, so a player build should not carry it. Its files stay: the

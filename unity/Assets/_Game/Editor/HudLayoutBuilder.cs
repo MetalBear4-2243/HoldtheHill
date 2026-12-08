@@ -52,6 +52,15 @@ namespace HoldTheHill.EditorTools
         internal const string LeftRailName = "Left Rail";
         internal const string RightRailName = "Right Rail";
         internal const string InnerEdgeName = "Frame Inner Edge";
+
+        // The rail blocks' names. The tutorial's pointer and the hover tips find them by these names
+        // (BootCampPlan.TrackerBlock / ForecastBlock, BootCampBuilder.AttachTips), so they are one set.
+        internal const string ObjectiveBlockName = "Objective Block";
+        internal const string TrackerBlockName = "Enemy Tracker";
+        internal const string ForecastBlockName = "Hazard Forecast";
+        internal const string TriangleBlockName = "Counter Triangle";
+        internal const string BuffsBlockName = "Buffs Block";
+        private const string NextLevelName = "Next Level";
         internal const string BackdropCameraName = "Backdrop Camera";
         private const string TopBarName = "Top Bar";
         private const string BottomBarName = "Bottom Bar";
@@ -129,6 +138,9 @@ namespace HoldTheHill.EditorTools
             "Assets/_Game/Scenes/Levels/L00_TutorialHill/L00_TutorialHill_Gameplay.unity",
             "Assets/_Game/Scenes/Levels/L01_Meadow/L01_Meadow_Gameplay.unity",
             "Assets/_Game/Scenes/Levels/L10_Field/L10_Field_Gameplay.unity",
+            "Assets/_Game/Scenes/Levels/B2_KnowYourAnts/B2_KnowYourAnts_Gameplay.unity",
+            "Assets/_Game/Scenes/Levels/B3_WeatherTheHill/B3_WeatherTheHill_Gameplay.unity",
+            "Assets/_Game/Scenes/Levels/B4_RoyalDecree/B4_RoyalDecree_Gameplay.unity",
         };
 
         [MenuItem("Tools/Hold the Hill/Alpha/Lay Out Battle Screen (frame: bars, rails, queen corner)")]
@@ -384,6 +396,10 @@ namespace HoldTheHill.EditorTools
             LayOutResultPanel(ui, layer);
             EnsureBackdropCamera(ui);
 
+            // The rails and the top bar buttons were just remade, so their one-line tooltips are gone:
+            // the tutorial builder puts them back by name (it only adds a component, it moves nothing).
+            BootCampBuilder.AttachTips(ui);
+
             EditorSceneManager.MarkSceneDirty(ui);
             EditorSceneManager.SaveScene(ui);
         }
@@ -541,7 +557,7 @@ namespace HoldTheHill.EditorTools
             float top = RailPad;
 
             // Objective plate: one line.
-            Image objective = Block(rail, "Objective Plate", top, ObjectiveHeight, layer);
+            Image objective = Block(rail, ObjectiveBlockName, top, ObjectiveHeight, layer);
             TextMeshProUGUI objectiveLine = RailText(objective.transform, "Line", FrameStrings.ObjectiveDefend, 26f, TextAlignmentOptions.Center, layer);
             B.Stretch(objectiveLine.rectTransform, new Vector2(12f, 8f));
             Shrinks(objectiveLine, 16f, 26f);
@@ -551,7 +567,7 @@ namespace HoldTheHill.EditorTools
             top += ObjectiveHeight + BlockGap;
 
             // Wave tracker: a pip per wave, then what the next wave brings.
-            Image tracker = Block(rail, "Wave Tracker", top, TrackerHeight, layer);
+            Image tracker = Block(rail, TrackerBlockName, top, TrackerHeight, layer);
             float inner = RailInner - 20f;
             TextMeshProUGUI wavesTitle = RailText(tracker.transform, "Title", FrameStrings.WavesTitle, RailTitleSize, TextAlignmentOptions.MidlineLeft, layer);
             In(wavesTitle.rectTransform, 10f, 8f, inner, 28f);
@@ -623,7 +639,7 @@ namespace HoldTheHill.EditorTools
             top += TrackerHeight + BlockGap;
 
             // Hazard forecast: icon, then name and seconds. "Clear skies" when nothing is due.
-            Image forecast = Block(rail, "Hazard Forecast", top, ForecastHeight, layer);
+            Image forecast = Block(rail, ForecastBlockName, top, ForecastHeight, layer);
             Image hazardFrame = B.MakeImage(forecast.transform, "Icon Frame", FrameColor, layer);
             hazardFrame.raycastTarget = false;
             B.Anchor(hazardFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(72f, 72f));
@@ -645,7 +661,7 @@ namespace HoldTheHill.EditorTools
             top += ForecastHeight + BlockGap;
 
             // Triangle badge: a small hex of six wedges. The campaign feeds it; hidden outside map battles.
-            Image badge = Block(rail, "Triangle Badge", top, BadgeHeight, layer);
+            Image badge = Block(rail, TriangleBlockName, top, BadgeHeight, layer);
             var hexFill = AssetDatabase.LoadAssetAtPath<Sprite>(HexFillPath);
             var hexOutline = AssetDatabase.LoadAssetAtPath<Sprite>(HexOutlinePath);
             if (hexFill == null)
@@ -727,7 +743,7 @@ namespace HoldTheHill.EditorTools
         private static Button LayOutRightRail(Scene ui, Transform hud, Transform rail, int layer)
         {
             // Colony buffs: icon and amount per row. Hidden when there are none.
-            Image buffs = Block(rail, "Colony Buffs", RailPad, BuffsHeight, layer);
+            Image buffs = Block(rail, BuffsBlockName, RailPad, BuffsHeight, layer);
             float inner = RailInner - 20f;
             TextMeshProUGUI title = RailText(buffs.transform, "Title", FrameStrings.BuffsTitle, RailTitleSize, TextAlignmentOptions.MidlineLeft, layer);
             In(title.rectTransform, 10f, 8f, inner, 28f);
@@ -1039,6 +1055,14 @@ namespace HoldTheHill.EditorTools
             {
                 var rect = (RectTransform)box.transform;
                 B.Anchor(rect, new Vector2(1f, 1f), new Vector2(-RailWidth - Gap, -TopBarHeight - Gap), rect.sizeDelta);
+
+                // The scene's copy of the text follows the strings (it still said "1-6" for eight cards).
+                if (new SerializedObject(overlay).FindProperty("_text").objectReferenceValue is TMP_Text helpText
+                    && helpText.text != UiStrings.ControlsText)
+                {
+                    helpText.text = UiStrings.ControlsText;
+                    EditorUtility.SetDirty(helpText);
+                }
             }
 
             // The tower card's resting place (it moves left or right as towers are picked).
@@ -1191,7 +1215,18 @@ namespace HoldTheHill.EditorTools
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            foreach (string field in new[] { "_restart", "_backToMap", "_home" })
+            // Next Level (shown by the panel only after a win on a level with one after it): made here once.
+            SerializedProperty nextLevel = so.FindProperty("_next");
+            if (nextLevel.objectReferenceValue == null)
+            {
+                Transform old = panel.transform.Find(NextLevelName) ?? rowTransform.Find(NextLevelName);
+                Button made = old != null ? old.GetComponent<Button>() : B.MakeButton(rowTransform, NextLevelName, FrameStrings.NextLevel, layer);
+                KitDressing.Button(made);
+                nextLevel.objectReferenceValue = made;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            foreach (string field in new[] { "_next", "_restart", "_backToMap", "_home" })
             {
                 if (so.FindProperty(field).objectReferenceValue is Button button)
                 {
@@ -1329,12 +1364,6 @@ namespace HoldTheHill.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = BarColor;
             EditorUtility.SetDirty(camera);
-        }
-
-        /// <summary>The old name, still called by the alignment builder. Sets the window.</summary>
-        internal static void SetCameraBands(Scene level)
-        {
-            SetCameraWindow(level);
         }
 
         // ---- Helpers --------------------------------------------------------------------------
