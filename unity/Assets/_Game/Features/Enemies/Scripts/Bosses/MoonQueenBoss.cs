@@ -279,9 +279,11 @@ namespace HoldTheHill.Features.Enemies
                     ant.SetPath(PathCoordinates, CurrentWaypointIndex, teleportToStart: false);
                 }
 
+                // Counted, and on the World Map scaled like every other enemy of the fight (not
+                // like the champion she is).
                 if (_spawner != null)
                 {
-                    _spawner.TrackEnemy(ant.gameObject);
+                    _spawner.TrackSummonedEnemy(ant.gameObject);
                 }
             }
             Summoned?.Invoke(count);

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Reflection;
 using HoldTheHill.Features.Combat;
 using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.WorldMap;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -10,10 +12,12 @@ namespace HoldTheHill.Tests
     public class BetaEnemyRulesTests
     {
         private readonly List<GameObject> _made = new List<GameObject>();
+        private readonly List<Object> _assets = new List<Object>();
 
         [TearDown]
         public void TearDown()
         {
+            MapBattle.Clear();
             foreach (GameObject go in _made)
             {
                 if (go != null)
@@ -22,6 +26,36 @@ namespace HoldTheHill.Tests
                 }
             }
             _made.Clear();
+            foreach (Object asset in _assets)
+            {
+                if (asset != null)
+                {
+                    Object.DestroyImmediate(asset);
+                }
+            }
+            _assets.Clear();
+        }
+
+        // Starts a World Map fight 10 steps out: every enemy 2x health, a champion (boss) 3x on top.
+        // A boss fight's one wave holds only the champion; a plain fight has no waves at all.
+        private void BeginMapFight(bool boss, GameObject champion = null)
+        {
+            var waves = ScriptableObject.CreateInstance<MapWaveDataSO>();
+            waves.waves = new List<Wave>();
+            if (champion != null)
+            {
+                waves.waves.Add(new Wave { enemies = { new EnemySpawnEntry { enemyPrefab = champion } } });
+            }
+            var region = ScriptableObject.CreateInstance<RegionData>();
+            region.Id = "test";
+            region.NormalWaves = waves;
+            region.BossWaves = waves;
+            region.HealthPerStep = 0.1f;
+            region.ExtraEnemiesPerStep = 0;
+            region.BossHealthFactor = 3f;
+            _assets.Add(waves);
+            _assets.Add(region);
+            MapBattle.Begin(new HexCoord(1, 0), region, boss, 10, BuffTotals.None);
         }
 
         private T Make<T>(string name, Vector3 at = default) where T : Component
@@ -444,6 +478,35 @@ namespace HoldTheHill.Tests
             queen.ReleaseHurried();
             Assert.AreEqual(2f, far.MoveSpeed, 0.0001f);
             Assert.AreEqual(0, queen.Hurried.Count);
+        }
+
+        [Test]
+        public void Spawner_SummonsGetTheFightsHealthFactor_AndTheChampionStaysLast()
+        {
+            var champion = Make<BasicEnemy>("Champion prefab");
+            champion.SetMaxHealth(10.0, resetCurrentHealth: true);
+            BeginMapFight(boss: true, champion: champion.gameObject);
+
+            var spawner = Make<EnemySpawner>("Spawner");
+            // Its Start takes the fight's waves and health factor, as in a level.
+            typeof(EnemySpawner).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(spawner, null);
+            Assert.AreEqual(2f, spawner.MapHealthFactor, 1e-5f);
+
+            var summon = Make<BasicEnemy>("Moon Ant");
+            summon.SetMaxHealth(10.0, resetCurrentHealth: true);
+            spawner.TrackSummonedEnemy(summon.gameObject);
+            Assert.AreEqual(20.0, summon.MaxHealth, 0.0001, "The fight's 2x, not the champion's 6x.");
+            Assert.AreEqual(20.0, summon.CurrentHealth, 0.0001);
+            Assert.AreEqual(1, spawner.LivingEnemyCount, "It is counted.");
+
+            spawner.TrackSummonedEnemy(summon.gameObject);
+            Assert.AreEqual(20.0, summon.MaxHealth, 0.0001, "Tracked twice, scaled once.");
+            Assert.AreEqual(1, spawner.LivingEnemyCount);
+
+            GameObject spawned = spawner.SpawnEnemy(champion.gameObject);
+            _made.Add(spawned);
+            Assert.AreEqual(60.0, spawned.GetComponent<BasicEnemy>().MaxHealth, 0.0001,
+                "The summon took no spawn slot: the wave's last enemy is still the champion, at 2x then 3x.");
         }
 
         // ---- The boss bar -----------------------------------------------------------------------

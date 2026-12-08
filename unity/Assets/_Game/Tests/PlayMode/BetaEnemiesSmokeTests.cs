@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.Towers;
+using HoldTheHill.Features.WorldMap;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -216,6 +218,58 @@ namespace HoldTheHill.Tests
 
             yield return _kit.KillEverything();
             Assert.AreEqual(0, EnemyRegistry.All.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator MoonQueen_OnAMapFight_HerMoonAntsGetTheFightsHealth()
+        {
+            // A plain map fight 10 steps out: every enemy at 2x health.
+            var waves = ScriptableObject.CreateInstance<MapWaveDataSO>();
+            waves.waves = new List<Wave>();
+            var region = ScriptableObject.CreateInstance<RegionData>();
+            region.Id = "test";
+            region.NormalWaves = waves;
+            region.BossWaves = waves;
+            region.HealthPerStep = 0.1f;
+            region.ExtraEnemiesPerStep = 0;
+            region.BossHealthFactor = 3f;
+            MapBattle.Begin(new HexCoord(1, 0), region, false, 10, BuffTotals.None);
+            try
+            {
+                var spawner = new GameObject("Enemy Spawner").AddComponent<EnemySpawner>();
+                yield return null;
+                Assert.AreEqual(2f, spawner.MapHealthFactor, 1e-5f, "The spawner did not take the map fight.");
+
+                double antHealth = BetaEnemiesTestKit.LoadPrefab(BetaEnemiesTestKit.EnemyFolder + "Enemy_MoonAnt.prefab")
+                    .GetComponent<BasicEnemy>().MaxHealth;
+                MoonQueenBoss queen = _kit.Spawn<MoonQueenBoss>("Enemy_MoonQueen", 3f);
+                yield return BetaEnemiesTestKit.WaitUntil(() => queen.Phase == MoonPhase.NewMoon, 14f);
+                Assert.AreEqual(MoonPhase.NewMoon, queen.Phase, "No New Moon after 12 seconds.");
+                yield return null;
+
+                int ants = 0;
+                for (int i = 0; i < EnemyRegistry.All.Count; i++)
+                {
+                    BasicEnemy ant = EnemyRegistry.All[i];
+                    if (ant == queen)
+                    {
+                        continue;
+                    }
+                    ants++;
+                    Assert.AreEqual(antHealth * 2.0, ant.MaxHealth, 0.0001, "A Moon Ant she called has the prefab's health, not the fight's.");
+                    Assert.AreEqual(antHealth * 2.0, ant.CurrentHealth, 0.0001);
+                }
+                Assert.AreEqual(4, ants);
+                Assert.GreaterOrEqual(spawner.LivingEnemyCount, 4, "The spawner does not count her summons.");
+
+                yield return _kit.KillEverything();
+            }
+            finally
+            {
+                MapBattle.Clear();
+                Object.Destroy(region);
+                Object.Destroy(waves);
+            }
         }
 
         [UnityTest]
