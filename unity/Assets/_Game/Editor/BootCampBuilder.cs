@@ -672,7 +672,11 @@ namespace HoldTheHill.EditorTools
             line.rectTransform.anchorMax = Vector2.one;
             line.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             line.rectTransform.offsetMin = new Vector2(24f, 8f);
-            line.rectTransform.offsetMax = new Vector2(-64f, -28f);
+            line.rectTransform.offsetMax = new Vector2(-72f, -28f);
+            // A long line wraps to two rows; it shrinks to stay under the speaker's name.
+            line.enableAutoSizing = true;
+            line.fontSizeMin = 18f;
+            line.fontSizeMax = 26f;
 
             // A small ring at the box's right end that drains while a lesson counts down to move on.
             Transform timerTransform = box.transform.Find("Read Timer");

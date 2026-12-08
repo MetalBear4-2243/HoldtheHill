@@ -19,7 +19,8 @@ namespace HoldTheHill.Features.UI
         // Left rail: hazard forecast.
         public const string HazardTitle = "Hazard";
         public const string HazardClear = "Clear skies";
-        public const string HazardSecondsFormat = "{0} in {1} s";
+        // The space before "s" does not break, so the rail never leaves an "s" alone on a row.
+        public const string HazardSecondsFormat = "{0} in {1}\u00A0s";
         public const string HazardNow = "{0} now!";
         public const string HazardWaveFormat = "{0}, wave {1}";
 

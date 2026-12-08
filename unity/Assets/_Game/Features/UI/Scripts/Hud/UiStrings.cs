@@ -60,7 +60,8 @@ namespace HoldTheHill.Features.UI
         public static readonly string ControlsText = ControlsTitle + "\n" + string.Join("\n", ControlsLines);
 
         // The power-up slot.
-        public const string PowerUpEmpty = "No power-up";
+        // "power-up" stays on one row (the slot is narrow, and the hyphen would break it).
+        public const string PowerUpEmpty = "No <nobr>power-up</nobr>";
         public const string SwarmFrenzy = "Swarm Frenzy";
         public const string RoyalGift = "Royal Gift";
         public const string PickTowerForGift = "Pick a tower";

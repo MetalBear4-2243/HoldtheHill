@@ -642,16 +642,16 @@ namespace HoldTheHill.EditorTools
             Image forecast = Block(rail, ForecastBlockName, top, ForecastHeight, layer);
             Image hazardFrame = B.MakeImage(forecast.transform, "Icon Frame", FrameColor, layer);
             hazardFrame.raycastTarget = false;
-            B.Anchor(hazardFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(72f, 72f));
+            B.Anchor(hazardFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(64f, 64f));
             KitDressing.Image(hazardFrame, KitSlot.IconFrame, animate: false);
             Image hazardIcon = B.MakeImage(hazardFrame.transform, "Icon", Color.white, layer);
             hazardIcon.raycastTarget = false;
             hazardIcon.preserveAspect = true;
-            B.Anchor(hazardIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52f, 52f));
+            B.Anchor(hazardIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46f, 46f));
             hazardIcon.enabled = false;
             TextMeshProUGUI hazardLine = RailText(forecast.transform, "Line", FrameStrings.HazardClear, RailTextSize, TextAlignmentOptions.MidlineLeft, layer);
             B.Stretch(hazardLine.rectTransform, Vector2.zero);
-            hazardLine.rectTransform.offsetMin = new Vector2(88f, 8f);
+            hazardLine.rectTransform.offsetMin = new Vector2(78f, 8f);
             hazardLine.rectTransform.offsetMax = new Vector2(-8f, -8f);
             Shrinks(hazardLine, 14f, RailTextSize);
             var forecastSo = new SerializedObject(hud.gameObject.AddComponent<RailHazardForecast>());
@@ -725,14 +725,15 @@ namespace HoldTheHill.EditorTools
 
                 if (slotSo.FindProperty("_icon").objectReferenceValue is Image icon)
                 {
-                    B.Anchor(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(48f, 48f));
+                    B.Anchor(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(40f, 40f));
                 }
 
                 if (slotSo.FindProperty("_label").objectReferenceValue is TMP_Text label)
                 {
                     B.Stretch(label.rectTransform, Vector2.zero);
-                    label.rectTransform.offsetMin = new Vector2(66f, 6f);
-                    label.rectTransform.offsetMax = new Vector2(-RailButtonInset, -6f);
+                    // Room for a two-word name on one row, with its description and "Click to use" under it.
+                    label.rectTransform.offsetMin = new Vector2(56f, 10f);
+                    label.rectTransform.offsetMax = new Vector2(-20f, -10f);
                     label.alignment = TextAlignmentOptions.MidlineLeft;
                     label.textWrappingMode = TextWrappingModes.Normal;
                     Shrinks(label, 12f, 20f);
