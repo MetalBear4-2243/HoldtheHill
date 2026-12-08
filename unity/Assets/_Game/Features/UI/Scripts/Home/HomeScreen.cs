@@ -1,130 +1,106 @@
-using HoldTheHill.Core.Save;
+using System;
 using HoldTheHill.Features.Kingdoms;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The home screen in the <c>Home</c> scene: a title page with Play, Settings and Quit, the level
-    /// select page Play opens, the kingdom page, and the <see cref="VolumeSettingsPanel"/> Settings
-    /// opens. The level buttons on that page carry their own
-    /// <see cref="Levels.LevelButton"/>; this only switches pages and quits.
+    /// The full-screen pages that open over the nest home from the Queen's Chamber: the kingdom page
+    /// (throne) and Amber Sky, the skill tree page (table). One page shows at a time over an opaque
+    /// backdrop; with none open this object is switched off and the nest shows.
     /// </summary>
     /// <remarks>
-    /// The kingdom page opens once the tutorial phase is won (<see cref="ColonyGrowth"/>): the title
-    /// page then shows a Kingdom button and the chosen kingdom, and Play goes to the kingdom page
-    /// first while no kingdom is chosen.
-    /// Amber Sky (the skill tree page) opens from its title page button and from the kingdom page's
-    /// amber counter; Back returns to whichever page opened it.
+    /// Before the nest home this was the whole home screen (title page, level select, Settings). The
+    /// nest's rooms took those over: the Map Room plays a hill or opens the campaign map, the Workshop
+    /// is Settings, the Surface quits. What is left here is only what the nest has no room art for.
+    /// The pages keep their own 1920x1080 canvas; the nest's kit canvas is on a pixel grid.
+    /// The Queen's Chamber opens and closes this and keeps the kit's Back in step (see
+    /// <c>QueensChamber</c>), so this class knows nothing about the kit.
     /// </remarks>
     public class HomeScreen : MonoBehaviour
     {
-        [Tooltip("The page with the title, Play and Quit. Shown when the scene opens.")]
-        [SerializeField] private GameObject _titlePage;
-
-        [Tooltip("The page with one button per level and Back.")]
-        [SerializeField] private GameObject _levelSelectPage;
-
-        [Tooltip("The volume sliders, shown as a page of their own.")]
-        [SerializeField] private VolumeSettingsPanel _settingsPage;
-
-        [SerializeField] private Button _play;
-        [SerializeField] private Button _settings;
-        [SerializeField] private Button _quit;
-        [SerializeField] private Button _back;
+        [Tooltip("Behind the open page, covering the nest. Blocks clicks to what is under it.")]
+        [SerializeField] private GameObject _backdrop;
 
         [Header("Kingdoms")]
-        [Tooltip("The kingdom page. Optional: without it the home screen works as before.")]
+        [Tooltip("The kingdom page. Optional: without it the throne has nothing to open.")]
         [SerializeField] private KingdomSelectPage _kingdomPage;
 
-        [Tooltip("Opens the kingdom page from the title page. Shown locked (padlock, not clickable) until the tutorial phase is won.")]
-        [SerializeField] private Button _kingdomButton;
-
-        [Tooltip("The padlock on the Kingdom button, shown while it is locked.")]
-        [SerializeField] private GameObject _kingdomButtonLock;
-
-        [Tooltip("On the title page: the chosen kingdom's crest and name.")]
-        [SerializeField] private GameObject _leading;
-        [SerializeField] private Image _leadingCrest;
-        [SerializeField] private TMP_Text _leadingName;
-
-        [Tooltip("On the title page: 'choose your kingdom' or 'new kingdoms joined'.")]
-        [SerializeField] private TMP_Text _notice;
-
-        [SerializeField] private KingdomRoster _roster;
-
         [Header("Amber Sky")]
-        [Tooltip("The skill tree page. Optional: without it the home screen works as before.")]
+        [Tooltip("The skill tree page. Optional: without it the table has nothing to open.")]
         [SerializeField] private SkillTreePage _skillTreePage;
 
-        [Tooltip("Opens the skill tree page from the title page.")]
-        [SerializeField] private Button _skillTreeButton;
+        // Amber Sky was opened from the kingdom page's amber counter: Back returns there.
+        private bool _skillTreeFromKingdoms;
 
-        [Tooltip("On the title page, beside the Amber Sky button: the amber to spend.")]
-        [SerializeField] private TMP_Text _amberCounter;
+        /// <summary>Raised when the last page closes (its Back button, a kingdom chosen, or <see cref="Close"/>).</summary>
+        public event Action Closed;
 
-        // The page Amber Sky goes back to: the title page or the kingdom page.
-        private GameObject _skillTreeReturn;
+        /// <summary>A page is showing.</summary>
+        public bool IsOpen => gameObject.activeSelf && (IsShowing(_kingdomPage) || IsShowing(_skillTreePage));
 
-        // Play went to the kingdom page because no kingdom was chosen: choosing one goes on to the levels.
-        private bool _continueToLevels;
+        /// <summary>The kingdom page exists in this scene.</summary>
+        public bool HasKingdomPage => _kingdomPage != null;
+
+        /// <summary>The skill tree page exists in this scene.</summary>
+        public bool HasSkillTreePage => _skillTreePage != null;
+
+        /// <summary>Kingdoms can be chosen: the tutorial phase is won (<see cref="ColonyGrowth"/>).</summary>
+        public static bool KingdomsOpen
+        {
+            get
+            {
+                ColonyGrowth.Refresh();
+                return ColonyGrowth.KingdomsOpen;
+            }
+        }
+
+        /// <summary>
+        /// One line for the Queen's Chamber to say when it opens: choose a kingdom, or new kingdoms
+        /// joined. Empty when there is nothing to say.
+        /// </summary>
+        public static string Notice
+        {
+            get
+            {
+                ColonyGrowth.Refresh();
+                if (!ColonyGrowth.KingdomsOpen)
+                {
+                    return "";
+                }
+
+                if (!ColonyGrowth.HasChosen)
+                {
+                    return UiStrings.ChooseKingdomToast;
+                }
+
+                return ColonyGrowth.NewCount > 0 ? string.Format(UiStrings.NewKingdomsFormat, ColonyGrowth.NewCount) : "";
+            }
+        }
 
         private void OnEnable()
         {
-            _play.onClick.AddListener(HandlePlay);
-            _settings.onClick.AddListener(ShowSettings);
-            _quit.onClick.AddListener(QuitGame);
-            _back.onClick.AddListener(ShowTitle);
-            _settingsPage.Closed += ShowTitle;
-            if (_kingdomButton != null)
-            {
-                _kingdomButton.onClick.AddListener(ShowKingdomsFromTitle);
-            }
-
             if (_kingdomPage != null)
             {
                 _kingdomPage.Chosen += HandleKingdomChosen;
-                _kingdomPage.BackPressed += ShowTitle;
+                _kingdomPage.BackPressed += Close;
                 _kingdomPage.AmberPressed += ShowSkillTreeFromKingdoms;
-            }
-
-            if (_skillTreeButton != null)
-            {
-                _skillTreeButton.onClick.AddListener(ShowSkillTreeFromTitle);
             }
 
             if (_skillTreePage != null)
             {
                 _skillTreePage.BackPressed += HandleSkillTreeBack;
             }
-
-            ShowTitle();
         }
 
         private void OnDisable()
         {
-            _play.onClick.RemoveListener(HandlePlay);
-            _settings.onClick.RemoveListener(ShowSettings);
-            _quit.onClick.RemoveListener(QuitGame);
-            _back.onClick.RemoveListener(ShowTitle);
-            _settingsPage.Closed -= ShowTitle;
-            if (_kingdomButton != null)
-            {
-                _kingdomButton.onClick.RemoveListener(ShowKingdomsFromTitle);
-            }
-
             if (_kingdomPage != null)
             {
                 _kingdomPage.Chosen -= HandleKingdomChosen;
-                _kingdomPage.BackPressed -= ShowTitle;
+                _kingdomPage.BackPressed -= Close;
                 _kingdomPage.AmberPressed -= ShowSkillTreeFromKingdoms;
-            }
-
-            if (_skillTreeButton != null)
-            {
-                _skillTreeButton.onClick.RemoveListener(ShowSkillTreeFromTitle);
             }
 
             if (_skillTreePage != null)
@@ -133,22 +109,41 @@ namespace HoldTheHill.Features.UI
             }
         }
 
-        private void ShowTitle()
+        /// <summary>Opens the kingdom page. Returns false when the scene has none.</summary>
+        public bool ShowKingdoms()
         {
-            ShowPage(_titlePage);
-            RefreshKingdomTitle();
-            RefreshAmberCounter();
+            if (_kingdomPage == null)
+            {
+                return false;
+            }
+
+            _skillTreeFromKingdoms = false;
+            ShowPage(_kingdomPage.gameObject);
+            return true;
         }
 
-        private void ShowSkillTreeFromTitle()
+        /// <summary>Opens Amber Sky. Returns false when the scene has none.</summary>
+        public bool ShowSkillTree()
         {
             if (_skillTreePage == null)
             {
-                return;
+                return false;
             }
 
-            _skillTreeReturn = _titlePage;
+            _skillTreeFromKingdoms = false;
             ShowPage(_skillTreePage.gameObject);
+            return true;
+        }
+
+        /// <summary>Closes whatever page is open and shows the nest again. Safe to call when nothing is open.</summary>
+        public void Close()
+        {
+            bool wasOpen = gameObject.activeSelf;
+            ShowPage(null);
+            if (wasOpen)
+            {
+                Closed?.Invoke();
+            }
         }
 
         private void ShowSkillTreeFromKingdoms()
@@ -158,70 +153,41 @@ namespace HoldTheHill.Features.UI
                 return;
             }
 
-            _skillTreeReturn = _kingdomPage.gameObject;
+            _skillTreeFromKingdoms = true;
             ShowPage(_skillTreePage.gameObject);
         }
 
         private void HandleSkillTreeBack()
         {
-            if (_kingdomPage != null && _skillTreeReturn == _kingdomPage.gameObject)
+            if (_skillTreeFromKingdoms && _kingdomPage != null)
             {
+                _skillTreeFromKingdoms = false;
                 ShowPage(_kingdomPage.gameObject);
             }
             else
             {
-                ShowTitle();
+                Close();
             }
-        }
-
-        private void RefreshAmberCounter()
-        {
-            if (_amberCounter != null)
-            {
-                _amberCounter.text = string.Format(UiStrings.AmberCountFormat, SaveStore.Data != null ? SaveStore.Data.amber : 0);
-            }
-        }
-
-        private void ShowLevelSelect()
-        {
-            ShowPage(_levelSelectPage);
-        }
-
-        private void HandlePlay()
-        {
-            if (_kingdomPage != null && ColonyGrowth.KingdomsOpen && !ColonyGrowth.HasChosen)
-            {
-                _continueToLevels = true;
-                ShowPage(_kingdomPage.gameObject);
-                return;
-            }
-
-            ShowLevelSelect();
-        }
-
-        private void ShowKingdomsFromTitle()
-        {
-            _continueToLevels = false;
-            ShowPage(_kingdomPage.gameObject);
         }
 
         private void HandleKingdomChosen(string id)
         {
-            if (_continueToLevels)
-            {
-                _continueToLevels = false;
-                ShowLevelSelect();
-            }
-            else
-            {
-                ShowTitle();
-            }
+            Close();
         }
 
         private void ShowPage(GameObject page)
         {
-            _titlePage.SetActive(page == _titlePage);
-            _levelSelectPage.SetActive(page == _levelSelectPage);
+            bool any = page != null;
+            if (any && !gameObject.activeSelf)
+            {
+                gameObject.SetActive(true);
+            }
+
+            if (_backdrop != null)
+            {
+                _backdrop.SetActive(any);
+            }
+
             if (_kingdomPage != null)
             {
                 _kingdomPage.gameObject.SetActive(page == _kingdomPage.gameObject);
@@ -232,69 +198,22 @@ namespace HoldTheHill.Features.UI
                 _skillTreePage.gameObject.SetActive(page == _skillTreePage.gameObject);
             }
 
-            if (page != _settingsPage.gameObject)
+            if (any)
             {
-                _settingsPage.gameObject.SetActive(false);
+                // The room object that opened the page keeps the keyboard focus otherwise, and Enter
+                // would press it again under the page.
+                EventSystem events = EventSystem.current;
+                if (events != null)
+                {
+                    events.SetSelectedGameObject(null);
+                }
+            }
+            else if (gameObject.activeSelf)
+            {
+                gameObject.SetActive(false);
             }
         }
 
-        // The title page's kingdom parts: the button, the chosen kingdom, and one notice line.
-        private void RefreshKingdomTitle()
-        {
-            if (_kingdomPage == null)
-            {
-                return;
-            }
-
-            ColonyGrowth.Refresh();
-            bool open = ColonyGrowth.KingdomsOpen;
-            // Always shown, so the player knows kingdoms exist; locked until the tutorial is won.
-            _kingdomButton.gameObject.SetActive(true);
-            _kingdomButton.interactable = open;
-            if (_kingdomButtonLock != null)
-            {
-                _kingdomButtonLock.SetActive(!open);
-            }
-
-            KingdomData chosen = ColonyGrowth.HasChosen && _roster != null ? _roster.Find(ColonyGrowth.Chosen) : null;
-            _leading.SetActive(chosen != null);
-            if (chosen != null)
-            {
-                _leadingCrest.sprite = chosen.Crest;
-                _leadingName.text = string.Format(UiStrings.LeadingFormat, chosen.DisplayName);
-            }
-
-            string notice = "";
-            if (!open)
-            {
-                notice = UiStrings.KingdomButtonLockedHint;
-            }
-            else if (!ColonyGrowth.HasChosen)
-            {
-                notice = UiStrings.ChooseKingdomToast;
-            }
-            else if (open && ColonyGrowth.NewCount > 0)
-            {
-                notice = string.Format(UiStrings.NewKingdomsFormat, ColonyGrowth.NewCount);
-            }
-
-            _notice.text = notice;
-            _notice.gameObject.SetActive(notice.Length > 0);
-        }
-
-        private void ShowSettings()
-        {
-            ShowPage(_settingsPage.gameObject);
-            _settingsPage.Open();
-        }
-
-        private static void QuitGame()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
+        private static bool IsShowing(Component page) => page != null && page.gameObject.activeSelf;
     }
 }

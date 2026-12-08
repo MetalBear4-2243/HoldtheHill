@@ -271,7 +271,7 @@ namespace HoldTheHill.EditorTools
             HomeScreen screen = B.FindInScene<HomeScreen>(scene);
             if (screen == null)
             {
-                Debug.LogError("The Home scene has no HomeScreen; run Build Home Screen first.");
+                Debug.LogError("The Home scene has no HomeScreen; run Build Nest Home first.");
                 return false;
             }
 
@@ -279,38 +279,25 @@ namespace HoldTheHill.EditorTools
             CanvasScaler scaler = screen.GetComponentInParent<CanvasScaler>(true);
             Art art = LoadAllArt(scaler != null ? scaler.referencePixelsPerUnit : 100f, catalogue);
             var screenSo = new SerializedObject(screen);
-            var titlePage = (GameObject)screenSo.FindProperty("_titlePage").objectReferenceValue;
-            var quit = (Button)screenSo.FindProperty("_quit").objectReferenceValue;
             Transform root = screen.transform;
+            bool screenWasActive = screen.gameObject.activeSelf;
+            screen.gameObject.SetActive(true);
 
+            // The page opens over the nest from the Queen's Chamber table; the old title page's Amber Sky
+            // button and amber counter went with the title page (the kingdom page keeps its amber counter).
             K.DestroyChild(root, PageName);
-            K.DestroyChild(titlePage.transform, TitleButtonName);
-            K.DestroyChild(titlePage.transform, TitleCounterName);
-
-            // Title page: the Amber Sky button in the row between Kingdom and Quit, the amber beside it.
-            Button button = B.MakeButton(titlePage.transform, TitleButtonName, UiStrings.AmberSky, layer);
-            B.Anchor((RectTransform)button.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -220f), B.MenuButtonSize);
-            button.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
-
-            RectTransform counter = K.NewRect(titlePage.transform, TitleCounterName, layer, new Vector2(330f, -220f), new Vector2(300f, 56f));
-            Image counterDrop = K.Picture(counter, "Drop", art.AmberDrop, new Vector2(-128f, 0f), new Vector2(34f, 34f), layer);
-            counterDrop.color = Amber;
-            TextMeshProUGUI counterText = K.Text(counter, "Text", "", 32, TextAlignmentOptions.MidlineLeft, new Vector2(22f, 0f), new Vector2(256f, 56f), layer);
-            counterText.color = Amber;
-            counterText.fontStyle = FontStyles.Bold;
 
             SkillTreePage page = BuildPage(root, catalogue, roster, unlockSound, art, layer);
 
             screenSo.FindProperty("_skillTreePage").objectReferenceValue = page;
-            screenSo.FindProperty("_skillTreeButton").objectReferenceValue = button;
-            screenSo.FindProperty("_amberCounter").objectReferenceValue = counterText;
             screenSo.ApplyModifiedPropertiesWithoutUndo();
 
             page.gameObject.SetActive(false);
+            screen.gameObject.SetActive(screenWasActive);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log($"Home: Amber Sky page with {page.GetComponentsInChildren<SkillNodeView>(true).Length} nodes, title button and amber counter wired.");
+            Debug.Log($"Home: Amber Sky page with {page.GetComponentsInChildren<SkillNodeView>(true).Length} nodes, wired to the pages over the nest.");
             return true;
         }
 

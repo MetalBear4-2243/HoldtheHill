@@ -40,11 +40,7 @@ namespace HoldTheHill.EditorTools
             int layer = LayerMask.NameToLayer("UI");
             EnsurePrefab();
 
-            Scene home = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Single);
-            EnsureHomeSettings(home, layer);
-            EditorSceneManager.MarkSceneDirty(home);
-            EditorSceneManager.SaveScene(home);
-
+            // Home needs nothing: the nest home's Workshop opens the kit Settings screen (NestHomeBuilder).
             Scene ui = EditorSceneManager.OpenScene(UiScenePath, OpenSceneMode.Single);
             EnsurePauseSettings(ui, layer);
             EditorSceneManager.MarkSceneDirty(ui);
@@ -58,42 +54,6 @@ namespace HoldTheHill.EditorTools
         public static void BuildFromCommandLine()
         {
             Build();
-        }
-
-        /// <summary>Settings button on the title page, between Play and Quit, opening its own page.</summary>
-        internal static void EnsureHomeSettings(Scene scene, int layer)
-        {
-            HomeScreen screen = AlphaRunFrameBuilder.FindInScene<HomeScreen>(scene);
-            if (screen == null)
-            {
-                Debug.LogError("The Home scene has no HomeScreen; build the home screen first.");
-                return;
-            }
-
-            var so = new SerializedObject(screen);
-            var titlePage = (GameObject)so.FindProperty("_titlePage").objectReferenceValue;
-            var quit = (Button)so.FindProperty("_quit").objectReferenceValue;
-
-            SerializedProperty settingsButton = so.FindProperty("_settings");
-            if (settingsButton.objectReferenceValue == null)
-            {
-                Button settings = AlphaRunFrameBuilder.MakeButton(titlePage.transform, "Settings", UiStrings.Settings, layer);
-                AlphaRunFrameBuilder.Anchor((RectTransform)settings.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), AlphaRunFrameBuilder.MenuButtonSize);
-                settings.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
-                settingsButton.objectReferenceValue = settings;
-            }
-
-            // Quit moves down one row to make room.
-            AlphaRunFrameBuilder.Anchor((RectTransform)quit.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -220f), AlphaRunFrameBuilder.MenuButtonSize);
-
-            SerializedProperty page = so.FindProperty("_settingsPage");
-            if (page.objectReferenceValue == null)
-            {
-                VolumeSettingsPanel panel = PlacePanel(screen.transform);
-                page.objectReferenceValue = panel;
-            }
-
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Settings button in the pause panel, between Restart and Home, opening the panel over it.</summary>
@@ -278,15 +238,11 @@ namespace HoldTheHill.EditorTools
         // Opens the saved scenes again and says what they hold, so a batch log shows the truth.
         private static void ReportAfterReload()
         {
-            Scene home = EditorSceneManager.OpenScene(HomeScenePath, OpenSceneMode.Single);
-            HomeScreen screen = AlphaRunFrameBuilder.FindInScene<HomeScreen>(home);
-            string homeReport = screen == null ? "no HomeScreen" : Describe(new SerializedObject(screen), "_settings", "_settingsPage");
-
             Scene ui = EditorSceneManager.OpenScene(UiScenePath, OpenSceneMode.Single);
             PauseMenu menu = AlphaRunFrameBuilder.FindInScene<PauseMenu>(ui);
             string pauseReport = menu == null ? "no PauseMenu" : Describe(new SerializedObject(menu), "_settings", "_settingsPanel");
 
-            Debug.Log($"Settings menu: prefab = {(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null ? "yes" : "MISSING")}, home {homeReport}, pause {pauseReport}");
+            Debug.Log($"Settings menu: prefab = {(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null ? "yes" : "MISSING")}, pause {pauseReport}");
         }
 
         private static string Describe(SerializedObject so, string button, string panel)

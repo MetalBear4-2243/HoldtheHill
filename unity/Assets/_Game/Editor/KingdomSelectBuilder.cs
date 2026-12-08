@@ -99,66 +99,31 @@ namespace HoldTheHill.EditorTools
             HomeScreen screen = B.FindInScene<HomeScreen>(scene);
             if (screen == null)
             {
-                Debug.LogError("The Home scene has no HomeScreen; run Build Home Screen first.");
+                Debug.LogError("The Home scene has no HomeScreen; run Build Nest Home first.");
                 return;
             }
 
+            // The page opens over the nest from the Queen's Chamber throne (HomeScreen, QueensChamber); the
+            // old title page's Kingdom button, chosen-kingdom line and notice went with the title page.
             int layer = LayerMask.NameToLayer("UI");
             var screenSo = new SerializedObject(screen);
-            var titlePage = (GameObject)screenSo.FindProperty("_titlePage").objectReferenceValue;
-            var quit = (Button)screenSo.FindProperty("_quit").objectReferenceValue;
             Transform root = screen.transform;
+            bool screenWasActive = screen.gameObject.activeSelf;
+            screen.gameObject.SetActive(true);
 
             DestroyChild(root, PageName);
-            DestroyChild(titlePage.transform, KingdomButtonName);
-            DestroyChild(titlePage.transform, LeadingName);
-            DestroyChild(titlePage.transform, NoticeName);
-
-            // Title page: Play, then Kingdom, a row for Amber Sky (SkillTreeBuilder), then Quit.
-            Button kingdomButton = B.MakeButton(titlePage.transform, KingdomButtonName, UiStrings.Kingdom, layer);
-            B.Anchor((RectTransform)kingdomButton.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), B.MenuButtonSize);
-            kingdomButton.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
-            B.Anchor((RectTransform)quit.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -320f), B.MenuButtonSize);
-            // Padlock at the button's left end, shown until the tutorial is won (never colour alone, rule 22).
-            Image kingdomLock = Picture(kingdomButton.transform, "Lock", padlock,
-                new Vector2(-B.MenuButtonSize.x * 0.5f + 40f, 0f), new Vector2(48f, 46f), layer);
-            kingdomLock.raycastTarget = false;
-
-            RectTransform leading = NewRect(titlePage.transform, LeadingName, layer, new Vector2(0f, 80f), new Vector2(1200f, 64f));
-            var row = leading.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.spacing = 16f;
-            row.childControlWidth = false;
-            row.childControlHeight = false;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-            Image leadingCrest = Picture(leading, "Crest", null, Vector2.zero, new Vector2(64f, 64f), layer);
-            TextMeshProUGUI leadingName = Text(leading, "Name", "", 36, TextAlignmentOptions.MidlineLeft, Vector2.zero, new Vector2(560f, 56f), layer);
-            leadingName.textWrappingMode = TextWrappingModes.NoWrap;
-            leadingName.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            TextMeshProUGUI notice = Text(titlePage.transform, NoticeName, "", 36, TextAlignmentOptions.Center, new Vector2(0f, -430f), new Vector2(1400f, 56f), layer);
-            notice.color = NoticeColor;
 
             KingdomSelectPage page = BuildPage(root, roster, padlock, layer);
 
             screenSo.FindProperty("_kingdomPage").objectReferenceValue = page;
-            screenSo.FindProperty("_kingdomButton").objectReferenceValue = kingdomButton;
-            screenSo.FindProperty("_kingdomButtonLock").objectReferenceValue = kingdomLock.gameObject;
-            screenSo.FindProperty("_leading").objectReferenceValue = leading.gameObject;
-            screenSo.FindProperty("_leadingCrest").objectReferenceValue = leadingCrest;
-            screenSo.FindProperty("_leadingName").objectReferenceValue = leadingName;
-            screenSo.FindProperty("_notice").objectReferenceValue = notice;
-            screenSo.FindProperty("_roster").objectReferenceValue = roster;
             screenSo.ApplyModifiedPropertiesWithoutUndo();
 
-            leading.gameObject.SetActive(false);
-            notice.gameObject.SetActive(false);
             page.gameObject.SetActive(false);
+            screen.gameObject.SetActive(screenWasActive);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log($"Home kingdom page: {roster.Kingdoms.Count} tiles, Kingdom button, chosen-kingdom line and notice wired.");
+            Debug.Log($"Home kingdom page: {roster.Kingdoms.Count} tiles, wired to the pages over the nest.");
         }
 
         private static KingdomSelectPage BuildPage(Transform root, KingdomRoster roster, Sprite padlock, int layer)

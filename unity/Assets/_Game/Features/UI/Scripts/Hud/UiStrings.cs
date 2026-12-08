@@ -75,11 +75,8 @@ namespace HoldTheHill.Features.UI
         public const string MantisBlack = "Black: raises the fallen";
         public const string MantisPraying = "Praying: hit her now";
 
-        // Home screen. Level titles come from Core's LevelCatalogue, beside their scene ids.
+        // The nest home screen. Level titles come from Core's LevelCatalogue, beside their scene ids.
         public const string GameTitle = "Hold the Hill";
-        public const string Play = "Play";
-        public const string Quit = "Quit";
-        public const string ChooseLevel = "Choose a hill";
         public const string Back = "Back";
 
         // Kingdom page. Kingdom names come from KingdomCatalogue; trait lines from each KingdomData.
@@ -118,5 +115,23 @@ namespace HoldTheHill.Features.UI
         public const string MasterVolume = "Master";
         public const string MusicVolume = "Music";
         public const string SfxVolume = "Sound effects";
+        public const string MapRoom = "Map Room";
+        public const string Workshop = "Workshop";
+        public const string QueensChamber = "Queen's Chamber";
+        public const string Surface = "Surface";
+        public const string DefendFormat = "Defend {0}";
+        public const string LeaveColony = "Leave the colony?";
+        public const string Stay = "Stay";
+        public const string Leave = "Leave";
+        public const string ComingSoon = "Coming soon";
+
+        // Names of the things in the room close-ups, shown beside their focus brackets: the Workshop's objects
+        // by the Settings tab they open, the Queen's stations by the project they will hold. The Surface's
+        // tunnel exit is labelled Leave; Map Room pins carry their hill's title.
+        public const string AudioSettings = "Audio";
+        public const string DisplaySettings = "Display";
+        public const string AccessibilitySettings = "Accessibility";
+        public const string Brood = "Brood";
+        public const string Upgrades = "Upgrades";
     }
 }

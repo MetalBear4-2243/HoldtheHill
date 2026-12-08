@@ -25,7 +25,10 @@ namespace HoldTheHill.Features.WorldMap
             _button.onClick.RemoveListener(Open);
         }
 
-        private void Open()
+        private void Open() => OpenWorldMap();
+
+        /// <summary>Opens the World Map from Home (the nest's Map Room calls this too).</summary>
+        public static void OpenWorldMap()
         {
             // No battle is under way from Home, so no hand-off should survive into the map.
             MapBattle.Clear();
@@ -36,7 +39,7 @@ namespace HoldTheHill.Features.WorldMap
             }
             else
             {
-                Debug.LogError("No SceneLoader is loaded, so the World Map can't be opened.", this);
+                Debug.LogError("No SceneLoader is loaded, so the World Map can't be opened.");
             }
         }
     }

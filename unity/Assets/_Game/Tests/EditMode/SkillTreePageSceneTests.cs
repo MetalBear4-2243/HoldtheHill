@@ -66,8 +66,11 @@ namespace HoldTheHill.Tests
                 Assert.AreEqual(1, screens.Length);
                 var screenSo = new SerializedObject(screens[0]);
                 Assert.AreEqual(pages[0], screenSo.FindProperty("_skillTreePage").objectReferenceValue);
-                Assert.IsNotNull(screenSo.FindProperty("_skillTreeButton").objectReferenceValue);
-                Assert.IsNotNull(screenSo.FindProperty("_amberCounter").objectReferenceValue);
+// Opened from the Queen's Chamber table in the nest home (the old title button is gone).
+                HoldTheHill.Features.Home.QueensChamber[] chambers = All<HoldTheHill.Features.Home.QueensChamber>(scene);
+                Assert.AreEqual(1, chambers.Length);
+                Assert.AreEqual(screens[0], new SerializedObject(chambers[0]).FindProperty("_pages").objectReferenceValue);
+                Assert.IsNotNull(new SerializedObject(chambers[0]).FindProperty("_pagesScreen").objectReferenceValue);
 
                 KingdomSelectPage[] kingdomPages = All<KingdomSelectPage>(scene);
                 Assert.AreEqual(1, kingdomPages.Length);

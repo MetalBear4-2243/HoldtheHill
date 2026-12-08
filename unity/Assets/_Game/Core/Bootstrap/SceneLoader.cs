@@ -33,6 +33,12 @@ namespace HoldTheHill.Core
         /// <summary>True while scenes are being swapped; calls made meanwhile are ignored.</summary>
         public bool Busy => _busy;
 
+        /// <summary>
+        /// The id of the last level opened through <see cref="LoadLevel"/>; kept after <see cref="GoHome"/>.
+        /// Null when no level was opened that way (pressing Play in a level scene does not count).
+        /// </summary>
+        public string LastLevelId { get; private set; }
+
         /// <summary>The id of the level whose scenes are open, or null on the home screen.</summary>
         public string OpenLevelId
         {
@@ -74,6 +80,7 @@ namespace HoldTheHill.Core
 
             if (!_busy)
             {
+                LastLevelId = levelId;
                 StartCoroutine(SwitchRoutine(levelId));
             }
         }
