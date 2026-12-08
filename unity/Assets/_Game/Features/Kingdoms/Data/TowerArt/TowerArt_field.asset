@@ -16,7 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
-    DisplayName: Haybale
+    DisplayName: Sheaf Wall
     Idle:
     - {fileID: 1497607610, guid: 8cfa627b20dd5444ab36ae9e9ffc4614, type: 3}
     - {fileID: -808812556, guid: 8cfa627b20dd5444ab36ae9e9ffc4614, type: 3}
@@ -75,7 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
-    DisplayName: Reedpiper
+    DisplayName: Reed Dart
     Idle:
     - {fileID: 1796263595, guid: f92cbe80ae3f7954a9c76b77eac6bf25, type: 3}
     - {fileID: 1595416804, guid: f92cbe80ae3f7954a9c76b77eac6bf25, type: 3}
@@ -136,7 +136,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
-    DisplayName: Scarecrow
+    DisplayName: Chaff Shade
     Idle:
     - {fileID: 1525798131, guid: 288047fc82d15a2498bb1824a36a1720, type: 3}
     - {fileID: 1265732570, guid: 288047fc82d15a2498bb1824a36a1720, type: 3}
@@ -195,7 +195,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
-    DisplayName: Sower
+    DisplayName: Poppy Brewer
     Idle:
     - {fileID: -487528399, guid: 46a87b5f751d47b4fa59335747270658, type: 3}
     - {fileID: -497275562, guid: 46a87b5f751d47b4fa59335747270658, type: 3}
@@ -257,7 +257,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
-    DisplayName: Twiner
+    DisplayName: Straw Weaver
     Idle:
     - {fileID: 1165614674, guid: 267039197f90a6b419957f589c2daf69, type: 3}
     - {fileID: 570639290, guid: 267039197f90a6b419957f589c2daf69, type: 3}
@@ -320,7 +320,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
-    DisplayName: Thatchhelm
+    DisplayName: Pitchfork Major
     Idle:
     - {fileID: 358481880, guid: b796ceb49827b54489b4cf18b08f17d4, type: 3}
     - {fileID: -1261903968, guid: b796ceb49827b54489b4cf18b08f17d4, type: 3}
@@ -379,7 +379,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
-    DisplayName: Strawhat
+    DisplayName: Sickle
     Idle:
     - {fileID: -269942025, guid: 4319d0d8f4ef4ca4a8d0632456a513e1, type: 3}
     - {fileID: 2080630966, guid: 4319d0d8f4ef4ca4a8d0632456a513e1, type: 3}
@@ -438,7 +438,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.074
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
-    DisplayName: Poppy
+    DisplayName: Harvest Herald
     Idle:
     - {fileID: 1451791383, guid: 8d63a9c1f3c75434a8696ccb5839bab7, type: 3}
     - {fileID: 1609485686, guid: 8d63a9c1f3c75434a8696ccb5839bab7, type: 3}

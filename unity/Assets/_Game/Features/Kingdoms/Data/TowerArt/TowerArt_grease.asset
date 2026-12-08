@@ -16,7 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
-    DisplayName: Bottlecap
+    DisplayName: Bottle Guard
     Idle:
     - {fileID: 832184648, guid: 62b08c38121cb1b48a024e61d3440c49, type: 3}
     - {fileID: 1308178657, guid: 62b08c38121cb1b48a024e61d3440c49, type: 3}
@@ -75,7 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
-    DisplayName: Nozzle
+    DisplayName: Nozzle Shot
     Idle:
     - {fileID: -286486338, guid: ff4b1ca9de505ec43bb933596285b239, type: 3}
     - {fileID: 217582162, guid: ff4b1ca9de505ec43bb933596285b239, type: 3}
@@ -136,7 +136,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
-    DisplayName: Cutpurse
+    DisplayName: Pickpocket
     Idle:
     - {fileID: 1080085309, guid: 113c3ab0b7edbdc4b9ec6c866b618b42, type: 3}
     - {fileID: 1848329777, guid: 113c3ab0b7edbdc4b9ec6c866b618b42, type: 3}
@@ -194,7 +194,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0725
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
-    DisplayName: Spout
+    DisplayName: Sludge Brewer
     Idle:
     - {fileID: -605905363, guid: 83693ac071395d04589266f114651e5b, type: 3}
     - {fileID: 1990709972, guid: 83693ac071395d04589266f114651e5b, type: 3}
@@ -256,7 +256,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
-    DisplayName: Greasemonkey
+    DisplayName: Grease Monkey
     Idle:
     - {fileID: -720985640, guid: 74a45131f7a1f924ba8c92729dd6b362, type: 3}
     - {fileID: 1905064458, guid: 74a45131f7a1f924ba8c92729dd6b362, type: 3}
@@ -318,7 +318,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
-    DisplayName: Canhead
+    DisplayName: Gasket Brute
     Idle:
     - {fileID: 932567664, guid: 09d66fe138d145a4595b74b04618a5db, type: 3}
     - {fileID: 1601343458, guid: 09d66fe138d145a4595b74b04618a5db, type: 3}
@@ -377,7 +377,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
-    DisplayName: Slick
+    DisplayName: Slick Clamp
     Idle:
     - {fileID: 19973316, guid: 51a84bef06b159a48b8fea8ec5c82735, type: 3}
     - {fileID: -1460176012, guid: 51a84bef06b159a48b8fea8ec5c82735, type: 3}
@@ -436,7 +436,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.074
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
-    DisplayName: Sheen
+    DisplayName: Heist Crier
     Idle:
     - {fileID: 1524658284, guid: 2620402edbee36749923d115c7caae3f, type: 3}
     - {fileID: 857759593, guid: 2620402edbee36749923d115c7caae3f, type: 3}

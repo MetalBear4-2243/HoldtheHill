@@ -16,7 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
-    DisplayName: Scarab
+    DisplayName: Obelisk
     Idle:
     - {fileID: -1854998308, guid: a39e3c1abe14ea340914d940340b214c, type: 3}
     - {fileID: -650908633, guid: a39e3c1abe14ea340914d940340b214c, type: 3}
@@ -76,7 +76,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07333333
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
-    DisplayName: Sceptre
+    DisplayName: Sceptre Bolt
     Idle:
     - {fileID: -1349247421, guid: d25d020a5328a454d99174915c783c3d, type: 3}
     - {fileID: -914523225, guid: d25d020a5328a454d99174915c783c3d, type: 3}
@@ -136,7 +136,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0675
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
-    DisplayName: Jackal
+    DisplayName: Jackal Stalker
     Idle:
     - {fileID: 1179949928, guid: 4b7d5fb727eeeb649a85c38f7a8a958f, type: 3}
     - {fileID: -969977833, guid: 4b7d5fb727eeeb649a85c38f7a8a958f, type: 3}
@@ -194,7 +194,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.065
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
-    DisplayName: Canopic
+    DisplayName: Canopic Jar
     Idle:
     - {fileID: -1981010552, guid: 04c27d0ed055062429933e3250fb5d6b, type: 3}
     - {fileID: 1739013314, guid: 04c27d0ed055062429933e3250fb5d6b, type: 3}
@@ -255,7 +255,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0725
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
-    DisplayName: Embalmer
+    DisplayName: Tomb Digger
     Idle:
     - {fileID: -1789977094, guid: 0766b786e2dfe4548b41784e63eaf788, type: 3}
     - {fileID: 2028133182, guid: 0766b786e2dfe4548b41784e63eaf788, type: 3}
@@ -317,7 +317,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
-    DisplayName: Sphinx
+    DisplayName: Nemes Soldier
     Idle:
     - {fileID: -1666208335, guid: 423a278e38fac4e4f9585777d33c26de, type: 3}
     - {fileID: 1954875755, guid: 423a278e38fac4e4f9585777d33c26de, type: 3}
@@ -376,7 +376,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
-    DisplayName: Lotus
+    DisplayName: Flail Snapper
     Idle:
     - {fileID: -1752640040, guid: 9fe73499c11643945b08aaa358291241, type: 3}
     - {fileID: -1562830155, guid: 9fe73499c11643945b08aaa358291241, type: 3}
@@ -435,7 +435,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
-    DisplayName: Ankh
+    DisplayName: Sistrum Herald
     Idle:
     - {fileID: -556773642, guid: 22cfcab4a37fea141a745db2a55de72f, type: 3}
     - {fileID: -1597184351, guid: 22cfcab4a37fea141a745db2a55de72f, type: 3}

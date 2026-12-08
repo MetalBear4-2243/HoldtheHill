@@ -57,7 +57,7 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void EveryKingdomTower_HasItsOwnSingleWordName_AndThePlainSetKeepsTheTowersName()
+        public void EveryKingdomTower_HasItsOwnNameOfAtMostTwoWords_AndThePlainSetKeepsTheTowersName()
         {
             var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
             var seen = new Dictionary<string, string>();
@@ -66,7 +66,7 @@ namespace HoldTheHill.Tests
                 foreach (KingdomTowerArt.Entry entry in kingdom.TowerArt.Towers)
                 {
                     string where = $"{kingdom.Id} {entry.ArtClass}";
-                    Assert.That(entry.DisplayName, Does.Match("^[A-Za-z]+$"), $"{where} needs a single-word name (her rule); run prep.py and Build Tower Art.");
+                    Assert.That(entry.DisplayName, Does.Match("^[A-Za-z]+( [A-Za-z]+)?$"), $"{where} needs a name of one or two words (her rule); run prep.py and Build Tower Art.");
                     Assert.That(seen.ContainsKey(entry.DisplayName), Is.False,
                         $"'{entry.DisplayName}' is used by {(seen.TryGetValue(entry.DisplayName, out string other) ? other : "")} and {where}.");
                     seen[entry.DisplayName] = where;

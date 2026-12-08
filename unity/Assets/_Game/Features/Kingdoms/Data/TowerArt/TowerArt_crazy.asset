@@ -16,7 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
-    DisplayName: Insulator
+    DisplayName: Static Wall
     Idle:
     - {fileID: 836020609, guid: a6d7f292f0fa0444f91dd37332dc1938, type: 3}
     - {fileID: -1520630998, guid: a6d7f292f0fa0444f91dd37332dc1938, type: 3}
@@ -75,7 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
-    DisplayName: Railgun
+    DisplayName: Volt Stinger
     Idle:
     - {fileID: -478600289, guid: 066d3bf1c0c54744aa7a098054769f51, type: 3}
     - {fileID: 313133599, guid: 066d3bf1c0c54744aa7a098054769f51, type: 3}
@@ -137,7 +137,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.062
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
-    DisplayName: Flicker
+    DisplayName: Flicker Raider
     Idle:
     - {fileID: -86559097, guid: 40604e31035b0d846836db59892ee846, type: 3}
     - {fileID: -1644434714, guid: 40604e31035b0d846836db59892ee846, type: 3}
@@ -196,7 +196,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.066
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
-    DisplayName: Battery
+    DisplayName: Battery Acid
     Idle:
     - {fileID: -663209714, guid: fd729e4ed13fcf44ab92ad13b0aa333b, type: 3}
     - {fileID: 547386821, guid: fd729e4ed13fcf44ab92ad13b0aa333b, type: 3}
@@ -259,7 +259,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
-    DisplayName: Coilwright
+    DisplayName: Coil Weaver
     Idle:
     - {fileID: 1125216798, guid: 2205c43c42cd32a4eaf577d72cbc6105, type: 3}
     - {fileID: -819612428, guid: 2205c43c42cd32a4eaf577d72cbc6105, type: 3}
@@ -322,7 +322,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
-    DisplayName: Surgehelm
+    DisplayName: Surge Soldier
     Idle:
     - {fileID: 2022920178, guid: 24749e08a4444dc49afc130b3eab8f11, type: 3}
     - {fileID: 1907333649, guid: 24749e08a4444dc49afc130b3eab8f11, type: 3}
@@ -382,7 +382,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068333335
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
-    DisplayName: Jitter
+    DisplayName: Jolt Snapper
     Idle:
     - {fileID: -1731253670, guid: e401bdea7715d784d9ac6bf6ddd9f216, type: 3}
     - {fileID: -992854854, guid: e401bdea7715d784d9ac6bf6ddd9f216, type: 3}
@@ -441,7 +441,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.056
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
-    DisplayName: Sparkplug
+    DisplayName: Dynamo Herald
     Idle:
     - {fileID: -1299008694, guid: c697b47e0fbc4dd41b36aee30bac2a71, type: 3}
     - {fileID: 710175632, guid: c697b47e0fbc4dd41b36aee30bac2a71, type: 3}

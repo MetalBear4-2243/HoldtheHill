@@ -16,7 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
-    DisplayName: Blob
+    DisplayName: Slime Wall
     Idle:
     - {fileID: -811940483, guid: a8b84d0fe71beeb40bac2c1ba214801f, type: 3}
     - {fileID: 1907040232, guid: a8b84d0fe71beeb40bac2c1ba214801f, type: 3}
@@ -75,7 +75,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.076
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
-    DisplayName: Glob
+    DisplayName: Glob Shot
     Idle:
     - {fileID: 1889357126, guid: 1db0ac44092343b409ba9c809ca68e5a, type: 3}
     - {fileID: 1806326339, guid: 1db0ac44092343b409ba9c809ca68e5a, type: 3}
@@ -135,7 +135,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.065
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
-    DisplayName: Slimeshiv
+    DisplayName: Slime Shiv
     Idle:
     - {fileID: 1292199017, guid: d0437cbd08c03844fbbfce53cb0bd725, type: 3}
     - {fileID: -1137951882, guid: d0437cbd08c03844fbbfce53cb0bd725, type: 3}
@@ -194,7 +194,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.064
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
-    DisplayName: Goobrewer
+    DisplayName: Goo Cauldron
     Idle:
     - {fileID: -1987705430, guid: ca94bc7d2d7082d4fbeae075507863bd, type: 3}
     - {fileID: 98272394, guid: ca94bc7d2d7082d4fbeae075507863bd, type: 3}
@@ -257,7 +257,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.075
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
-    DisplayName: Gummy
+    DisplayName: Gummy Spinner
     Idle:
     - {fileID: 1928528987, guid: 89cabad23c8974245acc06406269bd71, type: 3}
     - {fileID: 1159667894, guid: 89cabad23c8974245acc06406269bd71, type: 3}
@@ -319,7 +319,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
-    DisplayName: Slimehelm
+    DisplayName: Ooze Titan
     Idle:
     - {fileID: 1014374670, guid: d0bd1b321bf507f45b75d2f86fbb2b73, type: 3}
     - {fileID: -1639565343, guid: d0bd1b321bf507f45b75d2f86fbb2b73, type: 3}
@@ -378,7 +378,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.072
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
-    DisplayName: Dripjaw
+    DisplayName: Sticky Trap
     Idle:
     - {fileID: 113698496, guid: af576222926f836419e6108a47e42f5a, type: 3}
     - {fileID: 546511842, guid: af576222926f836419e6108a47e42f5a, type: 3}
@@ -436,7 +436,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0675
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
-    DisplayName: Bubble
+    DisplayName: Bubble Crier
     Idle:
     - {fileID: -429181802, guid: e519c03b63c7e084a844e233acb42630, type: 3}
     - {fileID: 1078832113, guid: e519c03b63c7e084a844e233acb42630, type: 3}

@@ -16,7 +16,7 @@ MonoBehaviour:
   _towers:
   - Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
     ArtClass: tank
-    DisplayName: Husk
+    DisplayName: Husk Wall
     Idle:
     - {fileID: 1255852525, guid: 91fed8401880ecc41a29a6f42b8049dd, type: 3}
     - {fileID: -1966171324, guid: 91fed8401880ecc41a29a6f42b8049dd, type: 3}
@@ -76,7 +76,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
     ArtClass: sniper
-    DisplayName: Fumer
+    DisplayName: Fume Stinger
     Idle:
     - {fileID: 2033240271, guid: 4ca318b282b0b3a4d99621ba72c3d3e6, type: 3}
     - {fileID: 486020783, guid: 4ca318b282b0b3a4d99621ba72c3d3e6, type: 3}
@@ -137,7 +137,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0675
   - Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
     ArtClass: assassin
-    DisplayName: Reek
+    DisplayName: Musk Shade
     Idle:
     - {fileID: -2024813499, guid: 3a5b8cf543374354da2a011a7b861274, type: 3}
     - {fileID: -1098322992, guid: 3a5b8cf543374354da2a011a7b861274, type: 3}
@@ -195,7 +195,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.0675
   - Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     ArtClass: alchemist
-    DisplayName: Stinkbrew
+    DisplayName: Stink Flask
     Idle:
     - {fileID: -429583434, guid: 2e885afb7115fb541b222da70c689439, type: 3}
     - {fileID: -1806433545, guid: 2e885afb7115fb541b222da70c689439, type: 3}
@@ -258,7 +258,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.071666665
   - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     ArtClass: artificer
-    DisplayName: Coir
+    DisplayName: Coir Weaver
     Idle:
     - {fileID: 1025121331, guid: 6dda1772f2cc983438338f9b3f84225b, type: 3}
     - {fileID: 412511435, guid: 6dda1772f2cc983438338f9b3f84225b, type: 3}
@@ -320,7 +320,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.068
   - Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
     ArtClass: knight
-    DisplayName: Coconut
+    DisplayName: Coconut Major
     Idle:
     - {fileID: 789457636, guid: 43c4da60248f4574c8e2f3e8a61b0eae, type: 3}
     - {fileID: -1091295408, guid: 43c4da60248f4574c8e2f3e8a61b0eae, type: 3}
@@ -379,7 +379,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
     ArtClass: monk
-    DisplayName: Whiff
+    DisplayName: Whiff Jaw
     Idle:
     - {fileID: -1904112757, guid: 7953c4bc75e6779499b8f2b5dd95c1e2, type: 3}
     - {fileID: -117027190, guid: 7953c4bc75e6779499b8f2b5dd95c1e2, type: 3}
@@ -438,7 +438,7 @@ MonoBehaviour:
     ImpactFrameSeconds: 0.07
   - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
     ArtClass: cleric
-    DisplayName: Censer
+    DisplayName: Censer Bearer
     Idle:
     - {fileID: 780781745, guid: dfd03983195fc3e40b87e7a507b84cbd, type: 3}
     - {fileID: -2118593006, guid: dfd03983195fc3e40b87e7a507b84cbd, type: 3}
