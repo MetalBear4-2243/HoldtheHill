@@ -19,6 +19,9 @@ namespace HoldTheHill.Features.WorldMap
         [Tooltip("Art: the hex's ground (region ground, kingdom land, boss ground, Moon Hill). Null falls back to the flat region colour.")]
         public Sprite Ground;
 
+        [Tooltip("Art: on a kingdom tile, its region's ground in a ragged band drawn over the kingdom land, so the land sits in its region. Null on every other hex.")]
+        public Sprite Rim;
+
         [Tooltip("Art: the reward emblem shown on the hex before and after it is won (kingdom disc, bonus plaque, boss head, start marker).")]
         public Sprite Emblem;
 

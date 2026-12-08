@@ -66,6 +66,7 @@ namespace HoldTheHill.EditorTools
         // Draw order inside a hex, bottom to top.
         private const int OrderFill = 0;
         private const int OrderGround = 10;
+        private const int OrderRim = 12;
         private const int OrderDividers = 15;
         private const int OrderWedgeFill = 20;
         private const int OrderShade = 30;
@@ -848,6 +849,7 @@ namespace HoldTheHill.EditorTools
             }
 
             layout.Hexes = new List<HexEntry>();
+            var bossesSeen = new Dictionary<char, int>();
             for (int row = 0; row < Board.Length; row++)
             {
                 string[] cells = Board[row].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -876,7 +878,11 @@ namespace HoldTheHill.EditorTools
                         entry.Region = regions[regionCode];
                         entry.Kind = HexKind.Boss;
                         entry.Buff = bossBuffs[BossBuffByRegion[regionCode]];
-                        entry.Ground = MapSprite("hex_ground_boss");
+                        // F5: each region's own blighted boss ground, a then b; the shared one if missing.
+                        bossesSeen.TryGetValue(regionCode, out int seen);
+                        bossesSeen[regionCode] = seen + 1;
+                        entry.Ground = MapSprite($"hex_ground_boss_{spec.Id}_{(seen % 2 == 0 ? "a" : "b")}")
+                            ?? MapSprite("hex_ground_boss");
                         entry.Emblem = MapSprite("emblem_boss");
                     }
                     else if (prize.StartsWith("k-"))
@@ -892,6 +898,8 @@ namespace HoldTheHill.EditorTools
                         entry.Kind = HexKind.Normal;
                         entry.KingdomId = kingdom;
                         entry.Ground = MapSprite("hex_kingdom_" + kingdom);
+                        // F5: the region's rim over the kingdom land (variant by hex parity).
+                        entry.Rim = MapSprite($"hex_kingdom_rim_{spec.Id}_{((col + row) % 2 == 0 ? "a" : "b")}");
                         entry.Emblem = MapSprite("emblem_kingdom_" + kingdom);
                     }
                     else
@@ -978,6 +986,9 @@ namespace HoldTheHill.EditorTools
             Sprite hexFill = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Hex_Fill"));
             SpriteRenderer fill = Child(root, "Fill", hexFill, OrderFill);
             SpriteRenderer ground = Child(root, "Ground", null, OrderGround);
+            // A kingdom tile's region rim (F5), over its land.
+            SpriteRenderer rim = Child(root, "Rim", null, OrderRim);
+            rim.enabled = false;
             // The six-way split, always drawn: every hex reads as six fights before any is won.
             SpriteRenderer dividers = Child(root, "Dividers", MapSprite("wedge_dividers"), OrderDividers);
             SpriteRenderer shade = Child(root, "Shade", hexFill, OrderShade);
@@ -1025,6 +1036,7 @@ namespace HoldTheHill.EditorTools
             var so = new SerializedObject(tile);
             so.FindProperty("_fill").objectReferenceValue = fill;
             so.FindProperty("_ground").objectReferenceValue = ground;
+            so.FindProperty("_rim").objectReferenceValue = rim;
             so.FindProperty("_shade").objectReferenceValue = shade;
             SetArray(so.FindProperty("_wedgeFills"), wedgeFills);
             SetArray(so.FindProperty("_wedgeOutlines"), wedgeLines);

@@ -38,8 +38,8 @@ namespace HoldTheHill.Features.WorldMap
     /// corner markers and the selection ring. A polygon collider takes the clicks.
     /// </summary>
     /// <remarks>
-    /// Art slots (each a named child SpriteRenderer of the Hex_Base prefab): Fill, Ground, Dividers, Wedge Fill 1-6,
-    /// Shade, Wedge Outline 1-6, Outline, Reward, Buff Icon, Marker, Crack, Select. The ground and the
+    /// Art slots (each a named child SpriteRenderer of the Hex_Base prefab): Fill, Ground, Rim, Dividers, Wedge Fill 1-6,
+    /// Shade, Wedge Outline 1-6, Outline, Reward, Buff Icon, Marker, Crack, Select. The ground, the rim and the
     /// emblem come from the hex's <see cref="HexEntry"/>; the rest are set on the prefab.
     /// </remarks>
     [RequireComponent(typeof(PolygonCollider2D))]
@@ -74,6 +74,8 @@ namespace HoldTheHill.Features.WorldMap
 
         [SerializeField] SpriteRenderer _fill;
         [SerializeField] SpriteRenderer _ground;
+        [Tooltip("A kingdom tile's region rim (HexEntry.Rim), over the ground. Hidden when the hex has none.")]
+        [SerializeField] SpriteRenderer _rim;
         [Tooltip("The six spokes that cut the hex into its wedges. Shown on every hex, never tinted.")]
         [SerializeField] SpriteRenderer _dividers;
         [SerializeField] SpriteRenderer[] _wedgeFills = new SpriteRenderer[0];
@@ -153,6 +155,13 @@ namespace HoldTheHill.Features.WorldMap
                 _ground.sprite = e.Ground;
                 _ground.enabled = e.Ground != null;
                 _ground.color = look.Highlighted ? Color.Lerp(Color.white, new Color(1f, 1f, 0.8f), 0.5f) : Color.white;
+            }
+
+            if (_rim != null)
+            {
+                _rim.sprite = e.Rim;
+                _rim.enabled = e.Rim != null;
+                _rim.color = _ground != null ? _ground.color : Color.white;
             }
 
             // Out of reach, behind a closed border, or not the hovered region while choosing a start:
