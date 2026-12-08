@@ -7,6 +7,7 @@ using HoldTheHill.Core;
 using HoldTheHill.Core.Audio;
 using HoldTheHill.Core.Settings;
 using HoldTheHill.Features.Home;
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.UI;
 using HoldTheHill.Features.WorldMap;
 using Nilly.GameUiKit;
@@ -636,6 +637,7 @@ namespace HoldTheHill.EditorTools
                         buttons = EnsureObjects(area, skin, objects, QueenObjects, key);
                         Fields(Ensure<QueensChamber>(screen.gameObject), ("_throne", buttons[0]), ("_table", buttons[1]),
                             ("_nursery", buttons[2]));
+                        EnsureThroneQueen(buttons[0]);
                         break;
                     default: // Surface
                         buttons = EnsureObjects(area, skin, objects, SurfaceObjects, key);
@@ -648,6 +650,28 @@ namespace HoldTheHill.EditorTools
                 screens.Add(screen);
             }
             return screens.ToArray();
+        }
+
+        // The chosen kingdom's 96 px queen on the throne, at the painting's pixel scale (1 unit = 1 art pixel),
+        // centred and seated in the throne's rect; a child of the throne button so a click on her is the throne's.
+        private const float ThroneQueenSize = 96f;
+        private const float ThroneQueenSeatFromBottom = 40f;
+
+        private static void EnsureThroneQueen(UiButton throne)
+        {
+            GameObject go = EnsureUiChild(throne.transform, "KingdomQueen", 2);
+            RectTransform rt = EnsureRect(go);
+            Rect seat = ((RectTransform)throne.transform).rect;
+            PlaceTopLeft(rt, Mathf.Round((seat.width - ThroneQueenSize) / 2f),
+                seat.height - ThroneQueenSize - ThroneQueenSeatFromBottom, ThroneQueenSize, ThroneQueenSize);
+            Image image = Ensure<Image>(go);
+            image.raycastTarget = false;
+            image.color = Color.white;
+            ThroneQueen queen = Ensure<ThroneQueen>(go);
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(KingdomDataBuilder.RosterPath);
+            if (roster == null) Debug.LogWarning("Nest home: no kingdom roster; the throne shows no queen.");
+            queen.SetRosterForBuilder(roster);
+            EditorUtility.SetDirty(queen);
         }
 
         private static NestRoomScreen EnsureRoomScreen(Transform canvas, UiSkin skin, NestRoom room,
