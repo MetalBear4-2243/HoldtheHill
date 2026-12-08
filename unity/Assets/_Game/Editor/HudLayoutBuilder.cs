@@ -1227,9 +1227,13 @@ namespace HoldTheHill.EditorTools
                 var rect = (RectTransform)box.transform;
                 // Polish 12-09: sized to its twelve lines at a readable size (the text ran out of the top
                 // of the old box), and drawn above the objective banner, which crossed it.
-                int lines = UiStrings.ControlsText.Split('\n').Length;
-                var size = new Vector2(Mathf.Max(rect.sizeDelta.x, 600f), 32f + lines * 28f);
-                B.Anchor(rect, new Vector2(1f, 1f), new Vector2(-RailWidth - Gap, -TopBarHeight - Gap), size);
+                // VC 1 (P1a-3, 12-08): docked over the left rail, off the map; as tall as the rail, so the lines wrap
+                // to its width and still fit.
+                rect.anchorMin = new Vector2(0f, 0f);
+                rect.anchorMax = new Vector2(0f, 1f);
+                rect.pivot = new Vector2(0f, 1f);
+                rect.offsetMin = new Vector2(RailPad, BottomBarHeight + RailPad);
+                rect.offsetMax = new Vector2(RailPad + RailInner, -(TopBarHeight + RailPad));
                 if (!box.TryGetComponent(out Canvas boxLayer))
                 {
                     boxLayer = box.AddComponent<Canvas>();
@@ -1246,14 +1250,19 @@ namespace HoldTheHill.EditorTools
                         helpText.text = UiStrings.ControlsText;
                     }
 
+                    // 16 in from the sides: the kit tooltip frames (Winter's icicles, Carpenter's posts) are wider than 12.
                     if (helpText.transform.IsChildOf(box.transform))
                     {
-                        B.Stretch(helpText.rectTransform, new Vector2(16f, 14f));
+                        B.Stretch(helpText.rectTransform, new Vector2(16f, 16f));
                     }
 
                     helpText.enableAutoSizing = false;
                     helpText.fontSize = MinReadable;
                     helpText.alignment = TextAlignmentOptions.TopLeft;
+                    helpText.textWrappingMode = TextWrappingModes.Normal;
+                    // At the rail's width most controls wrap onto a second line; a gap between controls (30 is in
+                    // hundredths of an em, about 6 units at 21) keeps a wrapped line from reading as a control of its own.
+                    helpText.paragraphSpacing = 30f;
                     EditorUtility.SetDirty(helpText);
                 }
             }
@@ -1265,9 +1274,19 @@ namespace HoldTheHill.EditorTools
             {
                 var rect = (RectTransform)panel.transform;
                 var so = new SerializedObject(card);
+                // VC 1 (P1a-3, 12-08): docked on the right rail while a tower is picked, from under the top bar down
+                // to Next Wave, which stays in sight. It covers the Colony list, the Almanac button and Burrow All
+                // whole (half-covered, Burrow All's "B" stuck out under the card); B still burrows them all.
                 LayOutTowerCard(rect, so, layer);
-                B.Anchor(rect, new Vector2(1f, 0f), new Vector2(-(RailWidth + Gap), BottomBarHeight + 4f), rect.sizeDelta);
+                rect.anchorMin = new Vector2(1f, 0f);
+                rect.anchorMax = new Vector2(1f, 1f);
+                rect.pivot = new Vector2(1f, 1f);
+                rect.offsetMin = new Vector2(-(RailPad + RailInner), BottomBarHeight + RailPad + NextWaveHeight + BlockGap);
+                rect.offsetMax = new Vector2(-RailPad, -(TopBarHeight + RailPad));
+                BackTowerCard(rect, layer);
                 so.FindProperty("_sideOffset").vector2Value = new Vector2(RailWidth + Gap, BottomBarHeight + 4f);
+                so.FindProperty("_docked").boolValue = true;
+                so.FindProperty("_statsOneColumn").boolValue = true;
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 // Kingdom tower names run up to two words (Nilly 12-07): keep the name on one line and
@@ -1280,108 +1299,172 @@ namespace HoldTheHill.EditorTools
                     name.enableAutoSizing = true;
                     name.fontSizeMax = full;
                     name.fontSizeMin = Mathf.Max(MinReadable, Mathf.Round(full * 0.6f));
-                    // End the name's box where the level label's begins, so the two never overlap.
-                    if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
-                    {
-                        RectTransform n = name.rectTransform;
-                        float levelLeft = rect.sizeDelta.x + level.rectTransform.anchoredPosition.x - level.rectTransform.sizeDelta.x;
-                        n.sizeDelta = new Vector2(levelLeft - 8f - n.anchoredPosition.x, n.sizeDelta.y);
-                    }
-
+                    // The level has its own line under the name on the docked card, so the name has the card's width.
                     EditorUtility.SetDirty(name);
                 }
             }
         }
 
-        // The selected tower's card, top to bottom: name and level, two stat lines (damage and rate, range
-        // and hits flying), Upgrade, Burrow, Sell, then the target order at the foot. Every place is set
-        // from fixed numbers, so a rerun changes nothing.
+        // The selected tower's card, docked on the right rail (VC 1, P1a-3 12-08): one column as wide as the rail's
+        // blocks, top to bottom: name, level, the four stat lines, Upgrade, Burrow, Sell, the "Target" heading and
+        // the three orders stacked full width (AX 7: side by side they had 104 units each and the kit posts hid
+        // their words). Every place is a fixed number, so a rerun changes nothing.
+        // 22 in and 24 down: the kit panels' borders (Winter's snow and icicles, Fire's flames, Carpenter's planks)
+        // are drawn inside the card, and 18 and 12 put the name and the stat lines on them.
+        private const float DockedCardInset = 22f;
+        private const float DockedCardTop = 24f;
+        private const float DockedNameHeight = 32f;
+        private const float DockedLevelHeight = 26f;
+        private const float DockedStatLine = 26f;
+        private const float DockedButtonHeight = 56f;
+        private const float DockedButtonStep = 62f;
+        private const float DockedTitleHeight = 28f;
+        private const float DockedOrderHeight = 48f;
+        private const float DockedOrderStep = 52f;
+
+        private static void TopLeft(RectTransform rect, float x, float top, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(x, -top);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void TopCentre(RectTransform rect, float top, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -top);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
         private static void LayOutTowerCard(RectTransform card, SerializedObject so, int layer)
         {
             const string statsName = "Stats";
-            const float statsTop = 54f;
-            const float statsHeight = 60f;
-            const float buttonsTop = statsTop + statsHeight + 6f;
-            const float buttonStep = 64f;
-            const float textInset = 28f;
+            float width = RailInner;
+            float inner = width - 2f * DockedCardInset;
+            float buttonWidth = width - 16f;
+            float top = DockedCardTop;
 
+            if (so.FindProperty("_name").objectReferenceValue is TMP_Text name)
+            {
+                TopLeft(name.rectTransform, DockedCardInset, top, inner, DockedNameHeight);
+                name.alignment = TextAlignmentOptions.MidlineLeft;
+            }
+
+            top += DockedNameHeight;
+            if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
+            {
+                TopLeft(level.rectTransform, DockedCardInset, top, inner, DockedLevelHeight);
+                level.alignment = TextAlignmentOptions.MidlineLeft;
+                level.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+
+            top += DockedLevelHeight + 4f;
             Transform old = card.Find(statsName);
             if (old != null)
             {
                 Object.DestroyImmediate(old.gameObject);
             }
 
-            TextMeshProUGUI stats = B.MakeText(card, statsName, TowerCardPanel.StatLines(12f, 0.8f, 1.5f, true), 20, TextAlignmentOptions.TopLeft, layer);
-            stats.rectTransform.anchorMin = new Vector2(0f, 1f);
-            stats.rectTransform.anchorMax = new Vector2(1f, 1f);
-            stats.rectTransform.pivot = new Vector2(0.5f, 1f);
-            stats.rectTransform.offsetMin = new Vector2(textInset, -(statsTop + statsHeight));
-            stats.rectTransform.offsetMax = new Vector2(-textInset, -statsTop);
+            string preview = TowerCardPanel.OneColumn(TowerCardPanel.StatLines(12f, 0.8f, 1.5f, true));
+            TextMeshProUGUI stats = B.MakeText(card, statsName, preview, (int)MinReadable, TextAlignmentOptions.TopLeft, layer);
+            TopLeft(stats.rectTransform, DockedCardInset, top, inner, 4f * DockedStatLine);
             stats.color = PlateTextColor;
             stats.textWrappingMode = TextWrappingModes.NoWrap;
-            Shrinks(stats, 14f, 20f);
+            Shrinks(stats, MinReadable, MinReadable);
             KitDressing.Text(stats, KitText.Role.Small, KitSlot.Panel);
             so.FindProperty("_stats").objectReferenceValue = stats;
-
-            // The card's loose text clears a kit panel's border art.
-            if (so.FindProperty("_name").objectReferenceValue is TMP_Text name)
-            {
-                name.rectTransform.anchoredPosition = new Vector2(textInset, name.rectTransform.anchoredPosition.y);
-            }
-
-            if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
-            {
-                level.rectTransform.anchoredPosition = new Vector2(-textInset, level.rectTransform.anchoredPosition.y);
-            }
-
-            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject title)
-            {
-                var titleRect = (RectTransform)title.transform;
-                titleRect.anchoredPosition = new Vector2(textInset, titleRect.anchoredPosition.y);
-            }
+            top += 4f * DockedStatLine + 8f;
 
             foreach (Button plain in card.GetComponentsInChildren<Button>(true))
             {
                 Flat(plain);
             }
 
-            string[] buttons = { "_upgrade", "_burrow", "_sell" };
-            float bottom = buttonsTop;
-            for (int i = 0; i < buttons.Length; i++)
+            foreach (string field in new[] { "_upgrade", "_burrow", "_sell" })
             {
-                if (so.FindProperty(buttons[i]).objectReferenceValue is Button button)
+                if (so.FindProperty(field).objectReferenceValue is Button button)
                 {
-                    var rect = (RectTransform)button.transform;
-                    rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -(buttonsTop + i * buttonStep));
-                    bottom = buttonsTop + i * buttonStep + rect.sizeDelta.y;
+                    TopCentre((RectTransform)button.transform, top, buttonWidth, DockedButtonHeight);
+                    if (button.GetComponentInChildren<TMP_Text>(true) is TMP_Text label)
+                    {
+                        Shrinks(label, MinReadable, 24f);
+                        label.textWrappingMode = TextWrappingModes.NoWrap;
+                    }
+
+                    top += DockedButtonStep;
+                }
+            }
+
+            top += 4f;
+            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject title)
+            {
+                TopLeft((RectTransform)title.transform, DockedCardInset, top, inner, DockedTitleHeight);
+            }
+
+            top += DockedTitleHeight + 4f;
+            SerializedProperty orders = so.FindProperty("_orderButtons");
+            for (int i = 0; i < orders.arraySize; i++)
+            {
+                if (orders.GetArrayElementAtIndex(i).objectReferenceValue is Button order)
+                {
+                    TopCentre((RectTransform)order.transform, top, buttonWidth, DockedOrderHeight);
+                    if (order.GetComponentInChildren<TMP_Text>(true) is TMP_Text label)
+                    {
+                        Shrinks(label, MinReadable, 22f);
+                        label.textWrappingMode = TextWrappingModes.NoWrap;
+                    }
+
+                    top += DockedOrderStep;
                 }
             }
 
             // AX 8 (12-08): U and S on the buttons they press, R by the target order it cycles.
             if (so.FindProperty("_upgrade").objectReferenceValue is Button upgradeButton)
             {
-                KeyTag(upgradeButton.transform, UpgradeKey, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), layer);
+                KeyTag(upgradeButton.transform, UpgradeKey, new Vector2(1f, 1f), new Vector2(0f, 4f), layer);
             }
 
             if (so.FindProperty("_sell").objectReferenceValue is Button sellButton)
             {
-                KeyTag(sellButton.transform, SellKey, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), layer);
+                KeyTag(sellButton.transform, SellKey, new Vector2(1f, 1f), new Vector2(0f, 4f), layer);
             }
 
             if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject cycleTitle)
             {
                 KeyTag(cycleTitle.transform, CycleTargetKey, new Vector2(1f, 0.5f), Vector2.zero, layer);
             }
+        }
 
-            // The target order keeps its place at the card's foot; the card is as tall as both parts need.
-            float foot = 0f;
-            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject orderTitle)
+        private const string TowerCardFrameName = "Card Frame";
+        private static readonly Color TowerCardBacking = new Color(0.08f, 0.08f, 0.1f, 1f);
+
+        // The kit panel art has a see-through rim (about 15 units at the kit's 3x scale), and the docked card lies on
+        // the rail's own blocks: the Colony list's title, icons and words showed through that rim. So the card itself
+        // is a solid backing, and the kit panel is drawn by a child on top of it. KingdomThemeBuilder dresses the card
+        // itself, and it runs before this builder, so its KitImage is taken off here every run.
+        private static void BackTowerCard(RectTransform card, int layer)
+        {
+            if (card.TryGetComponent(out KitImage dressed))
             {
-                var rect = (RectTransform)orderTitle.transform;
-                foot = rect.anchoredPosition.y + rect.sizeDelta.y;
+                Object.DestroyImmediate(dressed);
             }
 
-            card.sizeDelta = new Vector2(card.sizeDelta.x, bottom + 8f + foot);
+            if (card.TryGetComponent(out Image backing))
+            {
+                backing.sprite = null;
+                backing.type = Image.Type.Simple;
+                backing.color = TowerCardBacking;
+                EditorUtility.SetDirty(backing);
+            }
+
+            Transform found = card.Find(TowerCardFrameName);
+            // With no kit the frame shows nothing (its own colour is clear), so the card is the plain backing.
+            Image frame = found != null ? found.GetComponent<Image>() : B.MakeImage(card, TowerCardFrameName, new Color(1f, 1f, 1f, 0f), layer);
+            frame.raycastTarget = false;
+            frame.rectTransform.SetAsFirstSibling();
+            B.Stretch(frame.rectTransform, Vector2.zero);
+            KitDressing.Image(frame, KitSlot.Panel);
+            EditorUtility.SetDirty(frame);
         }
 
         // The result panel: title, the kingdom line, one row of buttons (Restart, Back to map, Home; the

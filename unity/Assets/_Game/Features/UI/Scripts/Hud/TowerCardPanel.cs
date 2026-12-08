@@ -45,6 +45,12 @@ namespace HoldTheHill.Features.UI
         [Tooltip("Gap between the card and the screen's side, and its height above the screen's bottom (clear of the bottom bar).")]
         [SerializeField] private Vector2 _sideOffset = new Vector2(12f, 220f);
 
+        [Tooltip("Docked on a rail (VC 1, 12-08): the card stays where the layout put it, off the map, instead of opening on the side away from the tower.")]
+        [SerializeField] private bool _docked;
+
+        [Tooltip("One stat per line, for a card as narrow as a rail.")]
+        [SerializeField] private bool _statsOneColumn;
+
         private static readonly string[] OrderNames = { UiStrings.OrderFirst, UiStrings.OrderLast, UiStrings.OrderClosest };
 
         private TowerPlacer _placer;
@@ -178,6 +184,12 @@ namespace HoldTheHill.Features.UI
         // or the shop can't cover it.
         private void PlaceCard(Tower tower)
         {
+            if (_docked)
+            {
+                _card.SetAsLastSibling();
+                return;
+            }
+
             Camera view = Camera.main;
             bool towerRight = view != null && view.WorldToScreenPoint(tower.transform.position).x > Screen.width * 0.5f;
 
@@ -199,7 +211,8 @@ namespace HoldTheHill.Features.UI
             _level.text = string.Format(UiStrings.TowerLevelFormat, _tower.Level, _tower.MaxLevel);
             if (_stats != null)
             {
-                _stats.text = StatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying);
+                string lines = StatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying);
+                _stats.text = _statsOneColumn ? OneColumn(lines) : lines;
             }
 
             TowerUpgradeRule.Verdict verdict = RefreshUpgradeButton();
@@ -253,6 +266,12 @@ namespace HoldTheHill.Features.UI
             string reach = string.Format(FrameStrings.StatRangeFormat, range.ToString("0.#", culture));
             string flying = hitsFlying ? FrameStrings.StatHitsFlyingYes : FrameStrings.StatHitsFlyingNo;
             return damageText + "   " + rate + '\n' + reach + "   " + flying;
+        }
+
+        /// <summary>The same stat lines one stat per line ("Damage 12", "Rate 0.8 s", ...), for the narrow docked card.</summary>
+        public static string OneColumn(string statLines)
+        {
+            return statLines.Replace("   ", "\n");
         }
 
         // Honeydew only decides whether the upgrade is affordable; the level, prices, refund and
