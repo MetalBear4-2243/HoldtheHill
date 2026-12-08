@@ -38,7 +38,7 @@ namespace HoldTheHill.Features.WorldMap
     /// corner markers and the selection ring. A polygon collider takes the clicks.
     /// </summary>
     /// <remarks>
-    /// Art slots (each a named child SpriteRenderer of the Hex_Base prefab): Fill, Ground, Wedge Fill 1-6,
+    /// Art slots (each a named child SpriteRenderer of the Hex_Base prefab): Fill, Ground, Dividers, Wedge Fill 1-6,
     /// Shade, Wedge Outline 1-6, Outline, Reward, Buff Icon, Marker, Crack, Select. The ground and the
     /// emblem come from the hex's <see cref="HexEntry"/>; the rest are set on the prefab.
     /// </remarks>
@@ -62,6 +62,8 @@ namespace HoldTheHill.Features.WorldMap
 
         [SerializeField] SpriteRenderer _fill;
         [SerializeField] SpriteRenderer _ground;
+        [Tooltip("The six spokes that cut the hex into its wedges. Shown on every hex, never tinted.")]
+        [SerializeField] SpriteRenderer _dividers;
         [SerializeField] SpriteRenderer[] _wedgeFills = new SpriteRenderer[0];
         [SerializeField] SpriteRenderer _shade;
         [SerializeField] SpriteRenderer[] _wedgeOutlines = new SpriteRenderer[0];
@@ -76,6 +78,21 @@ namespace HoldTheHill.Features.WorldMap
 
         [Tooltip("Shown on a kingdom tile while its moon thread is whole; pulses when the siege is the next fight.")]
         [SerializeField] Sprite _tiedMarker;
+
+        [Tooltip("The next fight's outline, animated: four frames per wedge, wedge 1 first (24 in all). Empty keeps the still outline.")]
+        [SerializeField] Sprite[] _nextFrames = new Sprite[0];
+        [SerializeField, Min(1f)] float _nextFramesPerSecond = 6.7f;
+
+        [Tooltip("The badge that replaces the collar while the siege is the next fight (animated).")]
+        [SerializeField] Sprite[] _siegeBadgeFrames = new Sprite[0];
+        [SerializeField, Min(1f)] float _siegeFramesPerSecond = 4.5f;
+        [SerializeField] Vector3 _siegeBadgePosition = new Vector3(0.22f, 0.24f, 0f);
+        [SerializeField] Vector3 _tiedMarkerPosition = new Vector3(0f, 0.3f, 0f);
+
+        const int FramesPerWedge = 4;
+        Sprite[] _stillOutlines;
+        int _pulsingWedge = -1;
+        bool _siegeBadge;
 
         SpriteRenderer _pulsing;
         SpriteRenderer _pulsingMarker;
@@ -132,6 +149,12 @@ namespace HoldTheHill.Features.WorldMap
                 _shade.color = new Color(0f, 0f, 0f, shade);
             }
 
+            if (_dividers != null)
+            {
+                _dividers.enabled = true;
+                _dividers.color = owned ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
+            }
+
             ShowWedges(look, owned, fightable);
 
             if (_outline != null)
@@ -157,14 +180,21 @@ namespace HoldTheHill.Features.WorldMap
                 _buffIcon.transform.localScale = Vector3.one * BuffBadgeScale;
             }
 
+            // A tied kingdom wears the moon collar; once only its siege is left the collar gives way to
+            // the siege badge (a mound with a "!"), which is animated and bigger.
             _pulsingMarker = null;
+            _siegeBadge = false;
             if (_marker != null)
             {
+                bool badge = look.SiegePending && _siegeBadgeFrames.Length > 0;
                 bool tied = look.Tied && _tiedMarker != null;
-                _marker.sprite = tied ? _tiedMarker : null;
-                _marker.enabled = tied;
+                _marker.sprite = badge ? _siegeBadgeFrames[0] : tied ? _tiedMarker : null;
+                _marker.enabled = badge || tied;
                 _marker.color = Color.white;
-                if (tied && look.SiegePending) _pulsingMarker = _marker;
+                _marker.transform.localPosition = badge ? _siegeBadgePosition : _tiedMarkerPosition;
+                _marker.transform.localScale = Vector3.one * (badge ? 1f : 0.6f);
+                _siegeBadge = badge;
+                if (!badge && tied && look.SiegePending) _pulsingMarker = _marker;
             }
 
             if (_crack != null)
@@ -181,6 +211,8 @@ namespace HoldTheHill.Features.WorldMap
         void ShowWedges(HexLook look, bool owned, bool fightable)
         {
             _pulsing = null;
+            _pulsingWedge = -1;
+            KeepStillOutlines();
             Color won = look.WonColour;
             won.a = WonFillAlpha;
 
@@ -208,22 +240,51 @@ namespace HoldTheHill.Features.WorldMap
                 {
                     line.enabled = show && (isWon || isNext);
                     line.color = isNext ? Color.white : OwnedOutline;
-                    if (show && isNext) _pulsing = line;
+                    if (_stillOutlines != null && i < _stillOutlines.Length) line.sprite = _stillOutlines[i];
+                    if (show && isNext)
+                    {
+                        _pulsing = line;
+                        _pulsingWedge = i;
+                        if (HasNextFrames(i)) line.sprite = _nextFrames[i * FramesPerWedge];
+                    }
                 }
             }
         }
 
-        // The next wedge's white outline breathes (1 s loop), and so does the collar on a hex whose
-        // siege is next. Unscaled time: the map has no game clock.
+        // The outline sprites the prefab was built with, so a wedge that stops being "next" gets its own back.
+        void KeepStillOutlines()
+        {
+            if (_stillOutlines != null) return;
+            _stillOutlines = new Sprite[_wedgeOutlines.Length];
+            for (int i = 0; i < _wedgeOutlines.Length; i++)
+                _stillOutlines[i] = _wedgeOutlines[i] != null ? _wedgeOutlines[i].sprite : null;
+        }
+
+        bool HasNextFrames(int wedge) => _nextFrames != null && _nextFrames.Length >= (wedge + 1) * FramesPerWedge
+                                         && _nextFrames[wedge * FramesPerWedge] != null;
+
+        // The next wedge's outline plays its four frames and breathes (1 s loop); the siege badge plays
+        // its frames; the collar on an old-art hex breathes. Unscaled time: the map has no game clock.
         void Update()
         {
-            if (_pulsing == null && _pulsingMarker == null) return;
+            if (_pulsing == null && _pulsingMarker == null && !_siegeBadge) return;
             float wave = 0.5f + 0.5f * Mathf.Cos(Time.unscaledTime * (2f * Mathf.PI / PulseSeconds));
             if (_pulsing != null)
             {
                 Color c = _pulsing.color;
-                c.a = Mathf.Lerp(0.45f, 1f, wave);
+                c.a = Mathf.Lerp(0.7f, 1f, wave);
                 _pulsing.color = c;
+                if (_pulsingWedge >= 0 && HasNextFrames(_pulsingWedge))
+                {
+                    int frame = (int)(Time.unscaledTime * _nextFramesPerSecond) % FramesPerWedge;
+                    _pulsing.sprite = _nextFrames[_pulsingWedge * FramesPerWedge + frame];
+                }
+            }
+
+            if (_siegeBadge && _marker != null && _siegeBadgeFrames.Length > 0)
+            {
+                int frame = (int)(Time.unscaledTime * _siegeFramesPerSecond) % _siegeBadgeFrames.Length;
+                _marker.sprite = _siegeBadgeFrames[frame];
             }
 
             if (_pulsingMarker != null)

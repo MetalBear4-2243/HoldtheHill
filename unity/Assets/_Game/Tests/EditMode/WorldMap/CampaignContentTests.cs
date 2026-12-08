@@ -128,7 +128,7 @@ namespace HoldTheHill.Tests.WorldMap
             }
         }
 
-        [TestCase("Garden", "Enemy_StagBeetle", "Enemy_RollyPolly", "Hazard_WindGust", "Hazard_BirdShadow")]
+        [TestCase("Garden", "Enemy_StagBeetle", "Enemy_WolfSpider", "Hazard_WindGust", "Hazard_BirdShadow")]
         [TestCase("Swamp", "Enemy_MarshToad", "Enemy_Centipede", "Hazard_SapDrip", "Hazard_PesticideHuman")]
         [TestCase("Dunes", "Enemy_Antlion", "Enemy_RhinoBeetle", "Hazard_DiatomaceousEarth", "Hazard_Sunbeam")]
         [TestCase("Moon", "Enemy_MoonQueen", "Enemy_QueenMantis", "Hazard_Eclipse", "Hazard_PesticideHuman")]
@@ -148,6 +148,44 @@ namespace HoldTheHill.Tests.WorldMap
                 Assert.That(entry.Prefab, Is.Not.Null, $"{name}: {entry.DisplayName}");
                 Assert.That(entry.DisplayName, Is.Not.Empty);
                 Assert.That(entry.Cost, Is.GreaterThan(0f));
+            }
+        }
+
+        // Names the player reads on the map: the enemy's own name, never "Basic" alone and never a "Brute".
+        [TestCase("Garden")]
+        [TestCase("Swamp")]
+        [TestCase("Dunes")]
+        [TestCase("Moon")]
+        public void Region_NamesItsEnemiesProperly(string name)
+        {
+            var region = AssetDatabase.LoadAssetAtPath<RegionData>($"{DataFolder}/Region_{name}.asset");
+            Assert.That(region, Is.Not.Null);
+            Assert.That(region.ChampionName, Does.Not.Contain("Brute"));
+            Assert.That(region.EnemiesText, Does.Not.Contain("Brute"));
+            foreach (RosterEntry entry in region.Roster)
+            {
+                Assert.AreNotEqual("Basic", entry.DisplayName, name);
+                Assert.That(entry.DisplayName, Does.Not.Contain("Brute"), name);
+            }
+        }
+
+        // The side panel draws a fight's enemies and hazards: every one a region can send has a picture.
+        [Test]
+        public void Layout_HasAPictureForEveryEnemyAndHazardOfEveryRegion()
+        {
+            MapLayout layout = Layout();
+            foreach (string name in new[] { "Garden", "Swamp", "Dunes", "Moon" })
+            {
+                var region = AssetDatabase.LoadAssetAtPath<RegionData>($"{DataFolder}/Region_{name}.asset");
+                foreach (RosterEntry entry in region.Roster)
+                {
+                    Assert.That(layout.IconFor(entry.Prefab.name), Is.Not.Null, $"{name}: {entry.Prefab.name}");
+                }
+
+                Assert.That(layout.IconFor(region.Champion.name), Is.Not.Null, $"{name}: champion");
+                Assert.That(layout.IconFor(region.Boss.name), Is.Not.Null, $"{name}: boss");
+                Assert.That(layout.IconFor(region.FirstHazard.name), Is.Not.Null, $"{name}: {region.FirstHazard.name}");
+                Assert.That(layout.IconFor(region.SecondHazard.name), Is.Not.Null, $"{name}: {region.SecondHazard.name}");
             }
         }
 

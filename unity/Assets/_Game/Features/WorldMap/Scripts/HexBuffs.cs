@@ -31,6 +31,40 @@ namespace HoldTheHill.Features.WorldMap
             return t;
         }
 
+        /// <summary>The colony's running bonuses as picture-and-total chips ("+25", "+3%"), in the bonus kinds' order.</summary>
+        public static List<ColonyChip> ColonyChips(MapLayout m, BuffTotals t)
+        {
+            var chips = new List<ColonyChip>();
+            Add(chips, m, HexBuffKind.StartingHoneydew, t.Honeydew, "+{0}");
+            Add(chips, m, HexBuffKind.TowerDamagePercent, t.DamagePercent, "+{0}%");
+            Add(chips, m, HexBuffKind.AttackSpeedPercent, t.SpeedPercent, "+{0}%");
+            Add(chips, m, HexBuffKind.QueenHealth, t.QueenHealth, "+{0}");
+            Add(chips, m, HexBuffKind.BuildCostPercent, t.BuildCostPercent, "-{0}%");
+            Add(chips, m, HexBuffKind.WaveReward, t.WaveReward, "+{0}");
+            Add(chips, m, HexBuffKind.SiegeBrood, t.SiegeBrood, "+{0}");
+            Add(chips, m, HexBuffKind.StartPowerUp, t.StartPowerUps > 0 ? 1 : 0, "x{0}");
+            return chips;
+        }
+
+        static void Add(List<ColonyChip> chips, MapLayout m, HexBuffKind kind, int amount, string format)
+        {
+            if (amount == 0) return;
+            UnityEngine.Sprite icon = null;
+            if (m != null)
+            {
+                foreach (HexEntry e in m.Hexes)
+                {
+                    if (e.Buff != null && e.Buff.Kind == kind && e.Buff.Icon != null)
+                    {
+                        icon = e.Buff.Icon;
+                        break;
+                    }
+                }
+            }
+
+            chips.Add(new ColonyChip { Icon = icon, Text = string.Format(format, amount) });
+        }
+
         public static string ColonyLine(BuffTotals t)
         {
             var parts = new List<string>();

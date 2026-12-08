@@ -23,6 +23,7 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] MapLayout _layout;
         [SerializeField] HexMapView _view;
         [SerializeField] MapSidePanel _panel;
+        [SerializeField] MapTopBar _topBar;
 
         [Tooltip("The colour of a won wedge. Art wiring may set it from the chosen kingdom.")]
         [SerializeField] Color _wonColour = new Color32(0xf2, 0xb3, 0x3d, 0xff);
@@ -51,6 +52,8 @@ namespace HoldTheHill.Features.WorldMap
         string _notice = "";
         HexCoord _noticeHex;
         bool _coach = true;
+        string _previewKingdom;
+        int _previewAmber = -1;
 
         public Mode CurrentMode => _mode;
 
@@ -60,6 +63,8 @@ namespace HoldTheHill.Features.WorldMap
         public MapLayout Layout => _layout;
 
         public MapSidePanel Panel => _panel;
+
+        public MapTopBar TopBar => _topBar;
 
         public HexMapView View => _view;
 
@@ -175,6 +180,7 @@ namespace HoldTheHill.Features.WorldMap
                     FightPlan plan = CampaignSession.PlanFor(layout, state, entry, fight);
                     row.Title = string.Format(CampaignStrings.RowTitleFormat, fight, plan != null ? plan.TypeName : "");
                     row.Detail = plan != null ? DetailFor(plan) : "";
+                    if (plan != null) FillPictures(ref row, layout, plan);
                 }
 
                 rows.Add(row);
@@ -203,6 +209,42 @@ namespace HoldTheHill.Features.WorldMap
             }
 
             return string.Format(CampaignStrings.RowDetailHazardFormat, enemies, string.Join(CampaignStrings.HazardJoin, hazards));
+        }
+
+        // The row's enemies and hazards as pictures. All or nothing: one missing picture and the row keeps its words.
+        static void FillPictures(ref FightRow row, MapLayout layout, FightPlan plan)
+        {
+            var enemies = new List<RowIcon>();
+            var seen = new HashSet<string>();
+            foreach (PlannedWave wave in plan.Waves)
+            {
+                foreach (PlannedGroup group in wave.Groups)
+                {
+                    if (group.IsChampion || !seen.Add(group.Enemy)) continue;
+                    Sprite icon = layout.IconFor(group.Enemy);
+                    if (icon == null) return;
+                    enemies.Add(new RowIcon { Sprite = icon });
+                }
+            }
+
+            if (!string.IsNullOrEmpty(plan.Champion))
+            {
+                Sprite icon = layout.IconFor(plan.Champion);
+                if (icon == null) return;
+                enemies.Add(new RowIcon { Sprite = icon, Champion = true });
+            }
+
+            var hazards = new List<RowIcon>();
+            foreach (PlannedHazard hazard in plan.Hazards)
+            {
+                Sprite icon = layout.IconFor(hazard.Hazard);
+                if (icon == null) return;
+                hazards.Add(new RowIcon { Sprite = icon });
+            }
+
+            if (enemies.Count == 0) return;
+            row.Enemies = enemies;
+            row.Hazards = hazards;
         }
 
         // ---- Lifecycle ----
@@ -262,9 +304,11 @@ namespace HoldTheHill.Features.WorldMap
         /// Shows <paramref name="state"/> on the board without reading or writing the save and without
         /// lessons: for offscreen renders and tests. <paramref name="select"/> is selected as a click would.
         /// </summary>
-        public void Preview(CampaignState state, HexCoord? select = null, string notice = "")
+        public void Preview(CampaignState state, HexCoord? select = null, string notice = "", string kingdomId = null, int amber = 0)
         {
             _coach = false;
+            _previewKingdom = kingdomId ?? "";
+            _previewAmber = amber;
             _state = state ?? Fresh();
             _state.Upgrade();
             CampaignSession.Layout = _layout;
@@ -337,10 +381,23 @@ namespace HoldTheHill.Features.WorldMap
             ApplyVisuals();
             if (_panel != null)
             {
+                BuffTotals totals = HexBuffs.Sum(_layout, _state);
+                _panel.ShowColony(HexBuffs.ColonyChips(_layout, totals), _mode == Mode.ChoosingStart ? "" : WorldMapStrings.ColonyEmpty);
                 _panel.ShowSecondary(WorldMapStrings.ChangeStart, _mode == Mode.TutorialPending);
-                _panel.ShowColony(HexBuffs.ColonyLine(HexBuffs.Sum(_layout, _state)));
             }
+
+            ShowTopBar();
             ShowPanelFor(_selected);
+        }
+
+        void ShowTopBar()
+        {
+            if (_topBar == null) return;
+            string threads = string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, _layout != null ? _layout.KingdomTileCount : 0);
+            bool preview = _previewKingdom != null;
+            string kingdom = preview ? _previewKingdom : ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "";
+            int amber = preview ? _previewAmber : SaveStore.Data.amber;
+            _topBar.Show(amber, threads, kingdom);
         }
 
         void ApplyVisuals()
@@ -370,7 +427,18 @@ namespace HoldTheHill.Features.WorldMap
                 });
             }
 
-            _view.ShowThreads(id => _state.SeveredLinks.Contains(id));
+            ShowThreads();
+        }
+
+        // One whole thread at a time: the hovered or selected kingdom tile's. The Moon hex shows every
+        // thread that still holds her. Cut threads are always faint stubs.
+        void ShowThreads()
+        {
+            if (_view == null) return;
+            HexEntry picked = _hovered != null ? _hovered.Entry : _selected != null ? _selected.Entry : null;
+            _view.ShowThreads(id => _state.SeveredLinks.Contains(id),
+                picked != null && picked.IsKingdomTile ? picked.KingdomId : null,
+                picked != null && picked.Kind == HexKind.Moon);
         }
 
         HexTile TileAt(HexCoord c) => _view != null ? _view.TileAt(c) : null;
@@ -391,6 +459,7 @@ namespace HoldTheHill.Features.WorldMap
             if (!Selectable(t)) return;
             _hovered = t;
             if (_mode == Mode.ChoosingStart) ApplyVisuals();
+            else ShowThreads();
             ShowPanelFor(t);
         }
 
@@ -399,6 +468,7 @@ namespace HoldTheHill.Features.WorldMap
             if (_hovered != t) return;
             _hovered = null;
             if (_mode == Mode.ChoosingStart) ApplyVisuals();
+            else ShowThreads();
             ShowPanelFor(_selected);
         }
 

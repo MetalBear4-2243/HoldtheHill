@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: dunes
   DisplayName: Dunes
   Colour: {r: 0.7882353, g: 0.63529414, b: 0.3529412, a: 1}
-  EnemiesText: Scarab, Bombardier, Rhino Beetle, Basic
+  EnemiesText: Scarab, Bombardier Beetle, Rhino Beetle, Basic Beetle
   BossName: Antlion
   Roster:
   - Prefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
@@ -25,7 +25,7 @@ MonoBehaviour:
     Weight: 3
     Guest: 0
   - Prefab: {fileID: 4017151150779364798, guid: 99bd5141dde5e994fbf5062817742bdc, type: 3}
-    DisplayName: Bombardier
+    DisplayName: Bombardier Beetle
     Cost: 3
     MinWedge: 2
     Weight: 1.5
@@ -37,7 +37,7 @@ MonoBehaviour:
     Weight: 1
     Guest: 0
   - Prefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-    DisplayName: Basic
+    DisplayName: Basic Beetle
     Cost: 1
     MinWedge: 3
     Weight: 2
@@ -50,7 +50,7 @@ MonoBehaviour:
     Guest: 1
   Boss: {fileID: 3440181652346664677, guid: 43eae7b07545aad46921586f8edaa5d5, type: 3}
   Champion: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-  ChampionName: Rhino Brute
+  ChampionName: Rhino Beetle
   ChampionHealthFactor: 4
   ChampionScale: 1.4
   MidChampion: {fileID: 0}

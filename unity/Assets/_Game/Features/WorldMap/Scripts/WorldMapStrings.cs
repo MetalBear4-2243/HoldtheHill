@@ -33,6 +33,9 @@ namespace HoldTheHill.Features.WorldMap
         public const string OwnedFormat = "Owned: {0}";
         public const string ColonyFormat = "Your colony: {0}";
         public const string ColonyEmpty = "Your colony: no buffs yet";
+        public const string ColonyHeading = "Your colony";
+        public const string AmberFormat = "Amber {0}";
+        public const string NewCampaignShort = "Start over";
         public const string ColonyHoneydewFormat = "+{0} Honeydew";
         public const string ColonyDamageFormat = "+{0}% damage";
         public const string ColonySpeedFormat = "+{0}% speed";
