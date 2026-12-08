@@ -122,6 +122,41 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void TimedTip_DoesNotRunOutUnderThePauseMenu_NorIsRememberedUnseen()
+        {
+            var steps = new List<TutorialStep>
+            {
+                Step("second-ant", TutorialTrigger.Immediately, TutorialDone.TowerBuilt, seconds: 12f),
+            };
+            steps[0].LessonId = "second-ant";
+            var sequence = new TutorialSequence(steps, gatesOn: true);
+            var ended = new List<string>();
+            sequence.StepEnded += step => ended.Add(step.LessonId);
+            var c = new TutorialCounters();
+            float lessonTime = 0f;
+
+            sequence.Tick(c, lessonTime);
+            lessonTime = TutorialRunner.AdvanceLessonTime(lessonTime, 3f, paused: false);
+            sequence.Tick(c, lessonTime);
+
+            // Two minutes under the pause menu, a frame at a time.
+            for (int i = 0; i < 1200; i++)
+            {
+                lessonTime = TutorialRunner.AdvanceLessonTime(lessonTime, 0.1f, paused: true);
+                sequence.Tick(c, lessonTime);
+            }
+
+            Assert.AreEqual(3f, lessonTime, 0.0001f, "The lesson clock stood still while paused.");
+            Assert.AreEqual("second-ant", sequence.Current?.Id, "The tip is still up after the pause.");
+            Assert.IsEmpty(ended, "It was remembered as seen while hidden.");
+
+            lessonTime = TutorialRunner.AdvanceLessonTime(lessonTime, 9f, paused: false);
+            sequence.Tick(c, lessonTime);
+            Assert.IsNull(sequence.Current, "12 s of play and it gives up.");
+            Assert.AreEqual(new[] { "second-ant" }, ended);
+        }
+
+        [Test]
         public void NextWaveLesson_HoldsUntilTheFirstWaveIsSent()
         {
             var steps = new List<TutorialStep>

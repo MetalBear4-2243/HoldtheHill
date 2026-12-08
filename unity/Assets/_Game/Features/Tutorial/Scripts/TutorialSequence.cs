@@ -88,7 +88,10 @@ namespace HoldTheHill.Features.Tutorial
         /// Moves the sequence on. Returns true when the shown step changed (a step showed or ended),
         /// so the caller knows to redraw. At most one step ends and one shows per call.
         /// </summary>
-        /// <param name="now">Unscaled time in seconds, so held time still counts toward give-up timers.</param>
+        /// <param name="now">
+        /// The lessons' clock in seconds: real time, so held time still counts toward give-up timers,
+        /// stopped under the pause menu (<see cref="TutorialRunner.AdvanceLessonTime"/>).
+        /// </param>
         public bool Tick(in TutorialCounters counters, float now)
         {
             bool changed = false;

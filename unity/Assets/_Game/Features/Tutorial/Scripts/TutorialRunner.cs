@@ -55,6 +55,7 @@ namespace HoldTheHill.Features.Tutorial
         private bool _lastSlotFull;
         private int _promised;
         private bool _ended;
+        private float _lessonTime;
 
         /// <summary>The runner of the level being played, or null.</summary>
         public static TutorialRunner Current => s_current;
@@ -274,15 +275,26 @@ namespace HoldTheHill.Features.Tutorial
         {
             if (_sequence != null)
             {
+                _lessonTime = AdvanceLessonTime(_lessonTime, Time.unscaledDeltaTime, RunPaused);
                 Tick();
             }
+        }
+
+        /// <summary>
+        /// The lessons' clock: real time, so a held game still counts toward give-up timers, but
+        /// stopped under the pause menu, where the HUD hides the lesson. A timed tip so never runs
+        /// out (and is never remembered as seen) while nobody can see it.
+        /// </summary>
+        public static float AdvanceLessonTime(float lessonTime, float unscaledDelta, bool paused)
+        {
+            return paused || unscaledDelta <= 0f ? lessonTime : lessonTime + unscaledDelta;
         }
 
         private void Tick()
         {
             ReadState();
 
-            if (_sequence.Tick(_counters, Time.unscaledTime))
+            if (_sequence.Tick(_counters, _lessonTime))
             {
                 if (CurrentStep != null)
                 {
