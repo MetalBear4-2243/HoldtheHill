@@ -1,3 +1,6 @@
+using System.IO;
+using HoldTheHill.Core;
+using HoldTheHill.Features.Almanac;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Features.UI;
@@ -12,15 +15,20 @@ using B = HoldTheHill.EditorTools.AlphaRunFrameBuilder;
 namespace HoldTheHill.EditorTools
 {
     /// <summary>
-    /// The battle screen layout (12-04 rework, Nilly's brief: most important info top left to right,
-    /// tower picks along the bottom with every tower showing at once, a corner for an animated queen).
+    /// The battle screen layout: a frame all the way round the map (12-08, on the 12-04 rework: most
+    /// important info top left to right, tower picks along the bottom with every tower showing at once,
+    /// a corner for an animated queen). The bars and rails are opaque and the level camera draws only into
+    /// the window between them (<see cref="HudFrameMath"/>), so the map never shows past the UI.
     /// <list type="bullet">
     /// <item>Top bar, left to right: Queen health, Honeydew, wave, the chosen kingdom; speed, help and pause at the right.</item>
-    /// <item>Bottom bar: the queen corner (portrait + speech box, which now carries the wave descriptions) at the left,
-    /// Adam's shop in the middle with every card side by side (no scroll), the power-up slot and Next Wave at the right.</item>
-    /// <item>The selected tower's card opens just above the bottom bar on the side away from the tower (<see cref="TowerCardPanel"/>).</item>
-    /// <item>The boss bar sits under the top bar in the middle; the controls help box under the "?" button.</item>
-    /// <item>Both levels' camera fit keeps the map between the two bars (no right band any more).</item>
+    /// <item>Bottom bar: the queen corner (portrait + speech box, which carries the wave descriptions) at the left,
+    /// then Adam's shop with every card side by side (no scroll).</item>
+    /// <item>Left rail, "what is coming": objective, wave tracker with the next wave's enemies, hazard forecast,
+    /// triangle badge, and the power-up slot at its foot.</item>
+    /// <item>Right rail, "what I command": colony buffs, the Almanac button, Burrow All, and Next Wave at its foot.</item>
+    /// <item>Inside the window: the selected tower's card (just above the bottom bar on the side away from the
+    /// tower, <see cref="TowerCardPanel"/>), the boss bar under the top bar, the controls help box and the Almanac window.</item>
+    /// <item>The result panel's buttons sit in one row (Restart, Back to map, Home), so the amber lines have their own space.</item>
     /// </list>
     /// </summary>
     /// <remarks>
@@ -35,14 +43,16 @@ namespace HoldTheHill.EditorTools
         private const string TowerListPrefabPath = "Assets/_Game/Features/UI/TowerListPrefab/TowerList.prefab";
         private const string TowerCardPrefabPath = "Assets/_Game/Features/UI/TowerCardAssets/TowerCardBase.prefab";
 
-        internal const float TopBarHeight = 104f;
-        internal const float BottomBarHeight = 216f;
+        internal const float TopBarHeight = HudFrameMath.TopBarHeight;
+        internal const float BottomBarHeight = HudFrameMath.BottomBarHeight;
+        internal const float RailWidth = HudFrameMath.RailWidth;
+        internal const float RailPad = 8f;
+        private const float RailInner = RailWidth - 2f * RailPad;
 
-        // The camera fit's bands, as parts of the screen height: the bars plus a little air.
-        internal const float CameraTopBand = 0.105f;
-        internal const float CameraBottomBand = 0.21f;
-        internal const float CameraRightBand = 0f;
-
+        internal const string LeftRailName = "Left Rail";
+        internal const string RightRailName = "Right Rail";
+        internal const string InnerEdgeName = "Frame Inner Edge";
+        internal const string BackdropCameraName = "Backdrop Camera";
         private const string TopBarName = "Top Bar";
         private const string BottomBarName = "Bottom Bar";
         private const string QueenCornerName = "Queen Corner";
@@ -58,9 +68,8 @@ namespace HoldTheHill.EditorTools
         private const float QueenFrameSize = 208f;
         private const float QueenArtSize = 192f;
         private const float SpeechWidth = 364f;
-        private const float RightColumnWidth = 300f;
         private const float ShopLeft = 4f + QueenFrameSize + 8f + SpeechWidth + Gap;
-        private const float ShopRight = RightColumnWidth + 2f * Gap;
+        private const float ShopRight = Gap;
         private const float CardSpacing = 8f;
         private const float CardClusterScale = 0.6f;
         // Cards show the tower and its cost only since 12-06 (Nilly: the names were too hard to read);
@@ -75,17 +84,54 @@ namespace HoldTheHill.EditorTools
         private const float ShopInset = 12f;
         private static readonly Vector2 TopButtonSize = new Vector2(104f, 80f);
 
-        private static readonly Color BarColor = new Color(0.06f, 0.08f, 0.07f, 0.88f);
+        // Rail blocks, top to bottom (DESIGN 2.2). The slot and Next Wave are pinned to the rails' feet.
+        private const float BlockGap = 8f;
+        private const float ObjectiveHeight = 84f;
+        private const float TrackerHeight = 300f;
+        private const float ForecastHeight = 96f;
+        private const float BadgeHeight = 128f;
+        private const float SlotHeight = 92f;
+        private const float BuffsHeight = 220f;
+        private const float BurrowAllHeight = 88f;
+        // Clear of a kit button's side art (Carpenter's posts are the widest).
+        private const float RailButtonInset = 26f;
+        private const float NextWaveHeight = 120f;
+        private const float AlmanacButtonHeight = 56f;
+        private const float RailTitleSize = 22f;
+        private const float RailTextSize = 20f;
+        private const int PipCount = 24;
+        private const float PipSize = 20f;
+        private const int NextKinds = 4;
+        private const float NextIconSize = 40f;
+        private const int BuffRows = 6;
+        private const float InnerEdgeOverlap = 8f;
+
+        // Opaque: nothing of the map may show through the frame.
+        private static readonly Color BarColor = new Color(0.06f, 0.08f, 0.07f, 1f);
         private static readonly Color FrameColor = new Color(0.14f, 0.18f, 0.15f, 1f);
+        private static readonly Color BlockColor = new Color(0.1f, 0.13f, 0.11f, 1f);
+        private static readonly Color EdgeColor = new Color(0.27f, 0.33f, 0.28f, 1f);
+        private static readonly Color PlateTextColor = new Color(0.93f, 0.95f, 0.93f, 1f);
+        private static readonly Color PipColor = new Color(0.02f, 0.03f, 0.02f, 1f);
+        private static readonly Color PipFillColor = new Color(0.93f, 0.95f, 0.93f, 1f);
+        private static readonly Color TooDearWash = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color TooDearPlate = new Color(0.78f, 0.13f, 0.1f, 1f);
         private static readonly Color SpeechColor = new Color(0.1f, 0.12f, 0.11f, 0.95f);
 
+        private const string HexFillPath = "Assets/_Game/Features/WorldMap/Art/Hex_Fill.png";
+        private const string HexOutlinePath = "Assets/_Game/Features/WorldMap/Art/Hex_Outline.png";
+        private const string BuffIconFormat = "Assets/_Game/Features/WorldMap/Art/Icon_Buff_{0}.png";
+
+        // Every battle scene's camera gets the window. A scene that is not there yet (another work package
+        // makes L10_Field) is skipped; its own builder can call SetCameraWindow.
         private static readonly string[] LevelGameplayScenes =
         {
             "Assets/_Game/Scenes/Levels/L00_TutorialHill/L00_TutorialHill_Gameplay.unity",
             "Assets/_Game/Scenes/Levels/L01_Meadow/L01_Meadow_Gameplay.unity",
+            "Assets/_Game/Scenes/Levels/L10_Field/L10_Field_Gameplay.unity",
         };
 
-        [MenuItem("Tools/Hold the Hill/Alpha/Lay Out Battle Screen (top bar, bottom bar, queen corner)")]
+        [MenuItem("Tools/Hold the Hill/Alpha/Lay Out Battle Screen (frame: bars, rails, queen corner)")]
         private static void BuildMenu()
         {
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -94,14 +140,26 @@ namespace HoldTheHill.EditorTools
             }
         }
 
+        /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.HudLayoutBuilder.BuildFromCommandLine</c>.</summary>
+        public static void BuildFromCommandLine()
+        {
+            Build();
+            AssetDatabase.SaveAssets();
+        }
+
         internal static void Build()
         {
             LayOutShopPrefabs();
             LayOutUiScene();
             foreach (string path in LevelGameplayScenes)
             {
+                if (!File.Exists(path))
+                {
+                    continue;
+                }
+
                 Scene level = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                SetCameraBands(level);
+                SetCameraWindow(level);
                 EditorSceneManager.MarkSceneDirty(level);
                 EditorSceneManager.SaveScene(level);
             }
@@ -195,8 +253,8 @@ namespace HoldTheHill.EditorTools
                 }
 
                 // The cluster's three drops sit about (+48, -5) from its centre; this puts them left of the cost.
-                // Eight towers share the bar since 12-06 (about 118 units a card), so the drops are drawn
-                // smaller and the cost sits closer.
+                // Eight towers share the bar (about 157 units a card since the frame, 118 before), so the
+                // drops are drawn smaller and the cost sits close.
                 Place(t.Find("HoneydewCluster"), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-50f, 48f), new Vector2(100f, 100f));
                 if (t.Find("HoneydewCluster") is Transform cluster)
                 {
@@ -210,6 +268,8 @@ namespace HoldTheHill.EditorTools
                     costText.enableAutoSizing = false;
                     costText.fontSize = CardCostSize;
                 }
+
+                AddTooDearMark(root);
 
                 if (t.Find("Button") is RectTransform button)
                 {
@@ -284,7 +344,10 @@ namespace HoldTheHill.EditorTools
                 waveLine.transform.SetParent(hud, false);
             }
 
-            foreach (string name in new[] { TopBarName, BottomBarName, QueenCornerName, RunButtonsName })
+            // The rails are remade each run and hold only their own blocks: the slot, Next Wave and the
+            // Almanac button stay where their builders put them in the hierarchy and are placed over the rails.
+            // The rail components sit on the HUD, above the blocks they show and hide.
+            foreach (string name in new[] { TopBarName, BottomBarName, LeftRailName, RightRailName, InnerEdgeName, QueenCornerName, RunButtonsName })
             {
                 for (Transform old = hud.Find(name); old != null; old = hud.Find(name))
                 {
@@ -292,20 +355,473 @@ namespace HoldTheHill.EditorTools
                 }
             }
 
-            // Bars first, so everything else draws over them. They catch clicks, so no tower is built under them.
+            foreach (var type in new[] { typeof(RailObjective), typeof(RailWaveTracker), typeof(RailHazardForecast), typeof(RailTriangleBadge), typeof(RailBuffList) })
+            {
+                foreach (Component old in hud.GetComponents(type))
+                {
+                    Object.DestroyImmediate(old);
+                }
+            }
+
+            // Frame first, so everything else draws over it. It catches clicks, so no tower is built under it.
             Image bottomBar = Bar(hud, BottomBarName, new Vector2(0f, 0f), BottomBarHeight, layer);
             Image topBar = Bar(hud, TopBarName, new Vector2(0f, 1f), TopBarHeight, layer);
+            Image leftRail = Rail(hud, LeftRailName, true, layer);
+            Image rightRail = Rail(hud, RightRailName, false, layer);
+            Image edge = InnerEdge(hud, layer);
+            edge.transform.SetAsFirstSibling();
+            rightRail.transform.SetAsFirstSibling();
+            leftRail.transform.SetAsFirstSibling();
             bottomBar.transform.SetAsFirstSibling();
             topBar.transform.SetAsFirstSibling();
 
-            LayOutTopBar(ui, hud, layer);
+            LayOutLeftRail(ui, hud, leftRail.transform, layer);
+            Button burrowAll = LayOutRightRail(ui, hud, rightRail.transform, layer);
+            LayOutTopBar(ui, hud, burrowAll, layer);
             LayOutQueenCorner(hud, waveLine, roster, layer);
-            LayOutBottomRight(ui);
             LayOutShopInstance(ui);
-            LayOutOverlays(ui);
+            LayOutOverlays(ui, layer);
+            LayOutResultPanel(ui, layer);
+            EnsureBackdropCamera(ui);
 
             EditorSceneManager.MarkSceneDirty(ui);
             EditorSceneManager.SaveScene(ui);
+        }
+
+        // A side rail: against the screen's side, between the two bars. Opaque, like the bars.
+        private static Image Rail(Transform hud, string name, bool left, int layer)
+        {
+            Image rail = B.MakeImage(hud, name, BarColor, layer);
+            RectTransform rect = rail.rectTransform;
+            float x = left ? 0f : 1f;
+            rect.anchorMin = new Vector2(x, 0f);
+            rect.anchorMax = new Vector2(x, 1f);
+            rect.pivot = new Vector2(x, 0.5f);
+            rect.offsetMin = new Vector2(left ? 0f : -RailWidth, BottomBarHeight);
+            rect.offsetMax = new Vector2(left ? RailWidth : 0f, -TopBarHeight);
+            KitDressing.Image(rail, KitSlot.Panel);
+            return rail;
+        }
+
+        // The window's edge, drawn over the inner sides of the bars and rails so the frame reads as one
+        // piece: thin flat strips (the look with no kit) under a kit border with its middle left open.
+        private static Image InnerEdge(Transform hud, int layer)
+        {
+            Image edge = B.MakeImage(hud, InnerEdgeName, new Color(1f, 1f, 1f, 0f), layer);
+            RectTransform rect = edge.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = new Vector2(RailWidth - InnerEdgeOverlap, BottomBarHeight - InnerEdgeOverlap);
+            rect.offsetMax = new Vector2(-(RailWidth - InnerEdgeOverlap), -(TopBarHeight - InnerEdgeOverlap));
+            edge.raycastTarget = false;
+            edge.type = Image.Type.Sliced;
+            edge.fillCenter = false;
+            KitDressing.Image(edge, KitSlot.Well, animate: false);
+
+            const float strip = 3f;
+            float inset = InnerEdgeOverlap - strip;
+            for (int i = 0; i < 4; i++)
+            {
+                bool horizontal = i < 2;
+                bool far = i % 2 == 1;
+                Image line = B.MakeImage(edge.transform, $"Strip {i}", EdgeColor, layer);
+                line.raycastTarget = false;
+                RectTransform r = line.rectTransform;
+                if (horizontal)
+                {
+                    r.anchorMin = new Vector2(0f, far ? 1f : 0f);
+                    r.anchorMax = new Vector2(1f, far ? 1f : 0f);
+                    r.pivot = new Vector2(0.5f, far ? 1f : 0f);
+                    r.offsetMin = new Vector2(inset, far ? -inset - strip : inset);
+                    r.offsetMax = new Vector2(-inset, far ? -inset : inset + strip);
+                }
+                else
+                {
+                    r.anchorMin = new Vector2(far ? 1f : 0f, 0f);
+                    r.anchorMax = new Vector2(far ? 1f : 0f, 1f);
+                    r.pivot = new Vector2(far ? 1f : 0f, 0.5f);
+                    r.offsetMin = new Vector2(far ? -inset - strip : inset, inset);
+                    r.offsetMax = new Vector2(far ? -inset : inset + strip, -inset);
+                }
+            }
+
+            return edge;
+        }
+
+        // ---- Rails ----------------------------------------------------------------------------
+
+        // One opaque block in a rail, measured from the rail's top.
+        private static Image Block(Transform rail, string name, float top, float height, int layer)
+        {
+            Image block = B.MakeImage(rail, name, BlockColor, layer);
+            B.Anchor(block.rectTransform, new Vector2(0f, 1f), new Vector2(RailPad, -top), new Vector2(RailInner, height));
+            block.raycastTarget = false;
+            KitDressing.Image(block, KitSlot.Well, animate: false);
+            return block;
+        }
+
+        // Rail text: the team font (the thin pixel fonts are too hard to read small), never pale yellow.
+        private static TextMeshProUGUI RailText(Transform parent, string name, string content, float size,
+            TextAlignmentOptions alignment, int layer, KitSlot colourFrom = KitSlot.Well)
+        {
+            TextMeshProUGUI text = B.MakeText(parent, name, content, Mathf.RoundToInt(size), alignment, layer);
+            text.color = PlateTextColor;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            KitDressing.Text(text, KitText.Role.Small, colourFrom);
+            return text;
+        }
+
+        private static void In(RectTransform rect, float x, float top, float width, float height)
+        {
+            B.Anchor(rect, new Vector2(0f, 1f), new Vector2(x, -top), new Vector2(width, height));
+        }
+
+        private static void Shrinks(TMP_Text text, float min, float max)
+        {
+            text.enableAutoSizing = true;
+            text.fontSizeMin = min;
+            text.fontSizeMax = max;
+            text.fontSize = max;
+        }
+
+        // A button with no art of its own: a flat plate, so nothing in the frame wears Unity's default
+        // button sprite when no kingdom kit is on. A kit still swaps in its own button pieces.
+        private static void Flat(Button button)
+        {
+            if (button.targetGraphic is Image graphic)
+            {
+                graphic.sprite = null;
+                graphic.type = Image.Type.Simple;
+                graphic.color = FrameColor;
+            }
+
+            // Frame buttons are small: their words stay in the team font, in the kit's colour. A wide
+            // pixel font (Carpenter's) does not fit a 184-unit rail button at its smallest whole size.
+            // Run this builder after the kingdom theme builder, which dresses every HUD button as Body.
+            foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
+            {
+                label.color = PlateTextColor;
+                KitDressing.Text(label, KitText.Role.Small, KitSlot.ButtonNormal);
+            }
+        }
+
+        // The small key name under a button's label ("Space", "B").
+        private static void KeyHint(Button button, string key, int layer)
+        {
+            Transform old = button.transform.Find("Key Hint");
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                B.Stretch(label.rectTransform, Vector2.zero);
+                label.rectTransform.offsetMin = new Vector2(RailButtonInset, 38f);
+                label.rectTransform.offsetMax = new Vector2(-RailButtonInset, -10f);
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                Shrinks(label, 14f, 26f);
+            }
+
+            TextMeshProUGUI hint = B.MakeText(button.transform, "Key Hint", key, 18, TextAlignmentOptions.Center, layer);
+            hint.rectTransform.anchorMin = Vector2.zero;
+            hint.rectTransform.anchorMax = new Vector2(1f, 0f);
+            hint.rectTransform.pivot = new Vector2(0.5f, 0f);
+            hint.rectTransform.anchoredPosition = new Vector2(0f, 16f);
+            hint.rectTransform.sizeDelta = new Vector2(0f, 22f);
+            hint.color = label != null ? label.color : PlateTextColor;
+            KitDressing.Text(hint, KitText.Role.Small, KitSlot.ButtonNormal);
+        }
+
+        private static void LayOutLeftRail(Scene ui, Transform hud, Transform rail, int layer)
+        {
+            float top = RailPad;
+
+            // Objective plate: one line.
+            Image objective = Block(rail, "Objective Plate", top, ObjectiveHeight, layer);
+            TextMeshProUGUI objectiveLine = RailText(objective.transform, "Line", FrameStrings.ObjectiveDefend, 26f, TextAlignmentOptions.Center, layer);
+            B.Stretch(objectiveLine.rectTransform, new Vector2(12f, 8f));
+            Shrinks(objectiveLine, 16f, 26f);
+            var objectiveSo = new SerializedObject(hud.gameObject.AddComponent<RailObjective>());
+            objectiveSo.FindProperty("_line").objectReferenceValue = objectiveLine;
+            objectiveSo.ApplyModifiedPropertiesWithoutUndo();
+            top += ObjectiveHeight + BlockGap;
+
+            // Wave tracker: a pip per wave, then what the next wave brings.
+            Image tracker = Block(rail, "Wave Tracker", top, TrackerHeight, layer);
+            float inner = RailInner - 20f;
+            TextMeshProUGUI wavesTitle = RailText(tracker.transform, "Title", FrameStrings.WavesTitle, RailTitleSize, TextAlignmentOptions.MidlineLeft, layer);
+            In(wavesTitle.rectTransform, 10f, 8f, inner, 28f);
+
+            const float pipGap = 4f;
+            int perRow = Mathf.FloorToInt((inner + pipGap) / (PipSize + pipGap));
+            int rows = Mathf.CeilToInt(PipCount / (float)perRow);
+            float pipsHeight = rows * PipSize + (rows - 1) * pipGap;
+            var pipsObject = new GameObject("Pips", typeof(RectTransform)) { layer = layer };
+            pipsObject.transform.SetParent(tracker.transform, false);
+            In((RectTransform)pipsObject.transform, 10f, 42f, inner, pipsHeight);
+            var pips = new Image[PipCount];
+            var fills = new Image[PipCount];
+            for (int i = 0; i < PipCount; i++)
+            {
+                pips[i] = B.MakeImage(pipsObject.transform, $"Pip {i + 1}", PipColor, layer);
+                pips[i].raycastTarget = false;
+                // Each pip is placed by hand, centred on its cell, so it can pulse without a layout group fighting it.
+                RectTransform pip = pips[i].rectTransform;
+                pip.anchorMin = pip.anchorMax = new Vector2(0f, 1f);
+                pip.pivot = new Vector2(0.5f, 0.5f);
+                pip.sizeDelta = new Vector2(PipSize, PipSize);
+                pip.anchoredPosition = new Vector2(
+                    (i % perRow) * (PipSize + pipGap) + PipSize / 2f, -((i / perRow) * (PipSize + pipGap) + PipSize / 2f));
+                KitDressing.Image(pips[i], KitSlot.ToggleBox, animate: false);
+
+                fills[i] = B.MakeImage(pip, "Fill", PipFillColor, layer);
+                fills[i].raycastTarget = false;
+                B.Stretch(fills[i].rectTransform, new Vector2(4f, 4f));
+                fills[i].enabled = false;
+            }
+
+            float nextTop = 42f + pipsHeight + 10f;
+            TextMeshProUGUI nextTitle = RailText(tracker.transform, "Next Title", FrameStrings.NextTitle, RailTitleSize, TextAlignmentOptions.MidlineLeft, layer);
+            In(nextTitle.rectTransform, 10f, nextTop, inner, 28f);
+            nextTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            Shrinks(nextTitle, 14f, RailTitleSize);
+            var nextIcons = new Image[NextKinds];
+            var nextCounts = new TMP_Text[NextKinds];
+            float cell = inner / NextKinds;
+            for (int i = 0; i < NextKinds; i++)
+            {
+                nextIcons[i] = B.MakeImage(tracker.transform, $"Next Icon {i + 1}", Color.white, layer);
+                nextIcons[i].raycastTarget = false;
+                nextIcons[i].preserveAspect = true;
+                In(nextIcons[i].rectTransform, 10f + i * cell + (cell - NextIconSize) / 2f, nextTop + 34f, NextIconSize, NextIconSize);
+                nextIcons[i].gameObject.SetActive(false);
+
+                TextMeshProUGUI count = RailText(tracker.transform, $"Next Count {i + 1}", string.Format(FrameStrings.EnemyCountFormat, 0), RailTextSize,
+                    TextAlignmentOptions.Center, layer);
+                count.textWrappingMode = TextWrappingModes.NoWrap;
+                In(count.rectTransform, 10f + i * cell, nextTop + 34f + NextIconSize + 2f, cell, 26f);
+                count.gameObject.SetActive(false);
+                nextCounts[i] = count;
+            }
+
+            TextMeshProUGUI more = RailText(tracker.transform, "More", string.Empty, 18f, TextAlignmentOptions.MidlineLeft, layer);
+            In(more.rectTransform, 10f, nextTop + 34f + NextIconSize + 30f, inner, 24f);
+            more.gameObject.SetActive(false);
+
+            var trackerSo = new SerializedObject(hud.gameObject.AddComponent<RailWaveTracker>());
+            SetArray(trackerSo.FindProperty("_pips"), pips);
+            SetArray(trackerSo.FindProperty("_pipFills"), fills);
+            trackerSo.FindProperty("_nextTitle").objectReferenceValue = nextTitle;
+            SetArray(trackerSo.FindProperty("_nextIcons"), nextIcons);
+            SetArray(trackerSo.FindProperty("_nextCounts"), nextCounts);
+            trackerSo.FindProperty("_more").objectReferenceValue = more;
+            trackerSo.ApplyModifiedPropertiesWithoutUndo();
+            top += TrackerHeight + BlockGap;
+
+            // Hazard forecast: icon, then name and seconds. "Clear skies" when nothing is due.
+            Image forecast = Block(rail, "Hazard Forecast", top, ForecastHeight, layer);
+            Image hazardFrame = B.MakeImage(forecast.transform, "Icon Frame", FrameColor, layer);
+            hazardFrame.raycastTarget = false;
+            B.Anchor(hazardFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(72f, 72f));
+            KitDressing.Image(hazardFrame, KitSlot.IconFrame, animate: false);
+            Image hazardIcon = B.MakeImage(hazardFrame.transform, "Icon", Color.white, layer);
+            hazardIcon.raycastTarget = false;
+            hazardIcon.preserveAspect = true;
+            B.Anchor(hazardIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52f, 52f));
+            hazardIcon.enabled = false;
+            TextMeshProUGUI hazardLine = RailText(forecast.transform, "Line", FrameStrings.HazardClear, RailTextSize, TextAlignmentOptions.MidlineLeft, layer);
+            B.Stretch(hazardLine.rectTransform, Vector2.zero);
+            hazardLine.rectTransform.offsetMin = new Vector2(88f, 8f);
+            hazardLine.rectTransform.offsetMax = new Vector2(-8f, -8f);
+            Shrinks(hazardLine, 14f, RailTextSize);
+            var forecastSo = new SerializedObject(hud.gameObject.AddComponent<RailHazardForecast>());
+            forecastSo.FindProperty("_icon").objectReferenceValue = hazardIcon;
+            forecastSo.FindProperty("_line").objectReferenceValue = hazardLine;
+            forecastSo.ApplyModifiedPropertiesWithoutUndo();
+            top += ForecastHeight + BlockGap;
+
+            // Triangle badge: a small hex of six wedges. The campaign feeds it; hidden outside map battles.
+            Image badge = Block(rail, "Triangle Badge", top, BadgeHeight, layer);
+            var hexFill = AssetDatabase.LoadAssetAtPath<Sprite>(HexFillPath);
+            var hexOutline = AssetDatabase.LoadAssetAtPath<Sprite>(HexOutlinePath);
+            if (hexFill == null)
+            {
+                Debug.LogError($"No hex sprite at {HexFillPath}; the triangle badge has no wedges.");
+            }
+
+            var hex = new GameObject("Hex", typeof(RectTransform)) { layer = layer };
+            hex.transform.SetParent(badge.transform, false);
+            B.Anchor((RectTransform)hex.transform, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(84f, 84f));
+            var wedges = new Image[6];
+            for (int i = 0; i < wedges.Length; i++)
+            {
+                // The same hex six times, each showing one sixth: wedge 1 is the upper right, then clockwise.
+                Image wedge = B.MakeImage(hex.transform, $"Wedge {i + 1}", new Color(0.22f, 0.25f, 0.24f, 1f), layer);
+                wedge.raycastTarget = false;
+                wedge.sprite = hexFill;
+                wedge.preserveAspect = true;
+                wedge.type = Image.Type.Filled;
+                wedge.fillMethod = Image.FillMethod.Radial360;
+                wedge.fillOrigin = (int)Image.Origin360.Top;
+                wedge.fillClockwise = true;
+                wedge.fillAmount = 1f / 6f;
+                B.Stretch(wedge.rectTransform, Vector2.zero);
+                wedge.rectTransform.localEulerAngles = new Vector3(0f, 0f, -60f * i);
+                wedges[i] = wedge;
+            }
+
+            if (hexOutline != null)
+            {
+                Image outline = B.MakeImage(hex.transform, "Outline", PlateTextColor, layer);
+                outline.raycastTarget = false;
+                outline.sprite = hexOutline;
+                outline.preserveAspect = true;
+                B.Stretch(outline.rectTransform, Vector2.zero);
+            }
+
+            TextMeshProUGUI badgeLine = RailText(badge.transform, "Line", string.Format(FrameStrings.TriangleFormat, 1, 6), 18f, TextAlignmentOptions.Center, layer);
+            badgeLine.rectTransform.anchorMin = Vector2.zero;
+            badgeLine.rectTransform.anchorMax = new Vector2(1f, 0f);
+            badgeLine.rectTransform.pivot = new Vector2(0.5f, 0f);
+            badgeLine.rectTransform.anchoredPosition = new Vector2(0f, 12f);
+            badgeLine.rectTransform.sizeDelta = new Vector2(-12f, 24f);
+            badgeLine.textWrappingMode = TextWrappingModes.NoWrap;
+            var badgeSo = new SerializedObject(hud.gameObject.AddComponent<RailTriangleBadge>());
+            badgeSo.FindProperty("_block").objectReferenceValue = badge.gameObject;
+            SetArray(badgeSo.FindProperty("_wedges"), wedges);
+            badgeSo.FindProperty("_line").objectReferenceValue = badgeLine;
+            badgeSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // The power-up slot, pinned to the rail's foot (it was at the bottom right).
+            PowerUpSlotPanel slot = B.FindInScene<PowerUpSlotPanel>(ui);
+            if (slot != null)
+            {
+                B.Anchor((RectTransform)slot.transform, Vector2.zero, new Vector2(RailPad, BottomBarHeight + RailPad), new Vector2(RailInner, SlotHeight));
+                var slotSo = new SerializedObject(slot);
+                if (slotSo.FindProperty("_button").objectReferenceValue is Button slotButton)
+                {
+                    Flat(slotButton);
+                }
+
+                if (slotSo.FindProperty("_icon").objectReferenceValue is Image icon)
+                {
+                    B.Anchor(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(48f, 48f));
+                }
+
+                if (slotSo.FindProperty("_label").objectReferenceValue is TMP_Text label)
+                {
+                    B.Stretch(label.rectTransform, Vector2.zero);
+                    label.rectTransform.offsetMin = new Vector2(66f, 6f);
+                    label.rectTransform.offsetMax = new Vector2(-RailButtonInset, -6f);
+                    label.alignment = TextAlignmentOptions.MidlineLeft;
+                    label.textWrappingMode = TextWrappingModes.Normal;
+                    Shrinks(label, 12f, 20f);
+                }
+            }
+        }
+
+        private static Button LayOutRightRail(Scene ui, Transform hud, Transform rail, int layer)
+        {
+            // Colony buffs: icon and amount per row. Hidden when there are none.
+            Image buffs = Block(rail, "Colony Buffs", RailPad, BuffsHeight, layer);
+            float inner = RailInner - 20f;
+            TextMeshProUGUI title = RailText(buffs.transform, "Title", FrameStrings.BuffsTitle, RailTitleSize, TextAlignmentOptions.MidlineLeft, layer);
+            In(title.rectTransform, 10f, 8f, inner, 28f);
+            var icons = new Image[BuffRows];
+            var lines = new TMP_Text[BuffRows];
+            const float rowHeight = 29f;
+            for (int i = 0; i < BuffRows; i++)
+            {
+                float y = 40f + i * rowHeight;
+                icons[i] = B.MakeImage(buffs.transform, $"Icon {i + 1}", Color.white, layer);
+                icons[i].raycastTarget = false;
+                icons[i].preserveAspect = true;
+                In(icons[i].rectTransform, 10f, y, 26f, 26f);
+                TextMeshProUGUI line = RailText(buffs.transform, $"Line {i + 1}", string.Empty, 18f, TextAlignmentOptions.MidlineLeft, layer);
+                line.textWrappingMode = TextWrappingModes.NoWrap;
+                In(line.rectTransform, 42f, y, inner - 32f, 26f);
+                Shrinks(line, 13f, 18f);
+                lines[i] = line;
+            }
+
+            var buffSo = new SerializedObject(hud.gameObject.AddComponent<RailBuffList>());
+            buffSo.FindProperty("_block").objectReferenceValue = buffs.gameObject;
+            SetArray(buffSo.FindProperty("_icons"), icons);
+            SetArray(buffSo.FindProperty("_lines"), lines);
+            buffSo.FindProperty("_honeydew").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Honeydew"));
+            buffSo.FindProperty("_damage").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Damage"));
+            buffSo.FindProperty("_speed").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Speed"));
+            buffSo.FindProperty("_queen").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Queen"));
+            buffSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // From the rail's foot up: Next Wave, Burrow All, the Almanac button.
+            float foot = RailPad;
+            NextWaveButton next = B.FindInScene<NextWaveButton>(ui);
+            if (next != null)
+            {
+                B.Anchor((RectTransform)next.transform, new Vector2(1f, 0f), new Vector2(-RailPad, BottomBarHeight + foot), new Vector2(RailInner, NextWaveHeight));
+                Flat(next.GetComponent<Button>());
+                KeyHint(next.GetComponent<Button>(), FrameStrings.NextWaveKey, layer);
+            }
+
+            foot += NextWaveHeight + BlockGap;
+            Button burrowAll = B.MakeButton(rail, "Burrow All Button", FrameStrings.BurrowAll, layer);
+            B.Anchor((RectTransform)burrowAll.transform, new Vector2(1f, 0f), new Vector2(-RailPad, foot), new Vector2(RailInner, BurrowAllHeight));
+            KitDressing.Button(burrowAll);
+            Flat(burrowAll);
+            KeyHint(burrowAll, FrameStrings.BurrowAllKey, layer);
+
+            foot += BurrowAllHeight + BlockGap;
+            AlmanacPanel almanac = B.FindInScene<AlmanacPanel>(ui);
+            if (almanac != null)
+            {
+                var almanacSo = new SerializedObject(almanac);
+                if (almanacSo.FindProperty("_button").objectReferenceValue is Button open)
+                {
+                    B.Anchor((RectTransform)open.transform, new Vector2(1f, 0f), new Vector2(-RailPad, BottomBarHeight + foot),
+                        new Vector2(RailInner, AlmanacButtonHeight));
+                    KitDressing.Button(open);
+                    Flat(open);
+                    if (open.GetComponentInChildren<TMP_Text>(true) is TMP_Text openLabel)
+                    {
+                        B.Stretch(openLabel.rectTransform, Vector2.zero);
+                        openLabel.rectTransform.offsetMin = new Vector2(RailButtonInset, 4f);
+                        openLabel.rectTransform.offsetMax = new Vector2(-RailButtonInset, -4f);
+                        openLabel.textWrappingMode = TextWrappingModes.NoWrap;
+                        Shrinks(openLabel, 14f, 26f);
+                    }
+                }
+
+                // The window opens inside the map window, on its left half, clear of the bars and rails.
+                if (almanacSo.FindProperty("_window").objectReferenceValue is GameObject window)
+                {
+                    var rect = (RectTransform)window.transform;
+                    rect.anchorMin = Vector2.zero;
+                    rect.anchorMax = new Vector2(0.5f, 1f);
+                    rect.pivot = new Vector2(0f, 0f);
+                    rect.offsetMin = new Vector2(RailWidth + Gap, BottomBarHeight + Gap);
+                    rect.offsetMax = new Vector2(-Gap, -(TopBarHeight + Gap));
+                }
+
+                // Its headings were pale yellow, which Nilly finds hard to read (12-06): the frame's text colour.
+                almanacSo.FindProperty("_headerColor").colorValue = PlateTextColor;
+                almanacSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            return burrowAll;
+        }
+
+        private static void SetArray(SerializedProperty array, Object[] values)
+        {
+            array.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
         }
 
         private static Image Bar(Transform hud, string name, Vector2 edge, float height, int layer)
@@ -321,7 +837,7 @@ namespace HoldTheHill.EditorTools
             return bar;
         }
 
-        private static void LayOutTopBar(Scene ui, Transform hud, int layer)
+        private static void LayOutTopBar(Scene ui, Transform hud, Button burrowAll, int layer)
         {
             // Left to right, each centred in the bar's height.
             QueenHealthBar health = B.FindInScene<QueenHealthBar>(ui);
@@ -398,6 +914,7 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_help").objectReferenceValue = help;
             so.FindProperty("_helpBox").objectReferenceValue = B.FindInScene<ControlsOverlay>(ui);
             so.FindProperty("_pause").objectReferenceValue = pause;
+            so.FindProperty("_burrowAll").objectReferenceValue = burrowAll;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -407,6 +924,7 @@ namespace HoldTheHill.EditorTools
             B.Anchor((RectTransform)button.transform, new Vector2(0f, 0.5f), new Vector2(index * (TopButtonSize.x + 8f), 0f), TopButtonSize);
             button.GetComponentInChildren<TMP_Text>(true).fontSize = TopLabelSize;
             KitDressing.Button(button);
+            Flat(button);
             return button;
         }
 
@@ -461,22 +979,7 @@ namespace HoldTheHill.EditorTools
             speech.gameObject.SetActive(false);
         }
 
-        private static void LayOutBottomRight(Scene ui)
-        {
-            NextWaveButton next = B.FindInScene<NextWaveButton>(ui);
-            if (next != null)
-            {
-                B.Anchor((RectTransform)next.transform, new Vector2(1f, 0f), new Vector2(-Gap, Gap), new Vector2(RightColumnWidth, 92f));
-            }
-
-            PowerUpSlotPanel slot = B.FindInScene<PowerUpSlotPanel>(ui);
-            if (slot != null)
-            {
-                B.Anchor((RectTransform)slot.transform, new Vector2(1f, 0f), new Vector2(-Gap, Gap + 92f + 8f), new Vector2(RightColumnWidth, 92f));
-            }
-        }
-
-        // Adam's list, stretched along the bar between the queen corner and the right column. Its old scene
+        // Adam's list, stretched along the bar from the queen corner to the screen's right side. Its old scene
         // overrides (the scroll view's place, a grid layout added on the container) are dropped first.
         private static void LayOutShopInstance(Scene ui)
         {
@@ -520,7 +1023,7 @@ namespace HoldTheHill.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void LayOutOverlays(Scene ui)
+        private static void LayOutOverlays(Scene ui, int layer)
         {
             QueenMantisBossBar boss = B.FindInScene<QueenMantisBossBar>(ui);
             if (boss != null)
@@ -529,12 +1032,13 @@ namespace HoldTheHill.EditorTools
                 B.Anchor(rect, new Vector2(0.5f, 1f), new Vector2(0f, -TopBarHeight - Gap), rect.sizeDelta);
             }
 
+            // These float inside the window, so they are measured from the window's sides, not the screen's.
             ControlsOverlay overlay = B.FindInScene<ControlsOverlay>(ui);
             var box = overlay != null ? new SerializedObject(overlay).FindProperty("_panel").objectReferenceValue as GameObject : null;
             if (box != null)
             {
                 var rect = (RectTransform)box.transform;
-                B.Anchor(rect, new Vector2(1f, 1f), new Vector2(-Gap, -TopBarHeight - Gap), rect.sizeDelta);
+                B.Anchor(rect, new Vector2(1f, 1f), new Vector2(-RailWidth - Gap, -TopBarHeight - Gap), rect.sizeDelta);
             }
 
             // The tower card's resting place (it moves left or right as towers are picked).
@@ -543,9 +1047,10 @@ namespace HoldTheHill.EditorTools
             if (panel != null)
             {
                 var rect = (RectTransform)panel.transform;
-                B.Anchor(rect, new Vector2(1f, 0f), new Vector2(-Gap, BottomBarHeight + 4f), rect.sizeDelta);
                 var so = new SerializedObject(card);
-                so.FindProperty("_sideOffset").vector2Value = new Vector2(Gap, BottomBarHeight + 4f);
+                LayOutTowerCard(rect, so, layer);
+                B.Anchor(rect, new Vector2(1f, 0f), new Vector2(-(RailWidth + Gap), BottomBarHeight + 4f), rect.sizeDelta);
+                so.FindProperty("_sideOffset").vector2Value = new Vector2(RailWidth + Gap, BottomBarHeight + 4f);
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 // Kingdom tower names run up to two words (Nilly 12-07): keep the name on one line and
@@ -571,9 +1076,240 @@ namespace HoldTheHill.EditorTools
             }
         }
 
+        // The selected tower's card, top to bottom: name and level, two stat lines (damage and rate, range
+        // and hits flying), Upgrade, Burrow, Sell, then the target order at the foot. Every place is set
+        // from fixed numbers, so a rerun changes nothing.
+        private static void LayOutTowerCard(RectTransform card, SerializedObject so, int layer)
+        {
+            const string statsName = "Stats";
+            const float statsTop = 54f;
+            const float statsHeight = 52f;
+            const float buttonsTop = statsTop + statsHeight + 6f;
+            const float buttonStep = 64f;
+            const float textInset = 28f;
+
+            Transform old = card.Find(statsName);
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+
+            TextMeshProUGUI stats = B.MakeText(card, statsName, TowerCardPanel.StatLines(12f, 0.8f, 1.5f, true), 20, TextAlignmentOptions.TopLeft, layer);
+            stats.rectTransform.anchorMin = new Vector2(0f, 1f);
+            stats.rectTransform.anchorMax = new Vector2(1f, 1f);
+            stats.rectTransform.pivot = new Vector2(0.5f, 1f);
+            stats.rectTransform.offsetMin = new Vector2(textInset, -(statsTop + statsHeight));
+            stats.rectTransform.offsetMax = new Vector2(-textInset, -statsTop);
+            stats.color = PlateTextColor;
+            stats.textWrappingMode = TextWrappingModes.NoWrap;
+            Shrinks(stats, 14f, 20f);
+            KitDressing.Text(stats, KitText.Role.Small, KitSlot.Panel);
+            so.FindProperty("_stats").objectReferenceValue = stats;
+
+            // The card's loose text clears a kit panel's border art.
+            if (so.FindProperty("_name").objectReferenceValue is TMP_Text name)
+            {
+                name.rectTransform.anchoredPosition = new Vector2(textInset, name.rectTransform.anchoredPosition.y);
+            }
+
+            if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
+            {
+                level.rectTransform.anchoredPosition = new Vector2(-textInset, level.rectTransform.anchoredPosition.y);
+            }
+
+            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject title)
+            {
+                var titleRect = (RectTransform)title.transform;
+                titleRect.anchoredPosition = new Vector2(textInset, titleRect.anchoredPosition.y);
+            }
+
+            foreach (Button plain in card.GetComponentsInChildren<Button>(true))
+            {
+                Flat(plain);
+            }
+
+            string[] buttons = { "_upgrade", "_burrow", "_sell" };
+            float bottom = buttonsTop;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (so.FindProperty(buttons[i]).objectReferenceValue is Button button)
+                {
+                    var rect = (RectTransform)button.transform;
+                    rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -(buttonsTop + i * buttonStep));
+                    bottom = buttonsTop + i * buttonStep + rect.sizeDelta.y;
+                }
+            }
+
+            // The target order keeps its place at the card's foot; the card is as tall as both parts need.
+            float foot = 0f;
+            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject orderTitle)
+            {
+                var rect = (RectTransform)orderTitle.transform;
+                foot = rect.anchoredPosition.y + rect.sizeDelta.y;
+            }
+
+            card.sizeDelta = new Vector2(card.sizeDelta.x, bottom + 8f + foot);
+        }
+
+        // The result panel: title, the kingdom line, one row of buttons (Restart, Back to map, Home; the
+        // row centres itself when Back to map is hidden outside map battles), then the two amber lines.
+        // Before this the amber line sat on the Back to map button.
+        private static void LayOutResultPanel(Scene ui, int layer)
+        {
+            ResultPanel result = B.FindInScene<ResultPanel>(ui);
+            if (result == null)
+            {
+                return;
+            }
+
+            var so = new SerializedObject(result);
+            var panel = so.FindProperty("_panel").objectReferenceValue as GameObject;
+            if (panel == null)
+            {
+                return;
+            }
+
+            const string rowName = "Button Row";
+            Transform rowTransform = panel.transform.Find(rowName);
+            if (rowTransform == null)
+            {
+                var made = new GameObject(rowName, typeof(RectTransform)) { layer = layer };
+                made.transform.SetParent(panel.transform, false);
+                rowTransform = made.transform;
+            }
+
+            B.Anchor((RectTransform)rowTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1240f, B.MenuButtonSize.y));
+            if (!rowTransform.TryGetComponent(out HorizontalLayoutGroup row))
+            {
+                row = rowTransform.gameObject.AddComponent<HorizontalLayoutGroup>();
+            }
+
+            row.spacing = 24f;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = false;
+            row.childControlHeight = false;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
+
+            foreach (string field in new[] { "_restart", "_backToMap", "_home" })
+            {
+                if (so.FindProperty(field).objectReferenceValue is Button button)
+                {
+                    button.transform.SetParent(rowTransform, false);
+                    button.transform.SetAsLastSibling();
+                    ((RectTransform)button.transform).sizeDelta = B.MenuButtonSize;
+                }
+            }
+
+            PlaceMiddle(so.FindProperty("_title").objectReferenceValue as TMP_Text, 170f);
+            PlaceMiddle(so.FindProperty("_amber").objectReferenceValue as TMP_Text, -80f);
+            PlaceMiddle(so.FindProperty("_amberBreakdown").objectReferenceValue as TMP_Text, -130f);
+            if (result.TryGetComponent(out KingdomUnlockNotice notice)
+                && new SerializedObject(notice).FindProperty("_line").objectReferenceValue is TMP_Text joined)
+            {
+                PlaceMiddle(joined, 96f);
+                // It was pale yellow; white reads on every kit (Nilly 12-06).
+                joined.color = Color.white;
+                EditorUtility.SetDirty(joined);
+            }
+        }
+
+        private static void PlaceMiddle(TMP_Text text, float y)
+        {
+            if (text != null)
+            {
+                RectTransform rect = text.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(0f, y);
+                EditorUtility.SetDirty(rect);
+            }
+        }
+
+        // Clears the whole screen to the frame's dark colour before any other camera draws. The level
+        // camera draws only into the window, so without this the rest of the screen is never cleared
+        // (it shows through any see-through pixel of a kit's bar art).
+        private static void EnsureBackdropCamera(Scene ui)
+        {
+            Camera backdrop = null;
+            foreach (GameObject root in ui.GetRootGameObjects())
+            {
+                if (root.name == BackdropCameraName)
+                {
+                    backdrop = root.GetComponent<Camera>();
+                    if (backdrop == null)
+                    {
+                        backdrop = root.AddComponent<Camera>();
+                    }
+                }
+            }
+
+            if (backdrop == null)
+            {
+                var go = new GameObject(BackdropCameraName);
+                SceneManager.MoveGameObjectToScene(go, ui);
+                backdrop = go.AddComponent<Camera>();
+            }
+
+            backdrop.clearFlags = CameraClearFlags.SolidColor;
+            backdrop.backgroundColor = BarColor;
+            backdrop.cullingMask = 0;
+            backdrop.depth = -100f;
+            backdrop.orthographic = true;
+            backdrop.useOcclusionCulling = false;
+            backdrop.allowHDR = false;
+            backdrop.allowMSAA = false;
+            EditorUtility.SetDirty(backdrop);
+        }
+
+        // The shop card's "not enough Honeydew" look: a dark wash and a red X badge, shown by ShopCardTooDear.
+        private static void AddTooDearMark(GameObject card)
+        {
+            const string washName = "Too Dear Wash";
+            const string markName = "Too Dear Mark";
+            int layer = card.layer;
+            foreach (string name in new[] { washName, markName })
+            {
+                Transform old = card.transform.Find(name);
+                if (old != null)
+                {
+                    Object.DestroyImmediate(old.gameObject);
+                }
+            }
+
+            Image wash = B.MakeImage(card.transform, washName, TooDearWash, layer);
+            wash.raycastTarget = false;
+            B.Stretch(wash.rectTransform, new Vector2(4f, 4f));
+            wash.gameObject.SetActive(false);
+
+            Image mark = B.MakeImage(card.transform, markName, TooDearPlate, layer);
+            mark.raycastTarget = false;
+            B.Anchor(mark.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(36f, 36f));
+            TextMeshProUGUI x = B.MakeText(mark.transform, "X", FrameStrings.TooDearMark, 28, TextAlignmentOptions.Center, layer);
+            x.fontStyle = FontStyles.Bold;
+            B.Stretch(x.rectTransform, Vector2.zero);
+            mark.gameObject.SetActive(false);
+
+            if (!card.TryGetComponent(out ShopCardTooDear tooDear))
+            {
+                tooDear = card.AddComponent<ShopCardTooDear>();
+            }
+
+            var so = new SerializedObject(tooDear);
+            so.FindProperty("_card").objectReferenceValue = card.GetComponent<TowerCardUI>();
+            so.FindProperty("_dim").objectReferenceValue = wash.gameObject;
+            so.FindProperty("_mark").objectReferenceValue = mark.gameObject;
+            so.FindProperty("_cost").objectReferenceValue = card.transform.Find("realcost") is Transform cost ? cost.GetComponent<TMP_Text>() : null;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---- Levels ---------------------------------------------------------------------------
 
-        internal static void SetCameraBands(Scene level)
+        /// <summary>
+        /// Points a level's camera at the frame's window: it draws only between the bars and rails
+        /// (<see cref="LevelCameraFit"/>), and what the map does not cover inside the window is the frame's
+        /// dark colour. Every battle scene's builder may call this.
+        /// </summary>
+        internal static void SetCameraWindow(Scene level)
         {
             Camera camera = B.FindInScene<Camera>(level);
             if (camera == null)
@@ -584,10 +1320,21 @@ namespace HoldTheHill.EditorTools
 
             AlphaPlaytestToolsBuilder.EnsureCameraFit(camera);
             var so = new SerializedObject(camera.GetComponent<LevelCameraFit>());
-            so.FindProperty("_topBand").floatValue = CameraTopBand;
-            so.FindProperty("_bottomBand").floatValue = CameraBottomBand;
-            so.FindProperty("_rightBand").floatValue = CameraRightBand;
+            so.FindProperty("_useFrameWindow").boolValue = true;
+            so.FindProperty("_topBand").floatValue = 0f;
+            so.FindProperty("_bottomBand").floatValue = 0f;
+            so.FindProperty("_rightBand").floatValue = 0f;
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = BarColor;
+            EditorUtility.SetDirty(camera);
+        }
+
+        /// <summary>The old name, still called by the alignment builder. Sets the window.</summary>
+        internal static void SetCameraBands(Scene level)
+        {
+            SetCameraWindow(level);
         }
 
         // ---- Helpers --------------------------------------------------------------------------
@@ -660,7 +1407,9 @@ namespace HoldTheHill.EditorTools
             string speech = queen != null ? B.Name(new SerializedObject(queen), "_speech") : "MISSING";
             Debug.Log($"Battle layout: shop towers = {towers}, scroll view = {(scroll ? "STILL THERE" : "gone")}, "
                 + $"layout groups on the container = {groups}, queen speech line = {speech}, "
-                + $"run buttons = {(B.FindInScene<RunControlButtons>(ui) != null ? "yes" : "MISSING")}");
+                + $"run buttons = {(B.FindInScene<RunControlButtons>(ui) != null ? "yes" : "MISSING")}, "
+                + $"rails = {(B.FindInScene<RailWaveTracker>(ui) != null && B.FindInScene<RailBuffList>(ui) != null ? "yes" : "MISSING")}, "
+                + $"backdrop camera = {(System.Array.Exists(ui.GetRootGameObjects(), go => go.name == BackdropCameraName) ? "yes" : "MISSING")}");
         }
     }
 }

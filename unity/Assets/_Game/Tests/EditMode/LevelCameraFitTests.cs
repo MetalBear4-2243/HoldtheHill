@@ -1,5 +1,7 @@
+using HoldTheHill.Core;
 using HoldTheHill.Features.Levels;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace HoldTheHill.Tests
 {
@@ -50,6 +52,41 @@ namespace HoldTheHill.Tests
         {
             Assert.Less(LevelCameraFit.CameraHeight(6f, bottomBand: 0.09f, topBand: 0.07f), 0f);
             Assert.AreEqual(0f, LevelCameraFit.CameraHeight(6f, bottomBand: 0.08f, topBand: 0.08f), 1e-6f);
+        }
+
+        [Test]
+        public void InTheFrame_TheCameraDrawsOnlyInTheMapWindow_AndShowsTheWholeMap()
+        {
+            var go = new GameObject("Camera", typeof(Camera), typeof(LevelCameraFit));
+            try
+            {
+                var camera = go.GetComponent<Camera>();
+                camera.orthographic = true;
+                go.transform.position = new Vector3(3f, -2f, -10f);
+                var fit = go.GetComponent<LevelCameraFit>();
+
+                foreach (int[] screen in new[] { new[] { 1920, 1080 }, new[] { 1280, 720 }, new[] { 1920, 1200 }, new[] { 2560, 1080 }, new[] { 1280, 1024 } })
+                {
+                    fit.FitWindow(screen[0], screen[1]);
+                    string at = $"at {screen[0]}x{screen[1]}";
+
+                    Assert.AreEqual(HudFrameMath.Window(screen[0], screen[1]), camera.rect, at);
+                    float aspect = HudFrameMath.WindowAspect(screen[0], screen[1]);
+                    Assert.GreaterOrEqual(camera.orthographicSize, 5f - 1e-4f, at);
+                    Assert.GreaterOrEqual(camera.orthographicSize * aspect, 10f - 1e-4f, $"the spawn and the Queen stay in the window {at}");
+                    Assert.AreEqual(0f, go.transform.position.x, 1e-6f, at);
+                    Assert.AreEqual(0f, go.transform.position.y, 1e-6f, at);
+                    Assert.AreEqual(-10f, go.transform.position.z, 1e-6f, at);
+                }
+
+                // 16:9: the window is 2:1, the map's own shape, so nothing is wasted.
+                fit.FitWindow(1920, 1080);
+                Assert.AreEqual(5f, camera.orthographicSize, 1e-4f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
     }
 }

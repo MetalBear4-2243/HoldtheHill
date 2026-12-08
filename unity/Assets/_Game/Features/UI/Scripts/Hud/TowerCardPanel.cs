@@ -11,7 +11,8 @@ namespace HoldTheHill.Features.UI
     /// <summary>
     /// The card for the selected standing tower: its name and level, an upgrade button with the
     /// price, the burrow order, and the standing order (First / Last / Closest). Shown while a
-    /// tower is selected, plus a sell button that refunds part of what was spent. No stats page.
+    /// tower is selected, plus a sell button that refunds part of what was spent, and two stat lines:
+    /// damage and seconds between attacks, then range and whether it can hit flying enemies.
     /// </summary>
     public class TowerCardPanel : LevelRunListener
     {
@@ -20,6 +21,10 @@ namespace HoldTheHill.Features.UI
 
         [SerializeField] private TMP_Text _name;
         [SerializeField] private TMP_Text _level;
+
+        [Tooltip("Optional: the stat lines (damage, rate, range, hits flying) under the name.")]
+        [SerializeField] private TMP_Text _stats;
+
         [SerializeField] private Button _upgrade;
         [SerializeField] private TMP_Text _upgradeLabel;
 
@@ -191,6 +196,10 @@ namespace HoldTheHill.Features.UI
             }
 
             _level.text = string.Format(UiStrings.TowerLevelFormat, _tower.Level, _tower.MaxLevel);
+            if (_stats != null)
+            {
+                _stats.text = StatLines(_tower.Damage, _tower.FireInterval, _tower.Range, _tower.ReachesFlying);
+            }
 
             TowerUpgradeRule.Verdict verdict = RefreshUpgradeButton();
             _upgradeLabel.text = verdict == TowerUpgradeRule.Verdict.AtMaxLevel
@@ -226,6 +235,22 @@ namespace HoldTheHill.Features.UI
                 }
                 _orderButtons[i].interactable = !current;
             }
+        }
+
+        /// <summary>
+        /// The card's two stat lines: "Damage 12   Rate 0.8 s" and "Range 1.5   Hits flying: yes".
+        /// A tower that deals no damage of its own (the Sap Ant) reads "Damage none".
+        /// </summary>
+        public static string StatLines(float damage, float fireInterval, float range, bool hitsFlying)
+        {
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            string damageText = damage > 0f
+                ? string.Format(FrameStrings.StatDamageFormat, damage.ToString("0.#", culture))
+                : FrameStrings.StatNoDamage;
+            string rate = string.Format(FrameStrings.StatRateFormat, fireInterval.ToString("0.##", culture));
+            string reach = string.Format(FrameStrings.StatRangeFormat, range.ToString("0.#", culture));
+            string flying = hitsFlying ? FrameStrings.StatHitsFlyingYes : FrameStrings.StatHitsFlyingNo;
+            return damageText + "   " + rate + '\n' + reach + "   " + flying;
         }
 
         // Honeydew only decides whether the upgrade is affordable; the level, prices, refund and

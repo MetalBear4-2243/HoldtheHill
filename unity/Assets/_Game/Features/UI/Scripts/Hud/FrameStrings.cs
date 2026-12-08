@@ -1,0 +1,94 @@
+namespace HoldTheHill.Features.UI
+{
+    /// <summary>Every string the frame HUD shows: the two rails, the selected tower's stat lines and the shop's "too dear" mark.</summary>
+    public static class FrameStrings
+    {
+        // Left rail: objective plate.
+        public const string ObjectiveTitle = "Objective";
+        public const string ObjectiveHoldFormat = "Hold {0} waves";
+        public const string ObjectiveHoldOne = "Hold 1 wave";
+        public const string ObjectiveDefend = "Defend the hill";
+
+        // Left rail: wave tracker.
+        public const string WavesTitle = "Waves";
+        public const string NextTitle = "Next:";
+        public const string NextNone = "Last wave is out";
+        public const string EnemyCountFormat = "x{0}";
+        public const string MoreKindsFormat = "+{0} more";
+
+        // Left rail: hazard forecast.
+        public const string HazardTitle = "Hazard";
+        public const string HazardClear = "Clear skies";
+        public const string HazardSecondsFormat = "{0} in {1} s";
+        public const string HazardNow = "{0} now!";
+        public const string HazardWaveFormat = "{0}, wave {1}";
+
+        // Left rail: triangle badge.
+        public const string TriangleFormat = "Fight {0} of {1}";
+        public const string TriangleDone = "Land held";
+
+        // Right rail.
+        public const string BuffsTitle = "Colony";
+        public const string BuffHoneydewFormat = "+{0} Honeydew";
+        public const string BuffDamageFormat = "+{0}% damage";
+        public const string BuffSpeedFormat = "+{0}% speed";
+        public const string BuffQueenFormat = "+{0} Queen";
+        public const string BuffMoreFormat = "+{0} more";
+        public const string BurrowAll = "Burrow All";
+        public const string BurrowAllKey = "B";
+        public const string NextWaveKey = "Space";
+
+        // Selected tower card: stat lines.
+        public const string StatDamageFormat = "Damage {0}";
+        public const string StatNoDamage = "Damage none";
+        public const string StatRateFormat = "Rate {0} s";
+        public const string StatRangeFormat = "Range {0}";
+        public const string StatHitsFlyingYes = "Hits flying: yes";
+        public const string StatHitsFlyingNo = "Hits flying: no";
+
+        // Shop: the mark on a card the player cannot pay for.
+        public const string TooDearMark = "X";
+
+        /// <summary>
+        /// A hazard prefab's name as the forecast shows it: "Hazard_WindGust" and "PesticideHuman" read
+        /// "Wind Gust" and "Pesticide". Names the game already uses for the four old hazards are fixed here.
+        /// </summary>
+        public static string HazardName(string prefabName)
+        {
+            if (string.IsNullOrEmpty(prefabName))
+            {
+                return HazardTitle;
+            }
+
+            string name = prefabName.StartsWith("Hazard_") ? prefabName.Substring("Hazard_".Length) : prefabName;
+            switch (name)
+            {
+                case "DiatomaceousEarth": return "Dust";
+                case "PesticideHuman": return "Pesticide";
+                case "BirdShadow": return "Bird";
+                case "WaspStinger": return "Stinger";
+            }
+
+            // "WindGust" -> "Wind Gust".
+            var spaced = new System.Text.StringBuilder(name.Length + 4);
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i];
+                if (c == '_')
+                {
+                    spaced.Append(' ');
+                    continue;
+                }
+
+                if (i > 0 && char.IsUpper(c) && !char.IsUpper(name[i - 1]) && name[i - 1] != '_')
+                {
+                    spaced.Append(' ');
+                }
+
+                spaced.Append(c);
+            }
+
+            return spaced.ToString();
+        }
+    }
+}
