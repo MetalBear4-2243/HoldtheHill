@@ -23,8 +23,8 @@ namespace HoldTheHill.Tests
     /// cannot unload the asset at the next scene load. The next <c>InputTestFixture</c> test switches the same asset's
     /// actions on again; they keep their old state, which belongs to the saved outer input system and is never told
     /// about the fixture's virtual devices, so keys, pad and mouse buttons do nothing. Seen as "a fixture class, then
-    /// a plain class that boots Home, then a fixture class" (WP-B report, item 9); traced with a probe run on
-    /// 2026-12-08 (reports\T-tests.md in the beta-build inbox).</para>
+    /// a plain class that boots Home, then a fixture class": NestInputTests failed 2 of 4 after a probe fixture and
+    /// NestAmbienceTests, and passed 4 of 4 with this repair (2026-12-08).</para>
     /// <para>The repair: the restore always ends with <c>InputManager.ApplySettings</c>, which raises
     /// <see cref="InputSystem.onSettingsChange"/> on the restored manager. This listener, added to the outer manager
     /// before the first test of the namespace, hooks the native before-update call again whenever the flag says
