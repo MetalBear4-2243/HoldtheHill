@@ -44,6 +44,7 @@ namespace HoldTheHill.Features.Almanac
         private const float MinFontSize = 25f;
         private const float MinHeaderFontSize = 30f;
         private const float PageBarHeight = 60f;
+        private const float PortraitHeight = 96f;
         private const float PageBarGap = 8f;
         private static readonly Color PageButtonColor = new Color(0.36f, 0.4f, 0.36f, 1f);
 
@@ -370,9 +371,11 @@ namespace HoldTheHill.Features.Almanac
                 icon.preserveAspect = true;
                 icon.raycastTarget = false;
 
+                // A framed portrait (96 px) shows at 1x, never shrunk to the body-sprite height.
+                float height = Mathf.Max(_iconHeight, Mathf.Min(sprite.rect.height, PortraitHeight));
                 LayoutElement size = iconObject.AddComponent<LayoutElement>();
-                size.minHeight = _iconHeight;
-                size.preferredHeight = _iconHeight;
+                size.minHeight = height;
+                size.preferredHeight = height;
             }
 
             string text = AlmanacText.EntryText(entry.DisplayName, entry.IsBoss, entry.StatsLine, entry.Description, entry.Personality);
