@@ -53,6 +53,8 @@ namespace HoldTheHill.Tests
         {
             bool hadMaster = PlayerPrefs.HasKey(AudioManager.MasterVolumePrefKey);
             bool hadMusic = PlayerPrefs.HasKey(AudioManager.MusicVolumePrefKey);
+            bool hadSfx = PlayerPrefs.HasKey(AudioManager.SfxVolumePrefKey);
+            float oldSfx = PlayerPrefs.GetFloat(AudioManager.SfxVolumePrefKey, 1f);
             float oldMaster = PlayerPrefs.GetFloat(AudioManager.MasterVolumePrefKey, 1f);
             float oldMusic = PlayerPrefs.GetFloat(AudioManager.MusicVolumePrefKey, 1f);
             try
@@ -92,6 +94,7 @@ namespace HoldTheHill.Tests
             {
                 Restore(AudioManager.MasterVolumePrefKey, hadMaster, oldMaster);
                 Restore(AudioManager.MusicVolumePrefKey, hadMusic, oldMusic);
+                Restore(AudioManager.SfxVolumePrefKey, hadSfx, oldSfx);
             }
         }
 

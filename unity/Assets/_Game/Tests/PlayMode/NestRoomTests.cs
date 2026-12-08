@@ -1,8 +1,11 @@
 using System.Collections;
+using System.IO;
 using HoldTheHill.Core;
+using HoldTheHill.Core.Save;
 using HoldTheHill.Core.Settings;
 using HoldTheHill.Features.Home;
 using HoldTheHill.Features.UI;
+using HoldTheHill.Features.WorldMap;
 using Nilly.GameUiKit;
 using Nilly.GameUiKit.UGui;
 using NUnit.Framework;
@@ -27,10 +30,19 @@ namespace HoldTheHill.Tests
         private UiScreenHost _host;
         private NestRoomScreens _rooms;
 
+        private byte[] _savedSave;
+        private byte[] _savedSaveBackup;
+
+        // The Queen's Chamber reads the player's save (is the tutorial won?), so each test starts from a new
+        // save, and the player's real file is set aside and put back.
         [SetUp]
         public void SetUp()
         {
             NestSceneTestKit.BackUpSettings();
+            SaveFile save = SaveStore.File;
+            _savedSave = File.Exists(save.Path) ? File.ReadAllBytes(save.Path) : null;
+            _savedSaveBackup = File.Exists(save.BackupPath) ? File.ReadAllBytes(save.BackupPath) : null;
+            save.ResetToNew();
         }
 
         // Settings go back after the scenes are gone (Bootstrap saves a changed model as it unloads).
@@ -38,6 +50,22 @@ namespace HoldTheHill.Tests
         public IEnumerator UnloadGameScenes()
         {
             yield return NestSceneTestKit.UnloadGameScenesAndRestore("NestRoomTests_Clean");
+            SaveFile save = SaveStore.File;
+            PutBack(save.Path, _savedSave);
+            PutBack(save.BackupPath, _savedSaveBackup);
+            save.Load();
+        }
+
+        private static void PutBack(string path, byte[] bytes)
+        {
+            if (bytes != null)
+            {
+                File.WriteAllBytes(path, bytes);
+            }
+            else if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
         }
 
         [UnityTest]
@@ -181,7 +209,23 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
-        public IEnumerator QueenStation_ShowsComingSoonToast()
+        public IEnumerator QueenNursery_ShowsComingSoonToast()
+        {
+            yield return BootToHome();
+            QueensChamber chamber = Room<QueensChamber>(NestRoom.QueensChamber);
+            yield return OpenRoom(NestRoom.QueensChamber);
+
+            chamber.Nursery.Clicked.Invoke();
+            yield return null;
+
+            UiToasts toasts = Object.FindAnyObjectByType<UiToasts>();
+            Assert.IsNotNull(toasts, "Home has no toasts.");
+            Assert.AreEqual(UiStrings.ComingSoon, toasts.Current);
+            Assert.AreSame(_rooms.Get(NestRoom.QueensChamber).Screen, _host.Top, "A toast never takes the top.");
+        }
+
+        [UnityTest]
+        public IEnumerator QueenThrone_BeforeTheTutorialIsWon_SaysWhyItIsLocked()
         {
             yield return BootToHome();
             QueensChamber chamber = Room<QueensChamber>(NestRoom.QueensChamber);
@@ -191,9 +235,71 @@ namespace HoldTheHill.Tests
             yield return null;
 
             UiToasts toasts = Object.FindAnyObjectByType<UiToasts>();
-            Assert.IsNotNull(toasts, "Home has no toasts.");
-            Assert.AreEqual(UiStrings.ComingSoon, toasts.Current);
-            Assert.AreSame(_rooms.Get(NestRoom.QueensChamber).Screen, _host.Top, "A toast never takes the top.");
+            Assert.AreEqual(UiStrings.KingdomButtonLockedHint, toasts.Current);
+            Assert.IsFalse(chamber.PageOpen, "The kingdom page must stay shut until the tutorial is won.");
+            Assert.AreSame(_rooms.Get(NestRoom.QueensChamber).Screen, _host.Top);
+        }
+
+        [UnityTest]
+        public IEnumerator QueenThrone_AfterTheTutorialIsWon_OpensTheKingdomPage_AndBackClosesIt()
+        {
+            SaveStore.Data.RecordWin(HoldTheHill.Features.Progression.TutorialPhase.LastLevelId, 1f);
+            yield return BootToHome();
+            QueensChamber chamber = Room<QueensChamber>(NestRoom.QueensChamber);
+            UiScreen chamberScreen = _rooms.Get(NestRoom.QueensChamber).Screen;
+            yield return OpenRoom(NestRoom.QueensChamber);
+
+            chamber.Throne.Clicked.Invoke();
+            yield return NestSceneTestKit.WaitFor(() => _host.Top != chamberScreen, FrameCap, "nothing opened over the chamber");
+
+            KingdomSelectPage page = Object.FindAnyObjectByType<KingdomSelectPage>();
+            Assert.IsNotNull(page, "The kingdom page is not showing.");
+            Assert.IsTrue(page.gameObject.activeInHierarchy);
+            Assert.IsTrue(chamber.PageOpen);
+            Assert.IsNull(Object.FindAnyObjectByType<SkillTreePage>(), "Only one page shows at a time.");
+            Assert.IsNull(EventSystem.current.currentSelectedGameObject, "The throne must not keep the focus under the page.");
+
+            _host.Back();
+            yield return NestSceneTestKit.WaitFor(() => _host.Top == chamberScreen, FrameCap, "Back did not return to the chamber");
+            Assert.IsFalse(chamber.PageOpen, "Back should close the page.");
+            Assert.IsFalse(page.gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
+        public IEnumerator QueenTable_OpensAmberSky_AndClosingThePageReturnsToTheChamber()
+        {
+            yield return BootToHome();
+            QueensChamber chamber = Room<QueensChamber>(NestRoom.QueensChamber);
+            UiScreen chamberScreen = _rooms.Get(NestRoom.QueensChamber).Screen;
+            yield return OpenRoom(NestRoom.QueensChamber);
+
+            chamber.Table.Clicked.Invoke();
+            yield return NestSceneTestKit.WaitFor(() => _host.Top != chamberScreen, FrameCap, "nothing opened over the chamber");
+
+            SkillTreePage page = Object.FindAnyObjectByType<SkillTreePage>();
+            Assert.IsNotNull(page, "Amber Sky is not showing.");
+            Assert.IsTrue(chamber.PageOpen);
+
+            // What the page's own Back button does.
+            Object.FindAnyObjectByType<HomeScreen>().Close();
+            yield return NestSceneTestKit.WaitFor(() => _host.Top == chamberScreen, FrameCap, "closing the page did not return to the chamber");
+            Assert.IsFalse(chamber.PageOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator MapRoom_CampaignButton_OpensTheWorldMap()
+        {
+            yield return BootToHome();
+            MapRoom map = Room<MapRoom>(NestRoom.MapRoom);
+            yield return OpenRoom(NestRoom.MapRoom);
+
+            Assert.IsNotNull(map.CampaignButton, "The Map Room has no Campaign button: rerun Tools > Hold the Hill > Build Nest Home.");
+            Assert.IsTrue(map.CampaignButton.gameObject.activeInHierarchy);
+            Assert.AreEqual(WorldMapStrings.Campaign, LabelOf(map.CampaignButton));
+
+            map.CampaignButton.Clicked.Invoke();
+            yield return NestSceneTestKit.WaitForScene("WorldMap", FrameCap);
+            Assert.IsNotNull(Object.FindAnyObjectByType<WorldMapScreen>(), "The World Map scene has no screen.");
         }
 
         [UnityTest]
