@@ -5,6 +5,7 @@ using HoldTheHill.Features.Almanac;
 using HoldTheHill.Features.Home;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
+using HoldTheHill.Features.PowerUps;
 using HoldTheHill.Features.UI;
 using TMPro;
 using UnityEditor;
@@ -913,13 +914,105 @@ namespace HoldTheHill.EditorTools
                 if (slotSo.FindProperty("_label").objectReferenceValue is TMP_Text label)
                 {
                     B.Stretch(label.rectTransform, Vector2.zero);
-                    // Room for a two-word name on one row, with its description and "Click to use" under it.
-                    label.rectTransform.offsetMin = new Vector2(54f, 8f);
-                    label.rectTransform.offsetMax = new Vector2(-8f, -8f);
+                    // I-D (12-08): the label ended 8 units in, under the kit button's frame, so "No power-up" ran into
+                    // the frame art ("No power-u"). It now ends inside the widest frame of the slot's kit pieces and
+                    // wraps a word to the next line when the row is full.
+                    float frame = WidestKitBorder(KitSlot.ButtonNormal, KitSlot.ButtonHover, KitSlot.ButtonPressed, KitSlot.ButtonDisabled);
+                    label.rectTransform.offsetMin = new Vector2(SlotLabelLeft, 8f);
+                    label.rectTransform.offsetMax = new Vector2(-frame, -8f);
                     label.alignment = TextAlignmentOptions.MidlineLeft;
                     label.textWrappingMode = TextWrappingModes.Normal;
                     Shrinks(label, 12f, 20f);
+                    CheckSlotLabel(label, RailInner - SlotLabelLeft - frame);
                 }
+            }
+        }
+
+        // The power-up slot's label starts at its 40-unit icon's right edge (the icon sits at 10). With the label ending
+        // inside the kit frame, 4 more units are what let "power-up" fit its own line at 21.
+        private const float SlotLabelLeft = 50f;
+
+        // The widest left or right 9-slice border, in canvas units, that any UI kit gives these pieces: a kit draws its
+        // borders at KingdomUiKit.PixelScale canvas units per kit pixel (KitImage).
+        private static float WidestKitBorder(params KitSlot[] slots)
+        {
+            float widest = 0f;
+            foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(KingdomUiKit)))
+            {
+                var kit = AssetDatabase.LoadAssetAtPath<KingdomUiKit>(AssetDatabase.GUIDToAssetPath(guid));
+                if (kit == null)
+                {
+                    continue;
+                }
+
+                foreach (KitSlot slot in slots)
+                {
+                    KitPiece piece = kit.Piece(slot);
+                    if (piece != null && piece.HasFrames)
+                    {
+                        Vector4 border = piece.Frames[0].border;
+                        widest = Mathf.Max(widest, Mathf.Max(border.x, border.z) * KingdomUiKit.PixelScale);
+                    }
+                }
+            }
+
+            return widest;
+        }
+
+        // The slot label's fit check (as the tower card's plates): every word the slot can show, at the label's smallest
+        // size, must fit the label's width on its own line. The label wraps between words; "power-up" never breaks.
+        private static void CheckSlotLabel(TMP_Text label, float room)
+        {
+            var texts = new List<string>
+            {
+                UiStrings.PowerUpEmpty,
+                PowerUpStrings.PickTower,
+                PowerUpStrings.ClickToUse,
+                string.Format(PowerUpStrings.FrenzyRunningFormat, 99),
+                string.Format(PowerUpStrings.ShellRunningFormat, 99),
+            };
+
+            foreach (PowerUpKind kind in System.Enum.GetValues(typeof(PowerUpKind)))
+            {
+                texts.Add(PowerUpStrings.Name(kind));
+                texts.Add(PowerUpStrings.Used(kind, null));
+            }
+
+            float saved = label.fontSize;
+            bool auto = label.enableAutoSizing;
+            label.enableAutoSizing = false;
+            label.fontSize = auto ? label.fontSizeMin : label.fontSize;
+            float worst = float.MaxValue;
+            string worstWord = string.Empty;
+            foreach (string text in texts)
+            {
+                string plain = System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", string.Empty);
+                foreach (string word in plain.Split(' ', '\n'))
+                {
+                    if (word.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    float spare = room - label.GetPreferredValues(word, 9999f, 9999f).x;
+                    if (spare < worst)
+                    {
+                        worst = spare;
+                        worstWord = word;
+                    }
+                }
+            }
+
+            label.fontSize = saved;
+            label.enableAutoSizing = auto;
+            string line = $"[HudLayoutBuilder] power-up slot label: {room:0} units wide, smallest spare width {worst:0} units (\"{worstWord}\").";
+            if (worst < 0f)
+            {
+                Debug.LogWarning(line);
+            }
+            else
+            {
+                Debug.Log(line);
             }
         }
 
