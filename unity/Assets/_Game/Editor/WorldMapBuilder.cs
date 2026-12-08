@@ -1091,6 +1091,7 @@ namespace HoldTheHill.EditorTools
         // The map screen's frame, at the 1920 x 1080 reference: a top bar, the side panel down the right,
         // thin rails left and below. Opaque, like the battle frame, so the board never runs under the UI.
         private const float TopBarHeight = 104f;
+        private const float TopButtonHeight = 96f;
         private const float PanelWidth = 540f;
         private const float RailThickness = 24f;
         private const float PanelPad = 32f;
@@ -1188,18 +1189,21 @@ namespace HoldTheHill.EditorTools
 
             MapSidePanel panel = MakeSidePanel(side, uiLayer);
 
-            // Top bar, left to right: Home, Start over, threads cut, amber, the kingdom's badge.
-            float barMid = -(TopBarHeight - 72f) / 2f;
+            // Top bar, left to right: Home, Start over, threads cut, amber, the kingdom's badge. The two buttons are
+            // the kit button's own 96 high (32 kit px): its frame is 11 kit px top and bottom and 12-14 at the sides,
+            // so at 72 high the frame squeezed the label (Sugar). 96 leaves a 30 px middle for the 30 px label, and
+            // the widths leave the widest frame (14 kit px a side) a middle wider than the label.
+            float barMid = -(TopBarHeight - TopButtonHeight) / 2f;
             Button home = FrameButton(topBar.transform, "Home Button", WorldMapStrings.Home, 30, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)home.transform, new Vector2(0f, 1f), new Vector2(16f, barMid), new Vector2(190f, 72f));
+            AlphaRunFrameBuilder.Anchor((RectTransform)home.transform, new Vector2(0f, 1f), new Vector2(RailThickness, barMid), new Vector2(200f, TopButtonHeight));
             Button newCampaign = FrameButton(topBar.transform, "New Campaign Button", WorldMapStrings.NewCampaignShort, 30, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(218f, barMid), new Vector2(220f, 72f));
+            AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(RailThickness + 212f, barMid), new Vector2(280f, TopButtonHeight));
 
             TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, 16), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
-            AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0f, 0.5f), new Vector2(480f, 0f), new Vector2(400f, 64f));
+            AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0f, 0.5f), new Vector2(548f, 0f), new Vector2(400f, 64f));
             threads.textWrappingMode = TextWrappingModes.NoWrap;
             TextMeshProUGUI amber = FrameText(topBar.transform, "Amber", string.Format(WorldMapStrings.AmberFormat, 0), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
-            AlphaRunFrameBuilder.Anchor(amber.rectTransform, new Vector2(0f, 0.5f), new Vector2(900f, 0f), new Vector2(300f, 64f));
+            AlphaRunFrameBuilder.Anchor(amber.rectTransform, new Vector2(0f, 0.5f), new Vector2(978f, 0f), new Vector2(300f, 64f));
             amber.textWrappingMode = TextWrappingModes.NoWrap;
 
             var badgeGo = new GameObject("Kingdom Badge", typeof(RectTransform)) { layer = uiLayer };
