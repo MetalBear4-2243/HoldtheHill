@@ -130,6 +130,18 @@ namespace HoldTheHill.EditorTools
             "Shield_Rhino", "Shield_Antlion", "Shield_MoonQueen", "BossToad_Mark", "Boss_DizzyStars",
         };
 
+        internal const string OutlineSuffix = "_Outline";
+
+        /// <summary>
+        /// The creature sheet to draw for <paramref name="name"/>: F7's outlined copy when it is in the project
+        /// (same frames, tags and timing, plus a 1 px dark edge that keeps a bug apart from any ground), else the sheet itself.
+        /// </summary>
+        internal static string CreatureSheet(string name)
+        {
+            string outlined = In(CreatureArt, name + OutlineSuffix);
+            return File.Exists(outlined) ? outlined : In(CreatureArt, name);
+        }
+
         /// <summary>The colony buffs with a drawn 32 px icon ("icon32_buff_honeydew").</summary>
         internal static readonly string[] BuffIcons =
         {
@@ -157,6 +169,12 @@ namespace HoldTheHill.EditorTools
             foreach (string name in CreatureSheets)
             {
                 sheets.Add(new Sheet("creatures", CreatureArt, name));
+                // F7 (12-08): a 1 px dark outline copy of every enemy and boss sheet, drawn in its place.
+                if (File.Exists(Path.Combine(ArtSource(), "creatures", name + OutlineSuffix + ".png"))
+                    || File.Exists(In(CreatureArt, name + OutlineSuffix)))
+                {
+                    sheets.Add(new Sheet("creatures", CreatureArt, name + OutlineSuffix));
+                }
             }
 
             // Tiles: laid out by a tiled SpriteRenderer, so their mesh is the full rectangle.
@@ -718,7 +736,7 @@ namespace HoldTheHill.EditorTools
 
         private static void WireEnemy(GameObject root, EnemyLook look)
         {
-            string sheet = In(CreatureArt, look.Sheet);
+            string sheet = CreatureSheet(look.Sheet);
             Sprite[] walk = Frames(sheet, look.Walk);
             Transform bodyTransform = root.transform.Find("Body");
             SpriteRenderer body = bodyTransform != null ? bodyTransform.GetComponent<SpriteRenderer>() : null;
@@ -875,7 +893,7 @@ namespace HoldTheHill.EditorTools
         // shrink and grey tint go.
         private static void RollyExtra(GameObject root, SpriteRenderer body)
         {
-            string sheet = In(CreatureArt, "CritterPillbug");
+            string sheet = CreatureSheet("CritterPillbug");
             AddState(root, body, sheet, RollyPollyRollLook.RollState, loop: false);
             AddState(root, body, sheet, RollyPollyRollLook.RolledState, loop: true);
             Ensure<RollyPollyRollLook>(root);
@@ -891,7 +909,10 @@ namespace HoldTheHill.EditorTools
             WaspShadow(root, body);
             if (root.GetComponent<WaspStingerDropper>() != null)
             {
-                AddState(root, body, In(CreatureArt, "EnemyWasp"), WaspStingLook.StingState, loop: false);
+                AddState(root, body, CreatureSheet("EnemyWasp"), WaspStingLook.StingState, loop: false);
+                // F5 (12-08): the drop's Attack row and the take-off Spawn row.
+                AddState(root, body, CreatureSheet("EnemyWasp"), WaspStingLook.AttackState, loop: false);
+                AddState(root, body, CreatureSheet("EnemyWasp"), WaspStingLook.SpawnState, loop: false);
                 Ensure<WaspStingLook>(root);
             }
         }
@@ -1090,8 +1111,8 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
-            string white = In(CreatureArt, "QueenMantisTopDown_White");
-            string black = In(CreatureArt, "QueenMantisTopDown_Black");
+            string white = CreatureSheet("QueenMantisTopDown_White");
+            string black = CreatureSheet("QueenMantisTopDown_Black");
             data.WhiteWalk = Frames(white, "Walk");
             data.BlackWalk = Frames(black, "Walk");
             data.WalkFrameSeconds = Seconds(white, "Walk");
@@ -1099,9 +1120,9 @@ namespace HoldTheHill.EditorTools
             data.BlackSprite = First(black, "Walk");
             data.ShiftFrames = new[]
             {
-                First(In(CreatureArt, "QueenMantisTopDown_Shift1"), "Walk"),
-                First(In(CreatureArt, "QueenMantisTopDown_Shift2"), "Walk"),
-                First(In(CreatureArt, "QueenMantisTopDown_Shift3"), "Walk"),
+                First(CreatureSheet("QueenMantisTopDown_Shift1"), "Walk"),
+                First(CreatureSheet("QueenMantisTopDown_Shift2"), "Walk"),
+                First(CreatureSheet("QueenMantisTopDown_Shift3"), "Walk"),
             };
             data.ArtFacingDegrees = 0f;
             data.RingSprite = First(In(TowerBetaArt, "range_ring_256"), "ring");
@@ -1112,7 +1133,7 @@ namespace HoldTheHill.EditorTools
                 Transform body = root.transform.Find("Body");
                 if (body != null && body.TryGetComponent(out SpriteRenderer renderer))
                 {
-                    renderer.sprite = First(In(CreatureArt, "QueenMantisTopDown_White"), "Walk");
+                    renderer.sprite = First(CreatureSheet("QueenMantisTopDown_White"), "Walk");
                     renderer.color = Color.white;
                     SetWorldScale(body, root, CreatureScale);
                     body.localRotation = Quaternion.identity;
