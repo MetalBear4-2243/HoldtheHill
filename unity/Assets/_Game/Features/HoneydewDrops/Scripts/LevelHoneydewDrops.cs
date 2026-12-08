@@ -96,6 +96,12 @@ namespace HoldTheHill.Features.HoneydewDrops
             HoneydewCluster cluster = Instantiate(_clusterPrefab, where, Quaternion.identity, transform);
             cluster.Init(_settings.Lifetime, rotten, _settings.RottenTint);
             _clusters.Add(cluster);
+            if (rotten)
+            {
+                // The one hazard with no object of its own to say so (12-08): the rail and the Queen name it.
+                HoldTheHill.Features.Hazards.HazardAnnouncer.Warn(HoldTheHill.Features.Hazards.HazardKind.RottenHoneydew, 0f, where);
+            }
+
             return cluster;
         }
 
