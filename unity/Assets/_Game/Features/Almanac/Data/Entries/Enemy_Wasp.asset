@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_Wasp
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 0
+  _displayName: Wasp
+  _icon: {fileID: 1752085818, guid: 2b6ff53f287098d49b5d24fe0b2d882e, type: 3}
+  _description: Flies, so melee and lobbed towers can't reach it. Bullets, mines and the Sap Ant's slow still do.
+  _personality: Is rumored to have commited war crimes in the South Sudanese civil war.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+  _health: 24
+  _damage: 10
+  _speed: 2.2
