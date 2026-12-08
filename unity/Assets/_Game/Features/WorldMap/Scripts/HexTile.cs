@@ -384,6 +384,30 @@ namespace HoldTheHill.Features.WorldMap
         static readonly Color32 RimColour = new Color32(0x1d, 0x1a, 0x14, 0xff);
         static readonly Dictionary<int, Sprite> Cache = new Dictionary<int, Sprite>();
 
+        // The sprites and textures are HideAndDontSave, so nothing else frees them: they go when Play stops
+        // (with domain reload on, the cache is already empty when the next Play starts) and at the start of
+        // a Play (with domain reload off, the cache survives).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Clear();
+            Application.quitting -= Clear;
+            Application.quitting += Clear;
+        }
+
+        static void Clear()
+        {
+            foreach (Sprite sprite in Cache.Values)
+            {
+                if (sprite == null) continue;
+                Texture2D texture = sprite.texture;
+                UnityEngine.Object.DestroyImmediate(sprite);
+                if (texture != null) UnityEngine.Object.DestroyImmediate(texture);
+            }
+
+            Cache.Clear();
+        }
+
         public static Sprite For(Vector3 direction)
         {
             int key = Mathf.RoundToInt(Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
