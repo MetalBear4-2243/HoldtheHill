@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 
@@ -13,6 +14,9 @@ namespace HoldTheHill.Features.Towers
     public class StatusOverlay : MonoBehaviour
     {
         private const string NamePrefix = "Overlay ";
+
+        // The child's name for each kind, built once: Show runs for every enemy in a puddle on every tick.
+        private static readonly Dictionary<string, string> s_childNames = new Dictionary<string, string>();
 
         private SpriteRenderer _renderer;
         private Sprite[] _frames;
@@ -40,7 +44,7 @@ namespace HoldTheHill.Features.Towers
                 return;
             }
 
-            Transform holder = enemy.transform.Find(NamePrefix + kind);
+            Transform holder = enemy.transform.Find(ChildName(kind));
             StatusOverlay overlay = holder != null ? holder.GetComponent<StatusOverlay>() : null;
             if (overlay == null)
             {
@@ -57,12 +61,24 @@ namespace HoldTheHill.Features.Towers
             }
         }
 
+        private static string ChildName(string kind)
+        {
+            string key = kind ?? string.Empty;
+            if (!s_childNames.TryGetValue(key, out string name))
+            {
+                name = NamePrefix + kind;
+                s_childNames[key] = name;
+            }
+
+            return name;
+        }
+
         private static StatusOverlay Make(BasicEnemy enemy, string kind)
         {
             // The body is the enemy's first SpriteRenderer (the sprites builder puts it first).
             SpriteRenderer body = enemy.GetComponentInChildren<SpriteRenderer>();
 
-            var go = new GameObject(NamePrefix + kind);
+            var go = new GameObject(ChildName(kind));
             go.transform.SetParent(enemy.transform, worldPositionStays: false);
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
