@@ -19,7 +19,7 @@ namespace HoldTheHill.Tests
         private static readonly string[] Unreadable =
         {
             "empty.json", "whitespace.json", "zeroed.json", "truncated.json", "truncated-mid-string.json",
-            "not-object.json", "null-literal.json", "two-objects.json", "wrong-version-type.json", "negative-version.json",
+            "not-object.json", "null-literal.json", "two-objects.json", "version-not-a-number.json", "negative-version.json",
         };
 
         private SaveFixtures _f;

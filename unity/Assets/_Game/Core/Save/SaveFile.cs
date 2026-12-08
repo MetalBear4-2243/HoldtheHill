@@ -243,11 +243,18 @@ namespace HoldTheHill.Core.Save
             }
 
             // A version that is there but not a whole number (a hand edit, a wrong type) can't be
-            // upgraded safely: upgrading it as version 0 would pay old amber a second time.
+            // upgraded safely: JsonUtility would read it as 0, and upgrading from 0 pays old amber a
+            // second time. A number in quotes is fine: JsonUtility reads "5" as 5.
+            int? written = null;
             Match version = VersionKey.Match(json);
-            if (version.Success && !int.TryParse(version.Groups[1].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _))
+            if (version.Success)
             {
-                return Parsed.Corrupt;
+                if (!int.TryParse(version.Groups[1].Value.Trim('"'), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number))
+                {
+                    return Parsed.Corrupt;
+                }
+
+                written = number;
             }
 
             try
@@ -259,7 +266,7 @@ namespace HoldTheHill.Core.Save
                 data = null;
             }
 
-            if (data == null || data.version < 0)
+            if (data == null || data.version < 0 || (written.HasValue && written.Value != data.version))
             {
                 return Parsed.Corrupt;
             }

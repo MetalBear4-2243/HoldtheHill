@@ -417,6 +417,28 @@ namespace HoldTheHill.Tests
             Assert.IsNotNull(data.campaignJson);
             Assert.GreaterOrEqual(data.amber, 0);
             Assert.IsNotNull(_f.Campaign(file));
+
+            // JsonUtility's own reading of the wrong types, as seen on 6000.6.0f1: a number where a string
+            // goes becomes its text, anything else is skipped (the field keeps its empty default).
+            Assert.AreEqual("12", data.chosenKingdom);
+            CollectionAssert.AreEqual(new[] { "1", "2" }, data.ownedNodes);
+            CollectionAssert.IsEmpty(data.levels);
+            CollectionAssert.IsEmpty(data.unlockedKingdoms);
+            Assert.AreEqual(0, data.amber);
+            Assert.AreEqual("", data.campaignJson);
+            AssertSurvivesResave(file);
+        }
+
+        [Test]
+        public void VersionInQuotes_IsReadAsTheNumber_KeepingEverything()
+        {
+            // JsonUtility reads "version": "5" as 5, so the file is not thrown away (and no amber is paid twice).
+            _f.Put("wrong-version-type.json", _f.SavePath);
+            SaveFile file = _f.Load();
+
+            Assert.AreEqual(SaveFile.Source.File, file.LoadedFrom);
+            Assert.AreEqual(23, file.Data.amber);
+            Assert.AreEqual("carpenter", file.Data.chosenKingdom);
             AssertSurvivesResave(file);
         }
 
