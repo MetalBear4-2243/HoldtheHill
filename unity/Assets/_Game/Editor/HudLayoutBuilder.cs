@@ -324,6 +324,11 @@ namespace HoldTheHill.EditorTools
 
                 AddTooDearMark(root);
 
+                // AX 8 (12-08): the card's number key in its top-left corner; ShopPlacerBinding writes the number
+                // (the card's place in the level's offers) and hides the tag between levels.
+                TextMeshProUGUI cardKey = KeyTag(t, "1", new Vector2(0f, 1f), new Vector2(4f, -4f), root.layer);
+                cardKey.transform.parent.gameObject.SetActive(false);
+
                 if (t.Find("Button") is RectTransform button)
                 {
                     B.Stretch(button, Vector2.zero);
@@ -611,6 +616,46 @@ namespace HoldTheHill.EditorTools
             hint.rectTransform.sizeDelta = new Vector2(0f, 24f);
             hint.color = label != null ? label.color : PlateTextColor;
             KitDressing.Text(hint, KitText.Role.Small, KitSlot.ButtonNormal);
+        }
+
+        // AX 8 (12-08): the keys named on the controls they press. Key names are not words to translate, so they
+        // live here, not in a strings file.
+        private const string SpeedKey = "T";
+        private const string HelpKey = "F1";
+        private const string PauseKey = "Esc";
+        private const string UpgradeKey = "U";
+        private const string SellKey = "S";
+        private const string CycleTargetKey = "R";
+        private const float KeyTagHeight = 26f;
+        private static readonly Color KeyTagColor = new Color(0.02f, 0.02f, 0.02f, 0.85f);
+
+        // A key's name in white on a small dark plate at one corner of a control (AX 8). Not kit-dressed, so it
+        // reads the same on every kingdom's kit; drawn over the control, and never takes a click.
+        private static TextMeshProUGUI KeyTag(Transform parent, string key, Vector2 corner, Vector2 offset, int layer)
+        {
+            Transform old = parent.Find(ShopPlacerBinding.KeyTagName);
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+
+            Image plate = B.MakeImage(parent, ShopPlacerBinding.KeyTagName, KeyTagColor, layer);
+            plate.raycastTarget = false;
+            RectTransform rect = plate.rectTransform;
+            rect.anchorMin = corner;
+            rect.anchorMax = corner;
+            rect.pivot = corner;
+            rect.anchoredPosition = offset;
+            rect.sizeDelta = new Vector2(Mathf.Max(KeyTagHeight, 12f + 12f * key.Length), KeyTagHeight);
+            plate.transform.SetAsLastSibling();
+
+            TextMeshProUGUI text = B.MakeText(plate.transform, "Key", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
+            B.Stretch(text.rectTransform, Vector2.zero);
+            text.color = Color.white;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.enableAutoSizing = false;
+            text.raycastTarget = false;
+            return text;
         }
 
         private static void LayOutLeftRail(Scene ui, Transform hud, Transform rail, int layer)
@@ -1025,6 +1070,9 @@ namespace HoldTheHill.EditorTools
             Button speed = TopButton(group.transform, "Speed Button", string.Format(UiStrings.SpeedFormat, "1"), 0, layer);
             Button help = TopButton(group.transform, "Help Button", UiStrings.HelpButton, 1, layer);
             Button pause = TopButton(group.transform, "Pause Button", UiStrings.PauseButton, 2, layer);
+            KeyTag(speed.transform, SpeedKey, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
+            KeyTag(help.transform, HelpKey, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
+            KeyTag(pause.transform, PauseKey, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
 
             var controls = group.AddComponent<RunControlButtons>();
             var so = new SerializedObject(controls);
@@ -1287,6 +1335,22 @@ namespace HoldTheHill.EditorTools
                     rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -(buttonsTop + i * buttonStep));
                     bottom = buttonsTop + i * buttonStep + rect.sizeDelta.y;
                 }
+            }
+
+            // AX 8 (12-08): U and S on the buttons they press, R by the target order it cycles.
+            if (so.FindProperty("_upgrade").objectReferenceValue is Button upgradeButton)
+            {
+                KeyTag(upgradeButton.transform, UpgradeKey, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), layer);
+            }
+
+            if (so.FindProperty("_sell").objectReferenceValue is Button sellButton)
+            {
+                KeyTag(sellButton.transform, SellKey, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), layer);
+            }
+
+            if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject cycleTitle)
+            {
+                KeyTag(cycleTitle.transform, CycleTargetKey, new Vector2(1f, 0.5f), Vector2.zero, layer);
             }
 
             // The target order keeps its place at the card's foot; the card is as tall as both parts need.
