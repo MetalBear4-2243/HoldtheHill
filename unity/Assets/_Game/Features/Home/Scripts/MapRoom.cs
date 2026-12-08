@@ -159,6 +159,7 @@ namespace HoldTheHill.Features.Home
         // Opened with nothing picked: the hill played last, else the first hill.
         private void OnOpening()
         {
+            SayFirstRunObjective();
             if (_selectedId != null || _pins.Length == 0)
             {
                 return;
@@ -167,6 +168,18 @@ namespace HoldTheHill.Features.Home
             SceneLoader loader = SceneLoader.Current;
             string last = loader != null ? loader.LastLevelId : null;
             Select(IndexOf(last) >= 0 ? last : LevelCatalogue.All[0].Id);
+        }
+
+        // First run: the Queen says what comes next until First Dig is won and a kingdom is chosen.
+        private void SayFirstRunObjective()
+        {
+            string line = FirstRun.FirstDigDue ? HomeStrings.FirstDigObjective
+                : FirstRun.KingdomChoiceDue ? HomeStrings.ChooseKingdomObjective : null;
+            UiScreenHost host = Room.Screen.Host;
+            if (line != null && host != null)
+            {
+                host.Toast(line);
+            }
         }
 
         private void Hook()

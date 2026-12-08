@@ -1,3 +1,4 @@
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.UI;
 using Nilly.GameUiKit.UGui;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace HoldTheHill.Features.Home
         [SerializeField] private UiScreen _pagesScreen;
 
         private NestRoomScreen _room;
+        private bool _firstChoice;   // the kingdom page was opened for the player's first choice
 
         /// <summary>Kingdom station.</summary>
         public UiButton Throne => _throne;
@@ -79,6 +81,7 @@ namespace HoldTheHill.Features.Home
                 return;
             }
 
+            _firstChoice = FirstRun.KingdomChoiceDue;
             if (_pages.ShowKingdoms())
             {
                 OpenPagesScreen();
@@ -114,6 +117,13 @@ namespace HoldTheHill.Features.Home
             if (_pagesScreen != null && _pagesScreen.IsOpen)
             {
                 _pagesScreen.Close();
+            }
+
+            // First run, step 3: the first kingdom is chosen; the Queen points at the campaign.
+            if (_firstChoice && ColonyGrowth.HasChosen)
+            {
+                _firstChoice = false;
+                Toast(HomeStrings.CampaignObjective);
             }
         }
 
