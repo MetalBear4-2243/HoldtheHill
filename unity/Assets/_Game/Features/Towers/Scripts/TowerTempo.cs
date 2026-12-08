@@ -10,21 +10,40 @@ namespace HoldTheHill.Features.Towers
     /// </summary>
     public static class TowerTempo
     {
-        /// <summary>Multiplier on every tower's fire rate. Never below 1.</summary>
+        private static float s_campaignFactor = 1f;
+        private static float s_frenzyFactor = 1f;
+
+        /// <summary>Fire-rate bonus from the world map's owned hexes for the whole battle. Never below 1.</summary>
+        public static float CampaignFactor
+        {
+            get => s_campaignFactor;
+            set
+            {
+                s_campaignFactor = Mathf.Max(1f, value);
+                Stats.SetFactor(Stats.SourceCampaignFireRate, StatId.TowerFireRate, s_campaignFactor);
+            }
+        }
+
+        /// <summary>Fire-rate bonus from the Swarm Frenzy power-up while it lasts. Never below 1.</summary>
+        public static float FrenzyFactor
+        {
+            get => s_frenzyFactor;
+            set
+            {
+                s_frenzyFactor = Mathf.Max(1f, value);
+                Stats.SetFactor(Stats.SourceFrenzy, StatId.TowerFireRate, s_frenzyFactor);
+            }
+        }
+
+        /// <summary>
+        /// Multiplier on every tower's fire rate, read from the stat book: the campaign bonus, Frenzy
+        /// and the skill tree together. Never below 1. The setter writes <see cref="FrenzyFactor"/>
+        /// (the old single-factor callers); the campaign base is untouched.
+        /// </summary>
         public static float FireRateFactor
         {
             get => Mathf.Max(1f, Stats.Get(StatId.TowerFireRate, 1f));
-            set
-            {
-                if (value > 1f)
-                {
-                    Stats.Set(Stats.SourceFrenzy, new[] { new StatModifier(StatId.TowerFireRate, ModOp.Multiply, value) });
-                }
-                else
-                {
-                    Stats.Remove(Stats.SourceFrenzy);
-                }
-            }
+            set => FrenzyFactor = value;
         }
 
         /// <summary>
@@ -41,6 +60,14 @@ namespace HoldTheHill.Features.Towers
         {
             float late = Mathf.Clamp(-cooldown, 0f, Mathf.Max(0f, deltaTime));
             return interval / Mathf.Max(1f, fireRateFactor) - late;
+        }
+
+        // The stat book is rebuilt on every Play (Stats.ResetStatics); the mirrors here follow it.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            s_campaignFactor = 1f;
+            s_frenzyFactor = 1f;
         }
     }
 }

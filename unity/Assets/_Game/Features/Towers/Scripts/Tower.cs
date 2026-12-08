@@ -114,7 +114,30 @@ namespace HoldTheHill.Features.Towers
         /// </summary>
         public float RangeFor(string towerId) => Stats.Get(StatId.TowerRange, _range, towerId);
 
-        /// <summary>Damage dealt per hit.</summary>
+        private static float s_damageFactor = 1f;
+
+        /// <summary>
+        /// Multiplier on every tower's damage (the world map's owned-hex bonus). Never below 1. It is
+        /// one source in the stat book, so it stacks with the skill tree's damage effects.
+        /// </summary>
+        public static float DamageFactor
+        {
+            get => s_damageFactor;
+            set
+            {
+                s_damageFactor = Mathf.Max(1f, value);
+                Stats.SetFactor(Stats.SourceCampaignDamage, StatId.TowerDamage, s_damageFactor);
+            }
+        }
+
+        /// <summary>A base damage value with the global damage effects (campaign bonus included) applied.</summary>
+        public static float ScaledDamage(float baseDamage) => Stats.Get(StatId.TowerDamage, baseDamage);
+
+        // The stat book is rebuilt on every Play (Stats.ResetStatics); the mirror here follows it.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetDamageFactor() => s_damageFactor = 1f;
+
+        /// <summary>Damage dealt per hit, with the skill tree and the campaign bonus.</summary>
         public float Damage => Stats.Get(StatId.TowerDamage, _damage, TowerId);
 
         /// <summary>Seconds between attacks.</summary>

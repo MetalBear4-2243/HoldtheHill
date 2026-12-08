@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6887371e9270144428b4c66908d8edb9, type: 3}
+  m_Name: Region_Dunes
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.RegionData
+  Id: dunes
+  DisplayName: Dunes
+  Colour: {r: 0.7882353, g: 0.63529414, b: 0.3529412, a: 1}
+  EnemiesText: Scarab, Rhino Beetle
+  BossName: Rhino Brute
+  NormalWaves: {fileID: 11400000, guid: 9d659baf25812d542add6c7e40521167, type: 2}
+  BossWaves: {fileID: 11400000, guid: ea82305ca10705f488a28ba916f6b8ee, type: 2}
+  LevelId: L01_Meadow
+  HealthPerStep: 0.1
+  ExtraEnemiesPerStep: 1
+  BossHealthFactor: 3

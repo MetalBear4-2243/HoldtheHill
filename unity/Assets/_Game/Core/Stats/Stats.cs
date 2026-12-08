@@ -10,6 +10,8 @@ namespace HoldTheHill.Core.Stats
         public const string SourceTree = "tree";
         public const string SourceFrenzy = "frenzy";
         public const string SourcePerks = "perks";
+        public const string SourceCampaignDamage = "campaign-damage";
+        public const string SourceCampaignFireRate = "campaign-fire-rate";
 
         private static StatBook _book = NewBook();
 
@@ -18,6 +20,22 @@ namespace HoldTheHill.Core.Stats
         public static void Set(string source, IEnumerable<StatModifier> mods) => _book.Set(source, mods);
 
         public static void Remove(string source) => _book.Remove(source);
+
+        /// <summary>
+        /// One source that multiplies one stat (Frenzy, the world map's hex buffs). A factor of 1 or
+        /// less removes the source.
+        /// </summary>
+        public static void SetFactor(string source, StatId stat, float factor)
+        {
+            if (factor > 1f)
+            {
+                _book.Set(source, new[] { new StatModifier(stat, ModOp.Multiply, factor) });
+            }
+            else
+            {
+                _book.Remove(source);
+            }
+        }
 
         public static float Get(StatId stat, float baseValue, string towerId = null) => _book.Get(stat, baseValue, towerId);
 

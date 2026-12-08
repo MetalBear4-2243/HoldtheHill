@@ -111,7 +111,7 @@ namespace HoldTheHill.Features.PowerUps
             if (_frenzyLeft > 0f)
             {
                 _frenzyLeft = 0f;
-                TowerTempo.FireRateFactor = 1f;
+                TowerTempo.FrenzyFactor = 1f;
             }
         }
 
@@ -211,7 +211,7 @@ namespace HoldTheHill.Features.PowerUps
             if (_frenzyLeft <= 0f)
             {
                 _frenzyLeft = 0f;
-                TowerTempo.FireRateFactor = 1f;
+                TowerTempo.FrenzyFactor = 1f;
                 Changed?.Invoke();
             }
         }
@@ -296,7 +296,7 @@ namespace HoldTheHill.Features.PowerUps
 
             // A second frenzy during the first restarts the clock rather than stacking the factor.
             _frenzyLeft = _settings.FrenzyDuration;
-            TowerTempo.FireRateFactor = _settings.FrenzyFireRateFactor;
+            TowerTempo.FrenzyFactor = _settings.FrenzyFireRateFactor;
         }
 
         // True if the click landed on a tower, gifted or refused.

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6887371e9270144428b4c66908d8edb9, type: 3}
+  m_Name: Region_Swamp
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.RegionData
+  Id: swamp
+  DisplayName: Swamp
+  Colour: {r: 0.24705882, g: 0.49803922, b: 0.45490196, a: 1}
+  EnemiesText: Silverfish, Wasp, Basic
+  BossName: Centipede
+  NormalWaves: {fileID: 11400000, guid: 3a5525f8bde69b24daeab1333926d9a0, type: 2}
+  BossWaves: {fileID: 11400000, guid: af29813af45467749b496b3df7281d8b, type: 2}
+  LevelId: L01_Meadow
+  HealthPerStep: 0.1
+  ExtraEnemiesPerStep: 1
+  BossHealthFactor: 1

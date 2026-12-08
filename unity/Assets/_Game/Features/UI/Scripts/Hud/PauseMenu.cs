@@ -1,4 +1,5 @@
 using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.WorldMap;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -110,6 +111,7 @@ namespace HoldTheHill.Features.UI
 
         private void Restart()
         {
+            MapBattle.OnRestart(); // World Map: a restarted map battle replays the same waves (no-op otherwise)
             if (Run != null)
             {
                 Run.RestartLevel();
@@ -118,6 +120,7 @@ namespace HoldTheHill.Features.UI
 
         private void Home()
         {
+            MapBattle.OnLeave(); // World Map: leaving ends the hand-off
             if (Run != null)
             {
                 Run.GoHome();

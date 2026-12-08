@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using HoldTheHill.Core;
 using HoldTheHill.Core.Save;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Progression;
+using HoldTheHill.Features.WorldMap;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,10 +29,14 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private Button _restart;
         [SerializeField] private Button _home;
 
+        [Tooltip("World Map: back to the campaign map. Optional; shown only after a map battle.")]
+        [SerializeField] private Button _backToMap;
+
         protected override void OnEnable()
         {
             _restart.onClick.AddListener(Restart);
             _home.onClick.AddListener(Home);
+            if (_backToMap != null) _backToMap.onClick.AddListener(BackToMap);
             _panel.SetActive(false);
             LevelProgressRecorder.PayoutRecorded += ShowAmber;
             base.OnEnable();
@@ -42,6 +48,7 @@ namespace HoldTheHill.Features.UI
             LevelProgressRecorder.PayoutRecorded -= ShowAmber;
             _restart.onClick.RemoveListener(Restart);
             _home.onClick.RemoveListener(Home);
+            if (_backToMap != null) _backToMap.onClick.RemoveListener(BackToMap);
         }
 
         protected override void Bind(LevelRun run)
@@ -68,6 +75,7 @@ namespace HoldTheHill.Features.UI
             _title.text = outcome == RunOutcome.Won ? UiStrings.Victory : UiStrings.Defeat;
             ShowAmber(LevelProgressRecorder.LastPayout);
             _panel.SetActive(true);
+            if (_backToMap != null) _backToMap.gameObject.SetActive(MapBattle.Active); // World Map
 
             // Take the keyboard focus from whatever HUD button had it, so Enter means Restart, not Sell.
             if (EventSystem.current != null)
@@ -97,6 +105,7 @@ namespace HoldTheHill.Features.UI
 
         private void Restart()
         {
+            MapBattle.OnRestart(); // World Map: a restarted map battle replays the same waves (no-op otherwise)
             if (Run != null)
             {
                 Run.RestartLevel();
@@ -105,9 +114,20 @@ namespace HoldTheHill.Features.UI
 
         private void Home()
         {
+            MapBattle.OnLeave(); // World Map: leaving ends the hand-off; the claim was saved on Finished
             if (Run != null)
             {
                 Run.GoHome();
+            }
+        }
+
+        // World Map: leaves the finished map battle for the map. The claim was already saved on Finished.
+        private void BackToMap()
+        {
+            MapBattle.OnLeave();
+            if (SceneLoader.Current != null)
+            {
+                SceneLoader.Current.OpenWorldMap();
             }
         }
     }
