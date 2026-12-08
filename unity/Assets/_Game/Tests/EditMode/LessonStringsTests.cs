@@ -201,7 +201,8 @@ namespace HoldTheHill.Tests
                 Assert.AreNotEqual(was, line);
             }
 
-            CollectionAssert.AreEquivalent(new[] { 1, 4, 7, 8, 9 }, waves);
+            // 12-08 text pass: waves 2, 3, 5, 6 and 10 got lines that name their bugs too.
+            CollectionAssert.AreEquivalent(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, waves);
         }
     }
 }
