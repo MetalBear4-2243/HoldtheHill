@@ -254,6 +254,7 @@ namespace HoldTheHill.EditorTools
 
             sheets.Add(new Sheet("content", TowerBetaArt, "tower_burrow"));
             sheets.Add(new Sheet("content", TowerBetaArt, "place_marker"));
+            sheets.Add(new Sheet("content", TowerBetaArt, "select_outline"));
             // One unit across, as the placeholder ring it replaces: code sizes it by its radius.
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_256", 256f));
             sheets.Add(new Sheet("content", TowerBetaArt, "range_ring_tile", BattlePpu, fullRect: true));
@@ -1297,8 +1298,10 @@ namespace HoldTheHill.EditorTools
                 // The drawn range ring (thicker since the art fixes), near-opaque so it reads on every ground.
                 so.FindProperty("_rangeRingSprite").objectReferenceValue = First(In(TowerBetaArt, "range_ring_256"), "ring");
                 so.FindProperty("_rangeColor").colorValue = new Color(1f, 1f, 1f, 0.9f);
-                // Alpha #54 "colours too muted for selection": the picked tower's cell was cyan at 0.45.
-                so.FindProperty("_selectionColor").colorValue = new Color(0.35f, 0.95f, 1f, 0.8f);
+                // Alpha #54 "colours too muted for selection", then the visual critique (12-08): a filled
+                // square hid the tower, so the picked cell gets a 2 px outline with corner brackets, #40e0f0.
+                so.FindProperty("_selectionColor").colorValue = new Color(0.25f, 0.88f, 0.94f, 1f);
+                so.FindProperty("_selectionSprite").objectReferenceValue = First(In(TowerBetaArt, "select_outline"), "mark");
             });
 
             // The "not enough Honeydew" hook: a refused build or upgrade plays this (no clip picked yet).

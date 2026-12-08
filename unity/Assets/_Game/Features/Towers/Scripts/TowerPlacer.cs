@@ -67,6 +67,9 @@ namespace HoldTheHill.Features.Towers
         [SerializeField] private Color _blockedCellColor = new Color(1f, 0.3f, 0.3f, 0.35f);
         [SerializeField] private Color _unaffordableColor = new Color(1f, 0.8f, 0.2f, 0.35f);
         [SerializeField] private Color _selectionColor = new Color(0.4f, 0.9f, 1f, 0.45f);
+
+        [Tooltip("Drawn over the picked tower's cell: an outline, so the tower stays visible. A filled square when empty.")]
+        [SerializeField] private Sprite _selectionSprite;
         [Tooltip("Drawn cell markers (free, blocked, too dear). Left empty, the cell is the plain tinted square.")]
         [SerializeField] private Sprite _freeCellSprite;
         [SerializeField] private Sprite _blockedCellSprite;
@@ -175,6 +178,10 @@ namespace HoldTheHill.Features.Towers
             _preview = MakeMarker("Placement Preview", 100);
             _selectionMark = MakeMarker("Selection Mark", 99);
             _selectionMark.color = _selectionColor;
+            if (_selectionSprite != null)
+            {
+                _selectionMark.sprite = _selectionSprite;
+            }
             _rangeRing = RangeRing.Create("Range Ring", gameObject.scene, _preview, _rangeColor, 101, _rangeRingSprite);
 
             if (_actions != null)
@@ -545,6 +552,13 @@ namespace HoldTheHill.Features.Towers
 
         private void PlaceTower(Offer offer, Vector2Int cell, int paid)
         {
+            BuildTower(offer, cell, paid, announce: true);
+        }
+
+        // PlaceTower keeps its three parameters (the Boot Camp play tests call it by name); a siege
+        // defender comes through here with announce off.
+        private void BuildTower(Offer offer, Vector2Int cell, int paid, bool announce)
+        {
             // A free build uses its token up for good; HoneydewSpent is 0, so selling it refunds 0.
             int tokens = FreeBuildTokens;
             int spent = RecordPlacement(offer.Data, ref tokens, paid);
@@ -561,7 +575,11 @@ namespace HoldTheHill.Features.Towers
                 tower.BeginBuild(stage.BuildSeconds);
             }
 
-            TowerPlaced?.Invoke(tower);
+            // A siege defender is not the player's build: no build sound, no tutorial step, no run perks.
+            if (announce)
+            {
+                TowerPlaced?.Invoke(tower);
+            }
 
             // The ghost stays in hand for the next build. Opening the card now would put Upgrade
             // and Sell under the cursor, where the next build click would land on them.
@@ -591,7 +609,8 @@ namespace HoldTheHill.Features.Towers
         /// <summary>
         /// Builds offer <paramref name="offerIndex"/> on <paramref name="cell"/> for nothing, with the usual
         /// mound build. No wallet, no free build token, no selection: the siege's defence plan places the
-        /// spellbound kingdom's towers through this. Null when the offer or the cell cannot take a tower.
+        /// spellbound kingdom's towers through this. It does not raise <see cref="TowerPlaced"/>.
+        /// Null when the offer or the cell cannot take a tower.
         /// </summary>
         public Tower PlaceFree(int offerIndex, Vector2Int cell)
         {
@@ -602,7 +621,7 @@ namespace HoldTheHill.Features.Towers
 
             int tokens = FreeBuildTokens;
             FreeBuildTokens = 0;
-            PlaceTower(_offers[offerIndex], cell, paid: 0);
+            BuildTower(_offers[offerIndex], cell, paid: 0, announce: false);
             FreeBuildTokens = tokens;
             // PlaceTower opens the card of a tower built with nothing in hand; a defender is not the player's to open.
             SelectTower(null);

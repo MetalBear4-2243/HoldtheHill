@@ -318,7 +318,8 @@ MonoBehaviour:
   _freeCellColor: {r: 1, g: 1, b: 1, a: 0.35}
   _blockedCellColor: {r: 1, g: 0.3, b: 0.3, a: 0.35}
   _unaffordableColor: {r: 1, g: 0.8, b: 0.2, a: 0.35}
-  _selectionColor: {r: 0.35, g: 0.95, b: 1, a: 0.8}
+  _selectionColor: {r: 0.25, g: 0.88, b: 0.94, a: 1}
+  _selectionSprite: {fileID: 303288484, guid: 738222e7d33eb004b9b18f5869d49019, type: 3}
   _freeCellSprite: {fileID: -1302327093, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
   _blockedCellSprite: {fileID: -1740739634, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
   _unaffordableSprite: {fileID: -1194876993, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
