@@ -72,8 +72,9 @@ namespace HoldTheHill.Tests
 
             Assert.IsTrue(SaveMigrations.Upgrade(data));
 
-            Assert.AreEqual(4, data.version);
-            Assert.AreEqual(4, SaveMigrations.CurrentVersion);
+            // Version 5 (seenLessons) came after; the version 4 fields must still arrive intact.
+            Assert.AreEqual(SaveMigrations.CurrentVersion, data.version);
+            Assert.GreaterOrEqual(SaveMigrations.CurrentVersion, 4);
             Assert.AreEqual(1, data.levels.Count);
             Assert.AreEqual(0.5f, data.levels[0].bestHillHealth);
             Assert.AreEqual("fire", data.chosenKingdom);
@@ -102,7 +103,7 @@ namespace HoldTheHill.Tests
             SaveFile file = LoadSave();
 
             Assert.IsFalse(file.ReadOnly);
-            Assert.AreEqual(4, file.Data.version);
+            Assert.AreEqual(SaveMigrations.CurrentVersion, file.Data.version);
             Assert.AreEqual("carpenter", file.Data.chosenKingdom);
             Assert.AreEqual(3, file.Data.unlockedKingdoms.Count);
             Assert.AreEqual(1, file.Data.colonyGrowth);
