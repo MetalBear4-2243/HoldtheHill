@@ -1413,10 +1413,15 @@ namespace HoldTheHill.EditorTools
             EditorUtility.SetDirty(backdrop);
         }
 
-        // The shop card's "not enough Honeydew" look is TowerCardUI's own: dimmed art and a red cost. The
-        // dark wash and red X badge this used to add (with ShopCardTooDear) stacked with it into four
-        // signals (visual critique 12-08), so they are taken off, and the dim is set darker and opaque.
+        // The shop card's "not enough Honeydew" look (P1a-3, 12-08). Round 1 took off the wash and X and left
+        // TowerCardUI's dimmed icon and red cost, but the dim never showed: the kingdom icons are dark art on the
+        // F6 card's light well, which was not dimmed. Now: a dark wash over the well, the kit's too-dear mark
+        // (F6 card_too_dear: a red inner line and an X badge in the corner) and the cost struck through, plus the
+        // red cost. The wash, X and strike are the cues that are not colour alone (AX 1).
         private const string PricePlateName = "Price Plate";
+        private const string TooDearWashName = "Too Dear Wash";
+        private const string TooDearMarkName = "Too Dear Mark";
+        private static readonly Color TooDearWashColor = new Color(0.02f, 0.02f, 0.02f, 0.7f);
         private static readonly Vector2 PricePlatePosition = new Vector2(4f, 47f);
         private static readonly Vector2 PricePlateSize = new Vector2(120f, 42f);
 
@@ -1449,24 +1454,52 @@ namespace HoldTheHill.EditorTools
 
         private static void AddTooDearMark(GameObject card)
         {
-            foreach (string name in new[] { "Too Dear Wash", "Too Dear Mark" })
+            Transform t = card.transform;
+            int layer = card.layer;
+
+            // Over the well and the tower (they are dimmed together), under the price plate.
+            Transform washT = t.Find(TooDearWashName);
+            Image wash = washT != null ? washT.GetComponent<Image>() : B.MakeImage(t, TooDearWashName, TooDearWashColor, layer);
+            wash.color = TooDearWashColor;
+            wash.sprite = null;
+            wash.raycastTarget = false;
+            Place(wash.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(CardIconPad, CardIconPad));
+            if (t.Find("TowerIconSprite") is Transform icon)
             {
-                Transform old = card.transform.Find(name);
-                if (old != null)
-                {
-                    Object.DestroyImmediate(old.gameObject);
-                }
+                wash.transform.SetSiblingIndex(icon.GetSiblingIndex() + 1);
             }
 
-            if (card.TryGetComponent(out ShopCardTooDear tooDear))
+            // The kit's mark over the whole card. Clear with no kit (KitImage then shows the original look).
+            Transform markT = t.Find(TooDearMarkName);
+            Image mark = markT != null ? markT.GetComponent<Image>() : B.MakeImage(t, TooDearMarkName, new Color(1f, 1f, 1f, 0f), layer);
+            mark.color = new Color(1f, 1f, 1f, 0f);
+            mark.raycastTarget = false;
+            B.Stretch(mark.rectTransform, Vector2.zero);
+            mark.transform.SetSiblingIndex(wash.transform.GetSiblingIndex() + 1);
+            KitDressing.Image(mark, KitSlot.CardTooDear, animate: false);
+
+            if (!card.TryGetComponent(out ShopCardTooDear tooDear))
             {
-                Object.DestroyImmediate(tooDear, true);
+                tooDear = card.AddComponent<ShopCardTooDear>();
             }
+
+            var dearSo = new SerializedObject(tooDear);
+            dearSo.FindProperty("_card").objectReferenceValue = card.GetComponent<TowerCardUI>();
+            dearSo.FindProperty("_dim").objectReferenceValue = wash.gameObject;
+            dearSo.FindProperty("_mark").objectReferenceValue = mark.gameObject;
+            dearSo.FindProperty("_cost").objectReferenceValue = t.Find("realcost") is Transform cost ? cost.GetComponent<TMP_Text>() : null;
+            // TowerCardUI reddens the cost; this one only strikes it through.
+            dearSo.FindProperty("_tooDearCost").colorValue = new Color(1f, 1f, 1f, 0f);
+            dearSo.FindProperty("_strike").boolValue = true;
+            dearSo.ApplyModifiedPropertiesWithoutUndo();
+            wash.gameObject.SetActive(false);
+            mark.gameObject.SetActive(false);
 
             if (card.TryGetComponent(out TowerCardUI ui))
             {
                 var so = new SerializedObject(ui);
-                so.FindProperty("tooDearTint").colorValue = new Color(0.45f, 0.45f, 0.45f, 1f);
+                // The wash dims the tower with its well; the icon's own tint stays light so the tower still reads.
+                so.FindProperty("tooDearTint").colorValue = new Color(0.85f, 0.85f, 0.85f, 1f);
                 so.FindProperty("tooDearMark").colorValue = new Color(1f, 0.31f, 0.31f, 1f);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
