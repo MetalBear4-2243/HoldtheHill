@@ -42,6 +42,7 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private TMP_Text _hintText;
 
         private readonly Dictionary<string, int> _leaks = new Dictionary<string, int>();
+        private static readonly List<GameObject> s_roots = new List<GameObject>();
         private RunWatch _watch;
         private float _objectiveUntil;
         private bool _holding;
@@ -77,8 +78,9 @@ namespace HoldTheHill.Features.UI
             SetActive(_hintBox, false);
             _holding = false;
 
-            // Once per level, not per frame.
-            _watch = new RunWatch(run, FindAnyObjectByType<HazardScheduler>(), FindAnyObjectByType<LevelHoneydewDrops>());
+            // Once per level, not per frame, and only among the run's own scene: the run has no
+            // reference to its hazards or its Honeydew clusters to hand over.
+            _watch = new RunWatch(run, InRunScene<HazardScheduler>(run), InRunScene<LevelHoneydewDrops>(run));
             run.Finished += HandleFinished;
 
             int waves = run.Spawner != null ? run.Spawner.TotalWaves : 0;
@@ -199,6 +201,24 @@ namespace HoldTheHill.Features.UI
             }
 
             SetActive(_hintBox, true);
+        }
+
+        private static T InRunScene<T>(LevelRun run) where T : Component
+        {
+            s_roots.Clear();
+            run.gameObject.scene.GetRootGameObjects(s_roots);
+            for (int i = 0; i < s_roots.Count; i++)
+            {
+                T found = s_roots[i].GetComponentInChildren<T>(true);
+                if (found != null)
+                {
+                    s_roots.Clear();
+                    return found;
+                }
+            }
+
+            s_roots.Clear();
+            return null;
         }
 
         private static void SetActive(GameObject target, bool active)

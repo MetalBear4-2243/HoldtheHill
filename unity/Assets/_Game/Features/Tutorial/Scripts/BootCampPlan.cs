@@ -184,6 +184,19 @@ namespace HoldTheHill.Features.Tutorial
             },
         };
 
+        /// <summary>
+        /// The Meadow's wave lines that were wrong or still the placeholder: the wave (from 1), the
+        /// line as it was, and the line it becomes. The builder changes a line only while it still reads as it was.
+        /// </summary>
+        public static readonly (int wave, string was, string line)[] MeadowWaveLines =
+        {
+            (1, "Default Description", "The Meadow is wide. Spread your ants along the road."),
+            (4, "Bees can only be targeted by bullets.", "Wasps fly. Only Bullet Ants can hit them."),
+            (7, "Default Description", "Two roads of trouble. Check your target orders."),
+            (8, "Default Description", "Dust again. Build where it can't reach."),
+            (9, "Default Description", "The bird is back. Keep a finger on B."),
+        };
+
         /// <summary>Finds a level by id; null for any other.</summary>
         public static Level Find(string levelId)
         {
