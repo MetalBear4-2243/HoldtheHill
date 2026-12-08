@@ -190,6 +190,12 @@ namespace HoldTheHill.Features.Towers
         /// <summary>The last level this tower can reach.</summary>
         public int MaxLevel => 1 + _upgrades.Length;
 
+        /// <summary>The prefab's own range, before the stat book. The siege's defence plan reads it.</summary>
+        public float BaseRange => _range;
+
+        /// <summary>The prefab's own price of upgrade <paramref name="index"/> (0 = to level 2), or 0 past the last.</summary>
+        public int BaseUpgradeCost(int index) => index >= 0 && index < _upgrades.Length ? _upgrades[index].Cost : 0;
+
         /// <summary>Honeydew for the next level, or 0 at the last level.</summary>
         public int NextUpgradeCost => Level < MaxLevel ? Stats.GetInt(StatId.TowerUpgradeCost, _upgrades[Level - 1].Cost, TowerId) : 0;
 

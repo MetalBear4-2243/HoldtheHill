@@ -9,12 +9,45 @@ namespace HoldTheHill.Features.Kingdoms
     /// </summary>
     public static class KingdomTowerLook
     {
+        /// <summary>
+        /// Set while a siege is on: the towers on the map are the spellbound kingdom's defenders, so
+        /// they wear this kingdom's art in place of the player's (<c>"moon"</c> or a kingdom with no art
+        /// falls back to the plain set). Empty outside a siege. The siege's director sets and clears it.
+        /// </summary>
+        public static string DefenderOverrideId { get; set; } = "";
+
+        /// <summary>True while towers wear a defender kingdom's art.</summary>
+        public static bool DefenderOverrideOn => !string.IsNullOrEmpty(DefenderOverrideId);
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => DefenderOverrideId = "";
+
+        /// <summary>
+        /// The player's own art for <paramref name="tower"/>, whatever the map's towers wear: the chosen
+        /// kingdom's, else the plain set. The siege's walking ants and muster cards use it.
+        /// </summary>
+        public static KingdomTowerArt.Entry ForPlayer(KingdomRoster roster, TowerData tower)
+        {
+            if (roster == null || tower == null)
+            {
+                return null;
+            }
+
+            KingdomTowerArt.Entry chosen = ColonyGrowth.HasChosen ? For(roster.Find(ColonyGrowth.Chosen), tower) : null;
+            return chosen ?? Usable(roster.PlainTowerArt, tower);
+        }
+
         /// <summary>The chosen kingdom's art for <paramref name="tower"/>, else the plain art, or null.</summary>
         public static KingdomTowerArt.Entry ForChosen(KingdomRoster roster, TowerData tower)
         {
             if (roster == null || tower == null)
             {
                 return null;
+            }
+
+            if (DefenderOverrideOn)
+            {
+                return For(roster.Find(DefenderOverrideId), tower) ?? Usable(roster.PlainTowerArt, tower);
             }
 
             KingdomTowerArt.Entry chosen = ColonyGrowth.HasChosen ? For(roster.Find(ColonyGrowth.Chosen), tower) : null;
@@ -29,7 +62,9 @@ namespace HoldTheHill.Features.Kingdoms
                 return null;
             }
 
-            KingdomData kingdom = ColonyGrowth.HasChosen ? roster.Find(ColonyGrowth.Chosen) : null;
+            KingdomData kingdom = DefenderOverrideOn
+                ? roster.Find(DefenderOverrideId)
+                : ColonyGrowth.HasChosen ? roster.Find(ColonyGrowth.Chosen) : null;
             return kingdom != null && kingdom.TowerArt != null ? kingdom.TowerArt : roster.PlainTowerArt;
         }
 

@@ -56,6 +56,13 @@ namespace HoldTheHill.Features.SkillTree
 
         protected override void Bind(LevelRun run)
         {
+            if (run != null && run.IsSiege)
+            {
+                // Roles reversed: the towers and the hill are the enemy's, so no perk helps them.
+                Deactivate();
+                return;
+            }
+
             SaveData data = SaveStore.Data;
             Activate(Resolve(data, SkillTreeCatalogue.Current, SkillTreeStats.ActiveKingdom(data)), run.Placer, run.Queen);
         }

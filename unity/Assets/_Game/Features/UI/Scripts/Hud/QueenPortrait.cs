@@ -52,7 +52,8 @@ namespace HoldTheHill.Features.UI
         protected override void Bind(LevelRun run)
         {
             ShowKingdom();
-            _queen = run != null ? run.Queen : null;
+            // In a siege the run's Queen object is the enemy hill: its hurt is not our queen's.
+            _queen = run != null && !run.IsSiege ? run.Queen : null;
             _lastHealth = double.NaN;
             if (_queen != null)
             {

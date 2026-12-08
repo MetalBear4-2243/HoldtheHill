@@ -1,4 +1,5 @@
 using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.GameFlow;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -40,6 +41,12 @@ namespace HoldTheHill.Features.GameFeel
 
         private void HandleReached(BasicEnemy enemy)
         {
+            // In a siege the hill being hit is the enemy's: good news, no red flash.
+            if (LevelRun.Current != null && LevelRun.Current.IsSiege)
+            {
+                return;
+            }
+
             _left = _fadeSeconds;
             SetAlpha(_peakAlpha);
         }

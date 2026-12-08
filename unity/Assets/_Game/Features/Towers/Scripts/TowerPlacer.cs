@@ -549,6 +549,44 @@ namespace HoldTheHill.Features.Towers
             }
         }
 
+        // ---- Siege (the defenders are placed by a plan, not by the player) ----
+
+        /// <summary>The towers this level sells, in number-key order. The siege's defence plan reads their prices.</summary>
+        public IReadOnlyList<Offer> OfferList => _offers;
+
+        /// <summary>The cells towers can stand on.</summary>
+        public RectInt BuildArea => _buildArea;
+
+        /// <summary>True when a tower could be built on <paramref name="cell"/>: on the map, off the road, nothing standing.</summary>
+        public bool IsFree(Vector2Int cell)
+        {
+            return _buildArea.Contains(cell) && !_towers.ContainsKey(cell) && !IsOnPath(cell);
+        }
+
+        /// <summary>The world position of the middle of <paramref name="cell"/>.</summary>
+        public Vector3 CellCenter(Vector2Int cell) => CellToWorld(cell);
+
+        /// <summary>
+        /// Builds offer <paramref name="offerIndex"/> on <paramref name="cell"/> for nothing, with the usual
+        /// mound build. No wallet, no free build token, no selection: the siege's defence plan places the
+        /// spellbound kingdom's towers through this. Null when the offer or the cell cannot take a tower.
+        /// </summary>
+        public Tower PlaceFree(int offerIndex, Vector2Int cell)
+        {
+            if (offerIndex < 0 || offerIndex >= _offers.Count || _offers[offerIndex].Prefab == null || !IsFree(cell))
+            {
+                return null;
+            }
+
+            int tokens = FreeBuildTokens;
+            FreeBuildTokens = 0;
+            PlaceTower(_offers[offerIndex], cell, paid: 0);
+            FreeBuildTokens = tokens;
+            // PlaceTower opens the card of a tower built with nothing in hand; a defender is not the player's to open.
+            SelectTower(null);
+            return _towers.TryGetValue(cell, out Tower placed) ? placed : null;
+        }
+
         private Vector2Int WorldToCell(Vector3 world)
         {
             return new Vector2Int(Mathf.FloorToInt(world.x / _cellSize), Mathf.FloorToInt(world.y / _cellSize));

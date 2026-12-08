@@ -54,7 +54,17 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>What Bind does for a run's wallet and queen: apply the carried buffs in a map battle, otherwise reset the factors.</summary>
         public static void ApplyForBattle(HoneydewWallet wallet, Queen queen)
         {
-            if (MapBattle.Active && !MapBattle.IsTutorial)
+            if (MapBattle.Active && MapBattle.IsSiege)
+            {
+                // Roles reversed: the towers and the hill are the enemy's, so none of the tower or
+                // Queen buffs apply. The swarm keeps its Honeydew: the siege's own start plus the buff.
+                ResetFactors();
+                if (wallet != null && wallet.Honeydew != null)
+                {
+                    wallet.Honeydew.Set(MapBattle.StartingHoneydew + MapBattle.Buffs.Honeydew);
+                }
+            }
+            else if (MapBattle.Active && !MapBattle.IsTutorial)
             {
                 BuffTotals t = MapBattle.Buffs;
                 Tower.DamageFactor = t.DamageFactor;
@@ -82,7 +92,7 @@ namespace HoldTheHill.Features.WorldMap
         protected override void Bind(LevelRun run)
         {
             ApplyForBattle(run.Wallet, run.Queen);
-            if (!MapBattle.Active || MapBattle.IsTutorial)
+            if (!MapBattle.Active || MapBattle.IsTutorial || MapBattle.IsSiege)
             {
                 return;
             }

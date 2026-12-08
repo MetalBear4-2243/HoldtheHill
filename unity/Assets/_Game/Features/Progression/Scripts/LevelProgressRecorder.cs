@@ -105,9 +105,18 @@ namespace HoldTheHill.Features.Progression
 
             // A generated campaign fight has no level record of its own (every one plays on L10_Field).
             bool mapFight = MapBattle.Active && !MapBattle.IsTutorial;
+            // A siege has no waves: its "waves cleared" are the quarters of the enemy hill broken off
+            // (DESIGN 9.5), so a failed siege still pays for what it did.
+            int waves = s_wavesCleared;
+            if (mapFight && MapBattle.IsSiege)
+            {
+                Queen hill = s_run.Queen;
+                waves = hill != null ? Siege.SiegeAmber.QuartersBroken(hill.CurrentHealth, hill.MaxHealth) : 0;
+            }
+
             bool changed;
             AmberBreakdown payout = mapFight
-                ? SettleMapFight(data, won, s_wavesCleared, won && MapBattle.IsBoss, won && MapBattle.TakeFirstWin(), out changed)
+                ? SettleMapFight(data, won, waves, won && MapBattle.IsBoss, won && MapBattle.TakeFirstWin(), out changed)
                 : Settle(data, levelId, won, s_wavesCleared, won && LevelCatalogue.IsBossLevel(levelId),
                     hillLeft, out _, out changed);
 

@@ -45,6 +45,7 @@ namespace HoldTheHill.Features.Levels
         private float _frameSeconds = 0.2f;
         private float _clock;
         private int _shown = -1;
+        private bool _fixed;
 
         /// <summary>The state on show.</summary>
         public HillState State { get; private set; } = HillState.Idle;
@@ -88,6 +89,11 @@ namespace HoldTheHill.Features.Levels
 
         private void Start()
         {
+            if (_fixed)
+            {
+                return;
+            }
+
             ShowKingdom(ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : string.Empty, _playBuild);
         }
 
@@ -104,8 +110,23 @@ namespace HoldTheHill.Features.Levels
             Enter(canBuild ? HillState.Build : StateFromQueen(), force: true);
         }
 
+        /// <summary>
+        /// Shows <paramref name="kingdomId"/>'s hill and keeps it, whatever kingdom the player has
+        /// chosen: in a siege this hill is the spellbound kingdom's, not the player's.
+        /// </summary>
+        public void ShowFixed(string kingdomId)
+        {
+            _fixed = true;
+            ShowKingdom(kingdomId, build: false);
+        }
+
         private void HandleKingdomChosen(string id)
         {
+            if (_fixed)
+            {
+                return;
+            }
+
             ShowKingdom(id, build: false);
         }
 

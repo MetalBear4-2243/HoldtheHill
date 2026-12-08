@@ -88,7 +88,10 @@ namespace HoldTheHill.Features.UI
 
         private void Show(RunOutcome outcome)
         {
-            _title.text = outcome == RunOutcome.Won ? UiStrings.Victory : UiStrings.Defeat;
+            LevelRun run = Run;
+            _title.text = run != null && run.IsSiege
+                ? run.Siege.ResultTitle(outcome)
+                : outcome == RunOutcome.Won ? UiStrings.Victory : UiStrings.Defeat;
             ShowAmber(LevelProgressRecorder.LastPayout);
             _panel.SetActive(true);
             if (_backToMap != null) _backToMap.gameObject.SetActive(MapBattle.Active); // World Map

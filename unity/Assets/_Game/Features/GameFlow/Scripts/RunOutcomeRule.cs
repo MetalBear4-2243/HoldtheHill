@@ -24,5 +24,35 @@ namespace HoldTheHill.Features.GameFlow
 
             return RunOutcome.Playing;
         }
+
+        /// <summary>
+        /// The rule of a siege, where the roles are reversed: won when the enemy hill is down; lost
+        /// when the time is up, or when no ant is left to send (no brood, none walking, none mustered).
+        /// A hill that falls on the last second is still a win.
+        /// </summary>
+        /// <param name="hillDown">True once the enemy hill's health hit zero.</param>
+        /// <param name="secondsLeft">Seconds left on the siege clock.</param>
+        /// <param name="broodLeft">Ants the player can still muster.</param>
+        /// <param name="livingAnts">The player's ants on the road.</param>
+        /// <param name="mustered">Ants paid for and waiting: in the muster queue or leaving the camp.</param>
+        public static RunOutcome DecideSiege(bool hillDown, float secondsLeft, int broodLeft, int livingAnts, int mustered)
+        {
+            if (hillDown)
+            {
+                return RunOutcome.Won;
+            }
+
+            if (secondsLeft <= 0f)
+            {
+                return RunOutcome.Lost;
+            }
+
+            if (broodLeft <= 0 && livingAnts <= 0 && mustered <= 0)
+            {
+                return RunOutcome.Lost;
+            }
+
+            return RunOutcome.Playing;
+        }
     }
 }

@@ -158,8 +158,12 @@ namespace HoldTheHill.Features.UI
             }
 
             _objectiveUntil = Time.unscaledTime + _objectiveSeconds;
-            SetActive(_objectiveBox, true);
-            Lessons.ShowOnce("objective");
+            // A siege turns the roles round and has its own banner; "hold the hill" would be wrong there.
+            SetActive(_objectiveBox, !run.IsSiege);
+            if (!run.IsSiege)
+            {
+                Lessons.ShowOnce("objective");
+            }
         }
 
         protected override void Unbind(LevelRun run)

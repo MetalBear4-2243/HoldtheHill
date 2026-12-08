@@ -79,17 +79,24 @@ namespace HoldTheHill.Features.WorldMap
         }
 
         /// <summary>
-        /// TODO-H (siege package): the stand-in for fight 7. Until the real siege exists this is a
-        /// Champion-style defence fight at the hex's distance, flagged <see cref="FightPlan.IsSiege"/>.
-        /// The siege package replaces the caller (<c>CampaignSession.BeginSiegeStub</c>), not this maths.
+        /// Fight 7 of a kingdom tile or the Moon: the siege (DESIGN 5). It has no waves, champion or
+        /// hazards: the player's ants attack and the siege package builds the defence from
+        /// <see cref="FightPlan.Step"/> and <see cref="FightPlan.Seed"/>. The battlefield is the one
+        /// wedge 6 was fought on.
         /// </summary>
-        public static FightPlan BuildSiegeStub(FightSpec spec, FightTuning tuning, int step, bool bossHex, int seed)
+        public static FightPlan BuildSiege(FightSpec spec, FightTuning tuning, int step, int seed)
         {
-            FightPlan plan = Build(spec, tuning, step, FightTuning.WedgesPerHex, bossHex: false, seed);
-            plan.Wedge = FightTuning.SiegeFight;
-            plan.IsSiege = true;
-            plan.TypeName = CampaignStrings.SiegeTypeName;
-            return plan;
+            tuning = tuning ?? new FightTuning();
+            return new FightPlan
+            {
+                Wedge = FightTuning.SiegeFight,
+                Step = step,
+                Seed = seed,
+                IsSiege = true,
+                TypeName = CampaignStrings.SiegeTypeName,
+                StartingHoneydew = tuning.StartingHoneydew,
+                FieldIndex = spec != null && spec.FieldCount > 0 ? (FightTuning.WedgesPerHex - 1) % spec.FieldCount : 0,
+            };
         }
 
         /// <summary>Takes the cut threads' share off a Moon Queen champion (DESIGN 3.7). No-op for any other plan.</summary>

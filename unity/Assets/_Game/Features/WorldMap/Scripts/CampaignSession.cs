@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Levels;
+using HoldTheHill.Features.PowerUps;
 using HoldTheHill.Features.UI;
 using UnityEngine;
 
@@ -69,7 +70,7 @@ namespace HoldTheHill.Features.WorldMap
 
             if (fight == FightTuning.SiegeFight)
             {
-                BeginSiegeStub(context, plan, waves, buffs, ClaimText(entry));
+                BeginSiege(context, plan, buffs, ClaimText(entry));
             }
             else
             {
@@ -88,17 +89,16 @@ namespace HoldTheHill.Features.WorldMap
         }
 
         /// <summary>
-        /// TODO-H (siege package): the entry point of fight 7 on a kingdom tile and on the Moon.
-        /// Today it starts a stand-in: an ordinary Champion-style defence fight flagged
-        /// <see cref="MapBattle.IsSiege"/>, so the campaign can be finished end to end. The siege
-        /// package replaces this body with the reversed fight (DESIGN 5); everything after the win
-        /// (<see cref="MapBattleResult"/>: thread cut, kingdom freed, hex claimed) already keys on
-        /// <see cref="MapBattle.IsSiege"/> and fight 7. <c>MapBattle.Buffs.SiegeBrood</c> carries the brood bonus.
+        /// The entry point of fight 7 on a kingdom tile and on the Moon: the siege (DESIGN 5). The
+        /// plan has no waves; the Siege feature's director reads <see cref="MapBattle.IsSiege"/>,
+        /// <see cref="MapBattle.Step"/> and <see cref="MapBattle.Seed"/> in the level and runs the
+        /// reversed fight. Everything after the win (<see cref="MapBattleResult"/>: thread cut,
+        /// kingdom freed, hex claimed) keys on the same flag. No power-up drops in a siege.
         /// </summary>
-        public static void BeginSiegeStub(FightContext context, FightPlan stubPlan, IReadOnlyList<Wave> stubWaves,
-            BuffTotals buffs, string claimText)
+        public static void BeginSiege(FightContext context, FightPlan plan, BuffTotals buffs, string claimText)
         {
-            MapBattle.Begin(context, stubPlan, stubWaves, buffs, 0, claimText);
+            MapBattle.Begin(context, plan, new List<Wave>(), buffs, 0, claimText);
+            PowerUpTeaching.FightAllows = _ => false;
         }
 
         /// <summary>The generated plan for fight <paramref name="fight"/> (1 to 7) of a hex. Not for the start hex's Boot Camp fights.</summary>
@@ -116,8 +116,7 @@ namespace HoldTheHill.Features.WorldMap
 
             if (fight >= FightTuning.SiegeFight)
             {
-                // TODO-H: the stand-in siege (see BeginSiegeStub).
-                return FightGenerator.BuildSiegeStub(spec, tuning, step, bossHex, seed);
+                return FightGenerator.BuildSiege(spec, tuning, step, seed);
             }
 
             // The start hex's two generated fights (5 and 6) play at the difficulty of wedges 1 and 2.

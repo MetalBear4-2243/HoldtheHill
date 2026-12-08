@@ -76,6 +76,29 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Playing until the run is won or lost.</summary>
         public RunOutcome Outcome { get; private set; }
 
+        /// <summary>
+        /// The siege this run is, or null for a defence fight. In a siege the roles are reversed: the
+        /// Queen object is the enemy hill, so its fall wins the run, Next Wave is Charge, and nothing
+        /// is built, sold, upgraded or burrowed by the player.
+        /// </summary>
+        public ISiegeRun Siege { get; private set; }
+
+        /// <summary>True when this run is a siege.</summary>
+        public bool IsSiege => Siege != null;
+
+        /// <summary>
+        /// Turns the run into a siege. The siege's director calls it in its Awake, before the run
+        /// starts, so everything that hears <see cref="Started"/> already sees a siege.
+        /// </summary>
+        public void EnterSiege(ISiegeRun siege)
+        {
+            Siege = siege;
+            if (siege != null && _placer != null)
+            {
+                _placer.AcceptsInput = false;
+            }
+        }
+
         private void Awake()
         {
             Clock = new RunClock(_fastTimeScale);
@@ -132,9 +155,11 @@ namespace HoldTheHill.Features.GameFlow
         /// until the last one is cleared, nothing is left alive. The Next Wave button reads it.
         /// </summary>
         public bool CanSendNextWave =>
-            _spawner != null
-            && NextWaveRule.CanSend(Outcome, Clock.Paused, _spawner.CurrentState)
-            && !_spawner.WaitingForClear;
+            Siege != null
+                ? Outcome == RunOutcome.Playing && !Clock.Paused && Siege.CanCharge
+                : _spawner != null
+                  && NextWaveRule.CanSend(Outcome, Clock.Paused, _spawner.CurrentState)
+                  && !_spawner.WaitingForClear;
 
         /// <summary>
         /// Sends the next wave. Does nothing while paused, while a wave is still coming out, after the
@@ -142,7 +167,17 @@ namespace HoldTheHill.Features.GameFlow
         /// </summary>
         public void StartNextWave()
         {
-            if (CanSendNextWave)
+            if (!CanSendNextWave)
+            {
+                return;
+            }
+
+            if (Siege != null)
+            {
+                // In a siege the same button and key send the mustered ants down the road.
+                Siege.Charge();
+            }
+            else
             {
                 _spawner.StartNextWave();
             }
@@ -178,7 +213,7 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Buys the next level of the selected tower, if any. The U key and the card's Upgrade button come here.</summary>
         public void UpgradeSelectedTower()
         {
-            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null)
+            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && Siege == null)
             {
                 _placer.UpgradeSelectedTower();
             }
@@ -187,7 +222,7 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Sells the selected tower, if any. The card's Sell button comes here.</summary>
         public void SellSelectedTower()
         {
-            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null)
+            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && Siege == null)
             {
                 _placer.SellSelectedTower();
             }
@@ -196,7 +231,7 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Burrows the selected tower, or brings it back up. The card's Burrow button comes here.</summary>
         public void ToggleBurrowSelectedTower()
         {
-            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && _placer.SelectedTower != null)
+            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && _placer.SelectedTower != null && Siege == null)
             {
                 _placer.SelectedTower.Burrowed = !_placer.SelectedTower.Burrowed;
             }
@@ -207,7 +242,7 @@ namespace HoldTheHill.Features.GameFlow
         /// </summary>
         public void ToggleBurrowAll()
         {
-            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null)
+            if (Outcome == RunOutcome.Playing && !Clock.Paused && _placer != null && Siege == null)
             {
                 _placer.ToggleBurrowAll();
             }
@@ -216,7 +251,7 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>Uses the power-up in the HUD slot, if any. The slot button comes here.</summary>
         public void UsePowerUp()
         {
-            if (Outcome == RunOutcome.Playing && !Clock.Paused && _powerUps != null)
+            if (Outcome == RunOutcome.Playing && !Clock.Paused && _powerUps != null && Siege == null)
             {
                 _powerUps.Use();
             }
@@ -279,8 +314,18 @@ namespace HoldTheHill.Features.GameFlow
                 return;
             }
 
-            bool allWavesSent = _spawner != null && _spawner.CurrentState == EnemySpawner.SpawnerState.Completed;
-            RunOutcome outcome = RunOutcomeRule.Decide(_queenDefeated, allWavesSent, EnemyRegistry.All.Count);
+            RunOutcome outcome;
+            if (Siege != null)
+            {
+                // Roles reversed: the hill's fall is the win, and time or brood running out the loss.
+                outcome = RunOutcomeRule.DecideSiege(_queenDefeated, Siege.SecondsLeft, Siege.BroodLeft, Siege.LivingAnts, Siege.Mustered);
+            }
+            else
+            {
+                bool allWavesSent = _spawner != null && _spawner.CurrentState == EnemySpawner.SpawnerState.Completed;
+                outcome = RunOutcomeRule.Decide(_queenDefeated, allWavesSent, EnemyRegistry.All.Count);
+            }
+
             if (outcome == RunOutcome.Playing)
             {
                 return;
@@ -300,7 +345,7 @@ namespace HoldTheHill.Features.GameFlow
             // told: no building, picking, collecting or cancelling under the pause menu or the result panel.
             if (_placer != null)
             {
-                _placer.AcceptsInput = !Clock.Paused;
+                _placer.AcceptsInput = !Clock.Paused && Siege == null;
             }
 
             if (_powerUps != null)

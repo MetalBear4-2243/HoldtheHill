@@ -41,10 +41,14 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>The fight being played: 1 to 6 for a wedge, 7 for the siege, 0 when idle.</summary>
         public static int Wedge { get; private set; }
         /// <summary>
-        /// True for fight 7 of a kingdom tile or the Moon. TODO-H: today such a fight is a stand-in
-        /// defence fight (see <c>CampaignSession.BeginSiegeStub</c>); the siege package reads this flag.
+        /// True for fight 7 of a kingdom tile or the Moon: the siege, where the roles are reversed.
+        /// The Siege feature's director reads this flag in the level.
         /// </summary>
         public static bool IsSiege { get; private set; }
+        /// <summary>The hex's distance from the start hex in steps; the siege's hill and defence grow with it.</summary>
+        public static int Step { get; private set; }
+        /// <summary>The fight's seed; the same hex always gets the same siege defence.</summary>
+        public static int Seed { get; private set; }
         /// <summary>The kingdom this hex frees, or empty. Set for every fight on a kingdom tile.</summary>
         public static string KingdomId { get; private set; } = "";
         public static bool IsMoon { get; private set; }
@@ -122,6 +126,8 @@ namespace HoldTheHill.Features.WorldMap
             IsMoon = context.IsMoon;
             IsBossHex = context.BossHex;
             IsSiege = plan.IsSiege;
+            Step = plan.Step;
+            Seed = plan.Seed;
             IsBoss = !plan.IsSiege && context.Fight == FightTuning.WedgesPerHex && (context.BossHex || context.IsMoon);
             ClaimAmber = claimAmber;
             ClaimText = claimText ?? "";
@@ -215,6 +221,8 @@ namespace HoldTheHill.Features.WorldMap
             BossHealthFactor = 1f;
             Wedge = 0;
             IsSiege = false;
+            Step = 0;
+            Seed = 0;
             KingdomId = "";
             IsMoon = false;
             HasSiege = false;
