@@ -101,7 +101,7 @@ namespace HoldTheHill.EditorTools
         private const float ForecastHeight = 96f;
         private const float BadgeHeight = 128f;
         private const float SlotHeight = 152f;
-        private const float BuffsHeight = 40f + BuffRows * 48f;
+        private const float BuffsHeight = 40f + BuffRows * 52f;
         private const float BurrowAllHeight = 88f;
         // Clear of a kit button's side art (Carpenter's posts are the widest).
         private const float RailButtonInset = 26f;
@@ -785,17 +785,19 @@ namespace HoldTheHill.EditorTools
             var icons = new Image[BuffRows];
             var lines = new TMP_Text[BuffRows];
             // Two lines a row: at the readable size a line like "+50 Honeydew at start" wraps rather than cuts.
-            const float rowHeight = 48f;
+            const float rowHeight = 52f;
             for (int i = 0; i < BuffRows; i++)
             {
                 float y = 40f + i * rowHeight;
                 icons[i] = B.MakeImage(buffs.transform, $"Icon {i + 1}", Color.white, layer);
                 icons[i].raycastTarget = false;
                 icons[i].preserveAspect = true;
-                In(icons[i].rectTransform, 10f, y + 9f, 28f, 28f);
+                In(icons[i].rectTransform, 8f, y + 13f, 24f, 24f);
                 TextMeshProUGUI line = RailText(buffs.transform, $"Line {i + 1}", string.Empty, MinReadable, TextAlignmentOptions.MidlineLeft, layer);
                 line.textWrappingMode = TextWrappingModes.Normal;
-                In(line.rectTransform, 42f, y, inner - 32f, rowHeight - 2f);
+                // No ellipsis: the second line is room the row has, not overflow ("+50 Honey…" before).
+                line.overflowMode = TextOverflowModes.Overflow;
+                In(line.rectTransform, 36f, y, RailInner - 36f - 6f, rowHeight - 2f);
                 Shrinks(line, MinReadable, MinReadable);
                 lines[i] = line;
             }
