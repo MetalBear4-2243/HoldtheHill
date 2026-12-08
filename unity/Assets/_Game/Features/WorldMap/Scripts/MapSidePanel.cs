@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HoldTheHill.Features.Kingdoms;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -59,7 +60,8 @@ namespace HoldTheHill.Features.WorldMap
     /// <summary>
     /// The info panel beside the board: the selected hex's reward, its six fights (seven with a siege)
     /// with what to expect in each, and one action button for the next fight. The next fight's row is
-    /// the bright one. Everything fits the panel; nothing scrolls.
+    /// the bright one. Everything fits the panel; nothing scrolls. In a kingdom's UI kit each row wears the kit's
+    /// MapRowNormal, MapRowNext or MapRowWon piece (12-08, F6), with the kit's text colour.
     /// </summary>
     public class MapSidePanel : MonoBehaviour
     {
@@ -81,6 +83,16 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] Image[] _rowHazardIcons = new Image[0];
         [Tooltip("\"+2\" after the last enemy picture when a row has more kinds than slots, one per row.")]
         [SerializeField] TMP_Text[] _rowMore = new TMP_Text[0];
+
+        [Header("Kit rows (F6): one piece per state, the content moves clear of the piece's state icon")]
+        [Tooltip("Each row's title, words, enemy pictures and \"+2\", one holder per row.")]
+        [SerializeField] RectTransform[] _rowContents = new RectTransform[0];
+        [Tooltip("The kit's MapRowNormal piece behind each row (a fight still to come).")]
+        [SerializeField] KitImage[] _rowKitLater = new KitImage[0];
+        [Tooltip("The kit's MapRowNext piece behind each row (the next fight, also after a loss).")]
+        [SerializeField] KitImage[] _rowKitNext = new KitImage[0];
+        [Tooltip("The kit's MapRowWon piece behind each row.")]
+        [SerializeField] KitImage[] _rowKitWon = new KitImage[0];
 
         [SerializeField] TMP_Text _note;
         [SerializeField] TMP_Text _threads;
@@ -112,6 +124,20 @@ namespace HoldTheHill.Features.WorldMap
         const float DisabledLabelAlpha = 0.5f;
         const float LockedIconAlpha = 0.6f;
 
+        // A later fight's words on a kit row: the kit's text colour, faded like the flat look's.
+        const float LockedTextAlpha = 0.62f;
+
+        // The flat rows' own padding (the pictures start 8 px in, the hazards end 8 px from the right). On a kit row
+        // the content is inset by the piece's borders less this (see InsetContent).
+        const float FlatContentPad = 8f;
+
+        // How far the state word and the hazards stay off a kit piece's right frame.
+        const float KitFramePad = 2f;
+
+        // The rows last shown, so a new kit (the kingdom changes under the panel) redraws them.
+        readonly List<FightRow> _shownRows = new List<FightRow>();
+        float[] _moreX;
+
         /// <summary>The action button's rectangle, for the coach mark.</summary>
         public RectTransform ActionRect => _actionButton != null ? (RectTransform)_actionButton.transform : null;
 
@@ -135,6 +161,15 @@ namespace HoldTheHill.Features.WorldMap
             if (_secondaryButton != null) _secondaryButton.onClick.AddListener(() => SecondaryPressed?.Invoke());
         }
 
+        void OnEnable() => KingdomTheme.Changed += RedrawRows;
+
+        void OnDisable() => KingdomTheme.Changed -= RedrawRows;
+
+        void RedrawRows()
+        {
+            for (int i = 0; i < _shownRows.Count && i < _rows.Length; i++) ShowRow(i, _shownRows[i]);
+        }
+
         public void Show(HexPanelView view)
         {
             Set(_title, view.Title);
@@ -146,6 +181,8 @@ namespace HoldTheHill.Features.WorldMap
                 _emblem.enabled = view.Emblem != null;
             }
 
+            _shownRows.Clear();
+            _shownRows.AddRange(view.Rows);
             for (int i = 0; i < _rows.Length; i++)
             {
                 bool used = i < view.Rows.Count;
@@ -165,8 +202,21 @@ namespace HoldTheHill.Features.WorldMap
         {
             bool locked = row.State == FightRowState.Locked;
             bool next = row.State == FightRowState.Next || row.State == FightRowState.Tried;
-            Color text = locked ? _textLocked : next ? _textOnNext : _textNormal;
             bool pictures = row.Enemies != null && row.Enemies.Count > 0;
+
+            // In a kit the row wears its state's piece (later, next or won) and the words take the piece's text
+            // colour; with no kit, the flat plates below.
+            KitPiece piece = ShowKitRow(i, row.State);
+            Color text;
+            if (piece != null)
+            {
+                text = piece.HasText ? piece.Text : Color.white;
+                if (locked) text.a *= LockedTextAlpha;
+            }
+            else
+            {
+                text = locked ? _textLocked : next ? _textOnNext : _textNormal;
+            }
 
             if (i < _rowTitles.Length) SetColoured(_rowTitles[i], row.Title, text);
             if (i < _rowStates.Length) SetColoured(_rowStates[i], StateText(row.State), text);
@@ -178,23 +228,43 @@ namespace HoldTheHill.Features.WorldMap
 
             if (i < _rowBacks.Length && _rowBacks[i] != null)
             {
+                _rowBacks[i].enabled = piece == null;
                 _rowBacks[i].color = row.State == FightRowState.Won ? _rowWon : locked ? _rowLocked : _rowNext;
             }
 
+            if (i < _rowContents.Length && _rowContents[i] != null)
+            {
+                InsetContent(_rowContents[i], piece, ShownKit(i, row.State));
+            }
+
+            // A kit row is narrower: it shows one picture fewer, and with too many kinds the last place goes to "+N"
+            // (so "+N" never meets the hazards). The flat row keeps all its slots, with "+N" after them.
             float alpha = locked ? LockedIconAlpha : 1f;
             int enemies = pictures ? row.Enemies.Count : 0;
+            int shown = Mathf.Min(enemies, EnemySlots);
+            int morePlace = -1;
+            if (piece != null && enemies > EnemySlots - 1)
+            {
+                shown = EnemySlots - 2;
+                morePlace = shown;
+            }
+
             for (int slot = 0; slot < EnemySlots; slot++)
             {
                 int index = i * EnemySlots + slot;
                 if (index >= _rowEnemyIcons.Length) break;
-                ShowIcon(_rowEnemyIcons[index], slot < enemies ? row.Enemies[slot] : default, slot < enemies, alpha);
+                ShowIcon(_rowEnemyIcons[index], slot < shown ? row.Enemies[slot] : default, slot < shown, alpha);
             }
 
             if (i < _rowMore.Length && _rowMore[i] != null)
             {
-                int extra = enemies - EnemySlots;
+                int extra = enemies - shown;
                 _rowMore[i].gameObject.SetActive(extra > 0);
-                if (extra > 0) SetColoured(_rowMore[i], "+" + extra, text);
+                if (extra > 0)
+                {
+                    SetColoured(_rowMore[i], "+" + extra, text);
+                    PlaceMore(i, morePlace);
+                }
             }
 
             int hazards = pictures && row.Hazards != null ? row.Hazards.Count : 0;
@@ -204,6 +274,67 @@ namespace HoldTheHill.Features.WorldMap
                 if (index >= _rowHazardIcons.Length) break;
                 ShowIcon(_rowHazardIcons[index], slot < hazards ? row.Hazards[slot] : default, slot < hazards, alpha);
             }
+        }
+
+        // Shows row i's kit piece for its state, hides the other two, and returns the piece; null when the kit has
+        // none (or there is no kit), so the flat look shows. Applied here too, so it also holds in edit mode.
+        KitPiece ShowKitRow(int i, FightRowState state)
+        {
+            KitImage want = ShownKit(i, state);
+            foreach (KitImage kit in new[] { At(_rowKitLater, i), At(_rowKitNext, i), At(_rowKitWon, i) })
+            {
+                if (kit != null) kit.gameObject.SetActive(kit == want);
+            }
+
+            if (want == null) return null;
+            want.Apply();
+            return want.Shown;
+        }
+
+        KitImage ShownKit(int i, FightRowState state) =>
+            state == FightRowState.Won ? At(_rowKitWon, i) : state == FightRowState.Locked ? At(_rowKitLater, i) : At(_rowKitNext, i);
+
+        static T At<T>(T[] items, int i) where T : class => items != null && i < items.Length ? items[i] : null;
+
+        // On a kit row the content clears the piece's sides: the left border (where the piece draws its Next arrow or
+        // Won check) less the flat padding, so the pictures start where the piece's inside does; and the right frame,
+        // with the state word and the hazards KitFramePad off it. A flat row (no piece) has no inset.
+        static void InsetContent(RectTransform content, KitPiece piece, KitImage kit)
+        {
+            float left = 0f;
+            float right = 0f;
+            if (piece != null && kit != null && content.parent is RectTransform row)
+            {
+                Vector4 border = piece.Frames[0].border * KingdomUiKit.PixelScale;
+                float narrower = row.rect.width - ((RectTransform)kit.transform).rect.width;
+                left = Mathf.Max(0f, border.x - FlatContentPad);
+                right = Mathf.Max(0f, border.z - FlatContentPad + KitFramePad + narrower);
+            }
+
+            content.offsetMin = new Vector2(left, content.offsetMin.y);
+            content.offsetMax = new Vector2(-right, content.offsetMax.y);
+        }
+
+        // "+N" follows the last picture shown: in picture slot `place`, or (-1) its own place after every slot.
+        void PlaceMore(int i, int place)
+        {
+            if (_moreX == null)
+            {
+                _moreX = new float[_rowMore.Length];
+                for (int r = 0; r < _rowMore.Length; r++)
+                    _moreX[r] = _rowMore[r] != null ? _rowMore[r].rectTransform.anchoredPosition.x : 0f;
+            }
+
+            float x = _moreX[i];
+            int slot = i * EnemySlots + place;
+            if (place >= 0 && place < EnemySlots && slot < _rowEnemyIcons.Length && _rowEnemyIcons[slot] != null
+                && _rowEnemyIcons[slot].transform.parent is RectTransform plate)
+            {
+                x = plate.anchoredPosition.x;
+            }
+
+            RectTransform rect = _rowMore[i].rectTransform;
+            rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y);
         }
 
         // The picture sits on a plate (its parent): dark, or gold for the champion.
@@ -279,6 +410,7 @@ namespace HoldTheHill.Features.WorldMap
             Set(_region, "");
             Set(_reward, "");
             if (_emblem != null) _emblem.enabled = false;
+            _shownRows.Clear();
             foreach (GameObject row in _rows)
                 if (row != null) row.SetActive(false);
             PlaceNote(!string.IsNullOrEmpty(note));

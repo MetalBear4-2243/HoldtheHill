@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HoldTheHill.Features.WorldMap
@@ -95,9 +96,8 @@ namespace HoldTheHill.Features.WorldMap
         [Tooltip("Shown on a kingdom tile while its moon thread is whole; pulses when the siege is the next fight.")]
         [SerializeField] Sprite _tiedMarker;
 
-        [Tooltip("The next fight's outline, animated: four frames per wedge, wedge 1 first (24 in all). Empty keeps the still outline.")]
-        [SerializeField] Sprite[] _nextFrames = new Sprite[0];
-        [SerializeField, Min(1f)] float _nextFramesPerSecond = 6.7f;
+        [Tooltip("The arrow in the selected hex's next wedge, pointing in at the prize (its art is drawn in code).")]
+        [SerializeField] SpriteRenderer _nextArrow;
 
         [Tooltip("The badge that replaces the collar while the siege is the next fight (animated).")]
         [SerializeField] Sprite[] _siegeBadgeFrames = new Sprite[0];
@@ -105,14 +105,16 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] Vector3 _siegeBadgePosition = new Vector3(0.22f, 0.24f, 0f);
         [SerializeField] Vector3 _tiedMarkerPosition = new Vector3(0f, 0.3f, 0f);
 
-        const int FramesPerWedge = 4;
-        Sprite[] _stillOutlines;
-        int _pulsingWedge = -1;
         bool _siegeBadge;
 
         SpriteRenderer _pulsing;
         SpriteRenderer _pulsingFill;
         SpriteRenderer _pulsingMarker;
+
+        // The next arrow's place (in its wedge, clear of the medallion) and the way it points (in, to the centre).
+        bool _arrowShown;
+        Vector3 _arrowPlace;
+        Vector3 _arrowInward;
 
         public HexEntry Entry { get; private set; }
 
@@ -236,8 +238,7 @@ namespace HoldTheHill.Features.WorldMap
         {
             _pulsing = null;
             _pulsingFill = null;
-            _pulsingWedge = -1;
-            KeepStillOutlines();
+            _arrowShown = false;
             Color won = look.WonColour;
             won.a = WonFillAlpha;
 
@@ -271,41 +272,52 @@ namespace HoldTheHill.Features.WorldMap
                     _wedgeWonChecks[i].enabled = show && isWon;
                 }
 
-                // The next fight's white outline only on the selected hex, where the side panel's "Next" row
-                // explains it; elsewhere the next wedge is simply left unshaded. (Bare white outlines on every
-                // contested hex read as unexplained "V" marks.)
+                // The next fight's sky-blue outline and arrow only on the selected hex, where the side panel's
+                // "Next" row explains them; elsewhere the next wedge is simply left unshaded. (Bare outlines on
+                // every contested hex read as unexplained marks; the old animated outline's "V" in a ring read as
+                // a won check, so the next wedge now has an arrow, never a tick.)
                 if (line != null)
                 {
                     line.enabled = show && (isWon || (isNext && look.Selected));
                     line.color = isNext ? NextColour : OwnedOutline;
-                    if (_stillOutlines != null && i < _stillOutlines.Length) line.sprite = _stillOutlines[i];
                     if (show && isNext && look.Selected)
                     {
                         _pulsing = line;
-                        _pulsingWedge = i;
-                        if (HasNextFrames(i)) line.sprite = _nextFrames[i * FramesPerWedge];
+                        ShowArrow(i);
                     }
                 }
             }
+
+            if (_nextArrow != null) _nextArrow.enabled = _arrowShown;
         }
 
-        // The outline sprites the prefab was built with, so a wedge that stops being "next" gets its own back.
-        void KeepStillOutlines()
+        // The arrow sits where a won wedge has its check (between the medallion and the edge) and points in, at
+        // the prize. Its art is drawn for this wedge's direction, so its pixels stay square at every angle.
+        void ShowArrow(int wedge)
         {
-            if (_stillOutlines != null) return;
-            _stillOutlines = new Sprite[_wedgeOutlines.Length];
-            for (int i = 0; i < _wedgeOutlines.Length; i++)
-                _stillOutlines[i] = _wedgeOutlines[i] != null ? _wedgeOutlines[i].sprite : null;
+            if (_nextArrow == null) return;
+            Vector3 place = wedge < _wedgeWonChecks.Length && _wedgeWonChecks[wedge] != null
+                ? _wedgeWonChecks[wedge].transform.localPosition : Vector3.zero;
+            if (place.sqrMagnitude < 1e-6f) return;
+            _arrowInward = -place.normalized;
+            _arrowPlace = place * ArrowPlaceShare;
+            _nextArrow.sprite = NextArrowArt.For(_arrowInward);
+            _nextArrow.color = Color.white;
+            _nextArrow.transform.localPosition = _arrowPlace;
+            _nextArrow.transform.localRotation = Quaternion.identity;
+            _arrowShown = true;
         }
 
-        bool HasNextFrames(int wedge) => _nextFrames != null && _nextFrames.Length >= (wedge + 1) * FramesPerWedge
-                                         && _nextFrames[wedge * FramesPerWedge] != null;
+        // How far out the arrow sits, as a share of the check's distance (a little further out, clear of the
+        // medallion), and how far it nudges in on each beat (2 art pixels).
+        const float ArrowPlaceShare = 1.03f;
+        const float ArrowNudge = 2f / 128f;
 
-        // The next wedge's outline plays its four frames and breathes (1 s loop); the siege badge plays
-        // its frames; the collar on an old-art hex breathes. Unscaled time: the map has no game clock.
+        // The next wedge's outline and glow breathe (1 s loop) and its arrow nudges in on the beat; the siege
+        // badge plays its frames; the collar on an old-art hex breathes. Unscaled time: the map has no game clock.
         void Update()
         {
-            if (_pulsing == null && _pulsingFill == null && _pulsingMarker == null && !_siegeBadge) return;
+            if (_pulsing == null && _pulsingFill == null && _pulsingMarker == null && !_siegeBadge && !_arrowShown) return;
             // Reduce Motion: everything holds still at full strength (frame 0 of each animation).
             bool still = HoldTheHill.Core.Settings.GameSettingsBridge.ReducedMotion;
             float time = still ? 0f : Time.unscaledTime;
@@ -317,14 +329,15 @@ namespace HoldTheHill.Features.WorldMap
 
             if (_pulsing != null)
             {
-                Color c = _pulsing.color;
+                // Sky blue to white and back, so the outline pulses in colour as well as strength.
+                Color c = Color.Lerp(NextColour, Color.white, 1f - wave);
                 c.a = Mathf.Lerp(0.7f, 1f, wave);
                 _pulsing.color = c;
-                if (_pulsingWedge >= 0 && HasNextFrames(_pulsingWedge))
-                {
-                    int frame = (int)(time * _nextFramesPerSecond) % FramesPerWedge;
-                    _pulsing.sprite = _nextFrames[_pulsingWedge * FramesPerWedge + frame];
-                }
+            }
+
+            if (_arrowShown && _nextArrow != null)
+            {
+                _nextArrow.transform.localPosition = _arrowPlace + _arrowInward * (ArrowNudge * (1f - wave));
             }
 
             if (_siegeBadge && _marker != null && _siegeBadgeFrames.Length > 0)
@@ -356,5 +369,90 @@ namespace HoldTheHill.Features.WorldMap
         void OnMouseEnter() => Hovered?.Invoke(this);
 
         void OnMouseExit() => Unhovered?.Invoke(this);
+    }
+
+    /// <summary>
+    /// The next wedge's arrow, drawn in code rather than an art file: a white arrow with the won check's dark rim, so
+    /// it stands out on the sky-blue wedge, at the map art's 128 px a unit. It is drawn for the direction it points, so
+    /// its pixels stay square at every wedge angle; one sprite per direction, kept for the session.
+    /// </summary>
+    static class NextArrowArt
+    {
+        const int Size = 32;
+        const float PixelsPerUnit = 128f;
+        const int RimSquared = 4;   // a 2 px rim, round at the corners
+        static readonly Color32 RimColour = new Color32(0x1d, 0x1a, 0x14, 0xff);
+        static readonly Dictionary<int, Sprite> Cache = new Dictionary<int, Sprite>();
+
+        public static Sprite For(Vector3 direction)
+        {
+            int key = Mathf.RoundToInt(Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            if (Cache.TryGetValue(key, out Sprite sprite) && sprite != null) return sprite;
+            sprite = Draw(new Vector2(direction.x, direction.y).normalized);
+            Cache[key] = sprite;
+            return sprite;
+        }
+
+        // Pointing along +u, in pixels from the middle: a head 14 px wide and 9 long on a shaft 4 wide and 8 long,
+        // short enough to sit between the medallion and the hex edge. The thin shaft keeps the 60-degree
+        // directions reading as arrows rather than blobs.
+        static bool Core(float u, float v)
+        {
+            u += 0.5f;
+            if (u >= 0f && u <= 9f) return Mathf.Abs(v) <= 7f * (9f - u) / 9f;
+            return u < 0f && u >= -8f && Mathf.Abs(v) <= 2f;
+        }
+
+        static Sprite Draw(Vector2 along)
+        {
+            var across = new Vector2(-along.y, along.x);
+            var core = new bool[Size * Size];
+            float half = Size * 0.5f;
+            for (int y = 0; y < Size; y++)
+            {
+                for (int x = 0; x < Size; x++)
+                {
+                    var p = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                    core[y * Size + x] = Core(Vector2.Dot(p, along), Vector2.Dot(p, across));
+                }
+            }
+
+            var fill = new Color32(0xff, 0xff, 0xff, 0xff);
+            var pixels = new Color32[Size * Size];
+            for (int y = 0; y < Size; y++)
+            {
+                for (int x = 0; x < Size; x++)
+                {
+                    pixels[y * Size + x] = core[y * Size + x] ? fill : NearCore(core, x, y) ? RimColour : new Color32(0, 0, 0, 0);
+                }
+            }
+
+            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
+            {
+                name = "Next Arrow", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave,
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, Size, Size), new Vector2(0.5f, 0.5f), PixelsPerUnit);
+            sprite.name = "Next Arrow";
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
+        }
+
+        static bool NearCore(bool[] core, int x, int y)
+        {
+            for (int dy = -2; dy <= 2; dy++)
+            {
+                for (int dx = -2; dx <= 2; dx++)
+                {
+                    int nx = x + dx;
+                    int ny = y + dy;
+                    if (dx * dx + dy * dy > RimSquared || nx < 0 || ny < 0 || nx >= Size || ny >= Size) continue;
+                    if (core[ny * Size + nx]) return true;
+                }
+            }
+
+            return false;
+        }
     }
 }
