@@ -1,0 +1,52 @@
+using HoldTheHill.Features.Tutorial;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace HoldTheHill.Features.UI
+{
+    /// <summary>
+    /// Gives a HUD piece a one-line tooltip. The text comes from <see cref="LessonStrings.Tooltip"/>
+    /// by key; the shared <see cref="HoverTipBox"/> draws it next to this object while the mouse is over it.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class HoverTip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        [Tooltip("A tooltip key from LessonStrings, e.g. \"tip-honeydew\".")]
+        [SerializeField] private string _key;
+
+        /// <summary>The tooltip key.</summary>
+        public string Key
+        {
+            get => _key;
+            set => _key = value;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            HoverTipBox box = HoverTipBox.Current;
+            string text = LessonStrings.Tooltip(_key);
+            if (box != null && !string.IsNullOrEmpty(text))
+            {
+                box.Show(text, transform as RectTransform, this);
+            }
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            HoverTipBox box = HoverTipBox.Current;
+            if (box != null)
+            {
+                box.Hide(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            HoverTipBox box = HoverTipBox.Current;
+            if (box != null)
+            {
+                box.Hide(this);
+            }
+        }
+    }
+}

@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using HoldTheHill.Features.Towers;
+using HoldTheHill.Features.Tutorial;
 using TMPro;
 
 // Add the IPointerEnterHandler and IPointerExitHandler interfaces here
@@ -30,6 +31,34 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private bool _showingSelected;
     private int _shownCost = -1;
     private string _shownName;
+
+    // Locked (not taught yet in this Boot Camp level) and too dear (costs more Honeydew than is held), 12-08.
+    // Both are drawn on the card itself with one label made the first time it is needed.
+    [Header("Locked and too dear")]
+    [Tooltip("The icon's tint while the tower costs more than the Honeydew held.")]
+    public Color tooDearTint = new Color(1f, 1f, 1f, 0.4f);
+
+    [Tooltip("The icon's tint while the tower is not taught yet.")]
+    public Color lockedTint = new Color(0.22f, 0.2f, 0.18f, 0.9f);
+
+    [Tooltip("The colour of the X over a card that is too dear, and of its cost.")]
+    public Color tooDearMark = new Color(0.9f, 0.16f, 0.12f, 1f);
+
+    private TextMeshProUGUI _stateMark;
+    private Color _iconTint = Color.white;
+    private Color _costTint = Color.white;
+    private bool _tintsRead;
+    private bool _locked;
+    private bool _tooDear;
+    private string _taughtIn;
+    private float _shakeUntil;
+    private Vector3 _iconHome;
+
+    /// <summary>True while this level shows the card but does not sell the tower yet.</summary>
+    public bool Locked => _locked;
+
+    /// <summary>True while the tower costs more Honeydew than the player holds.</summary>
+    public bool TooDear => _tooDear;
 
     /// <summary>The name the hover box shows: the chosen kingdom's name for the tower, else its own (12-06).</summary>
     public string ShownName => string.IsNullOrEmpty(_shownName) && towerData != null ? towerData.towerName : _shownName;
@@ -106,6 +135,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     void Update()
     {
         RefreshCost();
+        RefreshState();
         bool selected = IsPicked();
         if (selected == _showingSelected)
         {
@@ -134,6 +164,18 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             return;
         }
 
+        // Not taught yet, or too dear: the card shakes its head and nothing is picked.
+        if (_locked || (_tooDear && !IsPicked()))
+        {
+            _shakeUntil = Time.unscaledTime + 0.25f;
+            if (_tooDear && !_locked)
+            {
+                Lessons.ShowOnce("too-dear");
+            }
+
+            return;
+        }
+
         if (IsPicked())
         {
             towerPlacer.Select(-1);
@@ -151,7 +193,9 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (tooltipPanel != null && tooltipText != null && towerData != null)
         {
             // The card shows only the tower and its cost (12-06), so the hover box names it first.
-            tooltipText.text = TooltipFor(ShownName, towerData.towerDescription);
+            tooltipText.text = _locked
+                ? LockedTooltipFor(ShownName, _taughtIn)
+                : TooltipFor(ShownName, towerData.towerDescription, towerData.name);
             tooltipPanel.SetActive(true);
         }
     }
@@ -172,6 +216,133 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         string name = $"<size=120%><b>{towerName}</b></size>";
         return string.IsNullOrEmpty(description) ? name : name + "\n" + description;
+    }
+
+    /// <summary>
+    /// The hover box text with the tower's role after its name and whether it hits flyers as a last
+    /// line, both from <see cref="LessonStrings"/> by the tower asset's name (12-08).
+    /// </summary>
+    public static string TooltipFor(string towerName, string description, string towerAssetName)
+    {
+        string role = LessonStrings.TowerRole(towerAssetName);
+        string flyers = LessonStrings.TowerFlyers(towerAssetName);
+        string name = string.IsNullOrEmpty(role)
+            ? $"<size=120%><b>{towerName}</b></size>"
+            : $"<size=120%><b>{towerName}</b></size>  <i>{role}</i>";
+        string text = string.IsNullOrEmpty(description) ? name : name + "\n" + description;
+        return string.IsNullOrEmpty(flyers) ? text : text + "\n" + flyers;
+    }
+
+    /// <summary>The hover box text for a card that is not taught yet.</summary>
+    public static string LockedTooltipFor(string towerName, string taughtIn)
+    {
+        string name = $"<size=120%><b>{towerName}</b></size>  <i>{LessonStrings.LockedTag}</i>";
+        return string.IsNullOrEmpty(taughtIn) ? name : name + "\n" + string.Format(LessonStrings.LockedFormat, taughtIn);
+    }
+
+    // Reads whether the card is locked or too dear and redraws it when that changes: a list walk of
+    // a few entries and a wallet read per card per frame, nothing allocated.
+    void RefreshState()
+    {
+        if (towerData == null)
+        {
+            return;
+        }
+
+        TutorialRunner runner = TutorialRunner.Current;
+        string taughtIn = null;
+        bool locked = runner != null && runner.IsLocked(towerData, out taughtIn);
+        bool tooDear = !locked && towerPlacer != null && towerPlacer.Wallet != null && towerPlacer.Wallet.Honeydew != null
+            && towerPlacer.CostNow(towerData) > towerPlacer.Wallet.Honeydew.Amount;
+
+        if (iconDisplay != null && Time.unscaledTime < _shakeUntil)
+        {
+            float swing = Mathf.Sin(Time.unscaledTime * 60f) * 5f;
+            iconDisplay.rectTransform.localPosition = _iconHome + new Vector3(swing, 0f, 0f);
+        }
+        else if (iconDisplay != null && _tintsRead && iconDisplay.rectTransform.localPosition != _iconHome)
+        {
+            iconDisplay.rectTransform.localPosition = _iconHome;
+        }
+
+        if (locked == _locked && tooDear == _tooDear && _tintsRead)
+        {
+            return;
+        }
+
+        if (!_tintsRead)
+        {
+            _tintsRead = true;
+            if (iconDisplay != null)
+            {
+                _iconTint = iconDisplay.color;
+                _iconHome = iconDisplay.rectTransform.localPosition;
+            }
+
+            if (costDisplay != null)
+            {
+                _costTint = costDisplay.color;
+            }
+        }
+
+        _locked = locked;
+        _tooDear = tooDear;
+        _taughtIn = taughtIn;
+
+        if (iconDisplay != null)
+        {
+            iconDisplay.color = locked ? lockedTint : tooDear ? tooDearTint : _iconTint;
+        }
+
+        if (costDisplay != null)
+        {
+            costDisplay.color = tooDear ? tooDearMark : _costTint;
+            costDisplay.enabled = !locked;
+        }
+
+        if (locked || tooDear)
+        {
+            TextMeshProUGUI mark = EnsureStateMark();
+            if (mark != null)
+            {
+                mark.text = locked ? LessonStrings.LockedTag : LessonStrings.TooDearMark;
+                mark.color = locked ? Color.white : tooDearMark;
+                mark.fontSize = locked ? 18f : 64f;
+                mark.gameObject.SetActive(true);
+            }
+        }
+        else if (_stateMark != null)
+        {
+            _stateMark.gameObject.SetActive(false);
+        }
+    }
+
+    // The label over the card for LOCKED and the red X; it uses the cost label's font and takes no clicks.
+    TextMeshProUGUI EnsureStateMark()
+    {
+        if (_stateMark != null)
+        {
+            return _stateMark;
+        }
+
+        GameObject markObject = new GameObject("State Mark", typeof(RectTransform));
+        RectTransform rect = (RectTransform)markObject.transform;
+        rect.SetParent(transform, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        _stateMark = markObject.AddComponent<TextMeshProUGUI>();
+        _stateMark.alignment = TextAlignmentOptions.Center;
+        _stateMark.fontStyle = FontStyles.Bold;
+        _stateMark.raycastTarget = false;
+        _stateMark.textWrappingMode = TextWrappingModes.NoWrap;
+        if (costDisplay != null)
+        {
+            _stateMark.font = costDisplay.font;
+        }
+
+        return _stateMark;
     }
 
     public void OnPointerExit(PointerEventData eventData)
