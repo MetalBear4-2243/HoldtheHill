@@ -21,17 +21,20 @@ namespace HoldTheHill.Tests
 
         private int _playedSoundCount;
         private SoundEffectSO _lastPlayedSfx;
+        private readonly List<SoundEffectSO> _playedSounds = new List<SoundEffectSO>();
 
         [SetUp]
         public void SetUp()
         {
             _playedSoundCount = 0;
             _lastPlayedSfx = null;
+            _playedSounds.Clear();
 
             SoundEffectSO.PlaybackHandler = (sfx, pos, blend) =>
             {
                 _playedSoundCount++;
                 _lastPlayedSfx = sfx;
+                _playedSounds.Add(sfx);
             };
 
             _waveStartedSfx = CreateTestSound("WaveStarted");
@@ -78,6 +81,20 @@ namespace HoldTheHill.Tests
             sfx.Clips = new[] { clip };
             sfx.Cooldown = 0f;
             return sfx;
+        }
+
+        // How often the given sound played since the counters were last cleared.
+        private int PlaysOf(SoundEffectSO sfx)
+        {
+            int plays = 0;
+            foreach (SoundEffectSO played in _playedSounds)
+            {
+                if (played == sfx)
+                {
+                    plays++;
+                }
+            }
+            return plays;
         }
 
         private void DestroyTestSound(SoundEffectSO sfx)
@@ -192,20 +209,27 @@ namespace HoldTheHill.Tests
                 _director.BindToRun(run);
                 _playedSoundCount = 0;
                 _lastPlayedSfx = null;
+                _playedSounds.Clear();
 
                 spawner.StartNextWave();
 
+                // The wave start sound (SetUp gives the director one) plays as the wave starts, and nothing else.
+                Assert.AreEqual(1, PlaysOf(_waveStartedSfx));
+                Assert.AreEqual(1, _playedSoundCount);
+
                 // Spawning is finished (onWaveCompleted fired), but enemies remain alive:
                 // the wave complete sound must NOT play yet.
-                Assert.AreEqual(0, _playedSoundCount);
+                Assert.AreEqual(0, PlaysOf(waveCompletedSfx));
 
                 // First enemy dies: still 1 living enemy, sound must NOT play yet.
                 spawnedEnemies[0].TakeDamage(100.0);
-                Assert.AreEqual(0, _playedSoundCount);
+                Assert.AreEqual(0, PlaysOf(waveCompletedSfx));
+                Assert.AreEqual(1, _playedSoundCount);
 
                 // Last enemy dies: wave complete sound MUST play now.
                 spawnedEnemies[1].TakeDamage(100.0);
-                Assert.AreEqual(1, _playedSoundCount);
+                Assert.AreEqual(1, PlaysOf(waveCompletedSfx));
+                Assert.AreEqual(2, _playedSoundCount);
                 Assert.AreSame(waveCompletedSfx, _lastPlayedSfx);
             }
             finally
@@ -280,12 +304,16 @@ namespace HoldTheHill.Tests
                 _director.BindToRun(run);
                 _playedSoundCount = 0;
                 _lastPlayedSfx = null;
+                _playedSounds.Clear();
 
                 // Spawning finished immediately since delayBeforeNext = 0:
                 spawner.StartNextWave();
 
-                // With PlayOnWaveCleared = false, onWaveCompleted triggers the sound right when spawning finishes:
-                Assert.AreEqual(1, _playedSoundCount);
+                // With PlayOnWaveCleared = false, onWaveCompleted triggers the sound right when spawning finishes,
+                // after the wave start sound (SetUp gives the director one):
+                Assert.AreEqual(1, PlaysOf(_waveStartedSfx));
+                Assert.AreEqual(1, PlaysOf(waveCompletedSfx));
+                Assert.AreEqual(2, _playedSoundCount);
                 Assert.AreSame(waveCompletedSfx, _lastPlayedSfx);
             }
             finally
@@ -306,71 +334,9 @@ namespace HoldTheHill.Tests
             }
         }
 
-        [Test]
-        public void BindToRun_PlaysMusic_WhenAudioManagerPresent()
-        {
-            var audioMgrObj = new GameObject("TestAudioManager");
-            var audioMgr = audioMgrObj.AddComponent<AudioManager>();
-
-            var runObj = new GameObject("TestRun");
-            var run = runObj.AddComponent<LevelRun>();
-
-            var musicClip = AudioClip.Create("TestLevelMusic", 44100, 1, 44100, false);
-            _director.LevelMusic = musicClip;
-            _director.MusicFadeDuration = 0f;
-
-            try
-            {
-                _director.BindToRun(run);
-
-                Assert.IsNotNull(audioMgr.CurrentMusicSource);
-                Assert.AreSame(musicClip, audioMgr.CurrentMusicSource.clip);
-                Assert.IsTrue(audioMgr.CurrentMusicSource.isPlaying);
-                Assert.IsTrue(audioMgr.CurrentMusicSource.loop);
-
-                _director.UnbindFromRun(run);
-
-                Assert.IsFalse(audioMgr.CurrentMusicSource.isPlaying);
-            }
-            finally
-            {
-                Object.DestroyImmediate(musicClip);
-                Object.DestroyImmediate(runObj);
-                Object.DestroyImmediate(audioMgrObj);
-            }
-        }
-
-        [Test]
-        public void BindToRun_FallsBackToDefaultMusic_WhenLevelMusicUnset()
-        {
-            var audioMgrObj = new GameObject("TestAudioManager");
-            var audioMgr = audioMgrObj.AddComponent<AudioManager>();
-
-            var defaultClip = AudioClip.Create("DefaultMusic", 44100, 1, 44100, false);
-            audioMgr.DefaultMusic = defaultClip;
-
-            var runObj = new GameObject("TestRun");
-            var run = runObj.AddComponent<LevelRun>();
-
-            _director.LevelMusic = null;
-            _director.MusicFadeDuration = 0f;
-
-            try
-            {
-                _director.BindToRun(run);
-
-                Assert.IsNotNull(audioMgr.CurrentMusicSource);
-                Assert.AreSame(defaultClip, audioMgr.CurrentMusicSource.clip);
-                Assert.IsTrue(audioMgr.CurrentMusicSource.isPlaying);
-            }
-            finally
-            {
-                _director.UnbindFromRun(run);
-                Object.DestroyImmediate(defaultClip);
-                Object.DestroyImmediate(runObj);
-                Object.DestroyImmediate(audioMgrObj);
-            }
-        }
+        // BindToRun_PlaysMusic_WhenAudioManagerPresent and BindToRun_FallsBackToDefaultMusic_WhenLevelMusicUnset moved to
+        // PlayMode/LevelAudioDirectorPlayModeTests: the director plays music through AudioManager.Current, which only the
+        // manager's Awake and OnEnable set, and Unity calls those in Play mode only.
 
         private static void InvokeDirectorLifecycle(LevelAudioDirector director, string methodName)
         {

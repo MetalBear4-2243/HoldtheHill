@@ -66,25 +66,9 @@ namespace HoldTheHill.Tests
             PlayerPrefs.Save();
         }
 
-        [Test]
-        public void Awake_EstablishesCurrentInstance()
-        {
-            Assert.AreSame(_audioManager, AudioManager.Current);
-            Assert.AreSame(_audioManager, AudioManager.Instance);
-        }
-
-        [Test]
-        public void OnEnable_RegistersPlaybackHandler()
-        {
-            Assert.IsNotNull(SoundEffectSO.PlaybackHandler);
-        }
-
-        [Test]
-        public void OnDisable_UnregistersPlaybackHandler()
-        {
-            _audioManager.enabled = false;
-            Assert.IsNull(SoundEffectSO.PlaybackHandler);
-        }
+        // Awake_EstablishesCurrentInstance, OnEnable_RegistersPlaybackHandler, OnDisable_UnregistersPlaybackHandler and
+        // PlayOneShot_SoundEffectSO_RoutesThroughPlaybackHandler moved to PlayMode/AudioManagerPlayModeTests: Unity calls
+        // Awake, OnEnable and OnDisable in Play mode only. The tests left here use what the manager builds on first use.
 
         [Test]
         public void PlayOneShot_RawClip_ConfiguresAudioSource()
@@ -108,25 +92,6 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(0.5f, source.spatialBlend, 0.001f);
 
             Object.DestroyImmediate(clip);
-        }
-
-        [Test]
-        public void PlayOneShot_SoundEffectSO_RoutesThroughPlaybackHandler()
-        {
-            var sfx = ScriptableObject.CreateInstance<SoundEffectSO>();
-            AudioClip clip = AudioClip.Create("SfxClip", 44100, 1, 44100, false);
-            sfx.Clips = new[] { clip };
-            sfx.Volume = 0.9f;
-            sfx.PitchRange = new Vector2(1f, 1f);
-            sfx.SpatialBlend = 0.2f;
-
-            sfx.Play(new Vector3(10f, 0f, 0f));
-
-            // Verify a voice in the pool is configured with the sfx's parameters
-            Assert.GreaterOrEqual(_audioManager.PoolSize, 4);
-
-            Object.DestroyImmediate(clip);
-            Object.DestroyImmediate(sfx);
         }
 
         [Test]
