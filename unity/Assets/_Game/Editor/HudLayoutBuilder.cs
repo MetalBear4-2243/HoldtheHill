@@ -575,7 +575,9 @@ namespace HoldTheHill.EditorTools
 
         // A button with no art of its own: a flat plate, so nothing in the frame wears Unity's default
         // button sprite when no kingdom kit is on. A kit still swaps in its own button pieces.
-        private static void Flat(Button button)
+        // P1a-4: colourFrom is the piece the button's face shows. The rail buttons (Next Wave, Burrow All) wear their
+        // own pieces, whose text is white; their words took the plain button's colour (dark in pharaoh, field, army).
+        private static void Flat(Button button, KitSlot colourFrom = KitSlot.ButtonNormal)
         {
             if (button.targetGraphic is Image graphic)
             {
@@ -590,12 +592,38 @@ namespace HoldTheHill.EditorTools
             foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
             {
                 label.color = PlateTextColor;
-                KitDressing.Text(label, KitText.Role.Small, KitSlot.ButtonNormal);
+                KitDressing.Text(label, KitText.Role.Small, colourFrom);
             }
         }
 
+        /// <summary>
+        /// A rail button's label and key hint in its own pieces' text colours, the disabled piece's while it cannot
+        /// be pressed (P1a-4: a disabled Next Wave read dark grey on grey). Every kit's disabled text is 190 grey,
+        /// at least 4.9:1 on its disabled face; the normal text is white.
+        /// </summary>
+        internal static void RailLabels(Button button, KitSlot normal, KitSlot disabled)
+        {
+            RailButtonLabels labels = button.GetComponent<RailButtonLabels>();
+            if (labels == null)
+            {
+                labels = button.gameObject.AddComponent<RailButtonLabels>();
+            }
+
+            var texts = new List<TMP_Text>();
+            foreach (TMP_Text text in button.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.transform.parent == button.transform)
+                {
+                    texts.Add(text);
+                }
+            }
+
+            labels.SetForBuilder(normal, disabled, texts.ToArray());
+            EditorUtility.SetDirty(labels);
+        }
+
         // The small key name under a button's label ("Space", "B").
-        private static void KeyHint(Button button, string key, int layer)
+        internal static void KeyHint(Button button, string key, int layer, KitSlot colourFrom = KitSlot.ButtonNormal)
         {
             Transform old = button.transform.Find("Key Hint");
             if (old != null)
@@ -620,7 +648,7 @@ namespace HoldTheHill.EditorTools
             hint.rectTransform.anchoredPosition = new Vector2(0f, 14f);
             hint.rectTransform.sizeDelta = new Vector2(0f, 24f);
             hint.color = label != null ? label.color : PlateTextColor;
-            KitDressing.Text(hint, KitText.Role.Small, KitSlot.ButtonNormal);
+            KitDressing.Text(hint, KitText.Role.Small, colourFrom);
         }
 
         // AX 8 (12-08): the keys named on the controls they press. Key names are not words to translate, so they
@@ -920,16 +948,18 @@ namespace HoldTheHill.EditorTools
             {
                 B.Anchor((RectTransform)next.transform, new Vector2(1f, 0f), new Vector2(-RailPad, BottomBarHeight + foot), new Vector2(RailInner, NextWaveHeight));
                 KitDressing.Button(next.GetComponent<Button>(), KitSlot.NextWaveNormal, KitSlot.NextWaveHover, KitSlot.NextWavePressed, KitSlot.NextWaveDisabled);
-                Flat(next.GetComponent<Button>());
-                KeyHint(next.GetComponent<Button>(), FrameStrings.NextWaveKey, layer);
+                Flat(next.GetComponent<Button>(), KitSlot.NextWaveNormal);
+                KeyHint(next.GetComponent<Button>(), FrameStrings.NextWaveKey, layer, KitSlot.NextWaveNormal);
+                RailLabels(next.GetComponent<Button>(), KitSlot.NextWaveNormal, KitSlot.NextWaveDisabled);
             }
 
             foot += NextWaveHeight + BlockGap;
             Button burrowAll = B.MakeButton(rail, "Burrow All Button", FrameStrings.BurrowAll, layer);
             B.Anchor((RectTransform)burrowAll.transform, new Vector2(1f, 0f), new Vector2(-RailPad, foot), new Vector2(RailInner, BurrowAllHeight));
             KitDressing.Button(burrowAll, KitSlot.BurrowAllNormal, KitSlot.BurrowAllHover, KitSlot.BurrowAllPressed, KitSlot.BurrowAllDisabled);
-            Flat(burrowAll);
-            KeyHint(burrowAll, FrameStrings.BurrowAllKey, layer);
+            Flat(burrowAll, KitSlot.BurrowAllNormal);
+            KeyHint(burrowAll, FrameStrings.BurrowAllKey, layer, KitSlot.BurrowAllNormal);
+            RailLabels(burrowAll, KitSlot.BurrowAllNormal, KitSlot.BurrowAllDisabled);
 
             foot += BurrowAllHeight + BlockGap;
             AlmanacPanel almanac = B.FindInScene<AlmanacPanel>(ui);
