@@ -244,6 +244,20 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void Mine_CatchesWalkers_NeverFlyers()
+        {
+            var walker = Make<BasicEnemy>("Walker");
+            var wasp = Make<WaspEnemy>("Wasp");
+            var landed = Make<WaspEnemy>("Landed wasp");
+            landed.IsFlying = false;
+
+            Assert.IsTrue(Mine.Reaches(walker));
+            Assert.IsFalse(Mine.Reaches(wasp), "A flying wasp neither sets a mine off nor takes its blast.");
+            Assert.IsTrue(Mine.Reaches(landed), "A wasp on the ground is caught like any walker.");
+            Assert.IsFalse(Mine.Reaches(null));
+        }
+
+        [Test]
         public void BurnOnHit_Rolls()
         {
             Assert.IsTrue(BurnOnHit.Rolls(0f));
