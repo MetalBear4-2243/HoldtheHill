@@ -939,8 +939,9 @@ namespace HoldTheHill.EditorTools
 
         // Each stat row is two lines (P1a-3, 12-08): the icon and word on top, the value under them across the row.
         // The old one-line row left the value 70 px, so "176 / 176" shrank to 14 px and still lost its end.
-        private const float StatRowHeight = 50f;
-        private const float StatWordHeight = 22f;
+        // The word's line is 26: TMP's Truncate drops a 21 px line from a 22-unit box, which hid the words.
+        private const float StatRowHeight = 54f;
+        private const float StatWordHeight = 26f;
         private const float StatsBlockHeight = 8f + 3f * StatRowHeight + 2f;
 
         // One row of the stats block: icon and word, then the value on the line under them, on the right.
