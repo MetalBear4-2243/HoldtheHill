@@ -69,6 +69,15 @@ namespace HoldTheHill.Core.Save
         /// <summary>Ids of the tutorial name cards (Boot Camp) the player has already been shown.</summary>
         public List<string> seenCards = new List<string>();
 
+        // ---- Curriculum (version 5) ----
+
+        /// <summary>
+        /// Ids of the lessons the player has been taught (Boot Camp steps, the Queen's one-off lines,
+        /// coach marks). A lesson in this list never holds the game again: it shows for a few seconds
+        /// and moves on. The ids are the keys of the Tutorial feature's LessonStrings.
+        /// </summary>
+        public List<string> seenLessons = new List<string>();
+
         /// <summary>Fresh data for a new player, at the current layout version.</summary>
         public static SaveData CreateNew() => new SaveData { version = SaveMigrations.CurrentVersion };
 
