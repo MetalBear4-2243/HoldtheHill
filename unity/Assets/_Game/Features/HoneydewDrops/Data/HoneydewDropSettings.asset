@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 693a6134b7ea2364db710cb4b4d0e7d1, type: 3}
+  m_Name: HoneydewDropSettings
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.HoneydewDrops.HoneydewDropSettings
+  DropChance: 0.1
+  Amount: 25
+  Lifetime: 15
+  Scatter: 0.3
+  RottenChance: 0.39
+  PoisonChance: 0.51
+  PoisonLoss: 100
+  RottenTint: {r: 0.42, g: 0.36, b: 0.22, a: 1}
+  PopupColor: {r: 0.75, g: 1, b: 0.3, a: 1}
+  PoisonPopupColor: {r: 0.95, g: 0.35, b: 0.3, a: 1}
+  PopupSize: 3.5
+  PopupSeconds: 0.9
+  PopupRise: 0.7
