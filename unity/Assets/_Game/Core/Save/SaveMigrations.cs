@@ -9,7 +9,7 @@ namespace HoldTheHill.Core.Save
     public static class SaveMigrations
     {
         /// <summary>The layout this build writes.</summary>
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         /// <summary>
         /// Upgrades <paramref name="data"/> in place, one version at a time. Returns false (and
@@ -50,6 +50,13 @@ namespace HoldTheHill.Core.Save
                         data.version = 4;
                         break;
 
+                    // 4 to 5: the lessons the player has been taught. A save that already won First
+                    // Dig was taught its lessons, so they never hold the game again on a replay.
+                    case 4:
+                        MarkFirstDigLessons(data);
+                        data.version = 5;
+                        break;
+
                     default:
                         // A gap in the steps: no way to upgrade from here.
                         return false;
@@ -64,6 +71,7 @@ namespace HoldTheHill.Core.Save
             data.ownedNodes ??= new System.Collections.Generic.List<string>();
             data.campaignJson ??= "";
             data.seenCards ??= new System.Collections.Generic.List<string>();
+            data.seenLessons ??= new System.Collections.Generic.List<string>();
             RemoveDuplicateNodes(data);
             return true;
         }
@@ -73,6 +81,42 @@ namespace HoldTheHill.Core.Save
         {
             var seen = new System.Collections.Generic.HashSet<string>();
             data.ownedNodes.RemoveAll(id => !seen.Add(id ?? ""));
+        }
+
+        /// <summary>The level id of Boot Camp B1, First Dig (kept from Tutorial Hill so old saves count it).</summary>
+        public const string FirstDigLevelId = "L00_TutorialHill";
+
+        /// <summary>
+        /// The lessons First Dig taught before lessons were remembered (the ids are LessonStrings keys;
+        /// Core cannot read that table, and a test keeps the two in step).
+        /// </summary>
+        public static readonly string[] FirstDigLessons =
+        {
+            "place", "place-square", "upgrade", "second-ant", "next-wave", "honeydew",
+            "queen-bar", "wave-pay", "scarabs", "sell", "speed", "class-sniper",
+        };
+
+        private static void MarkFirstDigLessons(SaveData data)
+        {
+            data.seenLessons ??= new System.Collections.Generic.List<string>();
+            if (data.levels == null)
+            {
+                return;
+            }
+
+            foreach (LevelRecord record in data.levels)
+            {
+                if (record != null && record.completed && record.id == FirstDigLevelId)
+                {
+                    foreach (string lesson in FirstDigLessons)
+                    {
+                        if (!data.seenLessons.Contains(lesson))
+                        {
+                            data.seenLessons.Add(lesson);
+                        }
+                    }
+                }
+            }
         }
 
         private static void BackPayAmber(SaveData data)

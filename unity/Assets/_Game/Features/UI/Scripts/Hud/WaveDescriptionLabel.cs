@@ -18,6 +18,41 @@ namespace HoldTheHill.Features.UI
         private TMP_Text _label;
         private EnemySpawner _spawner;
 
+        // A line said over the wave description (12-08, tutorial lessons): shown until _saidUntil
+        // (unscaled time), then the wave description comes back.
+        private string _base = string.Empty;
+        private string _said;
+        private float _saidUntil;
+
+        /// <summary>
+        /// Shows <paramref name="line"/> in place of the wave description for <paramref name="seconds"/>
+        /// (real time, so it also runs while the game is held), then puts the description back.
+        /// The Queen's one-off lesson lines come through here, so there is one speech line, not two.
+        /// </summary>
+        public void Say(string line, float seconds)
+        {
+            if (string.IsNullOrEmpty(line))
+            {
+                return;
+            }
+
+            _said = line;
+            _saidUntil = Time.unscaledTime + Mathf.Max(0.5f, seconds);
+            Apply();
+        }
+
+        /// <summary>True while a said line covers the wave description.</summary>
+        public bool Saying => _said != null;
+
+        private void Update()
+        {
+            if (_said != null && Time.unscaledTime >= _saidUntil)
+            {
+                _said = null;
+                Apply();
+            }
+        }
+
         private void Awake()
         {
             EnsureLabel();
@@ -120,28 +155,28 @@ namespace HoldTheHill.Features.UI
 
         private void Show(string description)
         {
-            if (string.IsNullOrEmpty(description))
-            {
-                Hide();
-                return;
-            }
-
-            TMP_Text label = EnsureLabel();
-            if (label != null)
-            {
-                label.text = description;
-                label.enabled = true;
-            }
+            _base = description ?? string.Empty;
+            Apply();
         }
 
         private void Hide()
         {
+            _base = string.Empty;
+            Apply();
+        }
+
+        // Writes the said line if one is up, else the wave description; hidden when both are empty.
+        private void Apply()
+        {
             TMP_Text label = EnsureLabel();
-            if (label != null)
+            if (label == null)
             {
-                label.text = string.Empty;
-                label.enabled = false;
+                return;
             }
+
+            string text = _said ?? _base;
+            label.text = text;
+            label.enabled = !string.IsNullOrEmpty(text);
         }
 
         private TMP_Text EnsureLabel()

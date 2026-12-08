@@ -10,6 +10,8 @@ namespace HoldTheHill.Features.Almanac
         public const string ButtonLabel = "Almanac";
         public const string TowersHeader = "Towers";
         public const string EnemiesHeader = "Enemies";
+        public const string HazardsHeader = "Hazards";
+        public const string PowerUpsHeader = "Power-ups";
         public const string BossTag = "BOSS";
 
         private const string BossColor = "#E8655A";

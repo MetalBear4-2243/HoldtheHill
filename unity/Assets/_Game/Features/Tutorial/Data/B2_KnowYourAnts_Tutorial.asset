@@ -1,0 +1,138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e2c7b3cdb9aba4d89afa82a8c9267a, type: 3}
+  m_Name: B2_KnowYourAnts_Tutorial
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Tutorial.TutorialScript
+  Steps:
+  - Id: roles
+    LessonId: roles
+    Floating: 0
+    Trigger: 0
+    Wave: 0
+    Amount: 0
+    Key: 
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: Every ant has a job. Point at a card to read it.
+    Target: 0
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 4
+    Gate: 0
+  - Id: class-assassin
+    LessonId: class-assassin
+    Floating: 0
+    Trigger: 0
+    Wave: 0
+    Amount: 0
+    Key: 
+    DoneKey: CrazyAnt
+    Key2: 
+    SkipAtWave: 0
+    Line: Rhino shields grow back. Crazy Ant poison bites through them.
+    Target: 1
+    Tower: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 0
+    Gate: 1
+  - Id: class-alchemist
+    LessonId: class-alchemist
+    Floating: 0
+    Trigger: 1
+    Wave: 2
+    Amount: 0
+    Key: 
+    DoneKey: FireAnt
+    Key2: 
+    SkipAtWave: 0
+    Line: A swarm! The Fire Ant's cone burns a whole crowd at once.
+    Target: 1
+    Tower: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 0
+    Gate: 1
+  - Id: target-order
+    LessonId: target-order
+    Floating: 0
+    Trigger: 2
+    Wave: 2
+    Amount: 0
+    Key: 
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: 'Click a tower and change its order: First, Last, or Closest.'
+    Target: 9
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 9
+    Seconds: 0
+    Gate: 1
+  - Id: class-artificer
+    LessonId: class-artificer
+    Floating: 0
+    Trigger: 1
+    Wave: 3
+    Amount: 0
+    Key: 
+    DoneKey: SapAnt|CarpenterAnt
+    Key2: 
+    SkipAtWave: 0
+    Line: Rolly Pollies race when hit. Slow them with Sap, catch them with mines.
+    Target: 1
+    Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 0
+    Gate: 1
+  - Id: class-knight
+    LessonId: class-knight
+    Floating: 0
+    Trigger: 2
+    Wave: 3
+    Amount: 0
+    Key: 
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: The Carpenter Ant plants mines on the road. They catch what rolls past.
+    Target: 1
+    Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 5
+    Gate: 0
+  - Id: class-monk
+    LessonId: class-monk
+    Floating: 0
+    Trigger: 1
+    Wave: 4
+    Amount: 0
+    Key: 
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: The Trap-Jaw snaps bugs back down the road. Put it by a bend.
+    Target: 1
+    Tower: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 5
+    Gate: 0
+  Locked:
+  - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
+    TaughtIn: Royal Decree
+  PromisedDrops: []

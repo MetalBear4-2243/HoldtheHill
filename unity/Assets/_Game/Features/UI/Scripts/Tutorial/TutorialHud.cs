@@ -40,11 +40,22 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private RectTransform _queenBar;
         [SerializeField] private RectTransform _upgradeButton;
         [SerializeField] private RectTransform _sellButton;
+        [SerializeField] private RectTransform _burrowButton;
+
+        [Tooltip("The tower card's target order buttons (their row, or the first of them).")]
+        [SerializeField] private RectTransform _orderButton;
+
+        [SerializeField] private RectTransform _powerUpSlot;
+
+        [Tooltip("The HUD's root; a RailBlock step's object is looked up by name under it.")]
+        [SerializeField] private Transform _hudRoot;
 
         [Tooltip("The shop's card container; the pointer finds the card for the step's tower under it.")]
         [SerializeField] private Transform _shopCards;
 
         private TutorialRunner _runner;
+        private TutorialStep _blockStep;
+        private RectTransform _block;
 
         private void Awake()
         {
@@ -143,6 +154,13 @@ namespace HoldTheHill.Features.UI
                 case TutorialTarget.MapPoint: return TryWorld(step.WorldPoint, out point);
                 case TutorialTarget.UpgradeFlow: return TryFlow(_upgradeButton, out point);
                 case TutorialTarget.SellFlow: return TryFlow(_sellButton, out point);
+                case TutorialTarget.BurrowButton: return TryFlow(_burrowButton, out point);
+                case TutorialTarget.TargetOrderButton: return TryFlow(_orderButton, out point, aiming: true);
+                case TutorialTarget.PowerUpSlot: return TryRect(_powerUpSlot, out point);
+                case TutorialTarget.RailBlock: return TryRect(FindBlock(step), out point);
+                case TutorialTarget.Enemy: return TryTransform(Watched(step, TutorialTarget.Enemy), out point);
+                case TutorialTarget.HazardSpot: return TryTransform(Watched(step, TutorialTarget.HazardSpot), out point);
+                case TutorialTarget.PowerUpDrop: return TryTransform(Watched(step, TutorialTarget.PowerUpDrop), out point);
                 default:
                     point = default;
                     return false;
@@ -150,15 +168,15 @@ namespace HoldTheHill.Features.UI
         }
 
         // Before a tower is picked, mark the newest tower; once one is, mark the card's button.
-        private bool TryFlow(RectTransform button, out Vector2 point)
+        private bool TryFlow(RectTransform button, out Vector2 point, bool aiming = false)
         {
             TowerPlacer placer = _runner.Placer;
-            if (placer != null && placer.SelectedTower != null)
+            if (placer != null && placer.SelectedTower != null && TryRect(button, out point))
             {
-                return TryRect(button, out point);
+                return true;
             }
 
-            Tower tower = _runner.NewestTower;
+            Tower tower = aiming ? _runner.AimingTower : _runner.NewestTower;
             if (tower != null)
             {
                 return TryWorld(tower.transform.position, out point);
@@ -166,6 +184,59 @@ namespace HoldTheHill.Features.UI
 
             point = default;
             return false;
+        }
+
+        // The thing on the map a step marks, from the run's watch (null when it is not there now).
+        private static Transform Watched(TutorialStep step, TutorialTarget target)
+        {
+            RunWatch watch = RunWatch.Current;
+            if (watch == null)
+            {
+                return null;
+            }
+
+            switch (target)
+            {
+                case TutorialTarget.Enemy:
+                    Features.Enemies.BasicEnemy enemy = watch.FirstEnemy(step.Key);
+                    return enemy != null ? enemy.transform : null;
+                case TutorialTarget.HazardSpot: return watch.Hazard(step.Key);
+                default: return watch.FirstDrop();
+            }
+        }
+
+        private bool TryTransform(Transform target, out Vector2 point)
+        {
+            if (target == null)
+            {
+                point = default;
+                return false;
+            }
+
+            return TryWorld(target.position, out point);
+        }
+
+        // Looked up once per step: a walk over the HUD's objects by name.
+        private RectTransform FindBlock(TutorialStep step)
+        {
+            if (_blockStep != step)
+            {
+                _blockStep = step;
+                _block = null;
+                if (_hudRoot != null && !string.IsNullOrEmpty(step.Key2))
+                {
+                    foreach (RectTransform rect in _hudRoot.GetComponentsInChildren<RectTransform>(true))
+                    {
+                        if (rect.name == step.Key2)
+                        {
+                            _block = rect;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return _block;
         }
 
         private bool TryWorld(Vector3 world, out Vector2 point)

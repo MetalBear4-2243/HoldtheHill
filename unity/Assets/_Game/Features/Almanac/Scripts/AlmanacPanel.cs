@@ -127,10 +127,24 @@ namespace HoldTheHill.Features.Almanac
 
             AddSection(AlmanacText.TowersHeader, AlmanacCategory.Tower);
             AddSection(AlmanacText.EnemiesHeader, AlmanacCategory.Enemy);
+            AddSection(AlmanacText.HazardsHeader, AlmanacCategory.Hazard);
+            AddSection(AlmanacText.PowerUpsHeader, AlmanacCategory.PowerUp);
         }
 
         private void AddSection(string title, AlmanacCategory category)
         {
+            // A section with nothing in it (no hazard or power-up entries built yet) shows no header.
+            bool any = false;
+            foreach (AlmanacEntry entry in _catalogue.Entries)
+            {
+                any |= entry != null && entry.Category == category;
+            }
+
+            if (!any)
+            {
+                return;
+            }
+
             TextMeshProUGUI header = MakeText(_content, title, title, _headerFontSize);
             header.fontStyle = FontStyles.Bold;
             header.color = _headerColor;

@@ -1,0 +1,232 @@
+using System.Collections.Generic;
+using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Hazards;
+using HoldTheHill.Features.HoneydewDrops;
+using HoldTheHill.Features.Tutorial;
+using TMPro;
+using UnityEngine;
+
+namespace HoldTheHill.Features.UI
+{
+    /// <summary>
+    /// Runs the "teach it once" side of every level from the persistent UI scene: it starts a
+    /// <see cref="RunWatch"/> for each run (first enemy of a kind, first hazard, first power-up), sends
+    /// the Queen's one-off lines to her speech line, shows the objective when a level starts and a hint
+    /// after a loss, and holds the run while a name card is open in a level that has no tutorial runner.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class LessonDirector : LevelRunListener
+    {
+        [Tooltip("The Queen's speech line (Jason's wave description label); one-off lesson lines are said through it.")]
+        [SerializeField] private WaveDescriptionLabel _speech;
+
+        [Tooltip("How long a one-off line stays, in real seconds.")]
+        [SerializeField, Min(1f)] private float _lineSeconds = 6f;
+
+        [Header("Objective")]
+        [Tooltip("The banner shown when a level starts; hidden otherwise.")]
+        [SerializeField] private GameObject _objectiveBox;
+
+        [SerializeField] private TMP_Text _objectiveText;
+
+        [Tooltip("The smaller line under it: how many waves to hold.")]
+        [SerializeField] private TMP_Text _objectiveWaves;
+
+        [SerializeField, Min(1f)] private float _objectiveSeconds = 5f;
+
+        [Header("Loss hint")]
+        [Tooltip("The box shown after a loss with one thing to try; hidden otherwise.")]
+        [SerializeField] private GameObject _hintBox;
+
+        [SerializeField] private TMP_Text _hintText;
+
+        private readonly Dictionary<string, int> _leaks = new Dictionary<string, int>();
+        private static readonly List<GameObject> s_roots = new List<GameObject>();
+        private RunWatch _watch;
+        private float _objectiveUntil;
+        private bool _holding;
+
+        /// <summary>The hint on screen after a loss, or null. For tests.</summary>
+        public string ShownHint { get; private set; }
+
+        private void Awake()
+        {
+            SetActive(_objectiveBox, false);
+            SetActive(_hintBox, false);
+        }
+
+        protected override void OnEnable()
+        {
+            Lessons.LineRequested += HandleLine;
+            BasicEnemy.OnAnyDestinationReached += HandleLeak;
+            base.OnEnable();
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            Lessons.LineRequested -= HandleLine;
+            BasicEnemy.OnAnyDestinationReached -= HandleLeak;
+        }
+
+        protected override void Bind(LevelRun run)
+        {
+            Lessons.BeginRun();
+            _leaks.Clear();
+            ShownHint = null;
+            SetActive(_hintBox, false);
+            _holding = false;
+
+            // Once per level, not per frame, and only among the run's own scene: the run has no
+            // reference to its hazards or its Honeydew clusters to hand over.
+            _watch = new RunWatch(run, InRunScene<HazardScheduler>(run), InRunScene<LevelHoneydewDrops>(run));
+            run.Finished += HandleFinished;
+
+            int waves = run.Spawner != null ? run.Spawner.TotalWaves : 0;
+            if (_objectiveText != null)
+            {
+                _objectiveText.text = LessonStrings.Objective;
+            }
+
+            if (_objectiveWaves != null)
+            {
+                _objectiveWaves.text = waves > 0 ? LessonStrings.ObjectiveWaves(waves) : string.Empty;
+            }
+
+            _objectiveUntil = Time.unscaledTime + _objectiveSeconds;
+            SetActive(_objectiveBox, true);
+            Lessons.ShowOnce("objective");
+        }
+
+        protected override void Unbind(LevelRun run)
+        {
+            if (run != null)
+            {
+                run.Finished -= HandleFinished;
+                if (_holding && run.Clock != null)
+                {
+                    run.Clock.SetHeld(false);
+                }
+            }
+
+            _holding = false;
+            if (_watch != null)
+            {
+                _watch.Release();
+                _watch = null;
+            }
+
+            SetActive(_objectiveBox, false);
+            SetActive(_hintBox, false);
+            ShownHint = null;
+        }
+
+        private void Update()
+        {
+            LevelRun run = Run;
+            if (run == null || _watch == null)
+            {
+                return;
+            }
+
+            if (run.Outcome == RunOutcome.Playing)
+            {
+                _watch.Tick();
+            }
+
+            if (_objectiveBox != null && _objectiveBox.activeSelf && Time.unscaledTime >= _objectiveUntil)
+            {
+                _objectiveBox.SetActive(false);
+            }
+
+            // A Boot Camp level's runner holds the clock itself (its own steps and cards together).
+            if (TutorialRunner.Current != null)
+            {
+                _holding = false;
+                return;
+            }
+
+            bool hold = Lessons.CardOpen && run.Outcome == RunOutcome.Playing;
+            if (hold != _holding && run.Clock != null)
+            {
+                _holding = hold;
+                run.Clock.SetHeld(hold);
+            }
+        }
+
+        private void HandleLine(string line)
+        {
+            if (_speech != null)
+            {
+                _speech.Say(line, _lineSeconds);
+            }
+        }
+
+        private void HandleLeak(BasicEnemy enemy)
+        {
+            if (enemy == null || Run == null)
+            {
+                return;
+            }
+
+            string kind = LessonStrings.CleanName(enemy.name);
+            _leaks.TryGetValue(kind, out int count);
+            _leaks[kind] = count + 1;
+        }
+
+        private void HandleFinished(RunOutcome outcome)
+        {
+            SetActive(_objectiveBox, false);
+            if (outcome != RunOutcome.Lost)
+            {
+                return;
+            }
+
+            string worst = null;
+            int most = 0;
+            foreach (KeyValuePair<string, int> pair in _leaks)
+            {
+                if (pair.Value > most)
+                {
+                    most = pair.Value;
+                    worst = pair.Key;
+                }
+            }
+
+            ShownHint = LessonStrings.LossHint(worst);
+            if (_hintText != null)
+            {
+                _hintText.text = ShownHint;
+            }
+
+            SetActive(_hintBox, true);
+        }
+
+        private static T InRunScene<T>(LevelRun run) where T : Component
+        {
+            s_roots.Clear();
+            run.gameObject.scene.GetRootGameObjects(s_roots);
+            for (int i = 0; i < s_roots.Count; i++)
+            {
+                T found = s_roots[i].GetComponentInChildren<T>(true);
+                if (found != null)
+                {
+                    s_roots.Clear();
+                    return found;
+                }
+            }
+
+            s_roots.Clear();
+            return null;
+        }
+
+        private static void SetActive(GameObject target, bool active)
+        {
+            if (target != null && target.activeSelf != active)
+            {
+                target.SetActive(active);
+            }
+        }
+    }
+}
