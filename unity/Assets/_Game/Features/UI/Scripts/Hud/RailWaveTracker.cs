@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The left rail's wave tracker: one pip per wave (a cleared wave is filled, a wave on the map
-    /// pulses, a wave to come is hollow) and under it what the next wave brings: up to four enemy
+    /// The left rail's wave tracker: one pip per wave (a cleared wave is filled, a wave on the map shows a
+    /// small dot and pulses, a wave to come is hollow: three shapes, not colours) and under it what the next wave brings: up to four enemy
     /// kinds, each with its icon and how many, read from <see cref="EnemySpawner.GetWave"/>.
     /// </summary>
     public class RailWaveTracker : LevelRunListener
@@ -47,6 +47,12 @@ namespace HoldTheHill.Features.UI
 
         [Tooltip("How far a pulsing pip grows, as a share of its size.")]
         [SerializeField, Range(0f, 0.6f)] private float _pulse = 0.3f;
+
+        [Tooltip("The fill's inset from the pip's edge for a cleared wave (a full square).")]
+        [SerializeField, Min(0f)] private float _clearedInset = 3f;
+
+        [Tooltip("The fill's inset for the wave on the map (a small dot in the middle).")]
+        [SerializeField, Min(0f)] private float _onTheMapInset = 6f;
 
         private readonly List<Kind> _kinds = new List<Kind>();
         private EnemySpawner _spawner;
@@ -152,7 +158,12 @@ namespace HoldTheHill.Features.UI
                 _pips[i].rectTransform.localScale = Vector3.one;
                 if (i < _pipFills.Length && _pipFills[i] != null)
                 {
-                    _pipFills[i].enabled = state != Pip.ToCome;
+                    // Done, now and to come differ in shape (AX, 12-08): a full square, a dot, an empty box.
+                    Image fill = _pipFills[i];
+                    fill.enabled = state != Pip.ToCome;
+                    float inset = FillInset(state, _clearedInset, _onTheMapInset);
+                    fill.rectTransform.offsetMin = new Vector2(inset, inset);
+                    fill.rectTransform.offsetMax = new Vector2(-inset, -inset);
                 }
             }
 
@@ -221,6 +232,12 @@ namespace HoldTheHill.Features.UI
         }
 
         /// <summary>What pip <paramref name="index"/> (from 0) shows when <paramref name="started"/> waves were sent and <paramref name="cleared"/> of them are cleared.</summary>
+        /// <summary>How far a pip's fill sits in from its edge: full for a cleared wave, a dot for the wave on the map.</summary>
+        public static float FillInset(Pip state, float clearedInset, float onTheMapInset)
+        {
+            return state == Pip.OnTheMap ? onTheMapInset : clearedInset;
+        }
+
         public static Pip StateOf(int index, int started, int cleared)
         {
             if (index < cleared)
