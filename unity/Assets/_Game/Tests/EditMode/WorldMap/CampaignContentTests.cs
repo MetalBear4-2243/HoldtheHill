@@ -89,7 +89,7 @@ namespace HoldTheHill.Tests.WorldMap
 
         private static readonly (string asset, HexBuffKind kind, int amount)[] NewBuffs =
         {
-            ("Buff_Builder", HexBuffKind.BuildCostPercent, 2),
+            ("Buff_Builder", HexBuffKind.BuildCostPercent, 5),
             ("Buff_Honeypot", HexBuffKind.WaveReward, 5),
             ("Buff_Brood", HexBuffKind.SiegeBrood, 10),
             ("Buff_Amber", HexBuffKind.AmberCache, 10),

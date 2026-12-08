@@ -240,7 +240,7 @@ namespace HoldTheHill.EditorTools
             new BuffSpec { Code = "D", Name = "Damage", Kind = HexBuffKind.TowerDamagePercent, Amount = 3, Text = "+3% tower damage", BossAmount = 6, BossText = "+6% tower damage", Emblem = "emblem_bonus_damage" },
             new BuffSpec { Code = "S", Name = "Speed", Kind = HexBuffKind.AttackSpeedPercent, Amount = 3, Text = "+3% attack speed", BossAmount = 6, BossText = "+6% attack speed", Emblem = "emblem_bonus_speed" },
             new BuffSpec { Code = "Q", Name = "Queen", Kind = HexBuffKind.QueenHealth, Amount = 10, Text = "+10 Queen health", BossAmount = 20, BossText = "+20 Queen health", Emblem = "emblem_bonus_queen" },
-            new BuffSpec { Code = "C", Name = "Builder", Kind = HexBuffKind.BuildCostPercent, Amount = 2, Text = "towers cost 2% less", Emblem = "emblem_bonus_builder" },
+            new BuffSpec { Code = "C", Name = "Builder", Kind = HexBuffKind.BuildCostPercent, Amount = 5, Text = "towers cost 5% less", Emblem = "emblem_bonus_builder" },
             new BuffSpec { Code = "W", Name = "Honeypot", Kind = HexBuffKind.WaveReward, Amount = 5, Text = "+5 Honeydew per wave", Emblem = "emblem_bonus_honeypot" },
             new BuffSpec { Code = "B", Name = "Brood", Kind = HexBuffKind.SiegeBrood, Amount = 10, Text = "+10 ants in every siege", Emblem = "emblem_bonus_brood" },
             new BuffSpec { Code = "A", Name = "Amber", Kind = HexBuffKind.AmberCache, Amount = 10, Text = "10 amber, once", Emblem = "emblem_bonus_amber" },
