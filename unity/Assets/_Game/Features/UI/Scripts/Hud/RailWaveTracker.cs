@@ -52,7 +52,7 @@ namespace HoldTheHill.Features.UI
         [SerializeField, Min(0f)] private float _clearedInset = 3f;
 
         [Tooltip("The fill's inset for the wave on the map (a small dot in the middle).")]
-        [SerializeField, Min(0f)] private float _onTheMapInset = 6f;
+        [SerializeField, Min(0f)] private float _onTheMapInset = 7f;
 
         private readonly List<Kind> _kinds = new List<Kind>();
         private EnemySpawner _spawner;
@@ -231,13 +231,13 @@ namespace HoldTheHill.Features.UI
             return body.sprite;
         }
 
-        /// <summary>What pip <paramref name="index"/> (from 0) shows when <paramref name="started"/> waves were sent and <paramref name="cleared"/> of them are cleared.</summary>
         /// <summary>How far a pip's fill sits in from its edge: full for a cleared wave, a dot for the wave on the map.</summary>
         public static float FillInset(Pip state, float clearedInset, float onTheMapInset)
         {
             return state == Pip.OnTheMap ? onTheMapInset : clearedInset;
         }
 
+        /// <summary>What pip <paramref name="index"/> (from 0) shows when <paramref name="started"/> waves were sent and <paramref name="cleared"/> of them are cleared.</summary>
         public static Pip StateOf(int index, int started, int cleared)
         {
             if (index < cleared)
