@@ -547,6 +547,27 @@ namespace HoldTheHill.EditorTools
                 var so = new SerializedObject(card);
                 so.FindProperty("_sideOffset").vector2Value = new Vector2(Gap, BottomBarHeight + 4f);
                 so.ApplyModifiedPropertiesWithoutUndo();
+
+                // Kingdom tower names run up to two words (Nilly 12-07): keep the name on one line and
+                // shrink a long one rather than wrap it into the card's frame.
+                if (so.FindProperty("_name").objectReferenceValue is TMP_Text name)
+                {
+                    float full = name.enableAutoSizing ? name.fontSizeMax : name.fontSize;
+                    name.textWrappingMode = TextWrappingModes.NoWrap;
+                    name.overflowMode = TextOverflowModes.Ellipsis;
+                    name.enableAutoSizing = true;
+                    name.fontSizeMax = full;
+                    name.fontSizeMin = Mathf.Round(full * 0.6f);
+                    // End the name's box where the level label's begins, so the two never overlap.
+                    if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
+                    {
+                        RectTransform n = name.rectTransform;
+                        float levelLeft = rect.sizeDelta.x + level.rectTransform.anchoredPosition.x - level.rectTransform.sizeDelta.x;
+                        n.sizeDelta = new Vector2(levelLeft - 8f - n.anchoredPosition.x, n.sizeDelta.y);
+                    }
+
+                    EditorUtility.SetDirty(name);
+                }
             }
         }
 
