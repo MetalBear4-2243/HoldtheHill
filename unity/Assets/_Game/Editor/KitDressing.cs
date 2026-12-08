@@ -31,12 +31,18 @@ namespace HoldTheHill.EditorTools
         /// <summary>A button in the kit's button pieces, with its labels in the body font.</summary>
         internal static void Button(Button button, KitSlot normal = KitSlot.ButtonNormal)
         {
+            Button(button, normal, KitSlot.ButtonHover, KitSlot.ButtonPressed, KitSlot.ButtonDisabled);
+        }
+
+        /// <summary>A button with its own four looks (F6: Next Wave, Burrow All, Charge, Fight).</summary>
+        internal static void Button(Button button, KitSlot normal, KitSlot hover, KitSlot pressed, KitSlot disabled)
+        {
             if (button.targetGraphic is Image graphic)
             {
                 Image(graphic, normal);
             }
 
-            Ensure<KitButton>(button.gameObject);
+            Ensure<KitButton>(button.gameObject).SetForBuilder(hover, pressed, disabled);
             foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
             {
                 Text(label, KitText.Role.Body, normal);
