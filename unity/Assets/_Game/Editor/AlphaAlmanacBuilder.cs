@@ -72,7 +72,7 @@ namespace HoldTheHill.EditorTools
             new EnemyEntrySpec("Enemy_RhinoBeetle", "Rhino Beetle", false,
                 "A shield soaks damage first and grows back after a few seconds without a hit."),
             new EnemyEntrySpec("Enemy_Wasp", "Wasp", false,
-                "Flies, so melee, lobbed and sap towers can't reach it. Bullets and Carpenter mines still do."),
+                "Flies, so melee and lobbed towers can't reach it. Bullets, mines and the Sap Ant's slow still do."),
             new EnemyEntrySpec("Enemy_RollyPolly", "Rolly Polly", false,
                 "Curls up when hit: takes less damage and rolls faster for a few tiles. Three curls per life."),
             new EnemyEntrySpec("Enemy_Silverfish", "Silverfish", false,

@@ -99,7 +99,7 @@ MonoBehaviour:
       delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 4
-    waveDescription: Wasps fly. Only Bullet Ants and Carpenter mines hit them.
+    waveDescription: Wasps fly. Only Bullet Ants can hit them.
     enemies:
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
       delayBeforeNext: 1.2

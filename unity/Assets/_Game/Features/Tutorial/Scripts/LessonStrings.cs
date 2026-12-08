@@ -109,7 +109,7 @@ namespace HoldTheHill.Features.Tutorial
             Line("burrow", "Poison cloud! Press B to burrow. Burrowed ants are safe but stop fighting."),
             Line("unburrow", "Press B again to come back up."),
             Line("forecast", "The left rail warns you before each hazard. Watch it."),
-            Line("flyers", "Wasps fly over the road. Only Bullet Ants and Carpenter mines hit them."),
+            Line("flyers", "Wasps fly over the road. Only Bullet Ants can hit them."),
             Line("squash", "Silverfish! Click them to squash them."),
 
             // ---- Boot Camp B4, Royal Decree ----
@@ -143,8 +143,8 @@ namespace HoldTheHill.Features.Tutorial
                 "Rhino shields grow back. Poison bites through them."),
             Card("enemy-rolly", "Rolly Polly", "Curls up when hit: takes less damage and rolls fast.", "Sap slows it; mines catch it.",
                 "Rolly Pollies race when hit. Sap slows them; mines catch them."),
-            Card("enemy-wasp", "Wasp", "Flies over everything and drops stingers.", "Only Bullet Ants and Carpenter mines hit flyers.",
-                "Wasps fly over the road. Only Bullet Ants and Carpenter mines hit them."),
+            Card("enemy-wasp", "Wasp", "Flies over everything and drops stingers.", "Only Bullet Ants hit flyers.",
+                "Wasps fly over the road. Only Bullet Ants can hit them."),
             Card("enemy-silverfish", "Silverfish", "Quick and slippery.", "Click it to squash it.",
                 "Silverfish! Click them to squash them."),
             Card("enemy-mantis-spawn", "Mantis Spawn", "Small, cheap, many.", "Splash and poison clear them.",
@@ -282,7 +282,7 @@ namespace HoldTheHill.Features.Tutorial
         // The hint after a loss, by the kind of enemy that hurt the Queen most.
         private static readonly Dictionary<string, string> LossHints = new Dictionary<string, string>
         {
-            ["Enemy_Wasp"] = "Wasps got through. Only Bullet Ants and Carpenter mines hit flyers.",
+            ["Enemy_Wasp"] = "Wasps got through. Only Bullet Ants hit flyers.",
             ["Enemy_RhinoBeetle"] = "Rhinos shrugged you off. Crazy Ant poison ignores shields.",
             ["Enemy_Scarab"] = "The swarm got through. Fire Ants burn crowds.",
             ["Enemy_MantisSpawn"] = "The swarm got through. Fire Ants burn crowds.",
