@@ -6,14 +6,16 @@ namespace HoldTheHill.Features.Siege
 {
     /// <summary>
     /// Where the spellbound kingdom's towers stand in a siege (DESIGN 5.4). A fixed rule, not a
-    /// hand-made layout: the same seed, road and budget always give the same defence.
+    /// hand-made layout: the same seed, road and counts always give the same defence.
     /// <list type="number">
     /// <item>A cell is a candidate when it is free and its middle is within <see cref="MaxRoadDistance"/> of the road.</item>
     /// <item>A tower's score on a cell is the length of road inside its range from there, a quarter more in the road's last third.</item>
-    /// <item>The tower share of the budget is spent in the pattern's order, each tower on its best free cell at
+    /// <item>The given number of towers is placed in the pattern's order, each tower on its best free cell at
     /// least <see cref="MinSpacing"/> cells from every other.</item>
-    /// <item>What is left buys upgrades, nearest the hill first.</item>
+    /// <item>The given number of upgrade levels goes on them, nearest the hill first, one level a round.</item>
     /// </list>
+    /// The defence is counted in towers and levels, not Honeydew: shop prices never change what a hill
+    /// gets (SG, 12-08; BAL2's cheaper towers had bought every hill one more defender).
     /// Plain C# (vectors only), so EditMode tests cover it.
     /// </summary>
     public static class SiegeDefencePlan
@@ -23,9 +25,10 @@ namespace HoldTheHill.Features.Siege
         {
             /// <summary>The tower's shop data name ("Ant", "BulletAnt", ...).</summary>
             public string Id;
+            /// <summary>The shop price. Read by <see cref="CostOf"/> only: the plan never spends it.</summary>
             public int Cost;
             public float Range;
-            /// <summary>What each further level costs, in order. Empty for a tower with no upgrades.</summary>
+            /// <summary>What each further level costs, in order; its length is how many levels the tower can gain. Empty for a tower with no upgrades.</summary>
             public int[] UpgradeCosts;
             /// <summary>The Matabele Ant: only worth placing with two or more towers in its range.</summary>
             public bool NeedsNeighbours;
@@ -43,7 +46,7 @@ namespace HoldTheHill.Features.Siege
             public float DistanceToHill;
         }
 
-        /// <summary>The order towers are bought in; it repeats until the budget is spent.</summary>
+        /// <summary>The order towers are placed in; it repeats until the count is reached.</summary>
         public static readonly string[] Pattern =
         {
             "BulletAnt", "Ant", "FireAnt", "SapAnt", "Ant", "CrazyAnt", "CarpenterAnt", "TrapJawAnt", "MatabeleAnt",
@@ -57,13 +60,14 @@ namespace HoldTheHill.Features.Siege
         /// <summary>
         /// Builds the defence for a road. <paramref name="free"/> says whether a cell can take a tower
         /// (on the map, off the road, clear of the two hills). Cells are one unit square, cell (x, y)
-        /// covering x..x+1 by y..y+1, like the placer's.
+        /// covering x..x+1 by y..y+1, like the placer's. <paramref name="defenders"/> towers are placed
+        /// (fewer when the road runs out of cells) and <paramref name="startLevels"/> upgrade levels put on them.
         /// </summary>
         public static List<Placement> Build(int seed, IReadOnlyList<Vector3> waypoints, RectInt buildArea,
-            Func<Vector2Int, bool> free, IReadOnlyList<TowerSpec> towers, int budget, float towerShare = 0.75f)
+            Func<Vector2Int, bool> free, IReadOnlyList<TowerSpec> towers, int defenders, int startLevels)
         {
             var plan = new List<Placement>();
-            if (waypoints == null || waypoints.Count < 2 || towers == null || towers.Count == 0 || budget <= 0)
+            if (waypoints == null || waypoints.Count < 2 || towers == null || towers.Count == 0 || defenders <= 0)
             {
                 return plan;
             }
@@ -109,16 +113,14 @@ namespace HoldTheHill.Features.Siege
                 nudge[i] = 1f + (float)random.NextDouble() * 0.04f;
             }
 
-            int towerBudget = Mathf.RoundToInt(budget * Mathf.Clamp01(towerShare));
-            int spent = 0;
             bool boughtThisPass = true;
-            while (boughtThisPass)
+            while (boughtThisPass && plan.Count < defenders)
             {
                 boughtThisPass = false;
                 foreach (string id in Pattern)
                 {
                     int spec = IndexOf(towers, id);
-                    if (spec < 0 || towers[spec].Cost <= 0 || spent + towers[spec].Cost > towerBudget)
+                    if (spec < 0 || plan.Count >= defenders)
                     {
                         continue;
                     }
@@ -136,27 +138,26 @@ namespace HoldTheHill.Features.Siege
                         Level = 1,
                         DistanceToHill = Vector2.Distance(Centre(cells[best]), hill),
                     });
-                    spent += towers[spec].Cost;
                     boughtThisPass = true;
                 }
             }
 
-            // Upgrades with everything not spent on towers, nearest the hill first, one level a round.
-            int left = budget - spent;
+            // The start levels, nearest the hill first, one level a round.
+            int left = startLevels;
             bool upgraded = true;
-            while (upgraded)
+            while (upgraded && left > 0)
             {
                 upgraded = false;
                 foreach (int index in NearestHillFirst(plan))
                 {
                     Placement p = plan[index];
                     int[] costs = towers[p.Tower].UpgradeCosts;
-                    if (costs == null || p.Level - 1 >= costs.Length || costs[p.Level - 1] > left)
+                    if (left <= 0 || costs == null || p.Level - 1 >= costs.Length)
                     {
                         continue;
                     }
 
-                    left -= costs[p.Level - 1];
+                    left--;
                     p.Level++;
                     plan[index] = p;
                     upgraded = true;

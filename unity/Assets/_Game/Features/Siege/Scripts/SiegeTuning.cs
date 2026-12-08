@@ -40,12 +40,17 @@ namespace HoldTheHill.Features.Siege
         /// <summary>The Moon Hill has this many times a kingdom hill's health.</summary>
         public float MoonHillFactor = 1.25f;
 
-        /// <summary>The defenders' Honeydew at shop prices, at distance 0, and what each step adds.</summary>
-        public int DefenceBudgetBase = 500;
-        public int DefenceBudgetPerStep = 60;
+        /// <summary>
+        /// The defence is counted in towers and levels, never in Honeydew, so a change to the shop's
+        /// prices does not move a siege (SG, 12-08). Towers at distance 0, and one more every
+        /// <see cref="StepsPerExtraDefender"/> steps (0: never).
+        /// </summary>
+        public int DefendersBase = 3;
+        public int StepsPerExtraDefender = 4;
 
-        /// <summary>The share of the defenders' budget spent on towers; the rest buys upgrades.</summary>
-        public float DefenceTowerShare = 0.75f;
+        /// <summary>Upgrade levels the defenders start with, nearest the hill first, and one more every <see cref="StepsPerExtraStartLevel"/> steps (0: never).</summary>
+        public int StartLevelsBase = 2;
+        public int StepsPerExtraStartLevel = 4;
 
         /// <summary>
         /// How hard the spellbound towers hit, against their own numbers. They are towers built to
@@ -68,7 +73,13 @@ namespace HoldTheHill.Features.Siege
             return moon ? (int)Math.Round(health * MoonHillFactor) : health;
         }
 
-        public int DefenceBudget(int step) => DefenceBudgetBase + DefenceBudgetPerStep * Math.Max(0, step);
+        /// <summary>How many towers defend a hill <paramref name="step"/> steps from home.</summary>
+        public int Defenders(int step) => Math.Max(0, DefendersBase + Every(step, StepsPerExtraDefender));
+
+        /// <summary>How many upgrade levels those towers start with.</summary>
+        public int StartLevels(int step) => Math.Max(0, StartLevelsBase + Every(step, StepsPerExtraStartLevel));
+
+        private static int Every(int step, int steps) => steps > 0 ? Math.Max(0, step) / steps : 0;
 
         /// <summary>The brood for a siege with <paramref name="broodBonus"/> ants from Brood tiles.</summary>
         public int BroodFor(int broodBonus) => Math.Max(0, Brood + broodBonus);

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace HoldTheHill.Tests.Siege
 {
-    /// <summary>The defence a besieged hill gets: where its towers stand and what the budget buys.</summary>
+    /// <summary>The defence a besieged hill gets: where its towers stand, how many, and their start levels.</summary>
     public class SiegeDefencePlanTests
     {
         private static readonly RectInt Area = new RectInt(-10, -5, 20, 10);
@@ -18,20 +18,32 @@ namespace HoldTheHill.Tests.Siege
             new Vector3(3.5f, -2.5f), new Vector3(3.5f, 1.5f), new Vector3(8.5f, 1.5f),
         };
 
-        private static List<SiegeDefencePlan.TowerSpec> Towers() => new List<SiegeDefencePlan.TowerSpec>
+        // Shop prices before BAL2; `priceFactor` scales every build and upgrade price.
+        private static List<SiegeDefencePlan.TowerSpec> Towers(float priceFactor = 1f) => new List<SiegeDefencePlan.TowerSpec>
         {
-            Spec("Ant", 75, 1.5f, 45, 70),
-            Spec("BulletAnt", 100, 3f, 60, 90),
-            Spec("CarpenterAnt", 250, 2.5f, 150, 225),
-            Spec("CrazyAnt", 125, 1.5f, 75, 110),
-            Spec("FireAnt", 200, 2f, 120, 180),
-            Spec("MatabeleAnt", 275, 2f, 165, 250),
-            Spec("SapAnt", 225, 2f, 135, 200),
-            Spec("TrapJawAnt", 150, 1.5f, 90, 135),
+            Spec(priceFactor, "Ant", 75, 1.5f, 45, 70),
+            Spec(priceFactor, "BulletAnt", 100, 3f, 60, 90),
+            Spec(priceFactor, "CarpenterAnt", 250, 2.5f, 150, 225),
+            Spec(priceFactor, "CrazyAnt", 125, 1.5f, 75, 110),
+            Spec(priceFactor, "FireAnt", 200, 2f, 120, 180),
+            Spec(priceFactor, "MatabeleAnt", 275, 2f, 165, 250),
+            Spec(priceFactor, "SapAnt", 225, 2f, 135, 200),
+            Spec(priceFactor, "TrapJawAnt", 150, 1.5f, 90, 135),
         };
 
-        private static SiegeDefencePlan.TowerSpec Spec(string id, int cost, float range, params int[] upgrades) =>
-            new SiegeDefencePlan.TowerSpec { Id = id, Cost = cost, Range = range, UpgradeCosts = upgrades };
+        private static SiegeDefencePlan.TowerSpec Spec(float priceFactor, string id, int cost, float range, params int[] upgrades)
+        {
+            var scaled = new int[upgrades.Length];
+            for (int i = 0; i < upgrades.Length; i++)
+            {
+                scaled[i] = Mathf.Max(1, Mathf.RoundToInt(upgrades[i] * priceFactor));
+            }
+
+            return new SiegeDefencePlan.TowerSpec
+            {
+                Id = id, Cost = Mathf.Max(1, Mathf.RoundToInt(cost * priceFactor)), Range = range, UpgradeCosts = scaled,
+            };
+        }
 
         private static bool OffRoad(Vector2Int cell)
         {
@@ -47,14 +59,25 @@ namespace HoldTheHill.Tests.Siege
             return true;
         }
 
-        private static List<SiegeDefencePlan.Placement> Plan(int seed, int budget) =>
-            SiegeDefencePlan.Build(seed, Road, Area, OffRoad, Towers(), budget);
+        private static List<SiegeDefencePlan.Placement> Plan(int seed, int defenders, int startLevels, float priceFactor = 1f) =>
+            SiegeDefencePlan.Build(seed, Road, Area, OffRoad, Towers(priceFactor), defenders, startLevels);
+
+        private static int LevelsOf(List<SiegeDefencePlan.Placement> plan)
+        {
+            int levels = 0;
+            foreach (SiegeDefencePlan.Placement p in plan)
+            {
+                levels += p.Level - 1;
+            }
+
+            return levels;
+        }
 
         [Test]
         public void SameSeed_SamePlan()
         {
-            List<SiegeDefencePlan.Placement> a = Plan(42, 900);
-            List<SiegeDefencePlan.Placement> b = Plan(42, 900);
+            List<SiegeDefencePlan.Placement> a = Plan(42, 6, 4);
+            List<SiegeDefencePlan.Placement> b = Plan(42, 6, 4);
 
             Assert.AreEqual(a.Count, b.Count);
             for (int i = 0; i < a.Count; i++)
@@ -66,27 +89,22 @@ namespace HoldTheHill.Tests.Siege
         }
 
         [Test]
-        public void FirstSiege_BuysTheOpeningOfThePattern_WithinBudget()
+        public void FirstSiege_PlacesTheOpeningOfThePattern_AndItsStartLevels()
         {
             List<SiegeDefencePlan.TowerSpec> towers = Towers();
-            List<SiegeDefencePlan.Placement> plan = Plan(7, 600);
+            List<SiegeDefencePlan.Placement> plan = Plan(7, 3, 2);
 
-            Assert.IsNotEmpty(plan);
+            Assert.AreEqual(3, plan.Count);
             Assert.AreEqual("BulletAnt", towers[plan[0].Tower].Id, "the pattern opens with a Bullet Ant");
-            Assert.LessOrEqual(SiegeDefencePlan.CostOf(plan, towers), 600);
-            int towerCost = 0;
-            foreach (SiegeDefencePlan.Placement p in plan)
-            {
-                towerCost += towers[p.Tower].Cost;
-            }
-
-            Assert.LessOrEqual(towerCost, 450, "three quarters of the budget is for towers");
+            Assert.AreEqual("Ant", towers[plan[1].Tower].Id);
+            Assert.AreEqual("FireAnt", towers[plan[2].Tower].Id);
+            Assert.AreEqual(2, LevelsOf(plan));
         }
 
         [Test]
         public void EveryTower_StandsOffTheRoad_InTheArea_NearTheRoad_AndApart()
         {
-            List<SiegeDefencePlan.Placement> plan = Plan(3, 1800);
+            List<SiegeDefencePlan.Placement> plan = Plan(3, 9, 6);
             List<Vector2> samples = SiegeDefencePlan.SampleRoad(Road, 0.25f);
 
             Assert.GreaterOrEqual(plan.Count, 6);
@@ -114,47 +132,93 @@ namespace HoldTheHill.Tests.Siege
         }
 
         [Test]
-        public void BiggerBudget_NeverCostsLess_AndNeverGoesOver()
+        public void MoreDefenders_GivesThatManyTowers_AndKeepsTheFirstOnes()
         {
-            List<SiegeDefencePlan.TowerSpec> towers = Towers();
-            int last = 0;
-            foreach (int budget in new[] { 600, 900, 1350, 2100 })
+            List<SiegeDefencePlan.Placement> last = new List<SiegeDefencePlan.Placement>();
+            for (int defenders = 1; defenders <= 6; defenders++)
             {
-                int cost = SiegeDefencePlan.CostOf(Plan(11, budget), towers);
-                Assert.LessOrEqual(cost, budget);
-                Assert.GreaterOrEqual(cost, last, $"budget {budget}");
-                last = cost;
+                List<SiegeDefencePlan.Placement> plan = Plan(11, defenders, 0);
+                Assert.AreEqual(defenders, plan.Count, $"{defenders} defenders");
+                for (int i = 0; i < last.Count; i++)
+                {
+                    Assert.AreEqual(last[i].Tower, plan[i].Tower, $"tower {i} with {defenders} defenders");
+                    Assert.AreEqual(last[i].Cell, plan[i].Cell, $"cell {i} with {defenders} defenders");
+                }
+
+                last = plan;
             }
         }
 
         [Test]
-        public void WhatIsLeftBuysUpgrades_NearestTheHillFirst()
+        public void StartLevels_GoNearestTheHillFirst()
         {
-            List<SiegeDefencePlan.Placement> plan = Plan(5, 600);
+            List<SiegeDefencePlan.Placement> plan = Plan(5, 3, 1);
 
             int nearest = 0;
-            int upgraded = 0;
             for (int i = 0; i < plan.Count; i++)
             {
                 if (plan[i].DistanceToHill < plan[nearest].DistanceToHill)
                 {
                     nearest = i;
                 }
-
-                upgraded += plan[i].Level - 1;
             }
 
-            Assert.Greater(upgraded, 0, "150 Honeydew of upgrades buys at least one level");
-            Assert.Greater(plan[nearest].Level, 1, "the tower nearest the hill is upgraded first");
+            Assert.AreEqual(1, LevelsOf(plan));
+            Assert.AreEqual(2, plan[nearest].Level, "the tower nearest the hill is upgraded first");
         }
 
         [Test]
-        public void NoRoadNoBudgetOrNoFreeCell_GivesAnEmptyPlan()
+        public void StartLevels_StopAtEveryTowersLastLevel()
         {
-            Assert.IsEmpty(SiegeDefencePlan.Build(1, null, Area, OffRoad, Towers(), 600));
-            Assert.IsEmpty(SiegeDefencePlan.Build(1, Road, Area, OffRoad, Towers(), 0));
-            Assert.IsEmpty(SiegeDefencePlan.Build(1, Road, Area, _ => false, Towers(), 600));
-            Assert.IsEmpty(SiegeDefencePlan.Build(1, Road, Area, OffRoad, new List<SiegeDefencePlan.TowerSpec>(), 600));
+            // Three towers with two upgrades each can take six levels, however many are offered.
+            Assert.AreEqual(6, LevelsOf(Plan(5, 3, 50)));
+        }
+
+        /// <summary>
+        /// BAL2's cheaper towers bought every hill one more defender while the plan spent Honeydew at
+        /// shop prices. Counted in towers and levels, the defence of each step stays put whatever the shop
+        /// charges: same towers, same cells, same levels.
+        /// </summary>
+        [Test]
+        public void EachStepsDefence_DoesNotMoveWithShopPrices([Values(0.5f, 0.75f, 1.5f, 2f)] float priceFactor)
+        {
+            var tuning = new SiegeTuning();
+            for (int step = 0; step <= 9; step++)
+            {
+                List<SiegeDefencePlan.Placement> atShop = Plan(11, tuning.Defenders(step), tuning.StartLevels(step));
+                List<SiegeDefencePlan.Placement> repriced = Plan(11, tuning.Defenders(step), tuning.StartLevels(step), priceFactor);
+
+                Assert.AreEqual(tuning.Defenders(step), atShop.Count, $"step {step}: towers");
+                Assert.AreEqual(tuning.StartLevels(step), LevelsOf(atShop), $"step {step}: start levels");
+                Assert.AreEqual(atShop.Count, repriced.Count, $"step {step}: towers at {priceFactor}x prices");
+                for (int i = 0; i < atShop.Count; i++)
+                {
+                    Assert.AreEqual(atShop[i].Tower, repriced[i].Tower, $"step {step}, tower {i}");
+                    Assert.AreEqual(atShop[i].Cell, repriced[i].Cell, $"step {step}, cell {i}");
+                    Assert.AreEqual(atShop[i].Level, repriced[i].Level, $"step {step}, level {i}");
+                }
+            }
+        }
+
+        /// <summary>The numbers the 12 siege balance runs were tuned on (reports\SG-siege.md). Change them with a new table.</summary>
+        [TestCase(1, 3, 2)]
+        [TestCase(4, 4, 3)]
+        [TestCase(8, 5, 4)]
+        [TestCase(9, 5, 4)]
+        public void Defence_PerStep(int step, int towers, int startLevels)
+        {
+            var tuning = new SiegeTuning();
+            Assert.AreEqual(towers, tuning.Defenders(step), "towers");
+            Assert.AreEqual(startLevels, tuning.StartLevels(step), "start levels");
+        }
+
+        [Test]
+        public void NoRoadNoDefendersOrNoFreeCell_GivesAnEmptyPlan()
+        {
+            Assert.IsEmpty(SiegeDefencePlan.Build(1, null, Area, OffRoad, Towers(), 3, 2));
+            Assert.IsEmpty(SiegeDefencePlan.Build(1, Road, Area, OffRoad, Towers(), 0, 2));
+            Assert.IsEmpty(SiegeDefencePlan.Build(1, Road, Area, _ => false, Towers(), 3, 2));
+            Assert.IsEmpty(SiegeDefencePlan.Build(1, Road, Area, OffRoad, new List<SiegeDefencePlan.TowerSpec>(), 3, 2));
         }
 
         [Test]

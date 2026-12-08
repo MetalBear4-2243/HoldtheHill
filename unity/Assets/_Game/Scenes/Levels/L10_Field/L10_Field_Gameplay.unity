@@ -854,9 +854,10 @@ MonoBehaviour:
     HillHealthBase: 164
     HillHealthPerStep: 6
     MoonHillFactor: 1.25
-    DefenceBudgetBase: 500
-    DefenceBudgetPerStep: 60
-    DefenceTowerShare: 0.75
+    DefendersBase: 3
+    StepsPerExtraDefender: 4
+    StartLevelsBase: 2
+    StepsPerExtraStartLevel: 4
     DefenderDamageFactor: 1
     AntHealthFactor: 10
     ThreadFraysBelow: 0.5

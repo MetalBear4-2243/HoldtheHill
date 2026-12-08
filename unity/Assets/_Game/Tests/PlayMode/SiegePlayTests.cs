@@ -109,6 +109,15 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(tuning.Brood, siege.BroodLeft);
             Assert.IsNotEmpty(siege.Defenders, "the hill has defenders");
             Assert.AreEqual(siege.Defenders.Count, TowerRegistry.All.Count, "every tower on the field is a defender");
+            // Counted in towers and levels, not at shop prices (SG): the real shop data cannot add one.
+            Assert.AreEqual(tuning.Defenders(1), siege.Defenders.Count, "the step's defender count");
+            int startLevels = 0;
+            foreach (Tower defender in siege.Defenders)
+            {
+                startLevels += defender.Level - 1;
+            }
+
+            Assert.AreEqual(tuning.StartLevels(1), startLevels, "the step's start levels");
             Assert.AreEqual("leafcutter", KingdomTowerLook.DefenderOverrideId, "the defenders wear the besieged kingdom's art");
             Assert.IsFalse(run.Spawner.enabled, "no waves come in a siege");
             Assert.AreEqual(0, run.Spawner.TotalWaves);
