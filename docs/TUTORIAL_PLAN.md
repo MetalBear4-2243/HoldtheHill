@@ -115,7 +115,7 @@ Spawn and a dust patch. (3) the Centipede, with Scarabs and Silverfish.
 
 A name card shows once, the first time a kind appears in any level, Meadow included. It pauses the
 game until the player clicks. Each card has art, a name, what it does and one tip. The cards seen
-so far are kept in the save file (new `seenCards` list, save version 2).
+so far are kept in the save file (new `seenCards` list, save version 4).
 
 | Kind | What it does | Tip |
 |---|---|---|
@@ -172,7 +172,7 @@ The result screen picks one line, chosen by which kind of enemy reached the Quee
 
 1. Step engine and pointer, then B1. Nilly plays it.
 2. Role tags, then B2.
-3. Name cards (saved as save version 2), then B3. Name cards also turn on in the Meadow.
+3. Name cards (saved in `seenCards`, save version 4), then B3. Name cards also turn on in the Meadow.
 4. B4, chapter unlocks, Skip Boot Camp, hint after a loss, Meadow fixes.
 5. Outside playtest with the 11-20 observation sheet.
 

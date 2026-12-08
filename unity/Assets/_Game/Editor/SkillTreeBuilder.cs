@@ -131,7 +131,7 @@ namespace HoldTheHill.EditorTools
 
             WireUiScene();
             AssetDatabase.SaveAssets();
-            Debug.Log("Amber Sky built: Home has the skill tree page and its title button, UI has RunPerks and the result amber lines.");
+            Debug.Log("Amber Sky built: Home has the skill tree page (opened from the Queen's Chamber table), UI has RunPerks and the result amber lines.");
         }
 
         /// <summary>

@@ -35,10 +35,32 @@ MonoBehaviour:
     Done: 2
     Seconds: 0
     Gate: 1
-  - Id: send-wave
+  - Id: upgrade
     Trigger: 7
     Wave: 0
     Amount: 1
+    Line: One Ant is weak. Click your Ant, then press U to make it stronger.
+    Target: 6
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 4
+    Seconds: 0
+    Gate: 1
+  - Id: second-ant
+    Trigger: 0
+    Wave: 0
+    Amount: 0
+    Line: Honeydew left over? Build a second Ant near the bend.
+    Target: 1
+    Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 12
+    Gate: 0
+  - Id: send-wave
+    Trigger: 0
+    Wave: 0
+    Amount: 0
     Line: Ready? Press Space to send the wave.
     Target: 3
     Tower: {fileID: 0}
@@ -68,17 +90,17 @@ MonoBehaviour:
     Done: 0
     Seconds: 3.5
     Gate: 0
-  - Id: upgrade
+  - Id: wave-pay
     Trigger: 2
     Wave: 1
     Amount: 0
-    Line: Clearing a wave pays 50 more. Click your Ant, then press U to upgrade it.
-    Target: 6
+    Line: Clearing a wave pays 50 more. Spend it before the next one.
+    Target: 4
     Tower: {fileID: 0}
     WorldPoint: {x: 0, y: 0}
-    Done: 4
-    Seconds: 0
-    Gate: 1
+    Done: 0
+    Seconds: 4
+    Gate: 0
   - Id: scarabs
     Trigger: 1
     Wave: 2
