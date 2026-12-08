@@ -75,6 +75,7 @@ namespace HoldTheHill.EditorTools
         private const int OrderWonCheck = 44;
         private const int OrderThread = 55;     // under the emblems (60): threads never cross a medallion
         private const int OrderClaimed = 50;
+        private const int OrderNextArrow = 58;  // over the threads, under the emblems
         private const int OrderReward = 60;
         private const int OrderBadge = 62;
         private const int OrderMarker = 70;
@@ -1022,6 +1023,9 @@ namespace HoldTheHill.EditorTools
             reward.transform.localScale = Vector3.one;
             SpriteRenderer buffIcon = Child(root, "Buff Badge", null, OrderBadge);
             buffIcon.enabled = false;
+            // The next wedge's arrow: HexTile draws its sprite at run time, pointing at the medallion.
+            SpriteRenderer nextArrow = Child(root, "Next Arrow", null, OrderNextArrow);
+            nextArrow.enabled = false;
             SpriteRenderer marker = Child(root, "Thread Marker", null, OrderMarker);
             marker.transform.localPosition = new Vector3(0f, 0.3f, 0f);
             marker.transform.localScale = Vector3.one * 0.6f;
@@ -1050,13 +1054,7 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_select").objectReferenceValue = select;
             so.FindProperty("_tiedMarker").objectReferenceValue = MapSprite("map_marker_siege_1");
             so.FindProperty("_dividers").objectReferenceValue = dividers;
-            var nextFrames = new Object[24];
-            for (int i = 0; i < nextFrames.Length; i++)
-            {
-                nextFrames[i] = MapSprite($"wedge_next_{i + 1}");
-            }
-
-            SetArray(so.FindProperty("_nextFrames"), nextFrames);
+            so.FindProperty("_nextArrow").objectReferenceValue = nextArrow;
             SetArray(so.FindProperty("_siegeBadgeFrames"), new Object[]
             {
                 MapSprite("map_badge_siege_1"), MapSprite("map_badge_siege_2"), MapSprite("map_badge_siege_3"), MapSprite("map_badge_siege_4"),
