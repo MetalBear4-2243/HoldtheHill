@@ -58,12 +58,8 @@ namespace HoldTheHill.EditorTools
         // Meadow's winds between y = 3.5 and y = -2.5 at x = -5.5, -0.5 and 4.5.
         private static readonly (string id, string scene, EntrySpec[] entries)[] Levels =
         {
-            ("L00_TutorialHill", $"{LevelsFolder}/L00_TutorialHill/L00_TutorialHill_Gameplay.unity", new[]
-            {
-                new EntrySpec(3, 2f, DiatomaceousEarthPath, new Vector2(3.5f, -2.5f)),
-                new EntrySpec(4, 6f, PesticideHumanPath, Vector2.zero),
-                new EntrySpec(5, 4f, BirdShadowPath, new Vector2(-4.5f, 0.5f)),
-            }),
+            // L00 is Boot Camp B1 First Dig: no hazards. They are taught in B3 (docs/TUTORIAL_PLAN.md).
+            ("L00_TutorialHill", $"{LevelsFolder}/L00_TutorialHill/L00_TutorialHill_Gameplay.unity", new EntrySpec[0]),
             ("L01_Meadow", $"{LevelsFolder}/L01_Meadow/L01_Meadow_Gameplay.unity", new[]
             {
                 new EntrySpec(3, 3f, DiatomaceousEarthPath, new Vector2(-3.5f, -2.5f)),

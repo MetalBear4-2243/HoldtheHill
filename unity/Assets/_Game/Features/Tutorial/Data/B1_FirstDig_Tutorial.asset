@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e2c7b3cdb9aba4d89afa82a8c9267a, type: 3}
+  m_Name: B1_FirstDig_Tutorial
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Tutorial.TutorialScript
+  Steps:
+  - Id: pick-ant
+    Trigger: 0
+    Wave: 0
+    Amount: 0
+    Line: 'Enemies are marching on our hill. Build an Ant: press 1 or click its card.'
+    Target: 1
+    Tower: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 1
+    Seconds: 0
+    Gate: 1
+  - Id: place-ant
+    Trigger: 6
+    Wave: 0
+    Amount: 0
+    Line: Click a bright square beside the road. Red means you can't build there.
+    Target: 2
+    Tower: {fileID: 0}
+    WorldPoint: {x: -0.5, y: 1.5}
+    Done: 2
+    Seconds: 0
+    Gate: 1
+  - Id: send-wave
+    Trigger: 7
+    Wave: 0
+    Amount: 1
+    Line: Ready? Press Space to send the wave.
+    Target: 3
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 3
+    Seconds: 0
+    Gate: 1
+  - Id: honeydew
+    Trigger: 3
+    Wave: 0
+    Amount: 0
+    Line: Each kill pays Honeydew. Spend it on more ants.
+    Target: 4
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 3
+    Gate: 0
+  - Id: queen-bar
+    Trigger: 4
+    Wave: 1
+    Amount: 0
+    Line: That bar is me. If it empties, the hill falls.
+    Target: 5
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 3.5
+    Gate: 0
+  - Id: upgrade
+    Trigger: 2
+    Wave: 1
+    Amount: 0
+    Line: Clearing a wave pays 50 more. Click your Ant, then press U to upgrade it.
+    Target: 6
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 4
+    Seconds: 0
+    Gate: 1
+  - Id: scarabs
+    Trigger: 1
+    Wave: 2
+    Amount: 0
+    Line: Scarabs! Fast, weak, and many. More ants help more than bigger ones.
+    Target: 0
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 4
+    Gate: 0
+  - Id: sell
+    Trigger: 2
+    Wave: 2
+    Amount: 0
+    Line: Ants in the wrong place? Select one and press Sell for 75% back.
+    Target: 7
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 5
+    Seconds: 8
+    Gate: 0
+  - Id: speed
+    Trigger: 1
+    Wave: 3
+    Amount: 0
+    Line: Press T to double the speed. Press it again to slow down.
+    Target: 0
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 6
+    Seconds: 8
+    Gate: 0
+  - Id: bullet-ant
+    Trigger: 5
+    Wave: 0
+    Amount: 100
+    Line: The Bullet Ant shoots from far away. Try one on a long straight.
+    Target: 1
+    Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 5
+    Gate: 0

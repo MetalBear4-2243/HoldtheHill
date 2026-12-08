@@ -105,11 +105,10 @@ namespace HoldTheHill.EditorTools
         // Tutorial Hill, 5 waves: basics, then the scarab swarm, the rhino, the wasp, the silverfish.
         private static readonly Group[][] TutorialHillWaves =
         {
+            // Boot Camp B1 First Dig (docs/TUTORIAL_PLAN.md); BootCampBuilder writes the same three waves.
             new[] { G(Kind.Basic, 4, 1.4f) },
             new[] { G(Kind.Basic, 3, 1.2f), G(Kind.Scarab, 8, 0.35f) },
-            new[] { G(Kind.RhinoBeetle, 2, 2f), G(Kind.Basic, 4, 1f) },
-            new[] { G(Kind.Wasp, 3, 1.5f), G(Kind.Basic, 4, 1f), G(Kind.Scarab, 6, 0.35f) },
-            new[] { G(Kind.Silverfish, 3, 1.2f), G(Kind.RhinoBeetle, 2, 1.5f), G(Kind.Wasp, 2, 1.2f), G(Kind.Basic, 5, 0.8f) },
+            new[] { G(Kind.Basic, 3, 1f), G(Kind.Scarab, 5, 0.35f), G(Kind.Basic, 3, 1f), G(Kind.Scarab, 5, 0.35f) },
         };
 
         // Meadow, 10 waves: one new kind per wave up to the mantis spawn, then mixes that grow.

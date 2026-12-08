@@ -99,6 +99,28 @@ namespace HoldTheHill.Features.Towers
         /// <summary>The offer the ghost shows, or null when nothing is selected.</summary>
         public Offer? Selected => _selected >= 0 ? _offers[_selected] : (Offer?)null;
 
+        /// <summary>
+        /// True when this level sells <paramref name="data"/>. The shop hides the cards of towers a
+        /// level does not offer (Boot Camp opens the shop a few towers at a time).
+        /// </summary>
+        public bool Offers(TowerData data)
+        {
+            if (data == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < _offers.Count; i++)
+            {
+                if (_offers[i].Data == data)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>The standing tower the card shows, or null.</summary>
         public Tower SelectedTower => _selectedTower;
 

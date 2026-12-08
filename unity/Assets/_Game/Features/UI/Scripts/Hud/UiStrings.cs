@@ -83,7 +83,7 @@ namespace HoldTheHill.Features.UI
         public const string Kingdom = "Kingdom";
         public const string ChooseKingdom = "Choose your kingdom";
         public const string ChooseKingdomToast = "The tutorial is won! Choose your kingdom.";
-        public const string KingdomButtonLockedHint = "Win Tutorial Hill to choose your kingdom.";
+        public const string KingdomButtonLockedHint = "Win First Dig to choose your kingdom.";
         public const string Choose = "Choose";
         public const string Chosen = "Chosen";
         public const string Locked = "Locked";

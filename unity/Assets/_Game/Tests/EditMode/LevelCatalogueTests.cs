@@ -49,11 +49,11 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void TheControlsHelp_OpensOnlyOnTheTutorial()
+        public void TheControlsHelp_OpensOnNoListedLevel()
         {
-            // On Meadow the box would sit over the entry road.
-            Assert.IsTrue(LevelCatalogue.All[0].ShowsControlsHelp, "Tutorial Hill");
-            for (int i = 1; i < LevelCatalogue.All.Count; i++)
+            // Boot Camp's lessons teach the keys, and on Meadow the box would sit over the entry road.
+            // F1 still opens it anywhere.
+            for (int i = 0; i < LevelCatalogue.All.Count; i++)
             {
                 Assert.IsFalse(LevelCatalogue.All[i].ShowsControlsHelp, LevelCatalogue.All[i].Title);
             }
