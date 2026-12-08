@@ -396,7 +396,7 @@ namespace HoldTheHill.Features.WorldMap
         void ShowTopBar()
         {
             if (_topBar == null) return;
-            string threads = string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, _layout != null ? _layout.KingdomTileCount : 0);
+            string threads = ThreadsLine();
             bool preview = _previewKingdom != null;
             string kingdom = preview ? _previewKingdom : ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "";
             int amber = preview ? _previewAmber : SaveStore.Data.amber;
@@ -592,10 +592,20 @@ namespace HoldTheHill.Features.WorldMap
 
         static bool IsShown(GameObject go) => go != null && go.activeInHierarchy;
 
+        // "Threads cut 2 / 6": out of the threads the Moon needs while she is still out of reach, then out of
+        // every kingdom's thread (the old "2 / 19" hid the goal).
+        string ThreadsLine()
+        {
+            int needed = _layout != null && _layout.Tuning != null ? _layout.Tuning.ThreadsToReachMoon : 0;
+            int all = _layout != null ? _layout.KingdomTileCount : 0;
+            int goal = needed > 0 && _state.ThreadsCut < needed ? needed : all;
+            return string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, goal);
+        }
+
         void ShowPanelFor(HexTile t)
         {
             if (_panel == null) return;
-            string threads = string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, _layout != null ? _layout.KingdomTileCount : 0);
+            string threads = ThreadsLine();
             if (t == null)
             {
                 if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint, "", WorldMapStrings.ChooseStartGuide);

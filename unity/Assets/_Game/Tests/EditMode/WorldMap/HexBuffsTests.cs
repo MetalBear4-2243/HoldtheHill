@@ -99,7 +99,7 @@ namespace HoldTheHill.Tests.WorldMap
         public void ColonyLine_MixedKinds_OrderedAndZeroOmitted()
         {
             var t = new BuffTotals { Honeydew = 50, DamagePercent = 6, SpeedPercent = 6, QueenHealth = 10 };
-            Assert.AreEqual("Your colony: +50 Honeydew, +6% damage, +6% speed, +10 Queen health", HexBuffs.ColonyLine(t));
+            Assert.AreEqual("Your colony: +50 Honeydew, +6% damage, +6% attack speed, +10 Queen health", HexBuffs.ColonyLine(t));
         }
     }
 }
