@@ -679,12 +679,12 @@ namespace HoldTheHill.EditorTools
 
             // -- Left rail: hill, time and brood; the muster queue; the hint.
             float top = HudLayoutBuilder.RailPad + 84f + 8f; // under the objective block
-            Image stats = HudLayoutBuilder.Block(leftRail, StatsBlockName, top, 124f, layer);
+            Image stats = HudLayoutBuilder.Block(leftRail, StatsBlockName, top, StatsBlockHeight, layer);
             TextMeshProUGUI hillText = StatRow(stats.transform, 0, "icon_objective", SiegeStrings.HillLabel, layer);
             TextMeshProUGUI timeText = StatRow(stats.transform, 1, "icon_hud_timer", SiegeStrings.TimeLabel, layer);
             TextMeshProUGUI broodText = StatRow(stats.transform, 2, "icon_hud_brood", SiegeStrings.BroodLabel, layer);
 
-            top += 124f + 8f;
+            top += StatsBlockHeight + 8f;
             const float slotWidth = 56f;
             const float slotHeight = 72f;
             const float slotGap = 4f;
@@ -724,11 +724,11 @@ namespace HoldTheHill.EditorTools
             top += queueHeight + 8f;
             float hintHeight = Mathf.Max(96f, 760f - top - HudLayoutBuilder.RailPad);
             Image hintBlock = HudLayoutBuilder.Block(leftRail, HintBlockName, top, hintHeight, layer);
-            TextMeshProUGUI hint = HudLayoutBuilder.RailText(hintBlock.transform, "Line", SiegeStrings.QueueHint, 18f, TextAlignmentOptions.TopLeft, layer);
+            TextMeshProUGUI hint = HudLayoutBuilder.RailText(hintBlock.transform, "Line", SiegeStrings.QueueHint, HudLayoutBuilder.MinReadable, TextAlignmentOptions.TopLeft, layer);
             B.Stretch(hint.rectTransform, new Vector2(8f, 6f));
             hint.richText = true;
             hint.overflowMode = TextOverflowModes.Truncate;
-            HudLayoutBuilder.Shrinks(hint, 14f, 18f);
+            HudLayoutBuilder.Shrinks(hint, HudLayoutBuilder.MinReadable, HudLayoutBuilder.MinReadable);
 
             // -- Charge: Next Wave's place at the right rail's foot, the button art at its own size.
             string chargeSheet = Art("btn_charge");
@@ -905,7 +905,7 @@ namespace HoldTheHill.EditorTools
             KitDressing.Text(cost, KitText.Role.Small, KitSlot.Well);
             cost.color = new Color(0.97f, 0.97f, 0.95f, 1f);
 
-            TextMeshProUGUI key = B.MakeText(plate.transform, "Key", (index + 1).ToString(), 18, TextAlignmentOptions.Center, layer);
+            TextMeshProUGUI key = B.MakeText(plate.transform, "Key", (index + 1).ToString(), (int)HudLayoutBuilder.MinReadable, TextAlignmentOptions.Center, layer);
             B.Anchor(key.rectTransform, new Vector2(0f, 1f), new Vector2(2f, -2f), new Vector2(20f, 22f));
             key.color = HudLayoutBuilder.PlateTextColor;
             KitDressing.Text(key, KitText.Role.Small, KitSlot.Well);
@@ -937,25 +937,32 @@ namespace HoldTheHill.EditorTools
             return card;
         }
 
-        // One row of the stats block: icon, word, value on the right.
+        // Each stat row is two lines (P1a-3, 12-08): the icon and word on top, the value under them across the row.
+        // The old one-line row left the value 70 px, so "176 / 176" shrank to 14 px and still lost its end.
+        private const float StatRowHeight = 50f;
+        private const float StatWordHeight = 22f;
+        private const float StatsBlockHeight = 8f + 3f * StatRowHeight + 2f;
+
+        // One row of the stats block: icon and word, then the value on the line under them, on the right.
         private static TextMeshProUGUI StatRow(Transform block, int row, string iconSheet, string word, int layer)
         {
-            float y = 8f + row * 36f;
+            float y = 8f + row * StatRowHeight;
+            float valueWidth = HudLayoutBuilder.RailInner - 8f - 8f;
             Image icon = B.MakeImage(block, $"{word} Icon", Color.white, layer);
             icon.sprite = FirstSprite($"{BetaArtBuilder.FrameArt}/{iconSheet}.png");
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             icon.enabled = icon.sprite != null;
-            B.Anchor(icon.rectTransform, new Vector2(0f, 1f), new Vector2(8f, -y), new Vector2(32f, 32f));
+            B.Anchor(icon.rectTransform, new Vector2(0f, 1f), new Vector2(8f, -y), new Vector2(StatWordHeight, StatWordHeight));
 
-            TextMeshProUGUI label = HudLayoutBuilder.RailText(block, $"{word} Label", word, 20f, TextAlignmentOptions.MidlineLeft, layer);
-            B.Anchor(label.rectTransform, new Vector2(0f, 1f), new Vector2(46f, -y), new Vector2(60f, 32f));
+            TextMeshProUGUI label = HudLayoutBuilder.RailText(block, $"{word} Label", word, HudLayoutBuilder.MinReadable, TextAlignmentOptions.MidlineLeft, layer);
+            B.Anchor(label.rectTransform, new Vector2(0f, 1f), new Vector2(8f + StatWordHeight + 6f, -y), new Vector2(valueWidth - StatWordHeight - 6f, StatWordHeight));
             label.textWrappingMode = TextWrappingModes.NoWrap;
 
-            TextMeshProUGUI value = HudLayoutBuilder.RailText(block, $"{word} Value", "0", 22f, TextAlignmentOptions.MidlineRight, layer);
-            B.Anchor(value.rectTransform, new Vector2(0f, 1f), new Vector2(106f, -y), new Vector2(HudLayoutBuilder.RailInner - 106f - 8f, 32f));
+            TextMeshProUGUI value = HudLayoutBuilder.RailText(block, $"{word} Value", "0", 24f, TextAlignmentOptions.MidlineRight, layer);
+            B.Anchor(value.rectTransform, new Vector2(0f, 1f), new Vector2(8f, -(y + StatWordHeight)), new Vector2(valueWidth, StatRowHeight - StatWordHeight));
             value.textWrappingMode = TextWrappingModes.NoWrap;
-            HudLayoutBuilder.Shrinks(value, 14f, 22f);
+            HudLayoutBuilder.Shrinks(value, HudLayoutBuilder.MinReadable, 24f);
             return value;
         }
 
