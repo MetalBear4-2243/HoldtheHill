@@ -195,6 +195,8 @@ namespace HoldTheHill.Features.Tutorial
             (7, "Default Description", "Two roads of trouble. Check your target orders."),
             (8, "Default Description", "Dust again. Build where it can't reach."),
             (9, "Default Description", "The bird is back. Keep a finger on B."),
+            // Polish 12-09: mines hit flyers in the code (Mine.cs has no flying check), so the line says so.
+            (4, "Wasps fly. Only Bullet Ants can hit them.", "Wasps fly. Only Bullet Ants and Carpenter mines hit them."),
         };
 
         /// <summary>Finds a level by id; null for any other.</summary>
