@@ -50,7 +50,7 @@ namespace HoldTheHill.Features.Tutorial
         private Queen _queen;
         private TowerPlacer _placer;
         private LevelPowerUps _powerUps;
-        private int _dropBase;
+        private readonly List<PowerUpPickup> _pickupBuffer = new List<PowerUpPickup>();
         private int _lastDrops;
         private bool _lastSlotFull;
         private int _promised;
@@ -208,7 +208,6 @@ namespace HoldTheHill.Features.Tutorial
             _queen = _run.Queen;
             _placer = _run.Placer;
             _powerUps = _run.PowerUps;
-            _dropBase = _powerUps != null ? _powerUps.transform.childCount : 0;
 
             if (_spawner != null)
             {
@@ -434,7 +433,7 @@ namespace HoldTheHill.Features.Tutorial
 
         private void ReadPowerUps()
         {
-            int drops = Mathf.Max(0, _powerUps.transform.childCount - _dropBase);
+            int drops = DropsOnMap(_powerUps, _pickupBuffer);
             if (drops > _lastDrops)
             {
                 _counters.PowerUpsDropped += drops - _lastDrops;
@@ -455,6 +454,23 @@ namespace HoldTheHill.Features.Tutorial
 
             _lastSlotFull = full;
             _counters.SlotFull = full;
+        }
+
+        /// <summary>
+        /// The drops lying on the map: the pickups under <paramref name="powerUps"/>. Not its child
+        /// count, which also holds each drop's name tag and every live power-up effect.
+        /// </summary>
+        public static int DropsOnMap(LevelPowerUps powerUps, List<PowerUpPickup> buffer)
+        {
+            if (powerUps == null)
+            {
+                return 0;
+            }
+
+            powerUps.GetComponentsInChildren(false, buffer);
+            int count = buffer.Count;
+            buffer.Clear();
+            return count;
         }
 
         private void HandleStepEnded(TutorialStep step)
@@ -494,7 +510,7 @@ namespace HoldTheHill.Features.Tutorial
                 return;
             }
 
-            bool waiting = _powerUps.transform.childCount > _dropBase;
+            bool waiting = DropsOnMap(_powerUps, _pickupBuffer) > 0;
             if (waiting || !_powerUps.Slot.IsEmpty || _powerUps.FrenzyActive)
             {
                 return;

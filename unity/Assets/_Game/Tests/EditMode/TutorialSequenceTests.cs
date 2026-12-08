@@ -157,6 +157,33 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void DropsOnMap_CountsPickups_NotTheirTagsNorEffects()
+        {
+            var root = new UnityEngine.GameObject("Level Power-Ups");
+            try
+            {
+                var powerUps = root.AddComponent<HoldTheHill.Features.PowerUps.LevelPowerUps>();
+                var buffer = new List<HoldTheHill.Features.PowerUps.PowerUpPickup>();
+                Assert.AreEqual(0, TutorialRunner.DropsOnMap(powerUps, buffer));
+
+                // One drop: the pickup and its name tag (a sibling), and a power-up effect playing.
+                var drop = new UnityEngine.GameObject("PowerUp_Pickup");
+                drop.transform.SetParent(root.transform);
+                drop.AddComponent<HoldTheHill.Features.PowerUps.PowerUpPickup>();
+                new UnityEngine.GameObject("PowerUp_Tag").transform.SetParent(root.transform);
+                new UnityEngine.GameObject("Frenzy FX").transform.SetParent(root.transform);
+
+                Assert.AreEqual(1, TutorialRunner.DropsOnMap(powerUps, buffer), "One drop is one, however many children it brings.");
+                Assert.AreEqual(0, buffer.Count, "The buffer is left empty.");
+                Assert.AreEqual(0, TutorialRunner.DropsOnMap(null, buffer));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NextWaveLesson_HoldsUntilTheFirstWaveIsSent()
         {
             var steps = new List<TutorialStep>
