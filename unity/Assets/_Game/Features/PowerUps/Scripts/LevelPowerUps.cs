@@ -543,7 +543,7 @@ namespace HoldTheHill.Features.PowerUps
             PowerUpSettings.Look look = _settings.LookFor(kind);
             if (fx != null && look != null && look.FxFrames != null && look.FxFrames.Length > 0)
             {
-                fx.SetFrames(look.FxFrames, look.FrameSeconds);
+                fx.SetFrames(look.FxFrames, look.FxFrameSeconds > 0f ? look.FxFrameSeconds : look.FrameSeconds);
             }
         }
 

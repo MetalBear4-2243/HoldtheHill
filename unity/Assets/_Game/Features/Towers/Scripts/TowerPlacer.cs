@@ -73,6 +73,8 @@ namespace HoldTheHill.Features.Towers
         [SerializeField] private Sprite _unaffordableSprite;
         [Tooltip("The ring that shows how far the ghost or the selected tower reaches.")]
         [SerializeField] private Color _rangeColor = new Color(1f, 1f, 1f, 0.55f);
+        [Tooltip("Drawn range ring, one unit across. Left empty, the ring is the thin line.")]
+        [SerializeField] private Sprite _rangeRingSprite;
 
         private const int SelectKeys = 8;
 
@@ -166,7 +168,7 @@ namespace HoldTheHill.Features.Towers
             _preview = MakeMarker("Placement Preview", 100);
             _selectionMark = MakeMarker("Selection Mark", 99);
             _selectionMark.color = _selectionColor;
-            _rangeRing = RangeRing.Create("Range Ring", gameObject.scene, _preview, _rangeColor, 101);
+            _rangeRing = RangeRing.Create("Range Ring", gameObject.scene, _preview, _rangeColor, 101, _rangeRingSprite);
 
             if (_actions != null)
             {

@@ -773,10 +773,10 @@ namespace HoldTheHill.EditorTools
             buffSo.FindProperty("_block").objectReferenceValue = buffs.gameObject;
             SetArray(buffSo.FindProperty("_icons"), icons);
             SetArray(buffSo.FindProperty("_lines"), lines);
-            buffSo.FindProperty("_honeydew").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Honeydew"));
-            buffSo.FindProperty("_damage").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Damage"));
-            buffSo.FindProperty("_speed").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Speed"));
-            buffSo.FindProperty("_queen").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, "Queen"));
+            buffSo.FindProperty("_honeydew").objectReferenceValue = BuffIcon("Honeydew");
+            buffSo.FindProperty("_damage").objectReferenceValue = BuffIcon("Damage");
+            buffSo.FindProperty("_speed").objectReferenceValue = BuffIcon("Speed");
+            buffSo.FindProperty("_queen").objectReferenceValue = BuffIcon("Queen");
             buffSo.ApplyModifiedPropertiesWithoutUndo();
 
             // From the rail's foot up: Next Wave, Burrow All, the Almanac button.
@@ -834,6 +834,13 @@ namespace HoldTheHill.EditorTools
             }
 
             return burrowAll;
+        }
+
+        // The drawn 32 px buff icon; the world map's larger icon when the art is not in the project.
+        private static Sprite BuffIcon(string buff)
+        {
+            Sprite drawn = BetaArtBuilder.BuffIcon(buff.ToLowerInvariant());
+            return drawn != null ? drawn : AssetDatabase.LoadAssetAtPath<Sprite>(string.Format(BuffIconFormat, buff));
         }
 
         private static void SetArray(SerializedProperty array, Object[] values)
