@@ -14,6 +14,10 @@ namespace HoldTheHill.Core.Save
         public const string FileName = "save.json";
 
         private static SaveFile s_file;
+        private static string s_testFolder;
+
+        /// <summary>The folder the save file lives in: persistentDataPath, or the tests' own folder.</summary>
+        public static string Folder => string.IsNullOrEmpty(s_testFolder) ? Application.persistentDataPath : s_testFolder;
 
         /// <summary>The save file, loaded on first use.</summary>
         public static SaveFile File
@@ -22,7 +26,7 @@ namespace HoldTheHill.Core.Save
             {
                 if (s_file == null)
                 {
-                    s_file = new SaveFile(Path.Combine(Application.persistentDataPath, FileName));
+                    s_file = new SaveFile(Path.Combine(Folder, FileName));
                     s_file.Load();
                 }
 
@@ -36,8 +40,19 @@ namespace HoldTheHill.Core.Save
         /// <summary>Writes the data to disk.</summary>
         public static bool Save() => File.Save();
 
+        /// <summary>
+        /// Tests only: keeps the save file in <paramref name="folder"/> instead of persistentDataPath, so a
+        /// test run never reads or writes the player's real save. Null goes back to persistentDataPath.
+        /// Either way the file is read again on next use.
+        /// </summary>
+        public static void UseFolderForTests(string folder)
+        {
+            s_testFolder = folder;
+            s_file = null;
+        }
+
         // Domain reload is on, but clearing keeps Play mode safe if that ever changes, and makes
-        // each Play read the file again.
+        // each Play read the file again. The tests' folder is kept: the test run sets it and puts it back.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
