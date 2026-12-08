@@ -322,11 +322,18 @@ public class EnemySpawner : MonoBehaviour
     {
         mapSpawnsDone++;
         // The boss is the last enemy spawned from the last wave of a boss list.
-        bool isMapBoss = MapBattle.IsBoss && mapSpawnsDone == mapSpawnsTotal;
+        // Campaign fights end some waves with a champion (a brute or a boss): MapBattle says so.
+        bool isMapBoss = (MapBattle.IsBoss || MapBattle.LastEnemyIsChampion) && mapSpawnsDone == mapSpawnsTotal;
         double factor = mapHealthFactor * (isMapBoss ? MapBattle.BossHealthFactor : 1f);
         if (factor != 1.0 && enemy.TryGetComponent(out BasicEnemy basicEnemy))
         {
             basicEnemy.ScaleMaxHealth(factor);
+        }
+
+        // A champion brute is drawn bigger (1.4x); bosses keep their own size (scale 1).
+        if (isMapBoss && MapBattle.ChampionScale != 1f)
+        {
+            enemy.transform.localScale *= MapBattle.ChampionScale;
         }
     }
 

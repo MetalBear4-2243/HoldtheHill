@@ -3,7 +3,45 @@ using UnityEngine;
 
 namespace HoldTheHill.Features.WorldMap
 {
-    /// <summary>One hex on the map: fill, owned outline, kind marker, buff icon and a polygon collider for clicks.</summary>
+    /// <summary>How one hex should look right now. Filled by the World Map screen from the campaign state.</summary>
+    public struct HexLook
+    {
+        public HexStatus Status;
+
+        /// <summary>Wedges won, 0 to 6.</summary>
+        public int Wins;
+
+        /// <summary>The wedge to play next, 1 to 6; 0 when none (out of reach, claimed, or only the siege is left).</summary>
+        public int NextWedge;
+
+        /// <summary>The next fight was lost at least once.</summary>
+        public bool Tried;
+
+        /// <summary>A kingdom tile (or the Moon) with all six wedges won and its siege still to win.</summary>
+        public bool SiegePending;
+
+        /// <summary>A kingdom tile whose moon thread is still whole.</summary>
+        public bool Tied;
+        public bool Highlighted;
+        public bool Dimmed;
+        /// <summary>Choosing a start: nothing is out of reach yet, so no hex is shaded.</summary>
+        public bool Unshaded;
+        public bool Selected;
+
+        /// <summary>The colour of a won wedge (the player's kingdom colour).</summary>
+        public Color WonColour;
+    }
+
+    /// <summary>
+    /// One hex on the map. Layers, bottom to top: flat region colour (fallback), ground art, six wedge
+    /// fills, the out-of-reach shade, six wedge outlines, the claimed outline, the reward emblem, the
+    /// corner markers and the selection ring. A polygon collider takes the clicks.
+    /// </summary>
+    /// <remarks>
+    /// Art slots (each a named child SpriteRenderer of the Hex_Base prefab): Fill, Ground, Wedge Fill 1-6,
+    /// Shade, Wedge Outline 1-6, Outline, Reward, Buff Icon, Marker, Crack, Select. The ground and the
+    /// emblem come from the hex's <see cref="HexEntry"/>; the rest are set on the prefab.
+    /// </remarks>
     [RequireComponent(typeof(PolygonCollider2D))]
     public class HexTile : MonoBehaviour
     {
@@ -12,72 +50,185 @@ namespace HoldTheHill.Features.WorldMap
         public const float DimmedAlpha = 0.35f;
         const float HighlightBoost = 0.25f;
 
-        // The buff icon sits in the middle of a plain hex. Beside a kind marker (the boss skull) it shrinks to a
-        // corner badge and the marker moves up-left to make room.
-        static readonly Vector3 BuffIconAlonePosition = Vector3.zero;
-        const float BuffIconAloneScale = 0.75f;
-        static readonly Vector3 BuffIconBadgePosition = new Vector3(0.18f, -0.2f, 0f);
-        const float BuffIconBadgeScale = 0.42f;
-        static readonly Vector3 MarkerBesideBadgePosition = new Vector3(-0.07f, 0.06f, 0f);
+        /// <summary>How dark the shade lies over a hex that cannot be fought on yet (DESIGN 3.2: dimmed 45%).</summary>
+        public const float OutOfReachShade = 0.45f;
+        const float ChoosingDimShade = 0.6f;
+        const float WonFillAlpha = 0.55f;
+        const float WaitingWedgeShade = 0.35f;
+        const float PulseSeconds = 1f;
+
+        static readonly Vector3 BuffBadgePosition = new Vector3(0.2f, -0.2f, 0f);
+        const float BuffBadgeScale = 0.45f;
 
         [SerializeField] SpriteRenderer _fill;
+        [SerializeField] SpriteRenderer _ground;
+        [SerializeField] SpriteRenderer[] _wedgeFills = new SpriteRenderer[0];
+        [SerializeField] SpriteRenderer _shade;
+        [SerializeField] SpriteRenderer[] _wedgeOutlines = new SpriteRenderer[0];
+        [Tooltip("A tick on each won wedge, so won never reads by colour alone.")]
+        [SerializeField] SpriteRenderer[] _wedgeWonMarks = new SpriteRenderer[0];
         [SerializeField] SpriteRenderer _outline;
-        [SerializeField] SpriteRenderer _icon;
-        [SerializeField] Sprite _startFlag;
-        [SerializeField] Sprite _bossSkull;
-        [SerializeField] Sprite _moonIcon;
+        [SerializeField] SpriteRenderer _reward;
         [SerializeField] SpriteRenderer _buffIcon;
+        [SerializeField] SpriteRenderer _marker;
+        [SerializeField] SpriteRenderer _crack;
+        [SerializeField] SpriteRenderer _select;
+
+        [Tooltip("Shown on a kingdom tile while its moon thread is whole; pulses when the siege is the next fight.")]
+        [SerializeField] Sprite _tiedMarker;
+
+        SpriteRenderer _pulsing;
+        SpriteRenderer _pulsingMarker;
 
         public HexEntry Entry { get; private set; }
+
+        /// <summary>The look last shown. For tests and the offscreen renders.</summary>
+        public HexLook Look { get; private set; }
 
         public event Action<HexTile> Clicked;
         public event Action<HexTile> Hovered;
         public event Action<HexTile> Unhovered;
 
+        /// <summary>Tells the tile which hex it is, before its first <see cref="Show(HexEntry, HexLook)"/>.</summary>
+        public void Assign(HexEntry e) => Entry = e;
+
+        /// <summary>The pre-campaign call: status only, no wedges.</summary>
         public void Show(HexEntry e, HexStatus status, bool regionHighlighted, bool dimmed)
         {
+            Show(e, new HexLook
+            {
+                Status = status, Highlighted = regionHighlighted, Dimmed = dimmed,
+                Wins = status == HexStatus.Owned ? FightTuning.WedgesPerHex : 0, WonColour = OwnedOutline,
+            });
+        }
+
+        public void Show(HexEntry e, HexLook look)
+        {
             Entry = e;
-            float alpha = dimmed ? DimmedAlpha : 1f;
+            Look = look;
+            bool owned = look.Status == HexStatus.Owned;
+            bool fightable = MapRules.CanFight(look.Status);
 
             if (_fill != null)
             {
                 Color c = BaseColour(e);
-                if (regionHighlighted) c = Color.Lerp(c, Color.white, HighlightBoost);
-                c.a = alpha;
+                if (look.Highlighted) c = Color.Lerp(c, Color.white, HighlightBoost);
                 _fill.color = c;
             }
 
+            if (_ground != null)
+            {
+                _ground.sprite = e.Ground;
+                _ground.enabled = e.Ground != null;
+                _ground.color = look.Highlighted ? Color.Lerp(Color.white, new Color(1f, 1f, 0.8f), 0.5f) : Color.white;
+            }
+
+            // Out of reach, behind a closed border, or not the hovered region while choosing a start:
+            // a dark shade over the ground. The reward emblem sits above it, so the prize still reads.
+            if (_shade != null)
+            {
+                float shade = look.Dimmed ? ChoosingDimShade : owned || fightable || look.Unshaded ? 0f : OutOfReachShade;
+                _shade.enabled = shade > 0f;
+                _shade.color = new Color(0f, 0f, 0f, shade);
+            }
+
+            ShowWedges(look, owned, fightable);
+
             if (_outline != null)
             {
-                _outline.enabled = status == HexStatus.Owned;
-                Color o = OwnedOutline;
-                o.a = alpha;
-                _outline.color = o;
+                _outline.enabled = owned;
+                _outline.color = OwnedOutline;
             }
 
-            if (_icon != null)
+            if (_reward != null)
             {
-                Sprite s = IconFor(e.Kind);
-                _icon.sprite = s;
-                _icon.enabled = s != null;
-                Color ic = Color.white;
-                ic.a = alpha;
-                _icon.color = ic;
-                bool besideBadge = s != null && _buffIcon != null && e.Buff != null && e.Buff.Icon != null;
-                _icon.transform.localPosition = besideBadge ? MarkerBesideBadgePosition : Vector3.zero;
+                _reward.sprite = e.Emblem;
+                _reward.enabled = e.Emblem != null;
+                _reward.color = owned || fightable || look.Unshaded ? Color.white : new Color(0.82f, 0.82f, 0.82f, 1f);
             }
 
+            // A boss hex shows the boss as its emblem and its bonus as a small corner badge.
             if (_buffIcon != null)
             {
-                Sprite b = e.Buff != null ? e.Buff.Icon : null;
-                _buffIcon.sprite = b;
-                _buffIcon.enabled = b != null;
-                bool badge = IconFor(e.Kind) != null;
-                _buffIcon.transform.localPosition = badge ? BuffIconBadgePosition : BuffIconAlonePosition;
-                _buffIcon.transform.localScale = Vector3.one * (badge ? BuffIconBadgeScale : BuffIconAloneScale);
-                Color bc = Color.white;
-                bc.a = alpha;
-                _buffIcon.color = bc;
+                Sprite badge = e.Kind == HexKind.Boss && e.Buff != null ? e.Buff.Icon : null;
+                _buffIcon.sprite = badge;
+                _buffIcon.enabled = badge != null;
+                _buffIcon.transform.localPosition = BuffBadgePosition;
+                _buffIcon.transform.localScale = Vector3.one * BuffBadgeScale;
+            }
+
+            _pulsingMarker = null;
+            if (_marker != null)
+            {
+                bool tied = look.Tied && _tiedMarker != null;
+                _marker.sprite = tied ? _tiedMarker : null;
+                _marker.enabled = tied;
+                _marker.color = Color.white;
+                if (tied && look.SiegePending) _pulsingMarker = _marker;
+            }
+
+            if (_crack != null)
+            {
+                _crack.enabled = look.Tried && fightable;
+            }
+
+            if (_select != null)
+            {
+                _select.enabled = look.Selected;
+            }
+        }
+
+        void ShowWedges(HexLook look, bool owned, bool fightable)
+        {
+            _pulsing = null;
+            Color won = look.WonColour;
+            won.a = WonFillAlpha;
+
+            // A claimed hex drops its wedge lines: the whole reward shows in colour (DESIGN 3.2).
+            bool show = !owned && (fightable || look.Wins > 0);
+            for (int i = 0; i < _wedgeFills.Length; i++)
+            {
+                SpriteRenderer fill = _wedgeFills[i];
+                SpriteRenderer line = i < _wedgeOutlines.Length ? _wedgeOutlines[i] : null;
+                bool isWon = i < look.Wins;
+                bool isNext = fightable && i + 1 == look.NextWedge;
+
+                if (fill != null)
+                {
+                    fill.enabled = show && !isNext;
+                    fill.color = isWon ? won : new Color(0f, 0f, 0f, WaitingWedgeShade);
+                }
+
+                if (i < _wedgeWonMarks.Length && _wedgeWonMarks[i] != null)
+                {
+                    _wedgeWonMarks[i].enabled = show && isWon;
+                }
+
+                if (line != null)
+                {
+                    line.enabled = show && (isWon || isNext);
+                    line.color = isNext ? Color.white : OwnedOutline;
+                    if (show && isNext) _pulsing = line;
+                }
+            }
+        }
+
+        // The next wedge's white outline breathes (1 s loop), and so does the collar on a hex whose
+        // siege is next. Unscaled time: the map has no game clock.
+        void Update()
+        {
+            if (_pulsing == null && _pulsingMarker == null) return;
+            float wave = 0.5f + 0.5f * Mathf.Cos(Time.unscaledTime * (2f * Mathf.PI / PulseSeconds));
+            if (_pulsing != null)
+            {
+                Color c = _pulsing.color;
+                c.a = Mathf.Lerp(0.45f, 1f, wave);
+                _pulsing.color = c;
+            }
+
+            if (_pulsingMarker != null)
+            {
+                _pulsingMarker.transform.localScale = Vector3.one * Mathf.Lerp(0.9f, 1.15f, wave);
             }
         }
 
@@ -85,17 +236,6 @@ namespace HoldTheHill.Features.WorldMap
         {
             if (e.Kind == HexKind.Moon || e.Region == null) return MoonColour;
             return e.Region.Colour;
-        }
-
-        Sprite IconFor(HexKind kind)
-        {
-            switch (kind)
-            {
-                case HexKind.Start: return _startFlag;
-                case HexKind.Boss: return _bossSkull;
-                case HexKind.Moon: return _moonIcon;
-                default: return null;
-            }
         }
 
         void OnMouseDown() => Clicked?.Invoke(this);

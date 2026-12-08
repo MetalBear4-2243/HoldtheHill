@@ -6,8 +6,9 @@ namespace HoldTheHill.Features.Kingdoms
 {
     /// <summary>
     /// Which ant kingdoms the player may pick. Nothing is open before the tutorial phase is done;
-    /// then the starters open, and every step of colony growth opens the next kingdom in a shuffled
-    /// order. The shuffle runs once and is saved, so it feels random but a save always opens the same
+    /// then the starters open. Every other kingdom is opened by name from the world map
+    /// (<see cref="OpenOne"/>: its tile's siege was won). The older rule is kept for old saves and the
+    /// dev console: every step of colony growth opens the next kingdom in a shuffled order. The shuffle runs once and is saved, so it feels random but a save always opens the same
     /// kingdom next, every step opens one (no dry spells), and an open kingdom never locks again.
     /// Plain C# over <see cref="SaveData"/>, so the tests reach it without a scene.
     /// </summary>
@@ -53,6 +54,24 @@ namespace HoldTheHill.Features.Kingdoms
             }
 
             return opened;
+        }
+
+        /// <summary>
+        /// Opens one kingdom by id, whatever the shuffled order says (the world map names the kingdom
+        /// each tile frees). Adds it to the opened and "new" lists. False when it was already open.
+        /// </summary>
+        public static bool OpenOne(SaveData data, string id)
+        {
+            if (data == null || string.IsNullOrEmpty(id))
+            {
+                return false;
+            }
+
+            data.unlockedKingdoms ??= new List<string>();
+            data.newKingdoms ??= new List<string>();
+            var opened = new List<string>();
+            Open(data, id, opened);
+            return opened.Count > 0;
         }
 
         /// <summary>True when the id is open in this save.</summary>

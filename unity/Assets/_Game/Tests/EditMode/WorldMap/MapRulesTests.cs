@@ -23,6 +23,14 @@ namespace HoldTheHill.Tests.WorldMap
             public HashSet<string> Beaten = new HashSet<string>();
             public bool Owns(HexCoord c) => Owned.Contains(c);
             public bool BossBeaten(string regionId) => Beaten.Contains(regionId);
+            public Dictionary<HexCoord, int> Wins = new Dictionary<HexCoord, int>();
+            public HashSet<HexCoord> Sieges = new HashSet<HexCoord>();
+            public int Threads;
+            public bool QueenBeaten;
+            public int ThreadsCut => Threads;
+            public bool MoonQueenBeaten => QueenBeaten;
+            public int WinsOn(HexCoord c) => Wins.TryGetValue(c, out int n) ? n : Owned.Contains(c) ? FightTuning.WedgesPerHex : 0;
+            public bool SiegeWonOn(HexCoord c) => Sieges.Contains(c);
         }
 
         MapLayout _layout;
@@ -68,7 +76,7 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void Moon_IsAlwaysLocked()
+        public void Moon_IsLockedWhileNoThreadIsCut()
         {
             var s = new FakeView();
             s.Owned.Add(BBoss);
@@ -120,22 +128,78 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void IsComplete_TrueWhenOnlyMoonAndClosedLeft_FalseOtherwise()
+        public void IsComplete_OnlyWhenTheMoonQueenIsBeatenAndTheMoonIsOwned()
         {
+            // Six-fights campaign: the campaign ends on the Moon, not when nothing is left to attack.
             var s = new FakeView();
             Assert.IsFalse(MapRules.IsComplete(_layout, s));
 
             s.Owned.Add(ABoss);
             s.Owned.Add(ANormal);
             Assert.AreEqual(HexStatus.BorderClosed, MapRules.StatusOf(_layout, s, BNormal));
-            Assert.IsTrue(MapRules.IsComplete(_layout, s));
-
-            s.Beaten.Add("A");
             Assert.IsFalse(MapRules.IsComplete(_layout, s));
 
+            s.Beaten.Add("A");
             s.Owned.Add(BNormal);
             s.Owned.Add(BBoss);
+            Assert.IsFalse(MapRules.IsComplete(_layout, s));
+
+            s.QueenBeaten = true;
+            Assert.IsFalse(MapRules.IsComplete(_layout, s), "the Moon Hill still stands");
+
+            s.Owned.Add(MoonC);
             Assert.IsTrue(MapRules.IsComplete(_layout, s));
+        }
+
+        [Test]
+        public void Moon_OpensOnlyWithEnoughThreadsCut_AndLandBesideIt()
+        {
+            var s = new FakeView();
+            s.Owned.Add(BBoss);
+            s.Beaten.Add("A");
+            int needed = _layout.Tuning.ThreadsToReachMoon;
+
+            s.Threads = needed - 1;
+            Assert.AreEqual(HexStatus.Locked, MapRules.StatusOf(_layout, s, MoonC));
+
+            s.Threads = needed;
+            Assert.AreEqual(HexStatus.Attackable, MapRules.StatusOf(_layout, s, MoonC));
+
+            s.Owned.Remove(BBoss);
+            Assert.AreEqual(HexStatus.Locked, MapRules.StatusOf(_layout, s, MoonC), "no owned land touches the Moon");
+        }
+
+        [Test]
+        public void FightOf_WalksTheSixWedges_ThenTheSiegeOnAKingdomTile()
+        {
+            var s = new FakeView();
+            _layout.Find(ANormal).KingdomId = "sugar";
+
+            Assert.AreEqual(1, MapRules.FightOf(_layout, s, ANormal));
+            Assert.AreEqual(HexStatus.Attackable, MapRules.StatusOf(_layout, s, ANormal));
+
+            s.Wins[ANormal] = 3;
+            Assert.AreEqual(4, MapRules.FightOf(_layout, s, ANormal));
+            Assert.AreEqual(HexStatus.Contested, MapRules.StatusOf(_layout, s, ANormal));
+
+            s.Wins[ANormal] = 6;
+            Assert.AreEqual(FightTuning.SiegeFight, MapRules.FightOf(_layout, s, ANormal), "siege pending");
+
+            s.Sieges.Add(ANormal);
+            s.Owned.Add(ANormal);
+            Assert.AreEqual(0, MapRules.FightOf(_layout, s, ANormal));
+
+            Assert.AreEqual(0, MapRules.FightOf(_layout, s, BBoss), "out of reach");
+        }
+
+        [Test]
+        public void FightOf_APlainHexHasNoSiege()
+        {
+            var s = new FakeView();
+            s.Wins[ABoss] = 5;
+            Assert.AreEqual(6, MapRules.FightOf(_layout, s, ABoss));
+            Assert.IsFalse(MapLayout.HasSiege(_layout.Find(ABoss)));
+            Assert.IsTrue(MapLayout.HasSiege(_layout.Find(MoonC)));
         }
 
         [Test]

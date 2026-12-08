@@ -97,16 +97,21 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void Apply_Lost_ChangesNothing()
+        public void Apply_Lost_ClaimsNothing_AndRemembersTheLoss()
         {
             MapBattle.Begin(Target, _region, true, 0, BuffTotals.None);
             CampaignState state = Started();
 
             MapBattleResult.Apply(RunOutcome.Lost, state, _path);
 
-            Assert.IsFalse(File.Exists(_path));
             Assert.IsFalse(state.Owns(Target));
             Assert.IsFalse(state.BossBeaten("meadow"));
+
+            // Six-fights campaign: the map shows a crack on a hex whose next fight was lost, so the loss is saved.
+            CampaignState saved = CampaignSave.Load(_path);
+            Assert.IsTrue(saved.TriedOn(Target));
+            Assert.AreEqual(0, saved.WinsOn(Target));
+            Assert.IsFalse(saved.Owns(Target));
         }
 
         [Test]
@@ -120,14 +125,33 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void Apply_TutorialWin_ClaimsStart()
+        public void Apply_BootCampWin_FillsOneWedgeOfTheStartHex()
         {
+            // Six-fights campaign: the tutorial is fight 1 of the start hex; the hex is claimed after six.
             MapBattle.BeginTutorial(new HexCoord(0, 0));
             CampaignState state = Started();
             state.Owned.Clear();
             Assert.IsFalse(state.Owns(state.Start));
 
             MapBattleResult.Apply(RunOutcome.Won, state, _path);
+
+            CampaignState saved = CampaignSave.Load(_path);
+            Assert.AreEqual(1, saved.WinsOn(new HexCoord(0, 0)));
+            Assert.IsFalse(saved.Owns(new HexCoord(0, 0)));
+        }
+
+        [Test]
+        public void Apply_SixWinsOnTheStartHex_ClaimIt()
+        {
+            CampaignState state = Started();
+            state.Owned.Clear();
+
+            for (int fight = 1; fight <= FightTuning.WedgesPerHex; fight++)
+            {
+                Assert.IsFalse(state.Owns(state.Start), $"before fight {fight}");
+                MapBattle.BeginTutorial(new HexCoord(0, 0), fight);
+                MapBattleResult.Apply(RunOutcome.Won, state, _path);
+            }
 
             Assert.IsTrue(CampaignSave.Load(_path).Owns(new HexCoord(0, 0)));
         }
@@ -142,7 +166,8 @@ namespace HoldTheHill.Tests.WorldMap
             MapBattleResult.Apply(RunOutcome.Lost, state, _path);
 
             Assert.IsFalse(state.Owns(state.Start));
-            Assert.IsFalse(File.Exists(_path));
+            Assert.AreEqual(0, state.WinsOn(state.Start));
+            Assert.IsTrue(CampaignSave.Load(_path).TriedOn(new HexCoord(0, 0)));
         }
     }
 }

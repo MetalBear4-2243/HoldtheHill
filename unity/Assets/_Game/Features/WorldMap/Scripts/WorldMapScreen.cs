@@ -1,7 +1,8 @@
-using System;
 using System.Collections.Generic;
-using System.IO;
 using HoldTheHill.Core;
+using HoldTheHill.Core.Save;
+using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.Tutorial;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,18 +11,23 @@ using UnityEngine.UI;
 namespace HoldTheHill.Features.WorldMap
 {
     /// <summary>
-    /// The World Map screen: loads the campaign, drives the hex board and side panel, and starts battles.
-    /// Statuses are computed once per state change and cached; hover and click read the cache.
+    /// The World Map screen: loads the campaign, drives the hex board and side panel, and starts fights
+    /// through <see cref="CampaignSession"/>. Statuses are computed once per state change and cached;
+    /// hover and click read the cache. One screen, nothing scrolls.
     /// </summary>
     public class WorldMapScreen : MonoBehaviour
     {
+        /// <summary><c>TutorialPending</c>: a start is chosen and its six fights (Boot Camp first) are not all won yet.</summary>
         public enum Mode { ChoosingStart, TutorialPending, Campaign, Complete }
 
         [SerializeField] MapLayout _layout;
         [SerializeField] HexMapView _view;
         [SerializeField] MapSidePanel _panel;
 
-        [Header("Complete teaser")]
+        [Tooltip("The colour of a won wedge. Art wiring may set it from the chosen kingdom.")]
+        [SerializeField] Color _wonColour = new Color32(0xf2, 0xb3, 0x3d, 0xff);
+
+        [Header("Ending panel")]
         [SerializeField] GameObject _completePanel;
         [SerializeField] TMP_Text _completeTitle;
         [SerializeField] TMP_Text _completeBody;
@@ -39,51 +45,81 @@ namespace HoldTheHill.Features.WorldMap
         CampaignState _state;
         readonly Dictionary<HexCoord, HexStatus> _status = new Dictionary<HexCoord, HexStatus>();
         Mode _mode;
-        bool _teaserDismissed;
+        bool _endingShown;
         HexTile _hovered;
         HexTile _selected;
+        string _notice = "";
+        HexCoord _noticeHex;
+        bool _coach = true;
 
         public Mode CurrentMode => _mode;
+
+        /// <summary>The campaign as the screen holds it. For tests.</summary>
+        public CampaignState State => _state;
+
+        public MapLayout Layout => _layout;
+
+        public MapSidePanel Panel => _panel;
+
+        public HexMapView View => _view;
+
+        /// <summary>The selected hex, or null.</summary>
+        public HexEntry Selected => _selected != null ? _selected.Entry : null;
+
+        public bool EndingShown => _completePanel != null && _completePanel.activeSelf;
 
         // ---- Pure decisions (unit-tested) ----
 
         /// <summary>
-        /// The panel's action for a hex. <paramref name="borderBoss"/> is the region whose boss the
-        /// border-closed note names (see <see cref="MapRules.BossThatOpens"/>); other statuses ignore it.
+        /// The panel's action for a hex. <paramref name="fight"/> is the hex's next fight
+        /// (<see cref="MapRules.FightOf"/>: 1 to 6, 7 for the siege, 0 for none). <paramref name="borderBoss"/>
+        /// is the region whose boss the border-closed note names (see <see cref="MapRules.BossThatOpens"/>).
+        /// The Moon's note says how many threads still hold her.
         /// </summary>
         public static (string label, bool enabled, string note) ActionFor(
-            HexStatus status, HexKind kind, bool choosingStart, bool tutorialPending, RegionData borderBoss)
+            HexStatus status, HexKind kind, bool choosingStart, int fight, RegionData borderBoss,
+            int threadsLeft = 0, int threadsToCut = 0)
         {
             if (choosingStart)
-                return (WorldMapStrings.StartHere, kind == HexKind.Start, "");
-
-            // While the tutorial is pending the chosen start carries Attackable (it is the one thing to play); the rest are Unreachable.
-            if (tutorialPending)
-                return status == HexStatus.Attackable && kind == HexKind.Start
-                    ? (WorldMapStrings.PlayTutorial, true, "")
-                    : (WorldMapStrings.Locked, false, "");
+                return (WorldMapStrings.StartHere, kind == HexKind.Start, kind == HexKind.Start ? CampaignStrings.ChooseStartNote : "");
 
             if (status == HexStatus.Owned)
-                return (WorldMapStrings.Owned, false, "");
+                return (CampaignStrings.Claimed, false, "");
 
-            if (kind == HexKind.Moon || status == HexStatus.Locked || status == HexStatus.Unreachable)
-                return (WorldMapStrings.Locked, false, "");
+            if (MapRules.CanFight(status) && fight > 0)
+                return (fight >= FightTuning.SiegeFight ? CampaignStrings.Siege : CampaignStrings.Fight, true, "");
+
+            if (kind == HexKind.Moon)
+            {
+                string held = threadsToCut > 0
+                    ? string.Format(CampaignStrings.MoonHeldFormat, threadsLeft, threadsToCut)
+                    : CampaignStrings.MoonNeedsLand;
+                return (WorldMapStrings.Locked, false, held);
+            }
 
             if (status == HexStatus.BorderClosed)
             {
                 string boss = borderBoss != null ? borderBoss.BossName : "";
-                return (WorldMapStrings.Attack, false, string.Format(WorldMapStrings.BorderClosedFormat, boss));
+                return (CampaignStrings.Fight, false, string.Format(WorldMapStrings.BorderClosedFormat, boss));
             }
 
-            return (WorldMapStrings.Attack, status == HexStatus.Attackable, "");
+            return (WorldMapStrings.Locked, false, CampaignStrings.NotReachable);
         }
 
         /// <summary>A save made for another layout (an older or different map) is dropped: a fresh campaign starts.</summary>
         public static CampaignState Reconcile(CampaignState loaded, string layoutId)
         {
-            if (loaded == null) return new CampaignState();
-            if (!string.IsNullOrEmpty(loaded.LayoutId) && loaded.LayoutId != layoutId) return new CampaignState();
+            if (loaded == null) return Fresh();
+            if (!string.IsNullOrEmpty(loaded.LayoutId) && loaded.LayoutId != layoutId) return Fresh();
+            loaded.Upgrade();
             return loaded;
+        }
+
+        static CampaignState Fresh()
+        {
+            var state = new CampaignState();
+            state.Upgrade();
+            return state;
         }
 
         public static Mode ModeFor(CampaignState s, bool completeAndNotDismissed)
@@ -101,7 +137,73 @@ namespace HoldTheHill.Features.WorldMap
         }
 
         public static bool CanAttack(bool loaderBusy, HexStatus status) =>
-            !loaderBusy && status == HexStatus.Attackable;
+            !loaderBusy && MapRules.CanFight(status);
+
+        /// <summary>The rows of the side panel's fight list for a hex: six wedges, and the siege where there is one.</summary>
+        public static List<FightRow> RowsFor(MapLayout layout, CampaignState state, HexEntry entry, HexStatus status)
+        {
+            var rows = new List<FightRow>();
+            bool home = entry.Kind == HexKind.Start && (!state.HasStart || entry.Coord == state.Start);
+            int wins = state.WinsOn(entry.Coord);
+            bool owned = status == HexStatus.Owned;
+            int next = MapRules.CanFight(status) ? MapRules.FightOf(layout, state, entry.Coord) : 0;
+            bool tried = state.TriedOn(entry.Coord);
+            int count = FightTuning.WedgesPerHex + (MapLayout.HasSiege(entry) ? 1 : 0);
+
+            for (int fight = 1; fight <= count; fight++)
+            {
+                var row = new FightRow();
+                if (owned || fight <= wins) row.State = FightRowState.Won;
+                else if (fight == next) row.State = tried ? FightRowState.Tried : FightRowState.Next;
+                else row.State = FightRowState.Locked;
+
+                string bootCamp = home ? CampaignRules.BootCampLevelFor(fight) : null;
+                if (bootCamp != null)
+                {
+                    row.Title = string.Format(CampaignStrings.RowTitleFormat, fight, CampaignStrings.BootCampNames[fight - 1]);
+                    row.Detail = CampaignStrings.BootCampDetail;
+                }
+                else if (fight >= FightTuning.SiegeFight)
+                {
+                    row.Title = string.Format(CampaignStrings.RowTitleFormat, fight, CampaignStrings.SiegeTypeName);
+                    row.Detail = entry.Kind == HexKind.Moon
+                        ? CampaignStrings.MoonSiegeDetail
+                        : string.Format(CampaignStrings.SiegeDetailFormat, KingdomCatalogue.NameOf(entry.KingdomId));
+                }
+                else
+                {
+                    FightPlan plan = CampaignSession.PlanFor(layout, state, entry, fight);
+                    row.Title = string.Format(CampaignStrings.RowTitleFormat, fight, plan != null ? plan.TypeName : "");
+                    row.Detail = plan != null ? DetailFor(plan) : "";
+                }
+
+                rows.Add(row);
+            }
+
+            return rows;
+        }
+
+        /// <summary>"Basic, Mantis Spawn, Stag Beetle (boss)  |  Wind Gust + Bird".</summary>
+        public static string DetailFor(FightPlan plan)
+        {
+            var names = new List<string>();
+            foreach (string name in plan.EnemyNames)
+            {
+                string suffix = plan.ChampionIsBoss ? CampaignStrings.BossSuffixFormat : CampaignStrings.ChampionSuffixFormat;
+                names.Add(name == plan.ChampionName ? string.Format(suffix, name) : name);
+            }
+
+            string enemies = string.Join(", ", names);
+            if (plan.Hazards.Count == 0) return string.Format(CampaignStrings.RowDetailFormat, enemies);
+
+            var hazards = new List<string>();
+            foreach (PlannedHazard hazard in plan.Hazards)
+            {
+                hazards.Add(string.IsNullOrEmpty(hazard.DisplayName) ? hazard.Hazard : hazard.DisplayName);
+            }
+
+            return string.Format(CampaignStrings.RowDetailHazardFormat, enemies, string.Join(CampaignStrings.HazardJoin, hazards));
+        }
 
         // ---- Lifecycle ----
 
@@ -119,11 +221,12 @@ namespace HoldTheHill.Features.WorldMap
                 _panel.SecondaryPressed += OnSecondaryPressed;
             }
 
-            if (_completeTitle != null) _completeTitle.text = WorldMapStrings.CompleteTitle;
-            if (_completeBody != null) _completeBody.text = WorldMapStrings.CompleteBody;
+            if (_completeTitle != null) _completeTitle.text = CampaignStrings.EndingTitle;
+            if (_completeBody != null) _completeBody.text = CampaignStrings.EndingBody;
             if (_confirmText != null) _confirmText.text = WorldMapStrings.ConfirmNewCampaign;
             SetActive(_confirmPanel, false);
 
+            CampaignSession.Layout = _layout;
             if (_view != null) _view.Build(_layout);
             if (_view != null)
             {
@@ -136,7 +239,65 @@ namespace HoldTheHill.Features.WorldMap
             }
 
             _state = Reconcile(CampaignSave.LoadCurrent(), _layout != null ? _layout.LayoutId : null);
+            Repair();
+
+            // Back from a fight: its hex stays selected, with what the win changed in the note line.
+            _notice = MapBattleResult.LastNotice;
+            _noticeHex = MapBattleResult.LastTarget;
+            bool ending = MapBattleResult.LastResult.Ending;
+            bool cameBack = MapBattleResult.HasLast;
+            MapBattleResult.ClearNotice();
+
             RefreshAll();
+            if (cameBack && _mode != Mode.ChoosingStart)
+            {
+                Select(_noticeHex);
+            }
+
+            if (ending) ShowEnding();
+            CoachOnOpen();
+        }
+
+        /// <summary>
+        /// Shows <paramref name="state"/> on the board without reading or writing the save and without
+        /// lessons: for offscreen renders and tests. <paramref name="select"/> is selected as a click would.
+        /// </summary>
+        public void Preview(CampaignState state, HexCoord? select = null, string notice = "")
+        {
+            _coach = false;
+            _state = state ?? Fresh();
+            _state.Upgrade();
+            CampaignSession.Layout = _layout;
+            if (_view != null && _view.Tiles.Count == 0) _view.Build(_layout);
+            _notice = notice ?? "";
+            _noticeHex = select ?? default;
+            RefreshAll();
+            if (select.HasValue) Select(select.Value);
+        }
+
+        // Old saves and wins made outside the map: free the kingdoms of tiles already owned, and
+        // count Boot Camp levels already won as the start hex's first fights.
+        void Repair()
+        {
+            if (_layout == null) return;
+            bool changed = false;
+            foreach (string id in CampaignRules.FreeOwnedKingdoms(_layout, _state))
+            {
+                ColonyGrowth.Unlock(id);
+                changed = true;
+            }
+
+            changed |= SyncBootCamp();
+            if (changed) WriteSave(CampaignSave.SaveCurrent(_state), "save");
+        }
+
+        bool SyncBootCamp()
+        {
+            return CampaignRules.SyncBootCamp(_state, id =>
+            {
+                LevelRecord record = SaveStore.Data.FindLevel(id);
+                return record != null && record.completed;
+            });
         }
 
         void OnDestroy()
@@ -167,20 +328,18 @@ namespace HoldTheHill.Features.WorldMap
             _status.Clear();
             if (_layout != null)
                 foreach (HexEntry e in _layout.Hexes)
-                    _status[e.Coord] = _state.TutorialWon
+                    _status[e.Coord] = _state.HasStart
                         ? MapRules.StatusOf(_layout, _state, e.Coord) : HexStatus.Unreachable;
 
-            _mode = ModeFor(_state, _state.TutorialWon && !_teaserDismissed && MapRules.IsComplete(_layout, _state));
-            if (_mode == Mode.TutorialPending) _status[_state.Start] = HexStatus.Attackable;
+            _mode = ModeFor(_state, false);
+            if (_mode == Mode.TutorialPending) _selected = TileAt(_state.Start);
 
-            SetActive(_completePanel, _mode == Mode.Complete);
             ApplyVisuals();
             if (_panel != null)
             {
                 _panel.ShowSecondary(WorldMapStrings.ChangeStart, _mode == Mode.TutorialPending);
                 _panel.ShowColony(HexBuffs.ColonyLine(HexBuffs.Sum(_layout, _state)));
             }
-            if (_mode == Mode.TutorialPending) _selected = TileAt(_state.Start);
             ShowPanelFor(_selected);
         }
 
@@ -191,36 +350,38 @@ namespace HoldTheHill.Features.WorldMap
             foreach (HexTile t in _view.Tiles)
             {
                 HexEntry e = t.Entry;
-                if (e == null) e = EntryAt(t);
-                bool highlight = hoverRegion != null && e.Region == hoverRegion;
-                bool dim = hoverRegion != null && !highlight;
-                if (_mode == Mode.TutorialPending && e.Coord == _state.Start) highlight = true;
                 _status.TryGetValue(e.Coord, out HexStatus status);
-                t.Show(e, status, highlight, dim);
+                bool highlight = hoverRegion != null && e.Region == hoverRegion;
+                int wins = _state.WinsOn(e.Coord);
+                int fight = MapRules.CanFight(status) ? MapRules.FightOf(_layout, _state, e.Coord) : 0;
+                t.Show(e, new HexLook
+                {
+                    Status = status,
+                    Wins = wins,
+                    NextWedge = fight >= 1 && fight <= FightTuning.WedgesPerHex ? fight : 0,
+                    Tried = _state.TriedOn(e.Coord),
+                    SiegePending = fight == FightTuning.SiegeFight,
+                    Tied = e.IsKingdomTile && !_state.SeveredLinks.Contains(e.KingdomId),
+                    Highlighted = highlight,
+                    Dimmed = hoverRegion != null && !highlight,
+                    Unshaded = _mode == Mode.ChoosingStart,
+                    Selected = t == _selected,
+                    WonColour = _wonColour,
+                });
             }
+
+            _view.ShowThreads(id => _state.SeveredLinks.Contains(id));
         }
 
-        HexTile TileAt(HexCoord c)
-        {
-            if (_view == null) return null;
-            foreach (HexTile t in _view.Tiles)
-                if (t.Entry != null && t.Entry.Coord == c) return t;
-            return null;
-        }
+        HexTile TileAt(HexCoord c) => _view != null ? _view.TileAt(c) : null;
 
-        // While the tutorial is pending any hex can be inspected; ActionFor keeps "Play tutorial" for the chosen start only.
         bool Selectable(HexTile t) => CanSelect(_mode, t.Entry.Kind);
 
-        // Tiles are built in layout order, so a tile's index matches its layout entry until Show first runs.
-        HexEntry EntryAt(HexTile t)
+        /// <summary>The cached status of a hex. For tests.</summary>
+        public HexStatus StatusAt(HexCoord c)
         {
-            int i = 0;
-            foreach (HexTile other in _view.Tiles)
-            {
-                if (other == t) break;
-                i++;
-            }
-            return _layout.Hexes[i];
+            _status.TryGetValue(c, out HexStatus status);
+            return status;
         }
 
         // ---- Input ----
@@ -244,44 +405,134 @@ namespace HoldTheHill.Features.WorldMap
         void OnTileClicked(HexTile t)
         {
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
-            if (!Selectable(t)) return;
+            SelectTile(t);
+        }
+
+        /// <summary>Selects a hex as a click on it does. False when it cannot be selected right now.</summary>
+        public bool Select(HexCoord c)
+        {
+            HexTile t = TileAt(c);
+            return t != null && SelectTile(t);
+        }
+
+        bool SelectTile(HexTile t)
+        {
+            if (!Selectable(t)) return false;
             _selected = t;
+            ApplyVisuals();
             ShowPanelFor(t);
+            CoachOnSelect(t.Entry);
+            return true;
         }
 
         void ShowPanelFor(HexTile t)
         {
             if (_panel == null) return;
+            string threads = string.Format(CampaignStrings.ThreadsFormat, _state.ThreadsCut, _layout != null ? _layout.KingdomTileCount : 0);
             if (t == null)
             {
                 if (_mode == Mode.ChoosingStart) _panel.ShowHint(WorldMapStrings.ChooseStartHint);
-                else if (_mode == Mode.TutorialPending) _panel.ShowHint("");
-                else if (_mode == Mode.Campaign) _panel.ShowHint(WorldMapStrings.PickNeighbourHint);
-                else _panel.ShowHint("");
+                else _panel.ShowHint(WorldMapStrings.PickNeighbourHint, threads);
                 return;
             }
 
-            HexEntry e = t.Entry;
+            _panel.Show(ViewFor(t.Entry, threads));
+        }
+
+        HexPanelView ViewFor(HexEntry e, string threads)
+        {
             _status.TryGetValue(e.Coord, out HexStatus status);
+            bool choosing = _mode == Mode.ChoosingStart;
+            int fight = MapRules.CanFight(status) ? MapRules.FightOf(_layout, _state, e.Coord) : 0;
             RegionData borderBoss = status == HexStatus.BorderClosed ? MapRules.BossThatOpens(_layout, _state, e.Coord) : e.Region;
-            var action = ActionFor(status, e.Kind, _mode == Mode.ChoosingStart, _mode == Mode.TutorialPending, borderBoss);
-            _panel.ShowRegion(e.Region, e.Kind, DistanceToMoon(e.Coord), action.label, action.enabled, action.note, BuffLine(e, status));
+            int needed = _layout.Tuning != null ? _layout.Tuning.ThreadsToReachMoon : 0;
+            var action = ActionFor(status, e.Kind, choosing, fight, borderBoss,
+                _layout.KingdomTileCount - _state.ThreadsCut, Mathf.Max(0, needed - _state.ThreadsCut));
+
+            RegionData region = _layout.RegionOf(e);
+            var view = new HexPanelView
+            {
+                Title = TitleFor(e, region),
+                RegionLine = RegionLineFor(e, region, choosing),
+                Emblem = e.Emblem,
+                Reward = RewardFor(e, status),
+                Rows = RowsFor(_layout, _state, e, status),
+                Threads = choosing ? "" : threads,
+                ActionLabel = action.label,
+                ActionEnabled = action.enabled && (SceneLoader.Current == null || !SceneLoader.Current.Busy),
+            };
+
+            // What the last fight changed, on the hex it was fought for; otherwise the rule's own note.
+            view.Note = !string.IsNullOrEmpty(action.note) ? action.note
+                : !string.IsNullOrEmpty(_notice) && e.Coord == _noticeHex ? _notice
+                : status == HexStatus.Contested && fight <= FightTuning.WedgesPerHex
+                    ? string.Format(CampaignStrings.ContestedFormat, _state.WinsOn(e.Coord)) : "";
+            return view;
         }
 
-        static string BuffLine(HexEntry e, HexStatus status)
+        string TitleFor(HexEntry e, RegionData region)
         {
-            if (e.Buff == null) return "";
-            return string.Format(status == HexStatus.Owned ? WorldMapStrings.OwnedFormat : WorldMapStrings.GivesFormat, e.Buff.DisplayText);
+            if (e.Kind == HexKind.Moon) return WorldMapStrings.MoonName;
+            if (e.IsKingdomTile) return KingdomCatalogue.NameOf(e.KingdomId);
+            if (e.Kind == HexKind.Boss && region != null && !string.IsNullOrEmpty(region.BossName)) return region.BossName;
+            if (e.Kind == HexKind.Start && (!_state.HasStart || e.Coord == _state.Start)) return CampaignStrings.RewardStart;
+            return region != null ? region.DisplayName : "";
         }
 
-        int DistanceToMoon(HexCoord c)
+        string RegionLineFor(HexEntry e, RegionData region, bool choosing)
         {
-            foreach (HexEntry e in _layout.Hexes)
-                if (e.Kind == HexKind.Moon) return HexGrid.Distance(c, e.Coord);
-            return -1;
+            string name = region != null ? region.DisplayName : "";
+            if (choosing || !_state.HasStart) return name;
+            int step = MapRules.StepOf(_state, e.Coord);
+            if (step == 0) return name;
+            string steps = step == 1 ? CampaignStrings.StepsOne : string.Format(CampaignStrings.StepsFormat, step);
+            return string.Format(CampaignStrings.RegionLineFormat, name, steps);
+        }
+
+        string RewardFor(HexEntry e, HexStatus status)
+        {
+            bool owned = status == HexStatus.Owned;
+            if (e.Kind == HexKind.Moon) return owned ? CampaignStrings.RewardMoonDone : CampaignStrings.RewardMoon;
+            if (e.IsKingdomTile)
+            {
+                return string.Format(owned ? CampaignStrings.RewardKingdomFreedFormat : CampaignStrings.RewardKingdomFormat,
+                    KingdomCatalogue.NameOf(e.KingdomId));
+            }
+
+            if (e.Buff != null)
+            {
+                return string.Format(owned ? CampaignStrings.RewardBuffOwnedFormat : CampaignStrings.RewardBuffFormat, e.Buff.DisplayText);
+            }
+
+            return e.Kind == HexKind.Start && (!_state.HasStart || e.Coord == _state.Start)
+                ? CampaignStrings.RewardStartLine : CampaignStrings.RewardNone;
+        }
+
+        // ---- Lessons ----
+
+        // One coach mark at most per moment; each shows once ever (the lesson store remembers).
+        void CoachOnOpen()
+        {
+            if (!_coach || _mode == Mode.ChoosingStart || _panel == null) return;
+            int needed = _layout.Tuning != null ? _layout.Tuning.ThreadsToReachMoon : 0;
+            if (_state.ThreadsCut >= needed && needed > 0 && !_state.MoonQueenBeaten && Lessons.Coach("moon-open")) return;
+            Lessons.Coach("map", target: _panel.ActionRect);
+        }
+
+        void CoachOnSelect(HexEntry e)
+        {
+            if (!_coach || _mode == Mode.ChoosingStart || e == null) return;
+            _status.TryGetValue(e.Coord, out HexStatus status);
+            if (status == HexStatus.BorderClosed && Lessons.Coach("map-border")) return;
+            if (e.IsKingdomTile && status != HexStatus.Owned && Lessons.Coach("map-thread")) return;
+            if (e.Buff != null && e.Buff.Kind == HexBuffKind.StartingHoneydew && status != HexStatus.Owned && Lessons.Coach("map-reward")) return;
+            if (_state.HasStart && MapRules.StepOf(_state, e.Coord) >= 3) Lessons.Coach("map-distance");
         }
 
         // ---- Actions ----
+
+        /// <summary>Presses the side panel's action button for the selected hex, as a click does.</summary>
+        public void PressAction() => OnActionPressed();
 
         void OnActionPressed()
         {
@@ -293,33 +544,20 @@ namespace HoldTheHill.Features.WorldMap
                 if (e.Kind != HexKind.Start) return;
                 _state.ChooseStart(e.Coord);
                 _state.LayoutId = _layout.LayoutId;
+                SyncBootCamp();
                 WriteSave(CampaignSave.SaveCurrent(_state), "save");
                 RefreshAll();
-                LaunchTutorial();
+
+                // A new player goes straight into Boot Camp's first fight, as before. One who already
+                // won it stays on the map with the next fight ready.
+                if (MapRules.FightOf(_layout, _state, e.Coord) == 1) CampaignSession.Launch(e.Coord);
                 return;
             }
 
-            if (_mode == Mode.TutorialPending)
-            {
-                if (e.Coord == _state.Start) LaunchTutorial();
-                return;
-            }
-
-            if (_mode != Mode.Campaign) return;
             SceneLoader loader = SceneLoader.Current;
             _status.TryGetValue(e.Coord, out HexStatus status);
-            if (loader == null || e.Region == null || !CanAttack(loader.Busy, status)) return;
-
-            MapBattle.Begin(e.Coord, e.Region, e.Kind == HexKind.Boss, MapRules.StepOf(_state, e.Coord), HexBuffs.Sum(_layout, _state));
-            loader.LoadLevel(e.Region.LevelId);
-        }
-
-        void LaunchTutorial()
-        {
-            SceneLoader loader = SceneLoader.Current;
-            if (loader == null || loader.Busy) return;
-            MapBattle.BeginTutorial(_state.Start);
-            loader.LoadLevel(WorldMapStrings.TutorialLevelId);
+            if (loader == null || !CanAttack(loader.Busy, status)) return;
+            CampaignSession.Launch(e.Coord);
         }
 
         void OnSecondaryPressed()
@@ -333,9 +571,10 @@ namespace HoldTheHill.Features.WorldMap
         void ResetCampaign()
         {
             WriteSave(CampaignSave.ClearCurrent(), "clear");
-            _state = new CampaignState();
-            _teaserDismissed = false;
+            _state = Fresh();
+            _notice = "";
             SetActive(_confirmPanel, false);
+            SetActive(_completePanel, false);
             RefreshAll();
         }
 
@@ -348,10 +587,18 @@ namespace HoldTheHill.Features.WorldMap
             }
         }
 
+        /// <summary>Shows the ending panel (the Moon hex was claimed). The map stays open behind it.</summary>
+        public void ShowEnding()
+        {
+            _endingShown = true;
+            _mode = Mode.Complete;
+            SetActive(_completePanel, true);
+        }
+
         void KeepViewing()
         {
-            _teaserDismissed = true;
-            RefreshAll();
+            SetActive(_completePanel, false);
+            if (_endingShown) _mode = ModeFor(_state, false);
         }
 
         void AskNewCampaign() => SetActive(_confirmPanel, true);

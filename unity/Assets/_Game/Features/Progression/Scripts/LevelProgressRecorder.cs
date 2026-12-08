@@ -4,6 +4,7 @@ using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.WorldMap;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -11,10 +12,11 @@ namespace HoldTheHill.Features.Progression
 {
     /// <summary>
     /// Writes a won level into the save file: completed, and the most hill health ever left.
-    /// Nothing reads it to lock levels yet. A win also moves the ant kingdoms on: the tutorial's
-    /// win opens the starter kingdoms, and a first win of any other level after it grows the colony
-    /// by one step (<see cref="ColonyGrowth"/>). Hooks itself up when the game starts, so no scene
-    /// holds it.
+    /// Nothing reads it to lock levels yet. The tutorial's win opens the starter kingdoms
+    /// (<see cref="ColonyGrowth.Refresh"/>); every other kingdom is opened by the world map, not by a
+    /// level win. A campaign fight on the shared battlefield scene is not a level: it only pays its
+    /// amber (<see cref="SettleMapFight"/>), with "first win" meaning the first win of that wedge.
+    /// Hooks itself up when the game starts, so no scene holds it.
     /// </summary>
     public static class LevelProgressRecorder
     {
@@ -101,8 +103,13 @@ namespace HoldTheHill.Features.Progression
                 hillLeft = queen != null && queen.MaxHealth > 0 ? (float)(queen.CurrentHealth / queen.MaxHealth) : 0f;
             }
 
-            AmberBreakdown payout = Settle(data, levelId, won, s_wavesCleared, won && LevelCatalogue.IsBossLevel(levelId),
-                hillLeft, out bool firstWin, out bool changed);
+            // A generated campaign fight has no level record of its own (every one plays on L10_Field).
+            bool mapFight = MapBattle.Active && !MapBattle.IsTutorial;
+            bool changed;
+            AmberBreakdown payout = mapFight
+                ? SettleMapFight(data, won, s_wavesCleared, won && MapBattle.IsBoss, won && MapBattle.TakeFirstWin(), out changed)
+                : Settle(data, levelId, won, s_wavesCleared, won && LevelCatalogue.IsBossLevel(levelId),
+                    hillLeft, out _, out changed);
 
             if (changed)
             {
@@ -117,14 +124,36 @@ namespace HoldTheHill.Features.Progression
                 return;
             }
 
-            if (TutorialPhase.IsTutorialLevel(levelId))
+            // Kingdoms no longer open in a random order from wins: the world map frees each one by
+            // name (ColonyGrowth.Unlock). The tutorial's win still opens the starters.
+            if (!mapFight && TutorialPhase.IsTutorialLevel(levelId))
             {
                 ColonyGrowth.Refresh();
             }
-            else if (firstWin)
+        }
+
+        /// <summary>
+        /// Pays a campaign fight's amber into <paramref name="data"/> (DESIGN 9.5): the same rule as a
+        /// level, where "first win" is the first win of that wedge and "boss" is a boss fight. No
+        /// level is recorded. The caller saves when <paramref name="changed"/> is true.
+        /// </summary>
+        public static AmberBreakdown SettleMapFight(SaveData data, bool won, int wavesCleared, bool bossFight,
+            bool firstWin, out bool changed)
+        {
+            changed = false;
+            if (data == null)
             {
-                ColonyGrowth.Grow();
+                return default;
             }
+
+            AmberBreakdown payout = AmberPayout.For(wavesCleared, won, won && firstWin, won && bossFight);
+            if (payout.Total > 0)
+            {
+                data.amber += payout.Total;
+                changed = true;
+            }
+
+            return payout;
         }
 
         /// <summary>

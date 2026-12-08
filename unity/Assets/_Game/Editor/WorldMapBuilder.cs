@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.Levels;
+using HoldTheHill.Core;
+using HoldTheHill.Features.UI;
 using HoldTheHill.Features.WorldMap;
 using TMPro;
 using UnityEditor;
@@ -14,34 +17,41 @@ using Object = UnityEngine.Object;
 namespace HoldTheHill.EditorTools
 {
     /// <summary>
-    /// The World Map: placeholder hex and icon art, the three regions (Garden, Swamp, Dunes) with their
-    /// normal and boss wave lists, the eight hex buffs, the hand-made 8 x 6 board, the <c>Hex_Base</c>
-    /// prefab and the <c>WorldMap</c> scene (board on the left, side panel on the right). Adds the scene to the Build
-    /// Settings list, which writes ProjectSettings/EditorBuildSettings.asset: commit that only with a yes.
+    /// The World Map of the six-fights campaign: the map art (copied in from the art export), the four
+    /// regions (Garden, Swamp, Dunes, Moon) with their rosters, bosses, champions and hazards, the hex
+    /// bonuses, the hand-made 8 x 6 board with a named reward on every hex, the <c>Hex_Base</c> prefab
+    /// and the <c>WorldMap</c> scene (board on the left, side panel on the right). Adds the scene to the
+    /// Build Settings list, which writes ProjectSettings/EditorBuildSettings.asset: commit that only with a yes.
     /// </summary>
     /// <remarks>
-    /// Safe to run again. The wave lists, the board, the prefab and the scene are rewritten each run
-    /// (they are generated). A region keeps its difficulty numbers (health and enemies per step, boss
-    /// health) once it exists, so Inspector tuning survives; its name, colour, text and wave lists are
-    /// refreshed. A buff keeps its amount and text once it exists; its kind and icon are refreshed.
-    /// Art is drawn once and kept.
+    /// Safe to run again. The board, the prefab and the scene are rewritten each run (they are
+    /// generated); the scene is rebuilt from empty. A region's roster, boss, champion and hazards are
+    /// refreshed; a bonus keeps its amount and text once it exists; the layout keeps its campaign
+    /// numbers (<see cref="FightTuning"/>) once it exists, so Inspector tuning survives. Art is copied
+    /// from the export folder when that folder is on this computer; otherwise the copies in the
+    /// project are used as they are.
     /// </remarks>
     internal static class WorldMapBuilder
     {
         private const string Root = "Assets/_Game/Features/WorldMap";
         private const string ArtFolder = Root + "/Art";
+        private const string MapArtFolder = ArtFolder + "/Map";
         private const string DataFolder = Root + "/Data";
         private const string PrefabFolder = Root + "/Prefabs";
         private const string HexPrefabPath = PrefabFolder + "/Hex_Base.prefab";
         private const string LayoutPath = DataFolder + "/Map_Handmade.asset";
         private const string ScenePath = "Assets/_Game/Scenes/WorldMap.unity";
+
+        // Unchanged on purpose: a campaign saved on the old board keeps its land (the hexes did not move).
         private const string LayoutId = "handmade-v1";
 
         private const string EnemyFolder = "Assets/_Game/Features/Enemies/Prefabs";
-        private const string MeadowWavesPath = "Assets/_Game/Features/Enemies/Data/L01_Meadow_Waves.asset";
-        private const string LevelId = "L01_Meadow";
+        private const string HazardFolder = "Assets/_Game/Features/Hazards/Prefabs";
+        private const string FieldsPath = "Assets/_Game/Features/Levels/Data/BattlefieldSet.asset";
+        private const string CoachRingPath = "Assets/_Game/Features/Tutorial/Art/TutorialRing.png";
 
-        private const float GapBeforeBoss = 3f; // as AlphaBossesBuilder: a beat between the last escort and the boss
+        // Where the map art is drawn (Aseprite exports). Only read when it exists on this computer.
+        private const string ArtExportFolder = "B:/Projects/GameDev/Source/2D/hold-the-hill-beta-build-art/export";
 
         // Art: 128 px = 1 unit, so a hex drawn with a 64 px corner radius matches HexSize below.
         private const int PixelsPerUnit = 128;
@@ -55,87 +65,205 @@ namespace HoldTheHill.EditorTools
         private static readonly Color NoteColour = new Color(1f, 0.85f, 0.45f);
         private static readonly Color IconOutline = new Color32(0x1d, 0x1d, 0x1d, 0xff);
         private static readonly Color BuffLineColour = new Color(0.65f, 0.92f, 0.6f);
+        private static readonly Color SoftText = new Color(1f, 1f, 1f, 0.8f);
         private const float CameraSize = 3.4f;
         private static readonly Vector3 BoardOffset = new Vector3(-1.75f, 0.15f, 0f); // centres the board left of the panel
+
+        // Draw order inside a hex, bottom to top.
+        private const int OrderFill = 0;
+        private const int OrderGround = 10;
+        private const int OrderWedgeFill = 20;
+        private const int OrderShade = 30;
+        private const int OrderWedgeLine = 40;
+        private const int OrderWonMark = 42;
+        private const int OrderThread = 45;
+        private const int OrderClaimed = 50;
+        private const int OrderReward = 60;
+        private const int OrderBadge = 62;
+        private const int OrderMarker = 70;
+        private const int OrderCrack = 72;
+        private const int OrderSelect = 80;
+
+        private sealed class Roster
+        {
+            public readonly string Prefab;
+            public readonly string Name;
+            public readonly float Cost;
+            public readonly int MinWedge;
+            public readonly float Weight;
+            public readonly bool Guest;
+
+            public Roster(string prefab, string name, float cost, int minWedge, float weight, bool guest = false)
+            {
+                Prefab = prefab;
+                Name = name;
+                Cost = cost;
+                MinWedge = minWedge;
+                Weight = weight;
+                Guest = guest;
+            }
+        }
 
         private sealed class RegionSpec
         {
             public string Name;
             public string Id;
+            public string EnemiesText;
             public Color Colour;
-            public string[] Family;
+            public Roster[] Roster;
             public string Boss;
             public string BossName;
-            public string EnemiesText;
-            public float BossHealthFactor = 1f;
+            public string Champion;
+            public string ChampionName;
+            public float ChampionHealth = 4f;
+            public float ChampionScale = 1.4f;
+            public string MidChampion;
+            public string MidChampionName;
+            public string FirstHazard;
+            public string FirstHazardName;
+            public string SecondHazard;
+            public string SecondHazardName;
+            public string Ground;
         }
 
+        // DESIGN 3.4: who lives where, what each costs the wave budget, and the wedge each first shows in.
+        // The weight says how often the generator picks it; wedge 1 uses the two heaviest only.
         private static readonly RegionSpec[] Regions =
         {
             new RegionSpec
             {
-                Name = "Garden", Id = "garden", Colour = new Color32(0x5f, 0x9a, 0x3c, 0xff),
-                Family = new[] { "Enemy_Basic", "Enemy_RollyPolly", "Enemy_MantisSpawn" },
-                Boss = "Enemy_QueenMantis", BossName = "Queen Mantis",
-                EnemiesText = "Basic, Rolly Polly, Mantis Spawn",
+                Name = "Garden", Id = "garden", Colour = new Color32(0x5f, 0x9a, 0x3c, 0xff), Ground = "hex_ground_garden",
+                EnemiesText = "Basic, Mantis Spawn, Rolly Polly, Tick, Wolf Spider",
+                Roster = new[]
+                {
+                    new Roster("Enemy_Basic", "Basic", 1.0f, 1, 3f),
+                    new Roster("Enemy_MantisSpawn", "Mantis Spawn", 0.5f, 1, 2f),
+                    new Roster("Enemy_RollyPolly", "Rolly Polly", 2.5f, 2, 1.5f),
+                    new Roster("Enemy_Tick", "Tick", 2.5f, 2, 1f),
+                    new Roster("Enemy_WolfSpider", "Wolf Spider", 4.0f, 4, 1f),
+                    new Roster("Enemy_Bombardier", "Bombardier", 3.0f, 5, 1f, guest: true),
+                },
+                Boss = "Enemy_StagBeetle", BossName = "Stag Beetle",
+                Champion = "Enemy_RollyPolly", ChampionName = "Rolly Polly Brute",
+                FirstHazard = "Hazard_WindGust", FirstHazardName = "Wind Gust",
+                SecondHazard = "Hazard_BirdShadow", SecondHazardName = "Bird",
             },
             new RegionSpec
             {
-                Name = "Swamp", Id = "swamp", Colour = new Color32(0x3f, 0x7f, 0x74, 0xff),
-                Family = new[] { "Enemy_Silverfish", "Enemy_Wasp", "Enemy_Basic" },
-                Boss = "Enemy_Centipede", BossName = "Centipede",
-                EnemiesText = "Silverfish, Wasp, Basic",
+                Name = "Swamp", Id = "swamp", Colour = new Color32(0x3f, 0x7f, 0x74, 0xff), Ground = "hex_ground_swamp",
+                EnemiesText = "Basic, Silverfish, Wasp, Pond Skater, Medic Mite",
+                Roster = new[]
+                {
+                    new Roster("Enemy_Basic", "Basic", 1.0f, 1, 3f),
+                    new Roster("Enemy_Silverfish", "Silverfish", 1.2f, 1, 2f),
+                    new Roster("Enemy_Wasp", "Wasp", 2.0f, 2, 1.5f),
+                    new Roster("Enemy_PondSkater", "Pond Skater", 2.0f, 2, 1.5f),
+                    new Roster("Enemy_MedicMite", "Medic Mite", 3.0f, 4, 1f),
+                    new Roster("Enemy_WolfSpider", "Wolf Spider", 4.0f, 5, 1f, guest: true),
+                },
+                Boss = "Enemy_MarshToad", BossName = "Marsh Toad",
+                Champion = "Enemy_Centipede", ChampionName = "Centipede", ChampionHealth = 1f, ChampionScale = 1f,
+                FirstHazard = "Hazard_SapDrip", FirstHazardName = "Sap Drip",
+                SecondHazard = "Hazard_PesticideHuman", SecondHazardName = "Poison cloud",
             },
             new RegionSpec
             {
-                Name = "Dunes", Id = "dunes", Colour = new Color32(0xc9, 0xa2, 0x5a, 0xff),
-                Family = new[] { "Enemy_Scarab", "Enemy_RhinoBeetle" },
-                Boss = "Enemy_RhinoBeetle", BossName = "Rhino Brute",
-                EnemiesText = "Scarab, Rhino Beetle",
-                BossHealthFactor = 3f,
+                Name = "Dunes", Id = "dunes", Colour = new Color32(0xc9, 0xa2, 0x5a, 0xff), Ground = "hex_ground_dunes",
+                EnemiesText = "Scarab, Bombardier, Rhino Beetle, Basic",
+                Roster = new[]
+                {
+                    new Roster("Enemy_Scarab", "Scarab", 0.6f, 1, 3f),
+                    new Roster("Enemy_Bombardier", "Bombardier", 3.0f, 2, 1.5f),
+                    new Roster("Enemy_RhinoBeetle", "Rhino Beetle", 4.0f, 2, 1f),
+                    new Roster("Enemy_Basic", "Basic", 1.0f, 3, 2f),
+                    new Roster("Enemy_MedicMite", "Medic Mite", 3.0f, 5, 1f, guest: true),
+                },
+                Boss = "Enemy_Antlion", BossName = "Antlion",
+                Champion = "Enemy_RhinoBeetle", ChampionName = "Rhino Brute",
+                FirstHazard = "Hazard_DiatomaceousEarth", FirstHazardName = "Dust",
+                SecondHazard = "Hazard_Sunbeam", SecondHazardName = "Sunbeam",
+            },
+            new RegionSpec
+            {
+                Name = "Moon", Id = "moon", Colour = new Color32(0x4a, 0x4f, 0x7a, 0xff), Ground = "hex_ground_moon",
+                EnemiesText = "Moon Ants and every creature she commands",
+                Roster = new[]
+                {
+                    new Roster("Enemy_MoonAnt", "Moon Ant", 1.5f, 1, 3f),
+                    new Roster("Enemy_Scarab", "Scarab", 0.6f, 1, 2f),
+                    new Roster("Enemy_MantisSpawn", "Mantis Spawn", 0.5f, 1, 1.5f),
+                    new Roster("Enemy_Silverfish", "Silverfish", 1.2f, 1, 1.5f),
+                    new Roster("Enemy_PondSkater", "Pond Skater", 2.0f, 1, 1f),
+                    new Roster("Enemy_RollyPolly", "Rolly Polly", 2.5f, 2, 1f),
+                    new Roster("Enemy_Wasp", "Wasp", 2.0f, 2, 1f),
+                    new Roster("Enemy_Tick", "Tick", 2.5f, 2, 1f),
+                    new Roster("Enemy_MedicMite", "Medic Mite", 3.0f, 2, 0.8f),
+                    new Roster("Enemy_Bombardier", "Bombardier", 3.0f, 2, 0.8f),
+                    new Roster("Enemy_RhinoBeetle", "Rhino Beetle", 4.0f, 3, 0.8f),
+                    new Roster("Enemy_WolfSpider", "Wolf Spider", 4.0f, 3, 0.8f),
+                },
+                Boss = "Enemy_MoonQueen", BossName = "Moon Queen",
+                // The Moon is always a boss hex, so its champion only ends the stand-in siege (TODO-H).
+                Champion = "Enemy_QueenMantis", ChampionName = "Queen Mantis", ChampionHealth = 1f, ChampionScale = 1f,
+                MidChampion = "Enemy_QueenMantis", MidChampionName = "Queen Mantis",
+                FirstHazard = "Hazard_Eclipse", FirstHazardName = "Eclipse",
+                SecondHazard = "Hazard_PesticideHuman", SecondHazardName = "Poison cloud",
             },
         };
 
-        // The mockup board, 8 columns x 6 rows, odd rows pushed half a hex right (odd-r offset).
-        // S Swamp, G Garden, D Dunes, M Moon; '*' marks the region's boss hex. Starts are listed below.
+        // The board, 8 columns x 6 rows, odd rows pushed half a hex right (odd-r offset). Each cell is
+        // region:prize. Regions: S Swamp, G Garden, D Dunes, M Moon. Prizes: ST a start, BOSS the region's
+        // boss, MOON the Moon Hill, k-<id> a kingdom tile, or a bonus letter:
+        // H Honeydew, D damage, S speed, Q Queen health, C builder, W honeypot, B brood, A amber, P parcel.
         private static readonly string[] Board =
         {
-            "S  S  S  S  S  S  S  M",
-            "S  S  S  S* S  D  D  D",
-            "S  S  S  S  S  D  D  D",
-            "G  G  G  G  D  D  D* D",
-            "G  G  G* G  D  D  D  D",
-            "G  G  G  G  D  D  D  D",
+            "S:ST        S:H             S:k-goo        S:D          S:Q          S:k-turtle   S:S          M:MOON",
+            "S:W         S:k-odorous     S:C            S:BOSS       S:k-redwood  D:k-crazy    D:A          D:B",
+            "S:k-grease  S:Q             S:P            S:k-sugar    S:H          D:D          D:k-pharaoh  D:W",
+            "G:H         G:k-field       G:S            G:A          D:C          D:k-bighead  D:BOSS       D:Q",
+            "G:D         G:k-leafcutter  G:BOSS         G:k-acrobat  D:S          D:k-trapjaw  D:H          D:k-army",
+            "G:ST        G:Q             G:k-argentine  G:W          D:k-bull     D:P          D:D          D:ST",
         };
-
-        private static readonly Vector2Int[] Starts = { new Vector2Int(0, 0), new Vector2Int(0, 5), new Vector2Int(7, 5) };
 
         private sealed class BuffSpec
         {
+            public string Code;
             public string Name;
             public HexBuffKind Kind;
             public int Amount;
             public string Text;
             public int BossAmount;
             public string BossText;
-            public string Icon;
+            public string Emblem;
         }
 
-        // Amounts and texts from the tutorial-and-buffs design; boss assets double each.
+        // Amounts and texts from DESIGN 3.5. The first four also have a doubled asset for a boss hex.
         private static readonly BuffSpec[] Buffs =
         {
-            new BuffSpec { Name = "Honeydew", Kind = HexBuffKind.StartingHoneydew, Amount = 25, Text = "+25 Honeydew at start", BossAmount = 50, BossText = "+50 Honeydew at start", Icon = "Icon_Buff_Honeydew" },
-            new BuffSpec { Name = "Damage", Kind = HexBuffKind.TowerDamagePercent, Amount = 3, Text = "+3% tower damage", BossAmount = 6, BossText = "+6% tower damage", Icon = "Icon_Buff_Damage" },
-            new BuffSpec { Name = "Speed", Kind = HexBuffKind.AttackSpeedPercent, Amount = 3, Text = "+3% attack speed", BossAmount = 6, BossText = "+6% attack speed", Icon = "Icon_Buff_Speed" },
-            new BuffSpec { Name = "Queen", Kind = HexBuffKind.QueenHealth, Amount = 10, Text = "+10 Queen health", BossAmount = 20, BossText = "+20 Queen health", Icon = "Icon_Buff_Queen" },
+            new BuffSpec { Code = "H", Name = "Honeydew", Kind = HexBuffKind.StartingHoneydew, Amount = 25, Text = "+25 Honeydew at start", BossAmount = 50, BossText = "+50 Honeydew at start", Emblem = "emblem_bonus_honeydew" },
+            new BuffSpec { Code = "D", Name = "Damage", Kind = HexBuffKind.TowerDamagePercent, Amount = 3, Text = "+3% tower damage", BossAmount = 6, BossText = "+6% tower damage", Emblem = "emblem_bonus_damage" },
+            new BuffSpec { Code = "S", Name = "Speed", Kind = HexBuffKind.AttackSpeedPercent, Amount = 3, Text = "+3% attack speed", BossAmount = 6, BossText = "+6% attack speed", Emblem = "emblem_bonus_speed" },
+            new BuffSpec { Code = "Q", Name = "Queen", Kind = HexBuffKind.QueenHealth, Amount = 10, Text = "+10 Queen health", BossAmount = 20, BossText = "+20 Queen health", Emblem = "emblem_bonus_queen" },
+            new BuffSpec { Code = "C", Name = "Builder", Kind = HexBuffKind.BuildCostPercent, Amount = 2, Text = "towers cost 2% less", Emblem = "emblem_bonus_builder" },
+            new BuffSpec { Code = "W", Name = "Honeypot", Kind = HexBuffKind.WaveReward, Amount = 5, Text = "+5 Honeydew per wave", Emblem = "emblem_bonus_honeypot" },
+            new BuffSpec { Code = "B", Name = "Brood", Kind = HexBuffKind.SiegeBrood, Amount = 10, Text = "+10 ants in every siege", Emblem = "emblem_bonus_brood" },
+            new BuffSpec { Code = "A", Name = "Amber", Kind = HexBuffKind.AmberCache, Amount = 10, Text = "10 amber, once", Emblem = "emblem_bonus_amber" },
+            new BuffSpec { Code = "P", Name = "Parcel", Kind = HexBuffKind.StartPowerUp, Amount = 1, Text = "a power-up at the start of every fight", Emblem = "emblem_bonus_parcel" },
         };
 
-        // Which boss buff each region's boss hex gives (the Queen kind has a boss asset but no boss hex yet).
+        // Which doubled bonus each region's boss hex gives.
         private static readonly Dictionary<char, HexBuffKind> BossBuffByRegion = new Dictionary<char, HexBuffKind>
         {
             { 'G', HexBuffKind.StartingHoneydew },
             { 'S', HexBuffKind.TowerDamagePercent },
             { 'D', HexBuffKind.AttackSpeedPercent },
+        };
+
+        // Strips in the art export that are cut into one file per frame (frame width in pixels).
+        private static readonly Dictionary<string, int> Strips = new Dictionary<string, int>
+        {
+            { "wedge_fill", 128 }, { "wedge_outline", 128 }, { "wedge_won", 128 }, { "hex_moon_hill", 128 },
+            { "map_marker_siege", 64 },
         };
 
         [MenuItem("Tools/Hold the Hill/World Map/Build World Map")]
@@ -146,23 +274,28 @@ namespace HoldTheHill.EditorTools
 
         /// <summary>
         /// Batch entry: <c>-executeMethod HoldTheHill.EditorTools.WorldMapBuilder.BuildFromCommandLine</c>.
-        /// Builds the World Map, then reruns the Home builder (Campaign button, and the UI scene's Back to map).
+        /// Builds the World Map only. It touches no other scene, so it is safe as a step of <see cref="BetaBuildAll"/>.
         /// </summary>
         public static void BuildFromCommandLine()
         {
             Build();
-            AlphaHomeAndLevelsBuilder.BuildHome();
             AssetDatabase.SaveAssets();
         }
 
         private static void Build()
         {
             AlphaCoreLoopBuilder.EnsureFolder(ArtFolder);
+            AlphaCoreLoopBuilder.EnsureFolder(MapArtFolder);
             AlphaCoreLoopBuilder.EnsureFolder(DataFolder);
             AlphaCoreLoopBuilder.EnsureFolder(PrefabFolder);
 
             DrawArt();
-            BuildData();
+            ImportMapArt();
+            if (!BuildData())
+            {
+                return;
+            }
+
             BuildHexPrefab();
             AssetDatabase.SaveAssets();
 
@@ -186,6 +319,7 @@ namespace HoldTheHill.EditorTools
             // A small gap (61 of 64 px) lets the dark background draw the lines between hexes.
             EnsureArt("Hex_Fill", HexTexture, (x, y) => hex(x, y, 61f), withOutline: false);
             EnsureArt("Hex_Outline", HexTexture, (x, y) => hex(x, y, 62f) && !hex(x, y, 54f), withOutline: false);
+            EnsureArt("Hex_Select", HexTexture, (x, y) => hex(x, y, 64f) && !hex(x, y, 58f), withOutline: false);
 
             EnsureArt("Icon_Flag", IconTexture, (x, y) =>
                 (x >= -14f && x <= -9f && y >= -24f && y <= 24f)
@@ -321,52 +455,170 @@ namespace HoldTheHill.EditorTools
             return false;
         }
 
+        // ---- Map art (from the art export) ----------------------------------------------------
+
+        private static string MapArtPath(string name) => $"{MapArtFolder}/{name}.png";
+
+        /// <summary>A map sprite by its export name ("emblem_kingdom_sugar"; a strip's frame is "wedge_fill_1"). Null when it is not in the project.</summary>
+        private static Sprite MapSprite(string name)
+        {
+            return string.IsNullOrEmpty(name) ? null : AssetDatabase.LoadAssetAtPath<Sprite>(MapArtPath(name));
+        }
+
+        // Copies the map pieces in when the export folder is here and a piece is new or changed, cuts
+        // the strips into one file per frame, and sets every piece to the pixel-art import.
+        private static void ImportMapArt()
+        {
+            if (Directory.Exists(ArtExportFolder))
+            {
+                int copied = 0;
+                foreach (string source in Directory.GetFiles(ArtExportFolder, "*.png"))
+                {
+                    string name = Path.GetFileNameWithoutExtension(source);
+                    bool wanted = name.StartsWith("hex_") || name.StartsWith("emblem_") || name.StartsWith("map_") || name.StartsWith("wedge_");
+                    if (!wanted)
+                    {
+                        continue;
+                    }
+
+                    byte[] bytes = File.ReadAllBytes(source);
+                    if (Strips.TryGetValue(name, out int frameWidth))
+                    {
+                        copied += CutStrip(name, bytes, frameWidth);
+                    }
+                    else if (WriteIfChanged(MapArtPath(name), bytes))
+                    {
+                        copied++;
+                    }
+                }
+
+                Debug.Log($"Map art: {copied} piece(s) copied from {ArtExportFolder}.");
+            }
+            else
+            {
+                Debug.Log($"Map art: {ArtExportFolder} is not on this computer; using the copies in {MapArtFolder}.");
+            }
+
+            AssetDatabase.Refresh();
+            foreach (string file in Directory.GetFiles(MapArtFolder, "*.png"))
+            {
+                var importer = AssetImporter.GetAtPath(file.Replace('\\', '/')) as TextureImporter;
+                if (importer == null)
+                {
+                    continue;
+                }
+
+                bool right = importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single
+                    && Mathf.Approximately(importer.spritePixelsPerUnit, PixelsPerUnit) && importer.filterMode == FilterMode.Point
+                    && !importer.mipmapEnabled && importer.textureCompression == TextureImporterCompression.Uncompressed;
+                if (right)
+                {
+                    continue;
+                }
+
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = PixelsPerUnit;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+        }
+
+        private static int CutStrip(string name, byte[] bytes, int frameWidth)
+        {
+            var strip = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            int written = 0;
+            try
+            {
+                if (!strip.LoadImage(bytes))
+                {
+                    Debug.LogError($"Map art: could not read the strip {name}.png.");
+                    return 0;
+                }
+
+                int frames = strip.width / frameWidth;
+                for (int i = 0; i < frames; i++)
+                {
+                    var frame = new Texture2D(frameWidth, strip.height, TextureFormat.RGBA32, false);
+                    frame.SetPixels(strip.GetPixels(i * frameWidth, 0, frameWidth, strip.height));
+                    frame.Apply();
+                    if (WriteIfChanged(MapArtPath($"{name}_{i + 1}"), frame.EncodeToPNG()))
+                    {
+                        written++;
+                    }
+
+                    Object.DestroyImmediate(frame);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(strip);
+            }
+
+            return written;
+        }
+
+        private static bool WriteIfChanged(string path, byte[] bytes)
+        {
+            if (File.Exists(path))
+            {
+                byte[] old = File.ReadAllBytes(path);
+                if (old.Length == bytes.Length)
+                {
+                    bool same = true;
+                    for (int i = 0; i < old.Length && same; i++)
+                    {
+                        same = old[i] == bytes[i];
+                    }
+
+                    if (same)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            File.WriteAllBytes(path, bytes);
+            return true;
+        }
+
         // ---- Data -----------------------------------------------------------------------------
 
         private static string RegionPath(string name) => $"{DataFolder}/Region_{name}.asset";
 
-        private static void BuildData()
-        {
-            var meadow = AssetDatabase.LoadAssetAtPath<MapWaveDataSO>(MeadowWavesPath);
-            if (meadow == null)
-            {
-                Debug.LogError($"{MeadowWavesPath} is missing; run Build Home and Levels and Build Bosses first.");
-                return;
-            }
+        private static string BuffPath(string name) => $"{DataFolder}/Buff_{name}.asset";
 
+        private static bool BuildData()
+        {
             var regions = new Dictionary<char, RegionData>();
             foreach (RegionSpec spec in Regions)
             {
-                GameObject[] family = Array.ConvertAll(spec.Family, LoadEnemy);
-                GameObject boss = LoadEnemy(spec.Boss);
-                if (Array.Exists(family, p => p == null) || boss == null)
+                RegionData region = WriteRegion(spec);
+                if (region == null)
                 {
-                    Debug.LogError($"{spec.Name}: an enemy prefab is missing under {EnemyFolder}.");
-                    return;
+                    return false;
                 }
 
-                List<Wave> normal = RegionWaves(meadow, family);
-                List<Wave> withBoss = RegionWaves(meadow, family);
-                AppendBoss(withBoss, boss, spec.BossName);
-
-                MapWaveDataSO normalAsset = WriteWaves($"{DataFolder}/Waves_{spec.Name}.asset", spec.Name, normal);
-                MapWaveDataSO bossAsset = WriteWaves($"{DataFolder}/Waves_{spec.Name}_Boss.asset", spec.Name + "_Boss", withBoss);
-                regions[spec.Name[0]] = WriteRegion(spec, normalAsset, bossAsset);
+                regions[spec.Name[0]] = region;
             }
 
-            var normalBuffs = new Dictionary<HexBuffKind, HexBuffData>();
+            var normalBuffs = new Dictionary<string, HexBuffData>();
             var bossBuffs = new Dictionary<HexBuffKind, HexBuffData>();
             foreach (BuffSpec spec in Buffs)
             {
-                Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath(spec.Icon));
-                normalBuffs[spec.Kind] = WriteBuff(BuffPath(spec.Name), spec.Kind, spec.Amount, spec.Text, icon);
-                bossBuffs[spec.Kind] = WriteBuff(BuffPath(spec.Name + "_Boss"), spec.Kind, spec.BossAmount, spec.BossText, icon);
+                Sprite icon = MapSprite(spec.Emblem);
+                normalBuffs[spec.Code] = WriteBuff(BuffPath(spec.Name), spec.Kind, spec.Amount, spec.Text, icon);
+                if (spec.BossAmount > 0)
+                {
+                    bossBuffs[spec.Kind] = WriteBuff(BuffPath(spec.Name + "_Boss"), spec.Kind, spec.BossAmount, spec.BossText, icon);
+                }
             }
 
-            WriteLayout(regions, normalBuffs, bossBuffs);
+            return WriteLayout(regions, normalBuffs, bossBuffs);
         }
-
-        private static string BuffPath(string name) => $"{DataFolder}/Buff_{name}.asset";
 
         // Amount and text are written once (Inspector tuning survives a rerun); kind and icon are refreshed.
         private static HexBuffData WriteBuff(string path, HexBuffKind kind, int amount, string text, Sprite icon)
@@ -381,100 +633,56 @@ namespace HoldTheHill.EditorTools
             }
 
             buff.Kind = kind;
-            buff.Icon = icon;
+            if (icon != null)
+            {
+                buff.Icon = icon;
+            }
+
             EditorUtility.SetDirty(buff);
             return buff;
         }
 
-        // Normal hexes cycle the four kinds by (q + 2r) mod 4, a proper four-colouring of the hex grid: no two
-        // neighbouring normal hexes share a kind. Only a boss hex (its kind set by region) can match a neighbour.
-        // The order puts a Honeydew hex next to every start, so the first pick can be the economy one.
-        private static readonly HexBuffKind[] NormalBuffCycle =
-        {
-            HexBuffKind.QueenHealth, HexBuffKind.StartingHoneydew, HexBuffKind.TowerDamagePercent, HexBuffKind.AttackSpeedPercent,
-        };
+        private static GameObject LoadEnemy(string name) =>
+            string.IsNullOrEmpty(name) ? null : AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}/{name}.prefab");
 
-        internal static HexBuffKind NormalBuffKind(HexCoord c)
-        {
-            int index = ((c.Q + 2 * c.R) % 4 + 4) % 4;
-            return NormalBuffCycle[index];
-        }
+        private static GameObject LoadHazard(string name) =>
+            string.IsNullOrEmpty(name) ? null : AssetDatabase.LoadAssetAtPath<GameObject>($"{HazardFolder}/{name}.prefab");
 
-        private static GameObject LoadEnemy(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}/{name}.prefab");
-
-        // A copy of the Meadow waves: the Queen Mantis taken out, and each Meadow enemy type swapped for
-        // one family member (types mapped in first-seen order, cycling through the family), so a wave of
-        // one type stays a wave of one type. Delays kept. Descriptions go back to the default (hidden),
-        // since Meadow's name enemies this region does not have.
-        private static List<Wave> RegionWaves(MapWaveDataSO meadow, GameObject[] family)
+        private static RegionData WriteRegion(RegionSpec spec)
         {
-            var result = new List<Wave>(meadow.waves.Count);
-            var swap = new Dictionary<GameObject, GameObject>();
-            foreach (Wave source in meadow.waves)
+            var roster = new List<RosterEntry>();
+            foreach (Roster line in spec.Roster)
             {
-                var wave = new Wave { waveName = source.waveName, waveDescription = Wave.DefaultWaveDescription };
-                foreach (EnemySpawnEntry entry in source.enemies)
+                GameObject prefab = LoadEnemy(line.Prefab);
+                if (prefab == null)
                 {
-                    if (entry == null || entry.enemyPrefab == null || entry.enemyPrefab.GetComponent<QueenMantisBoss>() != null)
-                    {
-                        continue;
-                    }
-
-                    wave.enemies.Add(new EnemySpawnEntry
-                    {
-                        enemyPrefab = Swap(swap, entry.enemyPrefab, family),
-                        delayBeforeNext = entry.delayBeforeNext,
-                    });
+                    Debug.LogError($"{spec.Name}: {line.Prefab} is missing under {EnemyFolder}; run Beta > Build Everything first.");
+                    return null;
                 }
-                result.Add(wave);
-            }
-            return result;
-        }
 
-        private static GameObject Swap(Dictionary<GameObject, GameObject> swap, GameObject meadowType, GameObject[] family)
-        {
-            if (!swap.TryGetValue(meadowType, out GameObject replacement))
+                roster.Add(new RosterEntry
+                {
+                    Prefab = prefab, DisplayName = line.Name, Cost = line.Cost, MinWedge = line.MinWedge,
+                    Weight = line.Weight, Guest = line.Guest,
+                });
+            }
+
+            GameObject boss = LoadEnemy(spec.Boss);
+            GameObject champion = LoadEnemy(spec.Champion);
+            GameObject mid = LoadEnemy(spec.MidChampion);
+            GameObject first = LoadHazard(spec.FirstHazard);
+            GameObject second = LoadHazard(spec.SecondHazard);
+            if (boss == null || champion == null || first == null || second == null || (spec.MidChampion != null && mid == null))
             {
-                replacement = family[swap.Count % family.Length];
-                swap.Add(meadowType, replacement);
+                Debug.LogError($"{spec.Name}: a boss, champion or hazard prefab is missing; run Beta > Build Everything first.");
+                return null;
             }
-            return replacement;
-        }
 
-        private static void AppendBoss(List<Wave> waves, GameObject boss, string bossName)
-        {
-            Wave last = waves[waves.Count - 1];
-            if (last.enemies.Count > 0)
-            {
-                EnemySpawnEntry before = last.enemies[last.enemies.Count - 1];
-                before.delayBeforeNext = Mathf.Max(before.delayBeforeNext, GapBeforeBoss);
-            }
-            last.enemies.Add(new EnemySpawnEntry { enemyPrefab = boss, delayBeforeNext = 0f });
-            last.waveDescription = $"{bossName} incoming!";
-        }
-
-        private static MapWaveDataSO WriteWaves(string path, string mapId, List<Wave> waves)
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<MapWaveDataSO>(path);
-            if (asset == null)
-            {
-                asset = ScriptableObject.CreateInstance<MapWaveDataSO>();
-                AssetDatabase.CreateAsset(asset, path);
-            }
-            asset.mapId = mapId;
-            asset.waves = waves;
-            EditorUtility.SetDirty(asset);
-            return asset;
-        }
-
-        private static RegionData WriteRegion(RegionSpec spec, MapWaveDataSO normal, MapWaveDataSO boss)
-        {
             string path = RegionPath(spec.Name);
             var region = AssetDatabase.LoadAssetAtPath<RegionData>(path);
             if (region == null)
             {
                 region = ScriptableObject.CreateInstance<RegionData>();
-                region.BossHealthFactor = spec.BossHealthFactor; // tuning: written once, then the Inspector's
                 AssetDatabase.CreateAsset(region, path);
             }
 
@@ -483,15 +691,25 @@ namespace HoldTheHill.EditorTools
             region.Colour = spec.Colour;
             region.EnemiesText = spec.EnemiesText;
             region.BossName = spec.BossName;
-            region.NormalWaves = normal;
-            region.BossWaves = boss;
-            region.LevelId = LevelId;
+            region.Roster = roster;
+            region.Boss = boss;
+            region.Champion = champion;
+            region.ChampionName = spec.ChampionName;
+            region.ChampionHealthFactor = spec.ChampionHealth;
+            region.ChampionScale = spec.ChampionScale;
+            region.MidChampion = mid;
+            region.MidChampionName = spec.MidChampionName ?? "";
+            region.FirstHazard = first;
+            region.FirstHazardName = spec.FirstHazardName;
+            region.SecondHazard = second;
+            region.SecondHazardName = spec.SecondHazardName;
+            region.LevelId = LevelCatalogue.FieldLevelId;
             EditorUtility.SetDirty(region);
             return region;
         }
 
-        private static void WriteLayout(Dictionary<char, RegionData> regions,
-            Dictionary<HexBuffKind, HexBuffData> normalBuffs, Dictionary<HexBuffKind, HexBuffData> bossBuffs)
+        private static bool WriteLayout(Dictionary<char, RegionData> regions,
+            Dictionary<string, HexBuffData> normalBuffs, Dictionary<HexBuffKind, HexBuffData> bossBuffs)
         {
             var layout = AssetDatabase.LoadAssetAtPath<MapLayout>(LayoutPath);
             if (layout == null)
@@ -501,32 +719,87 @@ namespace HoldTheHill.EditorTools
             }
 
             layout.LayoutId = LayoutId;
+            layout.MoonRegion = regions['M'];
+            layout.Fields = AssetDatabase.LoadAssetAtPath<BattlefieldSet>(FieldsPath);
+            if (layout.Fields == null)
+            {
+                Debug.LogError($"{FieldsPath} is missing; run the battlefield builder first.");
+                return false;
+            }
+
+            if (layout.Tuning == null)
+            {
+                layout.Tuning = new FightTuning();
+            }
+
             layout.Hexes = new List<HexEntry>();
             for (int row = 0; row < Board.Length; row++)
             {
                 string[] cells = Board[row].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                 for (int col = 0; col < cells.Length; col++)
                 {
-                    string cell = cells[col];
-                    var entry = new HexEntry { Coord = OffsetToAxial(col, row) };
-                    if (cell[0] == 'M')
+                    char regionCode = cells[col][0];
+                    string prize = cells[col].Substring(2);
+                    RegionSpec spec = Array.Find(Regions, r => r.Name[0] == regionCode);
+                    var entry = new HexEntry { Coord = OffsetToAxial(col, row), KingdomId = "" };
+
+                    if (prize == "MOON")
                     {
                         entry.Kind = HexKind.Moon;
+                        entry.Ground = MapSprite("hex_moon_hill_1");
+                        entry.Emblem = MapSprite("emblem_moon");
+                    }
+                    else if (prize == "ST")
+                    {
+                        entry.Region = regions[regionCode];
+                        entry.Kind = HexKind.Start;
+                        entry.Ground = MapSprite(spec.Ground);
+                        entry.Emblem = MapSprite("map_marker_start");
+                    }
+                    else if (prize == "BOSS")
+                    {
+                        entry.Region = regions[regionCode];
+                        entry.Kind = HexKind.Boss;
+                        entry.Buff = bossBuffs[BossBuffByRegion[regionCode]];
+                        entry.Ground = MapSprite("hex_ground_boss");
+                        entry.Emblem = MapSprite("emblem_boss");
+                    }
+                    else if (prize.StartsWith("k-"))
+                    {
+                        string kingdom = prize.Substring(2);
+                        if (!KingdomCatalogue.TryFind(kingdom, out _))
+                        {
+                            Debug.LogError($"The board names a kingdom the catalogue does not have: {kingdom}.");
+                            return false;
+                        }
+
+                        entry.Region = regions[regionCode];
+                        entry.Kind = HexKind.Normal;
+                        entry.KingdomId = kingdom;
+                        entry.Ground = MapSprite("hex_kingdom_" + kingdom);
+                        entry.Emblem = MapSprite("emblem_kingdom_" + kingdom);
                     }
                     else
                     {
-                        entry.Region = regions[cell[0]];
-                        entry.Kind = cell.EndsWith("*") ? HexKind.Boss
-                            : Array.IndexOf(Starts, new Vector2Int(col, row)) >= 0 ? HexKind.Start
-                            : HexKind.Normal;
-                        entry.Buff = entry.Kind == HexKind.Boss ? bossBuffs[BossBuffByRegion[cell[0]]]
-                            : entry.Kind == HexKind.Normal ? normalBuffs[NormalBuffKind(entry.Coord)]
-                            : null;
+                        if (!normalBuffs.TryGetValue(prize, out HexBuffData buff))
+                        {
+                            Debug.LogError($"The board has a prize code with no bonus: {prize}.");
+                            return false;
+                        }
+
+                        entry.Region = regions[regionCode];
+                        entry.Kind = HexKind.Normal;
+                        entry.Buff = buff;
+                        entry.Ground = MapSprite(spec.Ground);
+                        entry.Emblem = buff.Icon;
                     }
+
                     layout.Hexes.Add(entry);
                 }
             }
+
             EditorUtility.SetDirty(layout);
+            return true;
         }
 
         // Odd-r offset (odd rows pushed right) to pointy-top axial.
@@ -534,6 +807,7 @@ namespace HoldTheHill.EditorTools
 
         // ---- Hex prefab -----------------------------------------------------------------------
 
+        // Every visual is its own named SpriteRenderer, so art wiring can swap a sprite without code.
         private static void BuildHexPrefab()
         {
             var root = new GameObject("Hex_Base");
@@ -547,33 +821,79 @@ namespace HoldTheHill.EditorTools
             }
             collider.points = corners;
 
-            SpriteRenderer fill = Child(root, "Fill", ArtPath("Hex_Fill"), 0);
-            SpriteRenderer outline = Child(root, "Outline", ArtPath("Hex_Outline"), 1);
+            Sprite hexFill = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Hex_Fill"));
+            SpriteRenderer fill = Child(root, "Fill", hexFill, OrderFill);
+            SpriteRenderer ground = Child(root, "Ground", null, OrderGround);
+            SpriteRenderer shade = Child(root, "Shade", hexFill, OrderShade);
+            shade.color = new Color(0f, 0f, 0f, 0f);
+            shade.enabled = false;
+
+            var wedgeFills = new SpriteRenderer[FightTuning.WedgesPerHex];
+            var wedgeLines = new SpriteRenderer[FightTuning.WedgesPerHex];
+            var wonMarks = new SpriteRenderer[FightTuning.WedgesPerHex];
+            for (int i = 0; i < FightTuning.WedgesPerHex; i++)
+            {
+                wedgeFills[i] = Child(root, $"Wedge {i + 1} Fill", MapSprite($"wedge_fill_{i + 1}"), OrderWedgeFill);
+                wedgeLines[i] = Child(root, $"Wedge {i + 1} Outline", MapSprite($"wedge_outline_{i + 1}"), OrderWedgeLine);
+                wonMarks[i] = Child(root, $"Wedge {i + 1} Won Mark", MapSprite($"wedge_won_{i + 1}"), OrderWonMark);
+                wedgeFills[i].enabled = false;
+                wedgeLines[i].enabled = false;
+                wonMarks[i].enabled = false;
+            }
+
+            Sprite claimed = MapSprite("map_overlay_claimed");
+            SpriteRenderer outline = Child(root, "Claimed Outline", claimed != null ? claimed : AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Hex_Outline")), OrderClaimed);
             outline.enabled = false;
-            SpriteRenderer icon = Child(root, "Icon", null, 2);
-            SpriteRenderer buffIcon = Child(root, "Buff Icon", null, 3);
+            SpriteRenderer reward = Child(root, "Reward Emblem", null, OrderReward);
+            reward.transform.localScale = Vector3.one * 0.8f;
+            SpriteRenderer buffIcon = Child(root, "Buff Badge", null, OrderBadge);
             buffIcon.enabled = false;
+            SpriteRenderer marker = Child(root, "Thread Marker", null, OrderMarker);
+            marker.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+            marker.transform.localScale = Vector3.one * 0.6f;
+            marker.enabled = false;
+            SpriteRenderer crack = Child(root, "Lost Crack", MapSprite("wedge_crack"), OrderCrack);
+            crack.transform.localPosition = new Vector3(-0.26f, -0.2f, 0f);
+            crack.transform.localScale = Vector3.one * 1.5f;
+            crack.enabled = false;
+            SpriteRenderer select = Child(root, "Select Ring", AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Hex_Select")), OrderSelect);
+            select.enabled = false;
 
             var so = new SerializedObject(tile);
             so.FindProperty("_fill").objectReferenceValue = fill;
+            so.FindProperty("_ground").objectReferenceValue = ground;
+            so.FindProperty("_shade").objectReferenceValue = shade;
+            SetArray(so.FindProperty("_wedgeFills"), wedgeFills);
+            SetArray(so.FindProperty("_wedgeOutlines"), wedgeLines);
+            SetArray(so.FindProperty("_wedgeWonMarks"), wonMarks);
             so.FindProperty("_outline").objectReferenceValue = outline;
-            so.FindProperty("_icon").objectReferenceValue = icon;
-            so.FindProperty("_startFlag").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Icon_Flag"));
-            so.FindProperty("_bossSkull").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Icon_Skull"));
-            so.FindProperty("_moonIcon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Icon_Moon"));
+            so.FindProperty("_reward").objectReferenceValue = reward;
             so.FindProperty("_buffIcon").objectReferenceValue = buffIcon;
+            so.FindProperty("_marker").objectReferenceValue = marker;
+            so.FindProperty("_crack").objectReferenceValue = crack;
+            so.FindProperty("_select").objectReferenceValue = select;
+            so.FindProperty("_tiedMarker").objectReferenceValue = MapSprite("map_marker_siege_1");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, HexPrefabPath);
             Object.DestroyImmediate(root);
         }
 
-        private static SpriteRenderer Child(GameObject parent, string name, string spritePath, int order)
+        private static void SetArray(SerializedProperty array, Object[] items)
+        {
+            array.arraySize = items.Length;
+            for (int i = 0; i < items.Length; i++)
+            {
+                array.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+            }
+        }
+
+        private static SpriteRenderer Child(GameObject parent, string name, Sprite sprite, int order)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent.transform, false);
             var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = spritePath != null ? AssetDatabase.LoadAssetAtPath<Sprite>(spritePath) : null;
+            renderer.sprite = sprite;
             renderer.sortingOrder = order;
             return renderer;
         }
@@ -605,6 +925,8 @@ namespace HoldTheHill.EditorTools
             var viewSo = new SerializedObject(view);
             viewSo.FindProperty("_hexPrefab").objectReferenceValue = hexPrefab != null ? hexPrefab.GetComponent<HexTile>() : null;
             viewSo.FindProperty("_hexSize").floatValue = HexSize;
+            viewSo.FindProperty("_threadSprite").objectReferenceValue = MapSprite("map_thread");
+            viewSo.FindProperty("_threadSortingOrder").intValue = OrderThread;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
 
             var canvasGo = new GameObject("Canvas", typeof(RectTransform)) { layer = uiLayer };
@@ -625,15 +947,16 @@ namespace HoldTheHill.EditorTools
             Button newCampaign = AlphaRunFrameBuilder.MakeButton(ui, "New Campaign Button", WorldMapStrings.NewCampaign, uiLayer);
             AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(264f, -24f), new Vector2(260f, 64f));
 
-            // Complete teaser: a box over the board, so the map stays in view around it.
-            Image complete = AlphaRunFrameBuilder.MakeImage(ui, "Complete Panel", PanelColour, uiLayer);
-            AlphaRunFrameBuilder.Anchor(complete.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-280f, 0f), new Vector2(900f, 420f));
-            TextMeshProUGUI completeTitle = Text(complete.transform, "Title", WorldMapStrings.CompleteTitle, 56, new Vector2(0f, 130f), new Vector2(840f, 80f), uiLayer);
-            TextMeshProUGUI completeBody = Text(complete.transform, "Body", WorldMapStrings.CompleteBody, 36, new Vector2(0f, 40f), new Vector2(840f, 60f), uiLayer);
+            // The ending: a box over the board, so the map (every thread cut) stays in view around it.
+            Image complete = AlphaRunFrameBuilder.MakeImage(ui, "Ending Panel", PanelColour, uiLayer);
+            AlphaRunFrameBuilder.Anchor(complete.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-280f, 0f), new Vector2(960f, 460f));
+            TextMeshProUGUI completeTitle = Text(complete.transform, "Title", CampaignStrings.EndingTitle, 56, new Vector2(0f, 150f), new Vector2(900f, 80f), uiLayer);
+            TextMeshProUGUI completeBody = Text(complete.transform, "Body", CampaignStrings.EndingBody, 32, new Vector2(0f, 30f), new Vector2(860f, 140f), uiLayer);
+            completeBody.textWrappingMode = TextWrappingModes.Normal;
             Button startOver = AlphaRunFrameBuilder.MakeButton(complete.transform, "Start Over", WorldMapStrings.StartOver, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(-180f, -110f), AlphaRunFrameBuilder.MenuButtonSize);
-            Button keepViewing = AlphaRunFrameBuilder.MakeButton(complete.transform, "Keep Viewing", WorldMapStrings.KeepViewing, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)keepViewing.transform, new Vector2(0.5f, 0.5f), new Vector2(180f, -110f), AlphaRunFrameBuilder.MenuButtonSize);
+            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(-180f, -140f), AlphaRunFrameBuilder.MenuButtonSize);
+            Button keepViewing = AlphaRunFrameBuilder.MakeButton(complete.transform, "Keep Playing", CampaignStrings.EndingKeepPlaying, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)keepViewing.transform, new Vector2(0.5f, 0.5f), new Vector2(180f, -140f), AlphaRunFrameBuilder.MenuButtonSize);
             complete.gameObject.SetActive(false);
 
             // Abandon-campaign confirm: dims the whole screen.
@@ -645,6 +968,10 @@ namespace HoldTheHill.EditorTools
             Button no = AlphaRunFrameBuilder.MakeButton(confirm.transform, "No", WorldMapStrings.No, uiLayer);
             AlphaRunFrameBuilder.Anchor((RectTransform)no.transform, new Vector2(0.5f, 0.5f), new Vector2(180f, -40f), AlphaRunFrameBuilder.MenuButtonSize);
             confirm.gameObject.SetActive(false);
+
+            // The map's own coach mark (lesson keys map, map-reward, map-thread, ...), above everything else.
+            CoachMark coach = BootCampBuilder.EnsureCoachMark(ui, AssetDatabase.LoadAssetAtPath<Sprite>(CoachRingPath), uiLayer);
+            coach.transform.SetAsLastSibling();
 
             var screenGo = new GameObject("World Map Screen");
             WorldMapScreen screen = screenGo.AddComponent<WorldMapScreen>();
@@ -669,7 +996,15 @@ namespace HoldTheHill.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        // Layout A: a tall panel down the right edge, region details at the top, the action at the bottom.
+        // A tall panel down the right edge. Top down: the hex's name, its region and distance, its
+        // prize, the fights. Bottom up: the Fight button, "Change start", the colony's bonuses, the threads.
+        private const float PanelWidth = 520f;
+        private const float PanelInner = 472f;
+        private const int FightRows = FightTuning.WedgesPerHex + 1;
+        private const float RowsTop = -196f;
+        private const float RowPitch = 70f;
+        private const float RowHeight = 66f;
+
         private static MapSidePanel MakeSidePanel(Transform ui, int layer)
         {
             Image back = AlphaRunFrameBuilder.MakeImage(ui, "Side Panel", PanelColour, layer);
@@ -678,41 +1013,99 @@ namespace HoldTheHill.EditorTools
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = new Vector2(-24f, 0f);
-            rect.sizeDelta = new Vector2(520f, -48f);
+            rect.sizeDelta = new Vector2(PanelWidth, -48f);
 
-            TextMeshProUGUI title = PanelText(back.transform, "Title", 48, -40f, 130f, layer);
-            TextMeshProUGUI enemies = PanelText(back.transform, "Enemies", 30, -190f, 110f, layer);
-            TextMeshProUGUI boss = PanelText(back.transform, "Boss", 30, -310f, 50f, layer);
-            TextMeshProUGUI distance = PanelText(back.transform, "Distance", 30, -370f, 50f, layer);
-            TextMeshProUGUI note = PanelText(back.transform, "Note", 28, -440f, 100f, layer);
+            TextMeshProUGUI title = PanelText(back.transform, "Title", 40, -20f, 54f, layer);
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 26;
+            title.fontSizeMax = 40;
+            TextMeshProUGUI region = PanelText(back.transform, "Region", 24, -76f, 32f, layer);
+            region.color = SoftText;
+
+            // The prize: the same emblem the hex shows, with its words beside it.
+            Image emblem = AlphaRunFrameBuilder.MakeImage(back.transform, "Reward Emblem", Color.white, layer);
+            TopLeft(emblem.rectTransform, new Vector2(24f, -116f), new Vector2(68f, 68f));
+            emblem.preserveAspect = true;
+            emblem.raycastTarget = false;
+            TextMeshProUGUI reward = AlphaRunFrameBuilder.MakeText(back.transform, "Reward", string.Empty, 26, TextAlignmentOptions.Left, layer);
+            TopLeft(reward.rectTransform, new Vector2(104f, -116f), new Vector2(392f, 68f));
+            reward.textWrappingMode = TextWrappingModes.Normal;
+            reward.color = BuffLineColour;
+
+            var rows = new GameObject[FightRows];
+            var rowBacks = new Image[FightRows];
+            var rowTitles = new TMP_Text[FightRows];
+            var rowDetails = new TMP_Text[FightRows];
+            var rowStates = new TMP_Text[FightRows];
+            for (int i = 0; i < FightRows; i++)
+            {
+                Image row = AlphaRunFrameBuilder.MakeImage(back.transform, $"Fight Row {i + 1}", new Color(1f, 1f, 1f, 0.16f), layer);
+                TopLeft(row.rectTransform, new Vector2(24f, RowsTop - i * RowPitch), new Vector2(PanelInner, RowHeight));
+                row.raycastTarget = false;
+
+                TextMeshProUGUI rowTitle = AlphaRunFrameBuilder.MakeText(row.transform, "Title", string.Empty, 24, TextAlignmentOptions.TopLeft, layer);
+                TopLeft(rowTitle.rectTransform, new Vector2(10f, -3f), new Vector2(320f, 30f));
+                rowTitle.textWrappingMode = TextWrappingModes.NoWrap;
+
+                TextMeshProUGUI rowState = AlphaRunFrameBuilder.MakeText(row.transform, "State", string.Empty, 20, TextAlignmentOptions.TopRight, layer);
+                TopLeft(rowState.rectTransform, new Vector2(332f, -5f), new Vector2(130f, 28f));
+                rowState.textWrappingMode = TextWrappingModes.NoWrap;
+
+                // Two lines at most; a long enemy list shrinks before it is cut.
+                TextMeshProUGUI rowDetail = AlphaRunFrameBuilder.MakeText(row.transform, "Detail", string.Empty, 17, TextAlignmentOptions.TopLeft, layer);
+                TopLeft(rowDetail.rectTransform, new Vector2(10f, -31f), new Vector2(452f, 34f));
+                rowDetail.textWrappingMode = TextWrappingModes.Normal;
+                rowDetail.enableAutoSizing = true;
+                rowDetail.fontSizeMin = 12;
+                rowDetail.fontSizeMax = 17;
+                rowDetail.overflowMode = TextOverflowModes.Ellipsis;
+
+                rows[i] = row.gameObject;
+                rowBacks[i] = row;
+                rowTitles[i] = rowTitle;
+                rowDetails[i] = rowDetail;
+                rowStates[i] = rowState;
+            }
+
+            TextMeshProUGUI note = PanelText(back.transform, "Note", 22, RowsTop - FightRows * RowPitch - 2f, 58f, layer);
             note.color = NoteColour;
-            TextMeshProUGUI buff = PanelText(back.transform, "Buff", 30, -550f, 50f, layer);
-            buff.color = BuffLineColour;
 
-            // Bottom up: the action, "Change start" above it (tutorial pending only), the colony total above that.
-            TextMeshProUGUI colony = AlphaRunFrameBuilder.MakeText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, 28, TextAlignmentOptions.BottomLeft, layer);
-            AlphaRunFrameBuilder.Anchor(colony.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 240f), new Vector2(460f, 110f));
-            colony.textWrappingMode = TextWrappingModes.Normal;
-
-            Button secondary = AlphaRunFrameBuilder.MakeButton(back.transform, "Secondary Button", WorldMapStrings.ChangeStart, layer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(360f, 80f));
-
-            Button action = AlphaRunFrameBuilder.MakeButton(back.transform, "Action Button", WorldMapStrings.StartHere, layer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(360f, 80f));
+            // Bottom up.
+            Button action = AlphaRunFrameBuilder.MakeButton(back.transform, "Action Button", CampaignStrings.Fight, layer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(360f, 72f));
             ColorBlock colours = action.colors;
             colours.disabledColor = DisabledButton;
             action.colors = colours;
 
+            Button secondary = AlphaRunFrameBuilder.MakeButton(back.transform, "Secondary Button", WorldMapStrings.ChangeStart, layer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 104f), new Vector2(300f, 56f));
+
+            TextMeshProUGUI colony = AlphaRunFrameBuilder.MakeText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, 20, TextAlignmentOptions.BottomLeft, layer);
+            AlphaRunFrameBuilder.Anchor(colony.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 166f), new Vector2(PanelInner, 76f));
+            colony.textWrappingMode = TextWrappingModes.Normal;
+            colony.enableAutoSizing = true;
+            colony.fontSizeMin = 14;
+            colony.fontSizeMax = 20;
+            colony.color = SoftText;
+
+            TextMeshProUGUI threads = AlphaRunFrameBuilder.MakeText(back.transform, "Threads", string.Empty, 24, TextAlignmentOptions.BottomLeft, layer);
+            AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 246f), new Vector2(PanelInner, 30f));
+
             MapSidePanel panel = back.gameObject.AddComponent<MapSidePanel>();
             var so = new SerializedObject(panel);
             so.FindProperty("_title").objectReferenceValue = title;
-            so.FindProperty("_enemies").objectReferenceValue = enemies;
-            so.FindProperty("_boss").objectReferenceValue = boss;
-            so.FindProperty("_distance").objectReferenceValue = distance;
+            so.FindProperty("_region").objectReferenceValue = region;
+            so.FindProperty("_emblem").objectReferenceValue = emblem;
+            so.FindProperty("_reward").objectReferenceValue = reward;
+            SetArray(so.FindProperty("_rows"), rows);
+            SetArray(so.FindProperty("_rowBacks"), rowBacks);
+            SetArray(so.FindProperty("_rowTitles"), rowTitles);
+            SetArray(so.FindProperty("_rowDetails"), rowDetails);
+            SetArray(so.FindProperty("_rowStates"), rowStates);
             so.FindProperty("_note").objectReferenceValue = note;
+            so.FindProperty("_threads").objectReferenceValue = threads;
             so.FindProperty("_actionButton").objectReferenceValue = action;
             so.FindProperty("_actionLabel").objectReferenceValue = action.GetComponentInChildren<TMP_Text>(true);
-            so.FindProperty("_buff").objectReferenceValue = buff;
             so.FindProperty("_colony").objectReferenceValue = colony;
             so.FindProperty("_secondaryButton").objectReferenceValue = secondary;
             so.FindProperty("_secondaryLabel").objectReferenceValue = secondary.GetComponentInChildren<TMP_Text>(true);
@@ -720,10 +1113,20 @@ namespace HoldTheHill.EditorTools
             return panel;
         }
 
+        // Anchored to the parent's top-left corner, measured from it (y down is negative).
+        private static void TopLeft(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
         private static TextMeshProUGUI PanelText(Transform parent, string name, int fontSize, float top, float height, int layer)
         {
             TextMeshProUGUI text = AlphaRunFrameBuilder.MakeText(parent, name, string.Empty, fontSize, TextAlignmentOptions.TopLeft, layer);
-            AlphaRunFrameBuilder.Anchor(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(460f, height));
+            TopLeft(text.rectTransform, new Vector2(24f, top), new Vector2(PanelInner, height));
             text.textWrappingMode = TextWrappingModes.Normal;
             return text;
         }
@@ -764,26 +1167,30 @@ namespace HoldTheHill.EditorTools
                     continue;
                 }
 
-                Wave last = region.BossWaves != null && region.BossWaves.waves.Count > 0 ? region.BossWaves.waves[region.BossWaves.waves.Count - 1] : null;
-                Debug.Log($"Region_{spec.Name}: id {region.Id}, normal {(region.NormalWaves != null ? region.NormalWaves.name : "NONE")}, "
-                          + $"boss {(region.BossWaves != null ? region.BossWaves.name : "NONE")}, boss health x{region.BossHealthFactor}, "
-                          + $"last wave {(last != null ? AlphaEnemiesBuilder.Describe(last) : "none")}");
+                Debug.Log($"Region_{spec.Name}: id {region.Id}, roster {region.Roster.Count}, boss {Named(region.Boss)}, "
+                          + $"champion {Named(region.Champion)} x{region.ChampionHealthFactor}, mid {Named(region.MidChampion)}, "
+                          + $"hazards {Named(region.FirstHazard)} + {Named(region.SecondHazard)}");
             }
 
             var layout = AssetDatabase.LoadAssetAtPath<MapLayout>(LayoutPath);
-            Debug.Log(layout == null ? "Map_Handmade is MISSING." : $"Map_Handmade: {layout.Hexes.Count} hexes, layout id {layout.LayoutId}");
+            Debug.Log(layout == null ? "Map_Handmade is MISSING." : $"Map_Handmade: {layout.Hexes.Count} hexes, layout id {layout.LayoutId}, "
+                + $"{layout.KingdomTileCount} kingdom tiles, fields {Named(layout.Fields)}, moon region {Named(layout.MoonRegion)}");
             if (layout != null)
             {
                 var counts = new Dictionary<string, int>();
+                int noGround = 0;
+                int noEmblem = 0;
                 foreach (HexEntry e in layout.Hexes)
                 {
-                    string key = e.Buff != null ? e.Buff.name : $"none ({e.Kind})";
+                    string key = e.IsKingdomTile ? "kingdom" : e.Buff != null ? e.Buff.name : $"none ({e.Kind})";
                     counts.TryGetValue(key, out int n);
                     counts[key] = n + 1;
+                    if (e.Ground == null) noGround++;
+                    if (e.Emblem == null) noEmblem++;
                 }
                 var parts = new List<string>();
                 foreach (KeyValuePair<string, int> kv in counts) parts.Add($"{kv.Key} x{kv.Value}");
-                Debug.Log("Map_Handmade buffs: " + string.Join(", ", parts));
+                Debug.Log("Map_Handmade prizes: " + string.Join(", ", parts) + $"; hexes with no ground art {noGround}, no emblem {noEmblem}");
             }
 
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -796,34 +1203,42 @@ namespace HoldTheHill.EditorTools
 
             var so = new SerializedObject(screen);
             Debug.Log($"World Map Screen: layout = {AlphaRunFrameBuilder.Name(so, "_layout")}, view = {AlphaRunFrameBuilder.Name(so, "_view")}, "
-                      + $"panel = {AlphaRunFrameBuilder.Name(so, "_panel")}, complete = {AlphaRunFrameBuilder.Name(so, "_completePanel")}, "
+                      + $"panel = {AlphaRunFrameBuilder.Name(so, "_panel")}, ending = {AlphaRunFrameBuilder.Name(so, "_completePanel")}, "
                       + $"home = {AlphaRunFrameBuilder.Name(so, "_homeButton")}, new campaign = {AlphaRunFrameBuilder.Name(so, "_newCampaignButton")}, "
-                      + $"confirm = {AlphaRunFrameBuilder.Name(so, "_confirmPanel")}");
+                      + $"confirm = {AlphaRunFrameBuilder.Name(so, "_confirmPanel")}, coach mark = {(AlphaRunFrameBuilder.FindInScene<CoachMark>(scene) != null ? "yes" : "MISSING")}");
 
             MapSidePanel panel = AlphaRunFrameBuilder.FindInScene<MapSidePanel>(scene);
             if (panel != null)
             {
                 var panelSo = new SerializedObject(panel);
-                Debug.Log($"Side Panel: buff = {AlphaRunFrameBuilder.Name(panelSo, "_buff")}, colony = {AlphaRunFrameBuilder.Name(panelSo, "_colony")}, "
-                          + $"secondary = {AlphaRunFrameBuilder.Name(panelSo, "_secondaryButton")}, secondary label = {AlphaRunFrameBuilder.Name(panelSo, "_secondaryLabel")}");
+                Debug.Log($"Side Panel: rows = {panelSo.FindProperty("_rows").arraySize}, emblem = {AlphaRunFrameBuilder.Name(panelSo, "_emblem")}, "
+                          + $"reward = {AlphaRunFrameBuilder.Name(panelSo, "_reward")}, threads = {AlphaRunFrameBuilder.Name(panelSo, "_threads")}, "
+                          + $"colony = {AlphaRunFrameBuilder.Name(panelSo, "_colony")}, secondary = {AlphaRunFrameBuilder.Name(panelSo, "_secondaryButton")}");
             }
 
             HexMapView view = AlphaRunFrameBuilder.FindInScene<HexMapView>(scene);
-            Debug.Log($"Hex Map: prefab = {(view != null ? AlphaRunFrameBuilder.Name(new SerializedObject(view), "_hexPrefab") : "VIEW MISSING")}");
+            if (view != null)
+            {
+                var viewSo = new SerializedObject(view);
+                Debug.Log($"Hex Map: prefab = {AlphaRunFrameBuilder.Name(viewSo, "_hexPrefab")}, thread = {AlphaRunFrameBuilder.Name(viewSo, "_threadSprite")}");
+            }
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HexPrefabPath);
             HexTile tile = prefab != null ? prefab.GetComponent<HexTile>() : null;
             if (tile != null)
             {
                 var tileSo = new SerializedObject(tile);
-                Debug.Log($"Hex_Base: fill = {AlphaRunFrameBuilder.Name(tileSo, "_fill")}, outline = {AlphaRunFrameBuilder.Name(tileSo, "_outline")}, "
-                          + $"flag = {AlphaRunFrameBuilder.Name(tileSo, "_startFlag")}, skull = {AlphaRunFrameBuilder.Name(tileSo, "_bossSkull")}, moon = {AlphaRunFrameBuilder.Name(tileSo, "_moonIcon")}, "
-                          + $"buff icon = {AlphaRunFrameBuilder.Name(tileSo, "_buffIcon")}");
+                Debug.Log($"Hex_Base: fill = {AlphaRunFrameBuilder.Name(tileSo, "_fill")}, ground = {AlphaRunFrameBuilder.Name(tileSo, "_ground")}, "
+                          + $"wedges = {tileSo.FindProperty("_wedgeFills").arraySize}, claimed = {AlphaRunFrameBuilder.Name(tileSo, "_outline")}, "
+                          + $"reward = {AlphaRunFrameBuilder.Name(tileSo, "_reward")}, marker sprite = {AlphaRunFrameBuilder.Name(tileSo, "_tiedMarker")}, "
+                          + $"select = {AlphaRunFrameBuilder.Name(tileSo, "_select")}");
             }
             else
             {
                 Debug.LogError("Hex_Base has no HexTile after the build.");
             }
         }
+
+        private static string Named(Object o) => o != null ? o.name : "NONE";
     }
 }

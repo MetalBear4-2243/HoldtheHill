@@ -36,6 +36,12 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private Button _next;
 
         private string _nextLevelId;
+        private bool _nextIsMapFight;
+        private TMP_Text _nextLabel;
+        private string _nextLevelLabel;
+
+        /// <summary>True while the Next button is shown as the campaign's "Next fight" (or "To the siege"). For tests.</summary>
+        public bool NextFightShown => _next != null && _next.gameObject.activeSelf && _nextIsMapFight;
 
         /// <summary>The level the Next Level button would open, or null while it is hidden. For tests.</summary>
         public string NextLevelId => _next != null && _next.gameObject.activeSelf ? _nextLevelId : null;
@@ -99,7 +105,31 @@ namespace HoldTheHill.Features.UI
                 _nextLevelId = next.Id;
             }
 
-            if (_next != null) _next.gameObject.SetActive(hasNext);
+            // World Map: after a won fight with another fight waiting on the same hex, the same button
+            // goes straight on to it ("Next fight", or "To the siege" after the sixth).
+            _nextIsMapFight = false;
+            if (outcome == RunOutcome.Won && CampaignSession.NextFightAvailable)
+            {
+                hasNext = true;
+                _nextIsMapFight = true;
+            }
+
+            if (_next != null)
+            {
+                if (_nextLabel == null)
+                {
+                    _nextLabel = _next.GetComponentInChildren<TMP_Text>(true);
+                    _nextLevelLabel = _nextLabel != null ? _nextLabel.text : null;
+                }
+
+                if (_nextLabel != null)
+                {
+                    _nextLabel.text = !_nextIsMapFight ? _nextLevelLabel
+                        : CampaignSession.NextFightIsSiege ? CampaignStrings.ToSiege : CampaignStrings.NextFight;
+                }
+
+                _next.gameObject.SetActive(hasNext);
+            }
 
             // Take the keyboard focus from whatever HUD button had it, so Enter means Restart, not Sell.
             // After a win with somewhere to go, Enter means Next Level.
@@ -148,6 +178,12 @@ namespace HoldTheHill.Features.UI
 
         private void NextLevel()
         {
+            if (_nextIsMapFight)
+            {
+                CampaignSession.LaunchNext();
+                return;
+            }
+
             if (_nextLevelId != null && SceneLoader.Current != null)
             {
                 SceneLoader.Current.LoadLevel(_nextLevelId);
