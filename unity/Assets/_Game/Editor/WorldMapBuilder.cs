@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using HoldTheHill.Features.Home;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Core;
@@ -1062,6 +1063,8 @@ namespace HoldTheHill.EditorTools
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
+            // The Settings UI size: the words grow or shrink inside the same boxes (the layout has no room to grow).
+            canvasGo.AddComponent<SettingsTextSize>();
             Transform ui = canvasGo.transform;
 
             // The map wears the chosen kingdom's UI kit, like the battle frame; the plain kit before a choice.
