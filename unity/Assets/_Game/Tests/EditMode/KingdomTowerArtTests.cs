@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using HoldTheHill.Core.Animation;
+using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Towers;
 using HoldTheHill.Features.UI;
@@ -298,11 +301,29 @@ namespace HoldTheHill.Tests
         [Test]
         public void WithNoKingdomChosen_TheLookIsThePlainSet()
         {
-            Assume.That(ColonyGrowth.HasChosen, Is.False, "This computer's save has a kingdom chosen.");
-            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
-            var tower = AssetDatabase.LoadAssetAtPath<TowerData>($"{TowerDataFolder}/Ant.asset");
-            Assert.That(KingdomTowerLook.SetForChosen(roster), Is.SameAs(roster.PlainTowerArt));
-            Assert.That(KingdomTowerLook.ForChosen(roster, tower), Is.SameAs(roster.PlainTowerArt.Find(tower)));
+            // A fresh save in memory, at a temp path, stands in for this computer's (which may have a kingdom chosen);
+            // the player's save goes back afterwards, unread and untouched.
+            FieldInfo fileField = typeof(SaveStore).GetField("s_file", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(fileField, Is.Not.Null, "SaveStore.s_file not found: the test's save swap needs updating.");
+            object playersFile = fileField.GetValue(null);
+            string tempFolder = Path.Combine(Path.GetTempPath(), "hth-tests-" + Path.GetRandomFileName());
+            fileField.SetValue(null, new SaveFile(Path.Combine(tempFolder, SaveStore.FileName)));
+            try
+            {
+                Assert.That(ColonyGrowth.HasChosen, Is.False, "A fresh save has no kingdom chosen.");
+                var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
+                var tower = AssetDatabase.LoadAssetAtPath<TowerData>($"{TowerDataFolder}/Ant.asset");
+                Assert.That(KingdomTowerLook.SetForChosen(roster), Is.SameAs(roster.PlainTowerArt));
+                Assert.That(KingdomTowerLook.ForChosen(roster, tower), Is.SameAs(roster.PlainTowerArt.Find(tower)));
+            }
+            finally
+            {
+                fileField.SetValue(null, playersFile);
+                if (Directory.Exists(tempFolder))
+                {
+                    Directory.Delete(tempFolder, recursive: true);
+                }
+            }
         }
 
         [Test]

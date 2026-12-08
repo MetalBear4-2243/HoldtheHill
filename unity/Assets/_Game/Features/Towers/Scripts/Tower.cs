@@ -179,7 +179,7 @@ namespace HoldTheHill.Features.Towers
         public TowerData ShopData { get; set; }
 
         /// <summary>The TowerData asset name (for example "FireAnt"), the key tree modifiers target; null when not bought from the shop.</summary>
-        public string TowerId => ShopData != null ? ShopData.name : null;
+        public string TowerId => ShopData != null ? ShopData.Id : null;
 
         /// <summary>Every Honeydew paid for this tower so far: the build price plus each upgrade. The placer keeps it.</summary>
         public int HoneydewSpent { get; set; }

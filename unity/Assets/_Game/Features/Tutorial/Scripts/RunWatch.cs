@@ -25,6 +25,12 @@ namespace HoldTheHill.Features.Tutorial
         private readonly Dictionary<string, Transform> _liveHazards = new Dictionary<string, Transform>();
         private readonly List<string> _gone = new List<string>();
 
+        // The enemies whose names the last look read, and the ones this look finds. Only enemies new
+        // since the last look have their names read: a name read makes two strings, and in a crowded
+        // wave every spawn used to read them all.
+        private HashSet<BasicEnemy> _looked = new HashSet<BasicEnemy>();
+        private HashSet<BasicEnemy> _looking = new HashSet<BasicEnemy>();
+
         private int _enemyCount;
         private int _hazardCount = -1;
         private PowerUpKind? _held;
@@ -125,10 +131,18 @@ namespace HoldTheHill.Features.Tutorial
             }
 
             _enemyCount = count;
+            _looking.Clear();
             for (int i = 0; i < count; i++)
             {
                 BasicEnemy enemy = all[i];
                 if (enemy == null)
+                {
+                    continue;
+                }
+
+                // Seen on the last look, so its kind is already known.
+                _looking.Add(enemy);
+                if (_looked.Contains(enemy))
                 {
                     continue;
                 }
@@ -144,6 +158,11 @@ namespace HoldTheHill.Features.Tutorial
                 SpriteRenderer art = enemy.GetComponentInChildren<SpriteRenderer>();
                 Lessons.ShowOnceFor(kind, art != null ? art.sprite : null);
             }
+
+            // Enemies gone since then drop out here, so the set stays as small as the crowd.
+            HashSet<BasicEnemy> swap = _looked;
+            _looked = _looking;
+            _looking = swap;
         }
 
         private void WatchHazards()
