@@ -144,8 +144,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0f8d06150cf6744fbcdb179f1fc8c94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.SnapKnockback
-  _knockback: 0.6
-  _stunSeconds: 0.5
+  _knockback: 0.25
+  _stunSeconds: 0.2
 --- !u!114 &2656093522762816413
 MonoBehaviour:
   m_ObjectHideFlags: 0
