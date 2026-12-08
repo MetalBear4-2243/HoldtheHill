@@ -253,6 +253,16 @@ namespace HoldTheHill.Features.Tutorial
         public static void BeginRun()
         {
             s_runFlags.Clear();
+            DropCards();
+        }
+
+        /// <summary>
+        /// The run went away (Pause > Home, a restart, the level unloading): the card on screen and
+        /// the ones waiting are dropped, so none is left over the nest or opens in the next run.
+        /// (A card is noted as seen when it is asked for, so a dropped one does not come back.)
+        /// </summary>
+        public static void DropCards()
+        {
             s_cards.Clear();
             if (s_cardShowing)
             {

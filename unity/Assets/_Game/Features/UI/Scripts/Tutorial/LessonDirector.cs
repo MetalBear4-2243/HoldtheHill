@@ -187,6 +187,10 @@ namespace HoldTheHill.Features.UI
             SetActive(_objectiveBox, false);
             SetActive(_hintBox, false);
             ShownHint = null;
+
+            // The UI scene outlives the level: a name card left open at Pause > Home would stay
+            // over the nest until clicked.
+            Lessons.DropCards();
         }
 
         private void Update()
