@@ -513,6 +513,35 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void RhinoShield_PoisonGetsPast_DirectHitsAreSoaked([Values(typeof(RhinoBeetleEnemy), typeof(AntlionBoss), typeof(MoonQueenBoss))] System.Type type)
+        {
+            var go = new GameObject(type.Name);
+            _made.Add(go);
+            var rhino = (RhinoBeetleEnemy)go.AddComponent(type);
+            rhino.SetMaxHealth(200.0, resetCurrentHealth: true);
+            // Awake does not run in EditMode: build the shield as it would (40 by default).
+            typeof(RhinoBeetleEnemy).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(rhino, null);
+            rhino.SetMaxHealth(200.0, resetCurrentHealth: true);
+            Assert.IsTrue(rhino.Shield.IsUp);
+            double shield = rhino.Shield.Current;
+
+            rhino.TakeDamage(new DamageInfo(10f, null, Vector2.zero, DamageType.Poison));
+            Assert.AreEqual(190.0, rhino.CurrentHealth, 0.0001, "A poison tick reaches its health.");
+            Assert.AreEqual(shield, rhino.Shield.Current, 0.0001, "and leaves the shield as it was.");
+
+            // The way every damage-over-time tick arrives.
+            rhino.ApplyStatusEffect(new StatusEffectData { EffectName = "Venom", Duration = 3f, DamagePerTick = 5f, TickInterval = 1f });
+            rhino.UpdateStatusEffects(1.01f);
+            Assert.AreEqual(185.0, rhino.CurrentHealth, 0.0001, "A status effect's tick gets past too.");
+
+            rhino.TakeDamage(new DamageInfo(10f, null, Vector2.zero, DamageType.Physical));
+            Assert.AreEqual(185.0, rhino.CurrentHealth, 0.0001, "A direct hit is soaked.");
+            Assert.AreEqual(shield - 10.0, rhino.Shield.Current, 0.0001);
+            rhino.TakeDamage(10.0);
+            Assert.AreEqual(shield - 20.0, rhino.Shield.Current, 0.0001, "A plain-number hit is soaked too.");
+        }
+
+        [Test]
         public void SpeedBoost_KeepsTheSpeedUnderneath()
         {
             var bug = Make<BasicEnemy>("Bug");
