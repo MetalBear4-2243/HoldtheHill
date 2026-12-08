@@ -347,7 +347,6 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        [Ignore("Waits on P1b: CampaignSave.LoadFrom should keep unreadable campaign text aside (SV-save.md, patch 1)")]
         public void V5_BrokenCampaignText_IsKeptAside()
         {
             _f.Put("v5-bad-campaign.json", _f.SavePath);
@@ -359,7 +358,6 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        [Ignore("Waits on P1b: CampaignState.Upgrade should clamp wedge counts to 0..6 (SV-save.md, patch 2)")]
         public void CampaignWithWedgeCountsOutOfRange_IsClampedAndNeverThrows()
         {
             _f.Put("v5-campaign-odd-wins.json", _f.SavePath);

@@ -14,7 +14,7 @@ namespace HoldTheHill.Features.WorldMap
     public static class CampaignSave
     {
         /// <summary>Where the campaign was kept before save version 4. Read once, never written by the game now.</summary>
-        public static string LegacyPath => Path.Combine(Application.persistentDataPath, "campaign.json");
+        public static string LegacyPath => Path.Combine(SaveStore.Folder, "campaign.json");
 
         /// <summary>The campaign from the game's save file. Never throws.</summary>
         public static CampaignState LoadCurrent() => LoadFrom(SaveStore.File, LegacyPath);
@@ -54,13 +54,26 @@ namespace HoldTheHill.Features.WorldMap
 
             try
             {
-                return Upgraded(JsonUtility.FromJson<CampaignState>(data.campaignJson) ?? new CampaignState());
+                CampaignState loaded = JsonUtility.FromJson<CampaignState>(data.campaignJson);
+                if (loaded != null) return Upgraded(loaded);
             }
             catch (System.Exception)
             {
-                return Upgraded(new CampaignState());
+                // Kept aside below.
             }
+
+            // Unreadable campaign text: keep a copy beside the save (once per text) before a fresh
+            // campaign is shown and later saved over it.
+            if (s_keptAside != data.campaignJson)
+            {
+                file.SetAsideText("campaign", data.campaignJson);
+                s_keptAside = data.campaignJson;
+            }
+
+            return Upgraded(new CampaignState());
         }
+
+        static string s_keptAside;
 
         // Every load brings the campaign to the current shape: a hex claimed before the six-fights
         // campaign counts as six wedges won (see CampaignState.Upgrade).
