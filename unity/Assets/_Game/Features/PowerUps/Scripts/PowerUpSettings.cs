@@ -55,7 +55,7 @@ namespace HoldTheHill.Features.PowerUps
 
         [Header("Swarm Frenzy")]
         [Tooltip("Seconds every tower fires faster after the slot is used.")]
-        [Min(1f)] public float FrenzyDuration = 10f;
+        [Min(1f)] public float FrenzyDuration = 6f;
 
         [Tooltip("How many times faster towers fire during a frenzy. 2 halves the time between attacks.")]
         [Min(1f)] public float FrenzyFireRateFactor = 2f;

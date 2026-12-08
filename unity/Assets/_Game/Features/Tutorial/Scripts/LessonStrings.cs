@@ -199,7 +199,7 @@ namespace HoldTheHill.Features.Tutorial
                 "A sand pit! Towers beside it are stuck. Burrow through it."),
 
             // ---- Name cards: power-ups ----
-            Card("pu-frenzy", "Swarm Frenzy", "Every tower attacks twice as fast for 10 s.", "Save it for a big wave.",
+            Card("pu-frenzy", "Swarm Frenzy", "Every tower attacks twice as fast for 6 s.", "Save it for a big wave.",
                 "Gifts wait in this slot. It holds one. Click it to use it."),
             Card("pu-gift", "Royal Gift", "A free upgrade for one tower.", "Spend it on your best ant.",
                 "Royal Gift: click the slot, then a tower, for a free upgrade."),

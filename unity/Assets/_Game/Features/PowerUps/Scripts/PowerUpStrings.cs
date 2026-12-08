@@ -41,7 +41,7 @@ namespace HoldTheHill.Features.PowerUps
         public static string Description(PowerUpKind kind, PowerUpSettings settings)
         {
             float frenzyFactor = settings != null ? settings.FrenzyFireRateFactor : 2f;
-            float frenzySeconds = settings != null ? settings.FrenzyDuration : 10f;
+            float frenzySeconds = settings != null ? settings.FrenzyDuration : 6f;
             float jelly = settings != null ? settings.JellyHeal : 20f;
             float floodSlow = settings != null ? settings.FloodSlow : 0.5f;
             float floodSeconds = settings != null ? settings.FloodDuration : 6f;
