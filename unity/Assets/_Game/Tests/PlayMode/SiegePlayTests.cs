@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using HoldTheHill.Core;
 using HoldTheHill.Core.Save;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
@@ -241,6 +242,10 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(string.Empty, KingdomTowerLook.DefenderOverrideId);
             Assert.IsNull(SiegeDirector.Active);
             Assert.IsTrue(LevelRun.Current.Placer.AcceptsInput, "building is on again");
+            // The siege's weaker defenders (DefenderDamageFactor) do not follow the player into a defence fight.
+            float towerDamage = Stats.Get(StatId.TowerDamage, 100f);
+            Stats.Remove(SiegeDirector.StatSource);
+            Assert.AreEqual(Stats.Get(StatId.TowerDamage, 100f), towerDamage, 1e-4f, "the siege's damage factor is gone");
 
             Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
         }
