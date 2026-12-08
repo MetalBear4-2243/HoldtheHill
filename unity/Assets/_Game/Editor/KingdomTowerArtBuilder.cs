@@ -71,8 +71,8 @@ namespace HoldTheHill.EditorTools
         // The two towers that came with the art: their descriptions and which class draws their own look.
         private static readonly (string Data, string Description)[] NewTowers =
         {
-            ("TrapJawAnt", "Close range ant who snaps enemies back and stuns them."),
-            ("MatabeleAnt", "Field medic: towers near her attack faster."),
+            ("TrapJawAnt", "Snaps bugs back down the road and stuns them."),
+            ("MatabeleAnt", "No attack. Rallies nearby ants to attack faster."),
         };
 
         [Serializable]
