@@ -247,7 +247,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 192
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -269,7 +269,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 128
-        y: 192
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -291,7 +291,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 256
-        y: 192
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -313,7 +313,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 384
-        y: 192
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -331,77 +331,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: moon_hill hurt 0
-      rect:
-        serializedVersion: 2
-        x: 512
-        y: 192
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 52d84f0e4ec89772cf2d5f84b7ed94b4
-      internalID: 1367063906
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill hurt 1
-      rect:
-        serializedVersion: 2
-        x: 640
-        y: 192
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e4cb4033d288f0b426bfc37220d0c328
-      internalID: -198180517
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill hurt 2
-      rect:
-        serializedVersion: 2
-        x: 768
-        y: 192
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7d35899dcc2032ec80e1e044e388b527
-      internalID: 1453123305
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: moon_hill damaged 0
       rect:
         serializedVersion: 2
-        x: 896
-        y: 192
+        x: 512
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -422,8 +356,8 @@ TextureImporter:
       name: moon_hill damaged 1
       rect:
         serializedVersion: 2
-        x: 1024
-        y: 192
+        x: 640
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -444,8 +378,8 @@ TextureImporter:
       name: moon_hill damaged 2
       rect:
         serializedVersion: 2
-        x: 1152
-        y: 192
+        x: 768
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -466,8 +400,8 @@ TextureImporter:
       name: moon_hill damaged 3
       rect:
         serializedVersion: 2
-        x: 1280
-        y: 192
+        x: 896
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -488,8 +422,8 @@ TextureImporter:
       name: moon_hill critical 0
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 192
+        x: 1024
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -510,8 +444,8 @@ TextureImporter:
       name: moon_hill critical 1
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 192
+        x: 1152
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -532,8 +466,8 @@ TextureImporter:
       name: moon_hill critical 2
       rect:
         serializedVersion: 2
-        x: 1664
-        y: 192
+        x: 1280
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -554,8 +488,8 @@ TextureImporter:
       name: moon_hill critical 3
       rect:
         serializedVersion: 2
-        x: 1792
-        y: 192
+        x: 1408
+        y: 0
         width: 128
         height: 192
       alignment: 0
@@ -573,7 +507,359 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: moon_hill fallen 0
+      name: moon_hill ruined 0
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0327257a26e4ae688478b20bef492ce
+      internalID: -953036821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 911dd54ebf3839ae5a3c5950db4ec86c
+      internalID: 1027421850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbe93e8310ee07dde16110f13b041add
+      internalID: -2045679011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6026f5ee1740e35f0f25b5e09c15a4ab
+      internalID: 433040430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 776fbb1c646df678bca77c1ecae86fbb
+      internalID: -981081834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e032d385afc91d287fd372edf1fa7d3
+      internalID: 175638125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65cfbcf3a4848516874653828ae56b9e
+      internalID: 413802212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdf201a6eee949c88987dc2b3624d514
+      internalID: 1534731246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 7
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04b653e91e94bdf90797a1b3e9a47470
+      internalID: -211793625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 8
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd1ee6f46ac0d5831b36cb21609afa76
+      internalID: 1777672764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 9
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32e052bbbb908cd98854b700a3415f81
+      internalID: -1116801202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 10
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57542e3e547fa91adb0d035885fe9d02
+      internalID: -1906319203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 11
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6399bafba19250b77986d10974cf0fb2
+      internalID: -1183885024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 12
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c661ebbc998def176ff5a3e3604ed6b
+      internalID: 322348645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 13
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6553f50c277b250efb90a570225f5f69
+      internalID: 1968715269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 14
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 192
+        width: 128
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98481ce30e27d71b8610ebff23e5b9f0
+      internalID: -1134416489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: moon_hill build 15
       rect:
         serializedVersion: 2
         x: 1920
@@ -588,140 +874,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a293fd0efd6874165648cbe4a88c2d8f
-      internalID: 2119225734
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill fallen 1
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c3fa38ce07318cd95a08396662ad4bc9
-      internalID: -2048184717
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill fallen 2
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 0
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9b1c536136fc03dc2fe322ec6ed4e4a5
-      internalID: -2097079318
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill fallen 3
-      rect:
-        serializedVersion: 2
-        x: 256
-        y: 0
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a2328a21827f02c2fe86e44388dec62a
-      internalID: -1349851519
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill fallen 4
-      rect:
-        serializedVersion: 2
-        x: 384
-        y: 0
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d36c66470e56239382854ff5f0be784b
-      internalID: 585255334
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill fallen 5
-      rect:
-        serializedVersion: 2
-        x: 512
-        y: 0
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 36cae19a49fe03fbe4af00230e820986
-      internalID: 621732229
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: moon_hill ruined 0
-      rect:
-        serializedVersion: 2
-        x: 640
-        y: 0
-        width: 128
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a0327257a26e4ae688478b20bef492ce
-      internalID: -953036821
+      spriteID: b15c082b9a6b9f79412e804b755760b3
+      internalID: -1336844363
       vertices: []
       indices: 
       edges: []
@@ -740,6 +894,22 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      moon_hill build 0: 1027421850
+      moon_hill build 1: -2045679011
+      moon_hill build 10: -1906319203
+      moon_hill build 11: -1183885024
+      moon_hill build 12: 322348645
+      moon_hill build 13: 1968715269
+      moon_hill build 14: -1134416489
+      moon_hill build 15: -1336844363
+      moon_hill build 2: 433040430
+      moon_hill build 3: -981081834
+      moon_hill build 4: 175638125
+      moon_hill build 5: 413802212
+      moon_hill build 6: 1534731246
+      moon_hill build 7: -211793625
+      moon_hill build 8: 1777672764
+      moon_hill build 9: -1116801202
       moon_hill critical 0: 1686441588
       moon_hill critical 1: -1125800420
       moon_hill critical 2: -866683912

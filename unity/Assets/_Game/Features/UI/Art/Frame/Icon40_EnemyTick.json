@@ -1,0 +1,51 @@
+{
+ "frames": [
+  {
+   "filename": "Icon40_EnemyTick icon 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 40
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "fixes/cfix_icons.py (Python + Pillow)",
+  "image": "Icon40_EnemyTick.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 40,
+   "h": 40
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "pivot": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "sheet": "EnemyTick",
+  "slot": "wave tracker icon (RailFeed.EnemyIcon) for EnemyTick",
+  "frameTags": [
+   {
+    "name": "icon",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ]
+ }
+}
