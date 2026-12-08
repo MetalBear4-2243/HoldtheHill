@@ -65,8 +65,9 @@ namespace HoldTheHill.EditorTools
         private const int BodySortingOrder = 6;
         private const int PulseSortingOrder = 3;
 
-        // Her placeholder numbers when the prefab is new (Alpha step 6).
-        private const double NewHealth = 300.0;
+        // Her numbers when the prefab is new (Alpha step 6). Her health is the Beta balance number
+        // (DESIGN 9.2: 300 became 1500) and is also written onto a prefab that exists, see ApplyHealth.
+        private const double NewHealth = 1500.0;
         private const int NewDamage = 40;
         private const float NewSpeed = 0.8f;
         private const int NewBounty = 80;
@@ -108,6 +109,7 @@ namespace HoldTheHill.EditorTools
         private static void BuildAll()
         {
             EnsurePrefab();
+            ApplyHealth();
             PlaceInMeadow();
             AssetDatabase.SaveAssets();
 
@@ -150,6 +152,32 @@ namespace HoldTheHill.EditorTools
 
             Debug.Log(exists ? "Enemy_QueenMantis upgraded in place." : "Made Enemy_QueenMantis.");
             return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        }
+
+        /// <summary>
+        /// Writes her health onto the prefab that exists. Everything else on a kept prefab is left
+        /// as tuned; her health is a balance number this builder owns. Build Bosses and Build Beta
+        /// Enemies call this too. No scene is opened.
+        /// </summary>
+        internal static void ApplyHealth()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            QueenMantisBoss boss = prefab != null ? prefab.GetComponent<QueenMantisBoss>() : null;
+            if (boss == null)
+            {
+                Debug.LogWarning("Enemy_QueenMantis is missing; run Build Queen Mantis first. Her health was not set.");
+                return;
+            }
+
+            var so = new SerializedObject(boss);
+            SerializedProperty health = so.FindProperty("_maxHealth");
+            if (health.doubleValue != NewHealth)
+            {
+                Debug.Log($"Enemy_QueenMantis: health {health.doubleValue} -> {NewHealth}.");
+                health.doubleValue = NewHealth;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SavePrefabAsset(prefab);
+            }
         }
 
         // ---- Art and data ---------------------------------------------------------------------
