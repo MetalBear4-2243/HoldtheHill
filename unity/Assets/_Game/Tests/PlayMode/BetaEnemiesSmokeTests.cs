@@ -273,6 +273,35 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
+        public IEnumerator MoonQueen_AHurriedCentipedeSplits_ItsPartsTakeItsOwnSpeed()
+        {
+            float centipedeSpeed = BetaEnemiesTestKit.LoadPrefab(BetaEnemiesTestKit.EnemyFolder + "Enemy_Centipede.prefab")
+                .GetComponent<BasicEnemy>().MoveSpeed;
+            MoonQueenBoss queen = _kit.Spawn<MoonQueenBoss>("Enemy_MoonQueen", 3f);
+            CentipedeEnemy centipede = _kit.Spawn<CentipedeEnemy>("Enemy_Centipede", 2.5f);
+            float speedUp = centipede.GetComponent<CentipedeSpeedUp>().ChildSpeedFactor;
+            List<CentipedeEnemy> parts = null;
+            centipede.OnSplit += (parent, children) => parts = new List<CentipedeEnemy>(children);
+            yield return null;
+
+            yield return BetaEnemiesTestKit.WaitUntil(() => System.Linq.Enumerable.Contains(queen.Hurried, (BasicEnemy)centipede), 2f);
+            Assert.That(queen.Hurried, Has.Member((BasicEnemy)centipede), "The Full Moon never hurried the centipede beside her.");
+            Assert.Greater(centipede.MoveSpeed, centipedeSpeed * 1.2f, "It is not hurried.");
+
+            // Checked in the same frame as the split, before her next look around can hurry the parts.
+            centipede.TakeDamage(100000.0);
+            Assert.That(parts, Is.Not.Null, "It did not split.");
+            Assert.AreEqual(2, parts.Count);
+            foreach (CentipedeEnemy part in parts)
+            {
+                Assert.AreEqual(centipedeSpeed * speedUp, part.MoveSpeed, 0.0001f,
+                    "A part is its parent's own speed times the speed-up, without the haste.");
+            }
+
+            yield return _kit.KillEverything();
+        }
+
+        [UnityTest]
         public IEnumerator Bombardier_StunsTheTowerBesideItWhenItDies_NotTheFarOne()
         {
             GameObject towerPrefab = BetaEnemiesTestKit.LoadPrefab(TowerPrefab);

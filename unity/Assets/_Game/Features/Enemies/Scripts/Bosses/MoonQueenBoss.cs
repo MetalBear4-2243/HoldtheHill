@@ -218,7 +218,7 @@ namespace HoldTheHill.Features.Enemies
                 Vector3 offset = bug.transform.position - here;
                 if (!MoonPhaseCycle.Hastens(false, true, offset.x, offset.y, _hasteRadius))
                 {
-                    bug.MoveSpeed /= _hasteFactor;
+                    SpeedBoost.Remove(bug, _hasteFactor);
                     _hurried.RemoveAt(i);
                 }
             }
@@ -234,7 +234,9 @@ namespace HoldTheHill.Features.Enemies
                 Vector3 offset = bug.transform.position - here;
                 if (MoonPhaseCycle.Hastens(bug == this, bug.IsActive, offset.x, offset.y, _hasteRadius))
                 {
-                    bug.MoveSpeed *= _hasteFactor;
+                    // Recorded as a boost, so a centipede that splits while hurried gives its
+                    // children its own speed, not hers.
+                    SpeedBoost.Apply(bug, _hasteFactor);
                     _hurried.Add(bug);
                 }
             }
@@ -248,7 +250,7 @@ namespace HoldTheHill.Features.Enemies
                 BasicEnemy bug = _hurried[i];
                 if (bug != null)
                 {
-                    bug.MoveSpeed /= _hasteFactor;
+                    SpeedBoost.Remove(bug, _hasteFactor);
                 }
             }
             _hurried.Clear();

@@ -185,6 +185,38 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void WolfSpider_AChampionsSpiderlings_GetTheFightsHealthScaling_NotTheChampions()
+        {
+            BeginMapFight(boss: false);
+            Assert.AreEqual(2f, MapBattle.HealthFactor, 1e-5f);
+
+            var spiderling = Make<CentipedeEnemy>("Spiderling");
+            spiderling.SetMaxHealth(8.0, resetCurrentHealth: true);
+
+            var spider = Make<CentipedeEnemy>("Wolf Spider");
+            spider.SetMaxHealth(70.0, resetCurrentHealth: true);
+            spider.SplitsRemaining = 1;
+            spider.ChildrenPerSplit = 4;
+            spider.ChildrenKeepPrefabStats = true;
+            spider.SplitPrefab = spiderling.gameObject;
+            // As the spawner scales the fight's champion: the fight's 2x, then the champion's 3x.
+            spider.ScaleMaxHealth(2.0 * 3.0);
+
+            List<CentipedeEnemy> children = spider.Split();
+            foreach (CentipedeEnemy child in children)
+            {
+                _made.Add(child.gameObject);
+            }
+
+            Assert.AreEqual(4, children.Count);
+            foreach (CentipedeEnemy child in children)
+            {
+                // Only the maximum: with no Awake in Edit Mode a copy's current health starts at 0.
+                Assert.AreEqual(16.0, child.MaxHealth, 0.0001, "A Spiderling at the fight's 2x, not the champion's 6x.");
+            }
+        }
+
+        [Test]
         public void Centipede_SplitIntoFour_WithoutOwnStats_StillHalves()
         {
             var centipede = Make<CentipedeEnemy>("Centipede");
@@ -478,6 +510,56 @@ namespace HoldTheHill.Tests
             queen.ReleaseHurried();
             Assert.AreEqual(2f, far.MoveSpeed, 0.0001f);
             Assert.AreEqual(0, queen.Hurried.Count);
+        }
+
+        [Test]
+        public void SpeedBoost_KeepsTheSpeedUnderneath()
+        {
+            var bug = Make<BasicEnemy>("Bug");
+            bug.MoveSpeed = 2f;
+            Assert.AreEqual(2f, SpeedBoost.BaseSpeed(bug), 0.0001f, "No boost yet.");
+
+            SpeedBoost.Apply(bug, 1.3f);
+            SpeedBoost.Apply(bug, 2f);
+            Assert.AreEqual(5.2f, bug.MoveSpeed, 0.0001f);
+            Assert.AreEqual(2f, SpeedBoost.BaseSpeed(bug), 0.0001f);
+
+            SpeedBoost.Remove(bug, 2f);
+            Assert.AreEqual(2.6f, bug.MoveSpeed, 0.0001f);
+            Assert.AreEqual(2f, SpeedBoost.BaseSpeed(bug), 0.0001f);
+            SpeedBoost.Remove(bug, 1.3f);
+            Assert.AreEqual(2f, bug.MoveSpeed, 0.0001f);
+            Assert.AreEqual(1f, bug.GetComponent<SpeedBoost>().Factor, 0.0001f);
+            Assert.AreEqual(0f, SpeedBoost.BaseSpeed(null));
+        }
+
+        [Test]
+        public void MoonQueen_ACentipedeSplittingWhileHurried_GivesItsChildrenItsOwnSpeed()
+        {
+            var queen = Make<MoonQueenBoss>("Moon Queen");
+            var centipede = Make<CentipedeEnemy>("Centipede", new Vector3(1f, 0f, 0f));
+            centipede.SetMaxHealth(20.0, resetCurrentHealth: true);
+            centipede.MoveSpeed = 2f;
+            centipede.SplitsRemaining = 1;
+
+            queen.RefreshHurried(new List<BasicEnemy> { queen, centipede });
+            Assert.AreEqual(2.6f, centipede.MoveSpeed, 0.0001f, "Hurried.");
+
+            List<CentipedeEnemy> children = centipede.Split();
+            foreach (CentipedeEnemy child in children)
+            {
+                _made.Add(child.gameObject);
+            }
+
+            Assert.AreEqual(2, children.Count);
+            foreach (CentipedeEnemy child in children)
+            {
+                Assert.AreEqual(2f, child.MoveSpeed, 0.0001f, "A child walks at its parent's own speed, without the haste.");
+                Assert.AreEqual(2f, SpeedBoost.BaseSpeed(child), 0.0001f, "A copy carries no boost of its own.");
+            }
+
+            queen.ReleaseHurried();
+            Assert.AreEqual(2f, centipede.MoveSpeed, 0.0001f);
         }
 
         [Test]

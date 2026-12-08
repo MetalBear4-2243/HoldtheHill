@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HoldTheHill.Features.WorldMap;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Enemies
@@ -31,10 +32,6 @@ namespace HoldTheHill.Features.Enemies
 
         [Tooltip("Only with a Split Prefab. On: children keep that prefab's own health, damage, speed and size (Spiderlings). Off: they get half of the parent's, as the Centipede's do.")]
         [SerializeField] private bool _childrenKeepPrefabStats = false;
-
-        // Max health when this enemy woke, before any level scaling: the scaling is handed on to
-        // children that keep their own prefab's health.
-        private double _bornMaxHealth;
 
         // Events for split detection (useful for audio, VFX, and wave monitoring)
         public event Action<CentipedeEnemy, List<CentipedeEnemy>> OnSplit;
@@ -98,12 +95,6 @@ namespace HoldTheHill.Features.Enemies
         {
             get => _childrenKeepPrefabStats;
             set => _childrenKeepPrefabStats = value;
-        }
-
-        protected override void Awake()
-        {
-            base.Awake();
-            _bornMaxHealth = MaxHealth;
         }
 
         /// <summary>
@@ -267,9 +258,14 @@ namespace HoldTheHill.Features.Enemies
             GameObject template = SplitTemplate();
             bool keepPrefabStats = _childrenKeepPrefabStats && template != gameObject;
 
-            // Level scaling the parent was given after it spawned (World Map fights), for children
-            // that keep their own prefab's health.
-            double inheritedScale = _bornMaxHealth > 0.0 ? MaxHealth / _bornMaxHealth : 1.0;
+            // Children that keep their own prefab's health get the fight's World Map scaling, the same
+            // every spawned enemy gets (1 outside a map fight). Not the parent's own ratio: a champion
+            // parent's extra health is its own, and its Spiderlings are ordinary ones.
+            double inheritedScale = MapBattle.HealthFactor;
+
+            // Its own speed, not a boost it carries now (the Moon Queen's haste): the children are
+            // hurried again only if they are in her reach themselves.
+            float parentSpeed = SpeedBoost.BaseSpeed(this);
 
             // Children are spread forward along the path, if the path goes on that far
             bool spreadForward = childCount > 1 && RemainingPathDistance() > _splitForwardDistance + _waypointTolerance;
@@ -302,7 +298,7 @@ namespace HoldTheHill.Features.Enemies
                     // Apply half max health, half damage, and the parent's speed
                     childCentipede.SetMaxHealth(newMaxHealth, resetCurrentHealth: true);
                     childCentipede.Damage = childDamage;
-                    childCentipede.MoveSpeed = MoveSpeed;
+                    childCentipede.MoveSpeed = parentSpeed;
 
                     // Scale down visuals to represent a smaller enemy
                     childCentipede.transform.localScale = transform.localScale * _sizeMultiplier;
