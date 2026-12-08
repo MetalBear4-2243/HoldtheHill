@@ -19,5 +19,14 @@ namespace HoldTheHill.Features.Towers
         public Sprite towerIcon;
 
         public string towerDescription;
+
+        [System.NonSerialized] private string _id;
+
+        /// <summary>
+        /// The asset's name (for example "FireAnt"): the key the stat book's tower modifiers use. Read
+        /// once and kept, because <c>Object.name</c> makes a new string on every call and towers and shop
+        /// cards ask for it every frame.
+        /// </summary>
+        public string Id => _id ?? (_id = name);
     }
 }
