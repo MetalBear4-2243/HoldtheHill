@@ -483,6 +483,138 @@
     "h": 160
    },
    "duration": 110
+  },
+  {
+   "filename": "BossMoonQueen FullMoon 0",
+   "frame": {
+    "x": 0,
+    "y": 640,
+    "w": 160,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 160
+   },
+   "duration": 130
+  },
+  {
+   "filename": "BossMoonQueen FullMoon 1",
+   "frame": {
+    "x": 160,
+    "y": 640,
+    "w": 160,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 160
+   },
+   "duration": 130
+  },
+  {
+   "filename": "BossMoonQueen FullMoon 2",
+   "frame": {
+    "x": 320,
+    "y": 640,
+    "w": 160,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 160
+   },
+   "duration": 130
+  },
+  {
+   "filename": "BossMoonQueen FullMoon 3",
+   "frame": {
+    "x": 480,
+    "y": 640,
+    "w": 160,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 160
+   },
+   "duration": 130
+  },
+  {
+   "filename": "BossMoonQueen FullMoon 4",
+   "frame": {
+    "x": 640,
+    "y": 640,
+    "w": 160,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 160
+   },
+   "duration": 130
+  },
+  {
+   "filename": "BossMoonQueen FullMoon 5",
+   "frame": {
+    "x": 800,
+    "y": 640,
+    "w": 160,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 160
+   },
+   "duration": 130
   }
  ],
  "meta": {
@@ -491,7 +623,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 1280,
-   "h": 640
+   "h": 800
   },
   "scale": "1",
   "palette": "Cartridge 64",
@@ -525,6 +657,12 @@
     "from": 14,
     "to": 21,
     "direction": "forward"
+   },
+   {
+    "name": "FullMoon",
+    "from": 22,
+    "to": 27,
+    "direction": "forward"
    }
   ],
   "crown": {
@@ -533,6 +671,7 @@
     33,
     0
    ]
-  }
+  },
+  "f4": "Death redrawn (light goes out; hide the crown overlay while it plays); row FullMoon appended (frames 22-27)"
  }
 }

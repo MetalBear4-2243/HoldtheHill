@@ -223,7 +223,7 @@
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/content/feel.py",
+  "source": "hold-the-hill-beta-build-art/fixes",
   "image": "tower_burrow.png",
   "format": "RGBA8888",
   "size": {
@@ -251,6 +251,7 @@
     "to": 9,
     "direction": "forward"
    }
-  ]
+  ],
+  "note": "Mound base at y = 50-58, crater at the top. Opaque: hide the ant sprite while idle shows."
  }
 }

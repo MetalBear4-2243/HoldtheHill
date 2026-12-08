@@ -5,142 +5,142 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "sourceSize": {
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "duration": 150
   },
   {
    "filename": "hazard_pesticide_cloud loop 1",
    "frame": {
-    "x": 320,
+    "x": 640,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "sourceSize": {
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "duration": 150
   },
   {
    "filename": "hazard_pesticide_cloud loop 2",
    "frame": {
-    "x": 640,
+    "x": 1280,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "sourceSize": {
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "duration": 150
   },
   {
    "filename": "hazard_pesticide_cloud loop 3",
    "frame": {
-    "x": 960,
-    "y": 0,
-    "w": 320,
-    "h": 160
+    "x": 0,
+    "y": 320,
+    "w": 640,
+    "h": 320
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "sourceSize": {
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "duration": 150
   },
   {
    "filename": "hazard_pesticide_cloud loop 4",
    "frame": {
-    "x": 1280,
-    "y": 0,
-    "w": 320,
-    "h": 160
+    "x": 640,
+    "y": 320,
+    "w": 640,
+    "h": 320
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "sourceSize": {
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "duration": 150
   },
   {
    "filename": "hazard_pesticide_cloud loop 5",
    "frame": {
-    "x": 1600,
-    "y": 0,
-    "w": 320,
-    "h": 160
+    "x": 1280,
+    "y": 320,
+    "w": 640,
+    "h": 320
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "sourceSize": {
-    "w": 320,
-    "h": 160
+    "w": 640,
+    "h": 320
    },
    "duration": 150
   }
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/fx.py",
+  "source": "hold-the-hill-beta-build-art/fixes",
   "image": "hazard_pesticide_cloud.png",
   "format": "RGBA8888",
   "size": {
    "w": 1920,
-   "h": 160
+   "h": 640
   },
   "scale": "1",
   "palette": "Cartridge 64",
@@ -151,6 +151,7 @@
     "to": 5,
     "direction": "forward"
    }
-  ]
+  ],
+  "note": "FRAME SIZE CHANGED 320x160 -> 640x320 (same tag, same 6 frames). Sparse wisps, tiles in x and y. Drawn for a renderer alpha of 0.5-0.6 (the prefab is 0.3 today)."
  }
 }

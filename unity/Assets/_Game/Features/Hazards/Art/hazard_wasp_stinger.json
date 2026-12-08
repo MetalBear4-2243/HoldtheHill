@@ -5,32 +5,32 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 16,
-    "h": 16
+    "w": 32,
+    "h": 32
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 16,
-    "h": 16
+    "w": 32,
+    "h": 32
    },
    "sourceSize": {
-    "w": 16,
-    "h": 16
+    "w": 32,
+    "h": 32
    },
    "duration": 200
   }
  ],
  "meta": {
   "app": "bbkit.py (Python + Pillow)",
-  "source": "hold-the-hill-beta-build-art/fx.py",
+  "source": "hold-the-hill-beta-build-art/fixes",
   "image": "hazard_wasp_stinger.png",
   "format": "RGBA8888",
   "size": {
-   "w": 16,
-   "h": 16
+   "w": 32,
+   "h": 32
   },
   "scale": "1",
   "palette": "Cartridge 64",
@@ -41,6 +41,7 @@
     "to": 0,
     "direction": "forward"
    }
-  ]
+  ],
+  "note": "FRAME SIZE CHANGED 16x16 -> 32x32 (PPU 64: half a unit tall). Same tag."
  }
 }
