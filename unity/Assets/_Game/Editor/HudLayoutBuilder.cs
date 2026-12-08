@@ -577,6 +577,25 @@ namespace HoldTheHill.EditorTools
         }
 
         // The small key name under a button's label ("Space", "B").
+        // Writes a piece's label from the strings tables, so a rerun picks up changed words for pieces made by an
+        // older builder (Next wave, Next level, Target order) that only lay them out. The key hint is skipped.
+        private static void SetLabel(Component piece, string text)
+        {
+            foreach (TMP_Text label in piece.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.gameObject.name != "Key Hint")
+                {
+                    if (label.text != text)
+                    {
+                        label.text = text;
+                        EditorUtility.SetDirty(label);
+                    }
+
+                    return;
+                }
+            }
+        }
+
         private static void KeyHint(Button button, string key, int layer)
         {
             Transform old = button.transform.Find("Key Hint");
@@ -841,6 +860,7 @@ namespace HoldTheHill.EditorTools
                 B.Anchor((RectTransform)next.transform, new Vector2(1f, 0f), new Vector2(-RailPad, BottomBarHeight + foot), new Vector2(RailInner, NextWaveHeight));
                 KitDressing.Button(next.GetComponent<Button>(), KitSlot.NextWaveNormal, KitSlot.NextWaveHover, KitSlot.NextWavePressed, KitSlot.NextWaveDisabled);
                 Flat(next.GetComponent<Button>());
+                SetLabel(next, UiStrings.NextWave);
                 KeyHint(next.GetComponent<Button>(), FrameStrings.NextWaveKey, layer);
             }
 
@@ -1262,6 +1282,7 @@ namespace HoldTheHill.EditorTools
             {
                 var titleRect = (RectTransform)title.transform;
                 titleRect.anchoredPosition = new Vector2(textInset, titleRect.anchoredPosition.y);
+                SetLabel(title.transform, UiStrings.StandingOrder);
             }
 
             foreach (Button plain in card.GetComponentsInChildren<Button>(true))
@@ -1341,6 +1362,12 @@ namespace HoldTheHill.EditorTools
                 KitDressing.Button(made);
                 nextLevel.objectReferenceValue = made;
                 so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Its words are kept up to date on every run (the result panel reads them back as its label).
+            if (nextLevel.objectReferenceValue is Button nextButton)
+            {
+                SetLabel(nextButton, FrameStrings.NextLevel);
             }
 
             foreach (string field in new[] { "_next", "_restart", "_backToMap", "_home" })

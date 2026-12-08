@@ -191,10 +191,15 @@ namespace HoldTheHill.Features.Tutorial
         public static readonly (int wave, string was, string line)[] MeadowWaveLines =
         {
             (1, "Default Description", "The Meadow is wide. Spread your ants along the road."),
+            (2, "Watch out! Scarabs move quick!", "Scarabs! Fast, weak, and many."),
+            (3, "Rhino Beetles have a regenerating shield.", "Rhino Beetles! Their shields grow back."),
             (4, "Bees can only be targeted by bullets.", "Wasps fly. Only Bullet Ants can hit them."),
+            (5, "Rolly Pollies curl up for defense and speed.", "Rolly Pollies! They curl and race when hit."),
+            (6, "Silverfish can be clicked on for a quick kill.", "Silverfish! Click them to squash them."),
             (7, "Default Description", "Two roads of trouble. Check your target orders."),
             (8, "Default Description", "Dust again. Build where it can't reach."),
             (9, "Default Description", "The bird is back. Keep a finger on B."),
+            (10, "Queen Mantis incoming! Watch out for its healing and resurrection powers!", "The Queen Mantis! Hit her while she prays."),
         };
 
         /// <summary>Finds a level by id; null for any other.</summary>

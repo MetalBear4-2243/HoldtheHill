@@ -366,10 +366,15 @@ namespace HoldTheHill.Features.WorldMap
         {
             foreach (PlannedWave wave in plan.Waves)
             {
-                var parts = new List<string>();
+                var line = new System.Text.StringBuilder();
                 foreach (PlannedGroup group in wave.Groups)
                 {
-                    parts.Add(group.IsChampion
+                    if (line.Length > 0)
+                    {
+                        line.Append(group.IsChampion ? CampaignStrings.WaveChampionJoin : CampaignStrings.WaveGroupJoin);
+                    }
+
+                    line.Append(group.IsChampion
                         ? string.Format(CampaignStrings.WaveChampionFormat, group.DisplayName)
                         : string.Format(CampaignStrings.WaveGroupFormat, group.DisplayName, group.Count));
                     if (!plan.EnemyNames.Contains(group.DisplayName))
@@ -378,7 +383,7 @@ namespace HoldTheHill.Features.WorldMap
                     }
                 }
 
-                wave.Description = string.Join(CampaignStrings.WaveGroupJoin, parts);
+                wave.Description = line.ToString();
             }
         }
     }

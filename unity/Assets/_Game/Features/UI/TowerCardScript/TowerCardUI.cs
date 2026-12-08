@@ -31,6 +31,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private bool _showingSelected;
     private int _shownCost = -1;
     private string _shownName;
+    private float _tooltipHeight;
 
     // Locked (not taught yet in this Boot Camp level) and too dear (costs more Honeydew than is held), 12-08.
     // Both are drawn on the card itself with one label made the first time it is needed.
@@ -204,6 +205,30 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
                 ? LockedTooltipFor(ShownName, _taughtIn)
                 : TooltipFor(ShownName, towerData.towerDescription, towerData.name);
             tooltipPanel.SetActive(true);
+            FitTooltip();
+        }
+    }
+
+    // A kingdom's name with the plain one after it, "Swarm Raider (Crazy Ant)", can need a line more than
+    // the box holds in a kit's pixel font, which never shrinks under 20 px: the box grows up to fit the text.
+    void FitTooltip()
+    {
+        if (!(tooltipPanel.transform is RectTransform box))
+        {
+            return;
+        }
+
+        if (_tooltipHeight <= 0f)
+        {
+            _tooltipHeight = box.sizeDelta.y;
+        }
+
+        box.sizeDelta = new Vector2(box.sizeDelta.x, _tooltipHeight);
+        tooltipText.ForceMeshUpdate();
+        float over = tooltipText.textBounds.size.y - tooltipText.rectTransform.rect.height;
+        if (over > 0f)
+        {
+            box.sizeDelta = new Vector2(box.sizeDelta.x, _tooltipHeight + over + 4f);
         }
     }
 

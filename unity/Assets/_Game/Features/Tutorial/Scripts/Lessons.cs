@@ -121,9 +121,20 @@ namespace HoldTheHill.Features.Tutorial
         /// <param name="args">Values for a line with a format slot.</param>
         public static bool ShowOnce(string key, Sprite art = null, params object[] args)
         {
+            return ShowOnce(key, art, null, args);
+        }
+
+        // As above; a card's "what it does" is replaced by <paramref name="what"/> when it is given.
+        private static bool ShowOnce(string key, Sprite art, string what, object[] args)
+        {
             if (!LessonStrings.TryGet(key, out LessonText text))
             {
                 return false;
+            }
+
+            if (!string.IsNullOrEmpty(what))
+            {
+                text = text.WithWhat(what);
             }
 
             if (text.Kind == LessonKind.Coach)
@@ -185,6 +196,16 @@ namespace HoldTheHill.Features.Tutorial
         {
             string key = LessonStrings.KeyFor(prefabOrKindName);
             return key != null && ShowOnce(key, art);
+        }
+
+        /// <summary>
+        /// As <see cref="ShowOnceFor(string, Sprite)"/>, with the card's "what it does" given by the caller: a power-up's
+        /// card reads <c>PowerUpStrings.Description</c> with the level's own numbers, so it can't disagree with the slot.
+        /// </summary>
+        public static bool ShowOnceFor(string prefabOrKindName, Sprite art, string what)
+        {
+            string key = LessonStrings.KeyFor(prefabOrKindName);
+            return key != null && ShowOnce(key, art, what, null);
         }
 
         /// <summary>Makes the Queen say <paramref name="line"/> now, seen before or not. For a seen Boot Camp lesson.</summary>

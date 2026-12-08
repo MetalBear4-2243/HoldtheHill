@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: economy.5
   DisplayName: Salvage Crew
-  Description: Sell refund +10 points
+  Description: Selling pays back 85%, not 75%
   Cost: 4
   Requires:
   - {fileID: 11400000, guid: 719ae3b7be224e8498709d006419ba49, type: 2}

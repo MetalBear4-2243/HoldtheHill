@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: fire.3
   DisplayName: Kindled Rhythm
-  Description: All towers' fire rate +{value}%
+  Description: Tower attack speed +{value}%
   Cost: 3
   Requires:
   - {fileID: 11400000, guid: 054d241fcf43774449dd437a4d2fb6d4, type: 2}

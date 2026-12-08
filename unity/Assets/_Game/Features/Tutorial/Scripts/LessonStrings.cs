@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HoldTheHill.Features.PowerUps;
 
 namespace HoldTheHill.Features.Tutorial
 {
@@ -48,6 +49,12 @@ namespace HoldTheHill.Features.Tutorial
 
         /// <summary>A card that is only an Almanac entry: nothing pops up for it (the plain Basic Beetle).</summary>
         public bool Quiet { get; }
+
+        /// <summary>The same lesson with another "what it does" (a power-up card's line from the level's own numbers).</summary>
+        public LessonText WithWhat(string what)
+        {
+            return new LessonText(Key, Kind, Line, Title, what, Tip, Quiet);
+        }
     }
 
     /// <summary>
@@ -71,7 +78,6 @@ namespace HoldTheHill.Features.Tutorial
         public const string TooDearMark = "X";
         public const string HitsFlyersYes = "Hits flyers: yes";
         public const string HitsFlyersNo = "Hits flyers: no";
-        public const string HitsFlyersMines = "Hits flyers: its mines do";
 
         /// <summary>The longest a Queen's line may be.</summary>
         public const int MaxLineLength = 90;
@@ -106,7 +112,7 @@ namespace HoldTheHill.Features.Tutorial
             Line("class-monk", "The Trap-Jaw snaps bugs back down the road. Put it by a bend."),
 
             // ---- Boot Camp B3, Weather the Hill ----
-            Line("burrow", "Poison cloud! Press B to burrow. Burrowed ants are safe but stop fighting."),
+            Line("burrow", "Pesticide! Press B to burrow. Burrowed ants are safe but stop fighting."),
             Line("unburrow", "Press B again to come back up."),
             Line("forecast", "The left rail warns you before each hazard. Watch it."),
             Line("flyers", "Wasps fly over the road. Only Bullet Ants can hit them."),
@@ -114,14 +120,14 @@ namespace HoldTheHill.Features.Tutorial
 
             // ---- Boot Camp B4, Royal Decree ----
             Line("powerup", "A gift fell! Click it before it fades."),
-            Line("cluster", "Honeydew on the ground! Click it before it soaks away."),
+            Line("cluster", "Honeydew on the ground! Click the gold drops. Leave the dark ones."),
             Line("class-cleric", "The Matabele rallies ants near it. Build it between your best ones."),
             Line("mantis-spawn", "Mantis Spawn are small but come in numbers. You know what to do."),
             Line("boss", "A boss! The Centipede splits when it dies, and each piece is faster."),
 
             // ---- Coach marks, outside battles ----
             Coach("amber", "Every fight pays amber, win or lose. Spend it in the Amber Sky."),
-            Coach("kingdoms", "Choose a kingdom to lead. Each fights in its own way."),
+            Coach("kingdoms", "Choose a kingdom to lead. Its towers wear its colours and names."),
             Coach("map", "Each land is six fights. Win all six to hold it and take its prize."),
             Coach("map-reward", "The picture shows the prize. This one starts every fight with more Honeydew."),
             Coach("map-distance", "The farther from home, the tougher the bugs."),
@@ -149,7 +155,7 @@ namespace HoldTheHill.Features.Tutorial
                 "Silverfish! Click them to squash them."),
             Card("enemy-mantis-spawn", "Mantis Spawn", "Small, cheap, many.", "Splash and poison clear them.",
                 "Mantis Spawn are small but come in numbers."),
-            Card("enemy-tick", "Tick", "No single hit deals more than 6 damage to it.", "Use many small hits: Crazy Ants, poison, fire.",
+            Card("enemy-tick", "Tick", "No single hit deals more than 6 damage to it.", "Use many small hits: Crazy Ants and Fire Ants.",
                 "A Tick! Big hits bounce off. Sting it with many small ones."),
             Card("enemy-wolf-spider", "Wolf Spider", "Splits into 4 Spiderlings when she dies.", "Kill her where fire or mines are waiting.",
                 "A Wolf Spider carries her young. Kill her where your fire waits."),
@@ -169,7 +175,7 @@ namespace HoldTheHill.Features.Tutorial
                 "The Centipede splits when it dies, and the pieces are faster."),
             Card("boss-queen-mantis", "Queen Mantis", "White: heals her kind. Black: raises the dead.", "Hit her while she prays between shades.",
                 "The Queen Mantis! Hit her while she prays between shades."),
-            Card("boss-stag-beetle", "Stag Beetle", "Winds up, charges 4 tiles shrugging off damage, then stands winded.", "Put your damage after a long straight.",
+            Card("boss-stag-beetle", "Stag Beetle", "Winds up, charges 4 tiles taking less damage, then stands winded.", "Put your damage after a long straight.",
                 "The Stag Beetle charges! Hit it when it stands winded."),
             Card("boss-marsh-toad", "Marsh Toad", "Marks a tower, then swallows it for 6 s.", "Burrow the marked tower.",
                 "The Marsh Toad marks a tower. Burrow it before the tongue lands."),
@@ -182,7 +188,7 @@ namespace HoldTheHill.Features.Tutorial
             Card("haz-dust", "Dust", "Stuns towers inside it; hurts enemies inside it.", "Build away from the ring, or wait it out.",
                 "Dust is settling! Towers in it are stunned. Bugs in it get hurt."),
             Card("haz-pesticide", "Pesticide", "Stuns every tower that isn't burrowed.", "Press B before the cloud lands.",
-                "Poison cloud! Press B to burrow before it lands."),
+                "Pesticide! Press B to burrow before it lands."),
             Card("haz-stinger", "Stinger", "Makes towers nearby miss for a moment.", "Spread your ants out.",
                 "Stingers make nearby towers miss for a moment. Spread your ants out."),
             Card("haz-bird", "Bird shadow", "Snatches any tower under it.", "Burrow before it lands.",
@@ -196,21 +202,24 @@ namespace HoldTheHill.Features.Tutorial
             Card("haz-eclipse", "Eclipse", "Every tower's reach is a quarter shorter for 8 s.", "Build close to the road.",
                 "She's hiding the sun! Our reach is shorter."),
             Card("haz-pit", "Sand Pit", "The Antlion leaves it behind: towers beside it are stunned.", "Burrow through it, or keep off the road's edge.",
-                "A sand pit! Towers beside it are stuck. Burrow through it."),
+                "A Sand Pit! Towers beside it are stuck. Burrow through it."),
 
             // ---- Name cards: power-ups ----
-            Card("pu-frenzy", "Swarm Frenzy", "Every tower attacks twice as fast for 10 s.", "Save it for a big wave.",
+            // Name and "what it does" come from PowerUpStrings, the words the slot uses. These are the code
+            // defaults; the card in a run reads the level's own PowerUpSettings (Lessons.ShowOnceFor with
+            // PowerUpStrings.Description), so a balance change can't make a card wrong.
+            PowerUpCard("pu-frenzy", PowerUpKind.SwarmFrenzy, "Save it for a big wave.",
                 "Gifts wait in this slot. It holds one. Click it to use it."),
-            Card("pu-gift", "Royal Gift", "A free upgrade for one tower.", "Spend it on your best ant.",
+            PowerUpCard("pu-gift", PowerUpKind.RoyalGift, "Spend it on your best ant.",
                 "Royal Gift: click the slot, then a tower, for a free upgrade."),
-            Card("pu-jelly", "Royal Jelly", "Heals the Queen by 20.", "Hold it until the Queen is under half.",
+            PowerUpCard("pu-jelly", PowerUpKind.RoyalJelly, "Hold it until the Queen is under half.",
                 "Royal Jelly heals me. Save it for when I'm hurt."),
-            Card("pu-flood", "Sticky Flood", "Slows every bug by half for 6 s.", "Use it when a fast pack is past your best towers.",
+            PowerUpCard("pu-flood", PowerUpKind.StickyFlood, "Use it when a fast pack is past your best towers.",
                 "Sticky Flood slows every bug."),
-            Card("pu-rain", "Acid Rain", "Every bug on the map takes 30 damage.", "Best on a swarm; wasted on one big bug.",
+            PowerUpCard("pu-rain", PowerUpKind.AcidRain, "Best on a swarm; wasted on one big bug.",
                 "Acid Rain hurts every bug at once."),
-            Card("pu-shell", "Hard Shell", "For 10 s no tower can be stunned, made to miss or snatched.", "Press it when a hazard's warning starts.",
-                "Hard Shell: no hazard can touch us for a while."),
+            PowerUpCard("pu-shell", PowerUpKind.HardShell, "Press it when a hazard's warning starts.",
+                "Hard Shell: no stuns, misses or snatches for a while."),
         };
 
         private static readonly Dictionary<string, LessonText> ByKey = Index();
@@ -269,13 +278,13 @@ namespace HoldTheHill.Features.Tutorial
             ["tip-objective"] = "What wins this fight.",
             ["tip-tracker"] = "Waves cleared, and the bugs coming next.",
             ["tip-forecast"] = "The next hazard and how long until it starts.",
-            ["tip-triangle"] = "Fights won on this land. Win all six to hold it.",
+            ["tip-triangle"] = "Fights won on this land. Win all six (and a kingdom's siege) to hold it.",
             ["tip-buffs"] = "Bonuses from the lands you hold.",
             ["tip-burrow-all"] = "Burrows every tower, or brings them all up. B does the same.",
             ["tip-almanac"] = "Every tower, bug, hazard and power-up you can meet.",
             ["tip-upgrade"] = "Makes this tower stronger. U does the same.",
-            ["tip-sell"] = "Removes this tower and pays back 75% of what it cost.",
-            ["tip-burrow"] = "Safe from spray and birds while burrowed, but it cannot attack.",
+            ["tip-sell"] = "Removes this tower and pays back part of what it cost.",
+            ["tip-burrow"] = "Burrowed: safe from Pesticide, birds, wind and sap, but it can't attack.",
             ["tip-order"] = "Which bug this tower picks: First, Last or Closest.",
         };
 
@@ -290,7 +299,7 @@ namespace HoldTheHill.Features.Tutorial
             ["Enemy_Centipede"] = "Each Centipede piece is faster. Put more damage near the hill.",
             ["Enemy_Silverfish"] = "Silverfish slipped by. Click them to squash them.",
             ["Enemy_QueenMantis"] = "The Queen Mantis walked in. Hit her while she prays.",
-            ["Enemy_Tick"] = "Ticks shrugged off your big hits. Use Crazy Ants, poison and fire.",
+            ["Enemy_Tick"] = "Ticks shrugged off your big hits. Use Crazy Ants and Fire Ants.",
             ["Enemy_WolfSpider"] = "The Wolf Spider's young got through. Kill her where fire waits.",
             ["Enemy_Spiderling"] = "Spiderlings got through. Fire Ants burn crowds.",
             ["Enemy_PondSkater"] = "Pond Skaters ignore sap. Use Trap-Jaws and mines.",
@@ -298,24 +307,26 @@ namespace HoldTheHill.Features.Tutorial
             ["Enemy_MedicMite"] = "Medic Mites kept them alive. Set a tower to Last to pick them out.",
             ["Enemy_MoonAnt"] = "Moon Ants marched in. Put more ants near the hill.",
             ["Enemy_StagBeetle"] = "The Stag Beetle charged past. Hit it when it stands winded.",
-            ["Enemy_MarshToad"] = "The Marsh Toad ate your best ants. Burrow the marked tower.",
+            ["Enemy_MarshToad"] = "The Marsh Toad swallowed your ants. Burrow the marked one in time.",
             ["Enemy_Antlion"] = "The Antlion's shield held. Hit it while it digs.",
             ["Enemy_MoonQueen"] = "The Moon Queen's shield held. Strike at New Moon.",
         };
 
         public const string LossHintDefault = "Try upgrading fewer towers and building more.";
 
-        // Role tag and flyer rule per tower, by its TowerData asset name. The roles follow the code's classes.
+        // Role tag and flyer rule per tower, by its TowerData asset name. The roles are plain jobs (the
+        // approved TUTORIAL_PLAN tags, plus Snapper and Rallier for the two towers it did not have), not the
+        // art's class words. Only the Bullet Ant hits flyers: Carpenter mines skip them (12-08).
         private static readonly Dictionary<string, (string role, string flyers)> Towers = new Dictionary<string, (string, string)>
         {
-            ["Ant"] = ("Tank", HitsFlyersNo),
+            ["Ant"] = ("Brawler", HitsFlyersNo),
             ["BulletAnt"] = ("Sniper", HitsFlyersYes),
-            ["CrazyAnt"] = ("Assassin", HitsFlyersNo),
-            ["FireAnt"] = ("Alchemist", HitsFlyersNo),
-            ["SapAnt"] = ("Artificer", HitsFlyersNo),
-            ["CarpenterAnt"] = ("Knight", HitsFlyersMines),
-            ["TrapJawAnt"] = ("Monk", HitsFlyersNo),
-            ["MatabeleAnt"] = ("Cleric", HitsFlyersNo),
+            ["CrazyAnt"] = ("Poisoner", HitsFlyersNo),
+            ["FireAnt"] = ("Flamer", HitsFlyersNo),
+            ["SapAnt"] = ("Slower", HitsFlyersNo),
+            ["CarpenterAnt"] = ("Trapper", HitsFlyersNo),
+            ["TrapJawAnt"] = ("Snapper", HitsFlyersNo),
+            ["MatabeleAnt"] = ("Rallier", HitsFlyersNo),
         };
 
         /// <summary>Every lesson, in table order.</summary>
@@ -408,6 +419,11 @@ namespace HoldTheHill.Features.Tutorial
         private static LessonText Card(string key, string title, string what, string tip, string line, bool quiet = false)
         {
             return new LessonText(key, LessonKind.Card, line, title, what, tip, quiet);
+        }
+
+        private static LessonText PowerUpCard(string key, PowerUpKind kind, string tip, string line)
+        {
+            return Card(key, PowerUpStrings.Name(kind), PowerUpStrings.Description(kind, null), tip, line);
         }
 
         private static Dictionary<string, LessonText> Index()

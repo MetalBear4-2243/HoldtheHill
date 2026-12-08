@@ -14,7 +14,7 @@ namespace HoldTheHill.Features.WorldMap
         public const string RowWon = "Won";
         public const string RowNext = "Next";
         public const string RowLocked = "Later";
-        public const string RowTried = "Lost once";
+        public const string RowTried = "Lost";
         public const string RowTitleFormat = "{0}. {1}";
         public const string RowDetailFormat = "{0}";
         public const string RowDetailHazardFormat = "{0}  |  {1}";
@@ -53,9 +53,9 @@ namespace HoldTheHill.Features.WorldMap
         public const string StepsOne = "1 step";
         public const string StepsFormat = "{0} steps";
         public const string ThreadsFormat = "Threads cut {0} / {1}";
-        public const string MoonHeldFormat = "The Moon Queen is held by {0} threads. Cut {1} to reach her.";
+        public const string MoonHeldFormat = "{0} threads hold the Moon Queen. Cut {1} more to reach her.";
         public const string MoonNeedsLand = "Win land next to the Moon to reach her.";
-        public const string NotReachable = "Win a hex next to this one first.";
+        public const string NotReachable = "Win a land next to this one first.";
         public const string ContestedFormat = "{0} of 6 won";
         public const string ChooseStartNote = "Six fights make this land yours. The first four are Boot Camp.";
         public const string ChampionSuffixFormat = "{0} (champion)";
@@ -67,7 +67,9 @@ namespace HoldTheHill.Features.WorldMap
         // Wave descriptions
         public const string WaveGroupFormat = "{0} x{1}";
         public const string WaveChampionFormat = "the {0}!";
-        public const string WaveGroupJoin = ", then ";
+        // Groups are listed with commas; only the champion gets "then", so a long wave stays one short line.
+        public const string WaveGroupJoin = ", ";
+        public const string WaveChampionJoin = ", then ";
         public const string WaveNameFormat = "Wave {0}";
 
         // Colony line and rail rows for the new buff kinds

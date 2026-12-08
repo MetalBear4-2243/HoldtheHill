@@ -11,8 +11,8 @@ namespace HoldTheHill.Features.WorldMap
         public const string BackToMap = "Back to map";
         public const string BorderClosedFormat = "Border closed: beat the {0}";
         public const string ChooseStartHint = "Pick your start";
-        public const string ChooseStartGuide = "Click a glowing hex (white ring) to begin your campaign. Each hex is six fights: win all six to hold it and take its prize.";
-        public const string PickNeighbourHint = "Pick a hex next to your land.";
+        public const string ChooseStartGuide = "Click a glowing land (white ring) to begin your campaign. Each land is six fights: win all six to hold it and take its prize.";
+        public const string PickNeighbourHint = "Pick a land next to yours.";
         public const string CompleteTitle = "Campaign complete, for now";
         public const string CompleteBody = "The Moon Ants stir...";
         public const string StartOver = "Start over";
@@ -39,7 +39,7 @@ namespace HoldTheHill.Features.WorldMap
         public const string NewCampaignShort = "Start over";
         public const string ColonyHoneydewFormat = "+{0} Honeydew";
         public const string ColonyDamageFormat = "+{0}% damage";
-        public const string ColonySpeedFormat = "+{0}% speed";
+        public const string ColonySpeedFormat = "+{0}% attack speed";
         public const string ColonyQueenFormat = "+{0} Queen health";
     }
 }

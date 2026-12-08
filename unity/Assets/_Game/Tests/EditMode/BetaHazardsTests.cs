@@ -64,9 +64,11 @@ namespace HoldTheHill.Tests
             StringAssert.Contains("Burrow", HazardStrings.Answer(HazardKind.SapDrip));
             StringAssert.Contains("Burrow", HazardStrings.Answer(HazardKind.Sunbeam));
             StringAssert.Contains("Burrow", HazardStrings.Answer(HazardKind.SandPit));
-            // No dodge for these two, so the line must not promise one.
+            // No dodge for these two, so the line must not promise one. Dust says burrowing doesn't help (12-08):
+            // players who just learned B would press it.
             StringAssert.DoesNotContain("urrow", HazardStrings.Answer(HazardKind.Eclipse));
-            StringAssert.DoesNotContain("urrow", HazardStrings.Answer(HazardKind.Dust));
+            StringAssert.DoesNotContain("Press B", HazardStrings.Answer(HazardKind.Dust));
+            StringAssert.Contains("even burrowed", HazardStrings.Answer(HazardKind.Dust));
         }
 
         [Test]

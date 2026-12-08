@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: ballistics.6
   DisplayName: Battle Rhythm
-  Description: Tower fire rate +{value}%
+  Description: Tower attack speed +{value}%
   Cost: 4
   Requires:
   - {fileID: 11400000, guid: 72498b3b07c1e004699ff964080d8526, type: 2}

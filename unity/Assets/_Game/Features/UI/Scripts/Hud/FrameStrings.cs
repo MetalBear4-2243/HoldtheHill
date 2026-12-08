@@ -32,23 +32,26 @@ namespace HoldTheHill.Features.UI
         public const string BuffsTitle = "Colony";
         public const string BuffHoneydewFormat = "+{0} Honeydew";
         public const string BuffDamageFormat = "+{0}% damage";
-        public const string BuffSpeedFormat = "+{0}% speed";
-        public const string BuffQueenFormat = "+{0} Queen";
+        public const string BuffSpeedFormat = "+{0}% attack speed";
+        public const string BuffQueenFormat = "+{0} Queen health";
         public const string BuffMoreFormat = "+{0} more";
-        public const string BurrowAll = "Burrow All";
+        public const string BurrowAll = "Burrow all";
         public const string BurrowAllKey = "B";
         public const string NextWaveKey = "Space";
 
         // Result panel: on to the next level of the level list after a win.
-        public const string NextLevel = "Next Level";
+        public const string NextLevel = "Next level";
 
         // Selected tower card: stat lines.
         public const string StatDamageFormat = "Damage {0}";
         public const string StatNoDamage = "Damage none";
         public const string StatRateFormat = "Rate {0} s";
         public const string StatRangeFormat = "Range {0}";
-        public const string StatHitsFlyingYes = "Hits flying: yes";
-        public const string StatHitsFlyingNo = "Hits flying: no";
+        public const string StatHitsFlyingYes = "Hits flyers: yes";
+        public const string StatHitsFlyingNo = "Hits flyers: no";
+        // The Matabele Ant attacks nothing: its "damage" is how much faster it makes the towers near it.
+        public const string StatRallyFormat = "Rally +{0}%";
+        public const string StatRallyEveryFormat = "Every {0} s";
 
         // Shop: the mark on a card the player cannot pay for.
         public const string TooDearMark = "X";

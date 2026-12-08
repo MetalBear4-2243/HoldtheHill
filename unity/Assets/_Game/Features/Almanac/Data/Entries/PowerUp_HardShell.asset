@@ -16,10 +16,10 @@ MonoBehaviour:
   _isBoss: 0
   _displayName: Hard Shell
   _icon: {fileID: 1358052254, guid: d7ccbeb0aba3dff4284fae853fee4317, type: 3}
-  _description: 'For 10 s no tower can be stunned, made to miss or snatched.
+  _description: 'For 10 s no hazard can stun, snatch or make your ants miss.
 
     Tip: Press it when a hazard''s warning starts.'
-  _personality: 'Hard Shell: no hazard can touch us for a while.'
+  _personality: 'Hard Shell: no stuns, misses or snatches for a while.'
   _tower: {fileID: 0}
   _enemyPrefab: {fileID: 0}
   _health: 0

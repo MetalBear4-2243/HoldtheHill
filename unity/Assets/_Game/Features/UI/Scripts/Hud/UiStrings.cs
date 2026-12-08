@@ -9,7 +9,7 @@ namespace HoldTheHill.Features.UI
         // AX 2 (12-08): the bar's title and its numbers ("Queen 14/20"), and the mark added at low health.
         public const string QueenHealthFormat = "{0}  {1}/{2}";
         public const string QueenHealthLowMark = "  !";
-        public const string NextWave = "Next Wave";
+        public const string NextWave = "Next wave";
         public const string Paused = "Paused";
         public const string Resume = "Resume";
         public const string RestartLevel = "Restart level";
@@ -32,7 +32,7 @@ namespace HoldTheHill.Features.UI
         public const string TowerLevelFormat = "Level {0} / {1}";
         public const string UpgradeFormat = "Upgrade  {0}";
         public const string MaxLevel = "Max level";
-        public const string StandingOrder = "Target";
+        public const string StandingOrder = "Target order";
         public const string OrderFirst = "First";
         public const string OrderLast = "Last";
         public const string OrderClosest = "Closest";
@@ -76,7 +76,7 @@ namespace HoldTheHill.Features.UI
         public const string MantisBarFormat = "{0} - {1}";
         public const string QueenMantis = "Queen Mantis";
         public const string MantisWhite = "White: heals";
-        public const string MantisBlack = "Black: raises the fallen";
+        public const string MantisBlack = "Black: raises the dead";
         public const string MantisPraying = "Praying: hit her now";
 
         // The nest home screen. Level titles come from Core's LevelCatalogue, beside their scene ids.
@@ -86,8 +86,8 @@ namespace HoldTheHill.Features.UI
         // Kingdom page. Kingdom names come from KingdomCatalogue; trait lines from each KingdomData.
         public const string Kingdom = "Kingdom";
         public const string ChooseKingdom = "Choose your kingdom";
-        public const string ChooseKingdomToast = "The tutorial is won! Choose your kingdom.";
-        public const string KingdomButtonLockedHint = "Win First Dig to choose your kingdom.";
+        public const string ChooseKingdomToast = "Boot Camp is won! Choose your kingdom.";
+        public const string KingdomButtonLockedHint = "Finish Boot Camp to choose your kingdom.";
         public const string Choose = "Choose";
         public const string Chosen = "Chosen";
         public const string Locked = "Locked";
@@ -96,7 +96,8 @@ namespace HoldTheHill.Features.UI
         public const string StartersHeading = "Ready to lead";
         public const string OthersHeading = "Waiting to be freed";
         public const string LeadingFormat = "Leading the {0}";
-        public const string NewKingdomsFormat = "{0} new kingdom(s) have joined your colony!";
+        public const string NewKingdomsFormat = "{0} new kingdoms have joined your colony!";
+        public const string NewKingdomOne = "A new kingdom has joined your colony!";
         public const string KingdomJoinedFormat = "{0} have joined your colony!";
 
         // Amber Sky, the skill tree page. Node names and effect lines come from each SkillNodeData.
@@ -123,19 +124,19 @@ namespace HoldTheHill.Features.UI
         public const string Workshop = "Workshop";
         public const string QueensChamber = "Queen's Chamber";
         public const string Surface = "Surface";
-        public const string DefendFormat = "Defend {0}";
+        public const string DefendHill = "Defend this hill";
         public const string LeaveColony = "Leave the colony?";
         public const string Stay = "Stay";
         public const string Leave = "Leave";
         public const string ComingSoon = "Coming soon";
 
         // Names of the things in the room close-ups, shown beside their focus brackets: the Workshop's objects
-        // by the Settings tab they open, the Queen's stations by the project they will hold. The Surface's
+        // by the Settings tab they open, the Queen's stations by what they open or will hold (the table opens the
+        // Amber Sky, so it carries that name: "Upgrade" already means a tower upgrade in battle). The Surface's
         // tunnel exit is labelled Leave; Map Room pins carry their hill's title.
         public const string AudioSettings = "Audio";
         public const string DisplaySettings = "Display";
         public const string AccessibilitySettings = "Accessibility";
         public const string Brood = "Brood";
-        public const string Upgrades = "Upgrades";
     }
 }

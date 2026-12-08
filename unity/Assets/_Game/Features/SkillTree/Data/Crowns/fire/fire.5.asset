@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: fire.5
   DisplayName: Wildfire
-  Description: Every tower's hits have a 15% chance to set a 3 second burn, 4 damage per second.
+  Description: 'Each hit has a 15% chance to burn the bug: 4 damage a second for 3 s.'
   Cost: 5
   Requires:
   - {fileID: 11400000, guid: ca7428293da58584da6d3246c5c85052, type: 2}
