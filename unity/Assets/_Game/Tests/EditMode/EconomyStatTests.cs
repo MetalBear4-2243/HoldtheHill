@@ -23,11 +23,12 @@ namespace HoldTheHill.Tests
             var fireAnt = UnityEditor.AssetDatabase.LoadAssetAtPath<TowerData>(
                 "Assets/_Game/Features/Towers/Data/FireAnt.asset");
             Assert.IsNotNull(fireAnt);
-            Assert.AreEqual(200, TowerPlacer.BuildCost(fireAnt));
+            Assert.AreEqual(150, TowerPlacer.BuildCost(fireAnt));
 
             Stats.Set(Stats.SourceTree, new[] { new StatModifier(StatId.TowerBuildCost, ModOp.Percent, -5f) });
 
-            Assert.AreEqual(190, TowerPlacer.BuildCost(fireAnt));
+            // 150 x 0.95 = 142.5, rounded away from zero.
+            Assert.AreEqual(143, TowerPlacer.BuildCost(fireAnt));
         }
 
         [Test]
