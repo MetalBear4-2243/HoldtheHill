@@ -40,13 +40,34 @@ namespace HoldTheHill.Core
             new LevelInfo("L01_Meadow", "Meadow", isBossLevel: true),
         };
 
+        /// <summary>The shared battle scene pair that plays any battlefield (campaign fights).</summary>
+        public const string FieldLevelId = "L10_Field";
+
+        /// <summary>
+        /// Levels that load like any other but have no pin on the classic level list. <see cref="TryFind"/>
+        /// knows them; <see cref="All"/> does not, so the Map Room and the level builders skip them.
+        /// </summary>
+        public static readonly IReadOnlyList<LevelInfo> Unlisted = new[]
+        {
+            new LevelInfo(FieldLevelId, "Battlefield"),
+        };
+
         /// <summary>True when the id is a boss level. False for an id that is not on the list.</summary>
         public static bool IsBossLevel(string levelId) => TryFind(levelId, out LevelInfo level) && level.IsBossLevel;
 
-        /// <summary>Finds a level by id. False for an id that is not on the list.</summary>
+        /// <summary>Finds a level by id, listed or unlisted. False for an id that is on neither list.</summary>
         public static bool TryFind(string levelId, out LevelInfo level)
         {
             foreach (LevelInfo candidate in All)
+            {
+                if (candidate.Id == levelId)
+                {
+                    level = candidate;
+                    return true;
+                }
+            }
+
+            foreach (LevelInfo candidate in Unlisted)
             {
                 if (candidate.Id == levelId)
                 {
