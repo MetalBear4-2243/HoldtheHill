@@ -97,8 +97,9 @@ namespace HoldTheHill.Features.Tutorial
             bool changed = false;
             _now = now;
 
-            // Done comes first: doing the action while the lesson is up ends it at once.
-            bool ends = _shown >= 0 && (Reading ? now >= _readUntil : IsDone(_shown, counters, now));
+            // Done comes first: doing the action while the lesson is up ends it at once. A lesson
+            // with nothing left to do closes even while it counts down to be read.
+            bool ends = _shown >= 0 && (Reading ? now >= _readUntil || Moot(_steps[_shown], counters) : IsDone(_shown, counters, now));
             if (_shown >= 0 && !ends && !Reading && AlreadySatisfied(_shown, counters))
             {
                 _readUntil = now + ReadSeconds;
@@ -120,9 +121,11 @@ namespace HoldTheHill.Features.Tutorial
                 StepEnded?.Invoke(ended);
             }
 
-            // An ordered step whose moment has passed must not block the ones behind it.
-            while (_shown < 0 && !Finished && _steps[_index].SkipAtWave > 0
-                   && counters.WavesStarted >= _steps[_index].SkipAtWave && !Triggered(_index, counters))
+            // An ordered step whose moment has passed must not block the ones behind it, and one
+            // whose moment came with nothing to do is passed over without showing.
+            while (_shown < 0 && !Finished
+                   && ((_steps[_index].SkipAtWave > 0 && counters.WavesStarted >= _steps[_index].SkipAtWave && !Triggered(_index, counters))
+                       || (Triggered(_index, counters) && Moot(_steps[_index], counters))))
             {
                 _index++;
                 SkipToOrdered();
@@ -147,13 +150,21 @@ namespace HoldTheHill.Features.Tutorial
             for (int i = 0; i < _steps.Count; i++)
             {
                 TutorialStep step = _steps[i];
-                if (step != null && step.Floating && !_floatShown[i] && Triggered(i, counters))
+                if (step != null && step.Floating && !_floatShown[i] && Triggered(i, counters) && !Moot(step, counters))
                 {
                     return i;
                 }
             }
 
             return !Finished && Triggered(_index, counters) ? _index : -1;
+        }
+
+        // A lesson about something that is not there to do: "come back up" with nothing burrowed
+        // (the poison cloud raises burrowed towers by itself when it lands). It is passed over
+        // unseen, or closed if it is already up; pressing B for it would burrow everything again.
+        private static bool Moot(TutorialStep step, in TutorialCounters c)
+        {
+            return step.Done == TutorialDone.Unburrowed && c.TowersBurrowed == 0;
         }
 
         private void Show(int index, in TutorialCounters counters, float now)

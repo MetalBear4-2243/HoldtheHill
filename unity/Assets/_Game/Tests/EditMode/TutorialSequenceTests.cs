@@ -184,6 +184,48 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void UnburrowLesson_IsPassedOver_WhenTheCloudAlreadyRaisedEveryTower()
+        {
+            var steps = new List<TutorialStep>
+            {
+                Step("unburrow", TutorialTrigger.WaveCleared, TutorialDone.Unburrowed, wave: 1, seconds: 8f),
+                Step("next", TutorialTrigger.WaveCleared, TutorialDone.Timer, wave: 1, seconds: 3f),
+            };
+            steps[0].LessonId = "unburrow";
+            var sequence = new TutorialSequence(steps, gatesOn: true);
+            var ended = new List<string>();
+            sequence.StepEnded += step => ended.Add(step.Id);
+            var c = new TutorialCounters { WavesCleared = 1, TowersBurrowed = 0 };
+
+            sequence.Tick(c, 0f);
+
+            Assert.AreEqual("next", sequence.Current?.Id, "\"Press B to come back up\" with nothing burrowed is skipped.");
+            Assert.IsEmpty(ended, "and never remembered as seen.");
+        }
+
+        [Test]
+        public void UnburrowLesson_Closes_WhenNothingIsBurrowedAnyMore_EvenWhileBeingRead()
+        {
+            var steps = new List<TutorialStep>
+            {
+                Step("unburrow", TutorialTrigger.Immediately, TutorialDone.Unburrowed, seconds: 8f),
+            };
+            steps[0].LessonId = "unburrow";
+            // Seen before: it would stay up 4 s to be read.
+            var sequence = new TutorialSequence(steps, gatesOn: true, id => id == "unburrow");
+            var c = new TutorialCounters { TowersBurrowed = 2 };
+
+            sequence.Tick(c, 0f);
+            Assert.AreEqual("unburrow", sequence.Current?.Id);
+            Assert.IsTrue(sequence.Reading);
+
+            c.TowersBurrowed = 0;
+            sequence.Tick(c, 0.5f);
+            Assert.IsNull(sequence.Current, "Closed at once, not left up for the rest of its 4 s.");
+            Assert.IsTrue(sequence.Finished);
+        }
+
+        [Test]
         public void NextWaveLesson_HoldsUntilTheFirstWaveIsSent()
         {
             var steps = new List<TutorialStep>
