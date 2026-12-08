@@ -13,21 +13,21 @@ namespace HoldTheHill.Features.Hazards
         /// <summary>"{name}!", the first line once it lands.</summary>
         public const string LandedFormat = "{0}!";
 
-        /// <summary>The hazard's name as the warning shows it.</summary>
+        /// <summary>The hazard's name as the warning shows it: one name per hazard, in Title Case, the same on its name card.</summary>
         public static string Name(HazardKind kind)
         {
             switch (kind)
             {
                 case HazardKind.Dust: return "Dust";
-                case HazardKind.Pesticide: return "Poison cloud";
+                case HazardKind.Pesticide: return "Pesticide";
                 case HazardKind.Bird: return "Bird";
-                case HazardKind.Stinger: return "Wasp stinger";
+                case HazardKind.Stinger: return "Stinger";
                 case HazardKind.RottenHoneydew: return "Rotten Honeydew";
                 case HazardKind.WindGust: return "Wind Gust";
                 case HazardKind.SapDrip: return "Sap Drip";
                 case HazardKind.Sunbeam: return "Sunbeam";
                 case HazardKind.Eclipse: return "Eclipse";
-                case HazardKind.SandPit: return "Sand pit";
+                case HazardKind.SandPit: return "Sand Pit";
                 default: return kind.ToString();
             }
         }
@@ -37,12 +37,12 @@ namespace HoldTheHill.Features.Hazards
         {
             switch (kind)
             {
-                case HazardKind.Dust: return "Ants in the dust are stunned. Bugs in it get hurt.";
+                case HazardKind.Dust: return "Ants in the dust are stunned, even burrowed. Wait it out.";
                 case HazardKind.Pesticide: return "Press B to burrow. Burrowed ants are safe.";
                 case HazardKind.Bird: return "Press B to burrow, or it takes the ant under its shadow.";
-                case HazardKind.Stinger: return "Ants near it will miss for a while.";
+                case HazardKind.Stinger: return "Ants near it miss for 4 s. Spread them out.";
                 case HazardKind.RottenHoneydew: return "Dark Honeydew may be poisoned. Leave it.";
-                case HazardKind.WindGust: return "Press B to burrow ants in the strip, or they miss.";
+                case HazardKind.WindGust: return "Press B to burrow, or ants in the strip miss for 5 s.";
                 case HazardKind.SapDrip: return "Burrow the ant under the shadow. On the road, it slows bugs.";
                 case HazardKind.Sunbeam: return "Burrow ants in its path. It burns bugs too.";
                 case HazardKind.Eclipse: return "Every ant's reach is shorter until it passes.";

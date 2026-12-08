@@ -158,7 +158,7 @@ namespace HoldTheHill.EditorTools
                 Boss = "Enemy_MarshToad", BossName = "Marsh Toad",
                 Champion = "Enemy_Centipede", ChampionName = "Centipede", ChampionHealth = 1f, ChampionScale = 1f,
                 FirstHazard = "Hazard_SapDrip", FirstHazardName = "Sap Drip",
-                SecondHazard = "Hazard_PesticideHuman", SecondHazardName = "Poison cloud",
+                SecondHazard = "Hazard_PesticideHuman", SecondHazardName = "Pesticide",
             },
             new RegionSpec
             {
@@ -202,7 +202,7 @@ namespace HoldTheHill.EditorTools
                 Champion = "Enemy_QueenMantis", ChampionName = "Queen Mantis", ChampionHealth = 1f, ChampionScale = 1f,
                 MidChampion = "Enemy_QueenMantis", MidChampionName = "Queen Mantis",
                 FirstHazard = "Hazard_Eclipse", FirstHazardName = "Eclipse",
-                SecondHazard = "Hazard_PesticideHuman", SecondHazardName = "Poison cloud",
+                SecondHazard = "Hazard_PesticideHuman", SecondHazardName = "Pesticide",
             },
         };
 
