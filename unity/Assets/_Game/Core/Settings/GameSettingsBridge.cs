@@ -75,10 +75,17 @@ namespace HoldTheHill.Core.Settings
             }
         }
 
-        // After every Awake: the AudioManager has loaded its saved volumes by now.
-        private void Start()
+        // After every Awake: the AudioManager has loaded its saved volumes by now. Mute is applied once more a
+        // frame later: the AudioManager's own Start writes every saved volume to the mixer (it cannot earlier), and
+        // when it runs after this one it would undo Mute while the toggle still showed Muted (R2 #7).
+        private System.Collections.IEnumerator Start()
         {
             PullFromAudio();
+            yield return null;
+            if (_host != null && _audio != null && _host.Model.Muted)
+            {
+                ApplyMute(_host.Model);
+            }
         }
 
         // The AudioManager's volumes into the kit's settings (start-up, and the pause menu's sliders).
