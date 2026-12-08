@@ -17,6 +17,9 @@ namespace HoldTheHill.EditorTools
     /// in the UI scene, and the Almanac pages for hazards, power-ups and the Beta enemies. After the enemies,
     /// hazards and power-ups, because it reads their prefabs and settings.</item>
     /// <item><see cref="NestHomeBuilder"/>: the Home scene, for one Map Room pin per level of the level list.</item>
+    /// <item><see cref="BetaArtBuilder"/>: the Beta art on the enemies, bosses, hazards, power-ups and Honeydew drops,
+    /// the two hills in every level, the rail icons and the battle-feel pieces. After everything it dresses exists. The Almanac pages
+    /// (step 5) read their icons from the prefabs, so after an art change run this twice.</item>
     /// <item><see cref="HudLayoutBuilder"/>: LAST. It is the only builder that places HUD pieces; it remakes the bars
     /// and rails, puts the tooltips back on them, and sets every battle camera to the map window.</item>
     /// </list>
@@ -43,14 +46,15 @@ namespace HoldTheHill.EditorTools
 
         private static void Build()
         {
-            Step("1/7 power-ups", BetaPowerUpsBuilder.BuildFromCommandLine);
-            Step("2/7 hazards", BetaHazardsBuilder.BuildFromCommandLine);
-            Step("3/7 enemies and bosses", BetaEnemiesBuilder.BuildFromCommandLine);
-            Step("4/7 battlefields", BattlefieldBuilder.BuildFromCommandLine);
-            Step("5/7 Boot Camp, lessons, Almanac pages", BootCampBuilder.BuildFromCommandLine);
-            Step("6/7 nest home (Map Room pins)", NestHomeBuilder.BuildFromCommandLine);
-            Step("7/7 battle layout (frame HUD)", HudLayoutBuilder.BuildFromCommandLine);
-            Debug.Log("[BetaBuildAll] done: all 7 steps ran.");
+            Step("1/8 power-ups", BetaPowerUpsBuilder.BuildFromCommandLine);
+            Step("2/8 hazards", BetaHazardsBuilder.BuildFromCommandLine);
+            Step("3/8 enemies and bosses", BetaEnemiesBuilder.BuildFromCommandLine);
+            Step("4/8 battlefields", BattlefieldBuilder.BuildFromCommandLine);
+            Step("5/8 Boot Camp, lessons, Almanac pages", BootCampBuilder.BuildFromCommandLine);
+            Step("6/8 nest home (Map Room pins)", NestHomeBuilder.BuildFromCommandLine);
+            Step("7/8 battle art (enemies, hills, hazards, power-ups, feel)", BetaArtBuilder.BuildFromCommandLine);
+            Step("8/8 battle layout (frame HUD)", HudLayoutBuilder.BuildFromCommandLine);
+            Debug.Log("[BetaBuildAll] done: all 8 steps ran.");
         }
 
         private static void Step(string name, Action run)
