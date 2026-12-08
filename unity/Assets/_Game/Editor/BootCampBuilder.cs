@@ -437,7 +437,7 @@ namespace HoldTheHill.EditorTools
                 var so = new SerializedObject(entry);
                 so.FindProperty("_category").intValue = (int)category;
                 so.FindProperty("_displayName").stringValue = card.Title;
-                so.FindProperty("_icon").objectReferenceValue = icon;
+                so.FindProperty("_icon").objectReferenceValue = PortraitOr(entry, icon);
                 so.FindProperty("_description").stringValue = what + "\n" + string.Format(LessonStrings.CardTipFormat, card.Tip);
                 so.FindProperty("_personality").stringValue = AlmanacLines.TryGetValue(pair.Value, out string own) ? own : card.Line;
                 so.ApplyModifiedPropertiesWithoutUndo();
@@ -494,6 +494,16 @@ namespace HoldTheHill.EditorTools
             ["pu-frenzy"] = "Swarm Frenzy! Every ant bites faster.",
         };
 
+        // A page that already shows its F5 portrait (Almanac > Import Portraits) keeps it; the body or slot sprite
+        // is only the icon for a page with no portrait. Without this, a rerun put the body sprites back.
+        private static Sprite PortraitOr(AlmanacEntry entry, Sprite fallback)
+        {
+            Sprite current = entry.Icon;
+            bool portrait = current != null
+                && AssetDatabase.GetAssetPath(current).StartsWith(AlmanacPortraitImporter.PortraitFolder + "/", StringComparison.Ordinal);
+            return portrait ? current : fallback;
+        }
+
         private static readonly HashSet<string> AlphaAlmanacEnemies = new HashSet<string>
         {
             "Enemy_Basic", "Enemy_Scarab", "Enemy_RhinoBeetle", "Enemy_Wasp", "Enemy_RollyPolly", "Enemy_Silverfish",
@@ -531,7 +541,7 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_isBoss").boolValue = boss;
             so.FindProperty("_enemyPrefab").objectReferenceValue = prefab;
             so.FindProperty("_displayName").stringValue = card.Title;
-            so.FindProperty("_icon").objectReferenceValue = art != null ? art.sprite : null;
+            so.FindProperty("_icon").objectReferenceValue = PortraitOr(entry, art != null ? art.sprite : null);
             so.FindProperty("_description").stringValue = card.What + "\n" + string.Format(LessonStrings.CardTipFormat, card.Tip);
             so.FindProperty("_personality").stringValue = card.Line;
             so.FindProperty("_health").doubleValue = stats.FindProperty("_maxHealth").doubleValue;

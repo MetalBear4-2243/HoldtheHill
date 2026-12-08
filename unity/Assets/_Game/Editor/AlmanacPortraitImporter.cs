@@ -16,7 +16,7 @@ namespace HoldTheHill.EditorTools
     internal static class AlmanacPortraitImporter
     {
         private const string ExportFolder = "B:/Projects/GameDev/Source/2D/hold-the-hill-beta-build-art/export/almanac";
-        private const string PortraitFolder = "Assets/_Game/Features/Almanac/Art/Portraits";
+        internal const string PortraitFolder = "Assets/_Game/Features/Almanac/Art/Portraits";
         private const string EntriesFolder = "Assets/_Game/Features/Almanac/Data/Entries";
 
         // Entry asset name (after its "Hazard_" / "PowerUp_" prefix) to the portrait's id.
