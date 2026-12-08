@@ -241,6 +241,8 @@ GameObject:
   - component: {fileID: 3766651792525656380}
   - component: {fileID: 4483134018295660188}
   - component: {fileID: 8909638437939905870}
+  - component: {fileID: 62000062437044705}
+  - component: {fileID: 8826547999027200311}
   m_Layer: 0
   m_Name: Enemy_Wasp
   m_TagString: Untagged
@@ -366,3 +368,42 @@ MonoBehaviour:
   - {fileID: 1401426368, guid: 8dfdf5a0601de3241a697b297fbb5aa5, type: 3}
   _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35
+--- !u!114 &62000062437044705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9083623440978163997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25e8c4a27cc728f4c972d989719e2614, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemySpriteStates
+  _body: {fileID: 7185587991280129999}
+  _walk: {fileID: 6244715382309034227}
+  _states:
+  - Name: Sting
+    Fallback: 
+    Frames:
+    - {fileID: 1379939508, guid: 8dfdf5a0601de3241a697b297fbb5aa5, type: 3}
+    - {fileID: -150040990, guid: 8dfdf5a0601de3241a697b297fbb5aa5, type: 3}
+    - {fileID: 808803983, guid: 8dfdf5a0601de3241a697b297fbb5aa5, type: 3}
+    - {fileID: -54082072, guid: 8dfdf5a0601de3241a697b297fbb5aa5, type: 3}
+    FrameSeconds: 0.08
+    Loop: 0
+    BareSeconds: 0.25
+    UseTint: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &8826547999027200311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9083623440978163997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eee10d5cae3ca324aa19029c6f041e33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Hazards.WaspStingLook

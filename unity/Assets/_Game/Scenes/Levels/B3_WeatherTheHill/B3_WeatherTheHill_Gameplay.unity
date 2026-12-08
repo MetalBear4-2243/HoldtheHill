@@ -321,7 +321,8 @@ MonoBehaviour:
   _freeCellSprite: {fileID: -1302327093, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
   _blockedCellSprite: {fileID: -1740739634, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
   _unaffordableSprite: {fileID: -1194876993, guid: fb160aa85406f154fb68f8ad2478573f, type: 3}
-  _rangeColor: {r: 1, g: 1, b: 1, a: 0.55}
+  _rangeColor: {r: 1, g: 1, b: 1, a: 0.9}
+  _rangeRingSprite: {fileID: 239242600, guid: eb63357de7bbbd04fa5e8472113e20d5, type: 3}
 --- !u!4 &491186563
 Transform:
   m_ObjectHideFlags: 0
@@ -1167,6 +1168,7 @@ GameObject:
   - component: {fileID: 1782922674}
   - component: {fileID: 1782922673}
   - component: {fileID: 1782922672}
+  - component: {fileID: 1782922676}
   m_Layer: 0
   m_Name: Battle Feel
   m_TagString: Untagged
@@ -1196,6 +1198,7 @@ MonoBehaviour:
     - {fileID: 59362248, guid: d2d703710c64daf45a0569d531aeadef, type: 3}
     FrameSeconds: 0.07
     SortingOrder: 46
+    LoopUntilHit: 0
   - Kind: 6
     OnWarning: 0
     Frames:
@@ -1205,6 +1208,7 @@ MonoBehaviour:
     - {fileID: -468410168, guid: 5c08e432fd60fca49a55c2f3e92a783f, type: 3}
     FrameSeconds: 0.08
     SortingOrder: 46
+    LoopUntilHit: 0
   - Kind: 6
     OnWarning: 1
     Frames:
@@ -1214,6 +1218,17 @@ MonoBehaviour:
     - {fileID: -1127453538, guid: 2aa2c6e443a4db049bdf2cda1622cba6, type: 3}
     FrameSeconds: 0.5
     SortingOrder: 46
+    LoopUntilHit: 0
+  - Kind: 2
+    OnWarning: 1
+    Frames:
+    - {fileID: 754446191, guid: d13e991b5ecea6e458ef02720f999256, type: 3}
+    - {fileID: 685773121, guid: d13e991b5ecea6e458ef02720f999256, type: 3}
+    - {fileID: -1759548030, guid: d13e991b5ecea6e458ef02720f999256, type: 3}
+    - {fileID: 769320310, guid: d13e991b5ecea6e458ef02720f999256, type: 3}
+    FrameSeconds: 0.12
+    SortingOrder: 46
+    LoopUntilHit: 1
 --- !u!114 &1782922673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1272,6 +1287,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1782922676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1782922671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d28b969447a71074cbbdcc3d497fc36a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.TowerBurrowCaps
+  _in:
+  - {fileID: -398653835, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  - {fileID: 1661638658, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  - {fileID: -301111554, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  - {fileID: 122790810, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  _idle:
+  - {fileID: -116696970, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  - {fileID: 1863309830, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  _out:
+  - {fileID: -1319898428, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  - {fileID: 700362639, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  - {fileID: -677305697, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  - {fileID: -1140535260, guid: a9aba454102ad4f4f94abc67349ba5e4, type: 3}
+  _inOutFrameSeconds: 0.08
+  _idleFrameSeconds: 0.5
+  _scale: 0.8
+  _sortingOrder: 11
 --- !u!1 &1981618193
 GameObject:
   m_ObjectHideFlags: 0

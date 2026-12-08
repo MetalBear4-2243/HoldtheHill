@@ -32,33 +32,35 @@ MonoBehaviour:
   - Kind: 0
     HudIcon: {fileID: -61238977, guid: d895cfbc218d82c4f9c9a93d975ff681, type: 3}
     PickupSprite: {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
-    FxSprite: {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    FxSprite: {fileID: -2063489857, guid: 69a9fe366290c2845959bbf046e789c8, type: 3}
     PickupFrames:
     - {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
     - {fileID: -1829127752, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
     - {fileID: 272658918, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
     - {fileID: -1101014761, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
     FxFrames:
-    - {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
-    - {fileID: -1829127752, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
-    - {fileID: 272658918, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
-    - {fileID: -1101014761, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    - {fileID: -2063489857, guid: 69a9fe366290c2845959bbf046e789c8, type: 3}
+    - {fileID: 309342649, guid: 69a9fe366290c2845959bbf046e789c8, type: 3}
+    - {fileID: -1220848135, guid: 69a9fe366290c2845959bbf046e789c8, type: 3}
+    - {fileID: 1756280931, guid: 69a9fe366290c2845959bbf046e789c8, type: 3}
+    FxFrameSeconds: 0.11
     FrameSeconds: 0.16
     Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 1
     HudIcon: {fileID: 573647407, guid: 254b3b96bb7afe548a9698854a5d9e69, type: 3}
     PickupSprite: {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
-    FxSprite: {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    FxSprite: {fileID: -1289814465, guid: 8553113c64b9f3a4ca45e200ec521a2e, type: 3}
     PickupFrames:
     - {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
     - {fileID: -1355137359, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
     - {fileID: -2125214534, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
     - {fileID: -1823027056, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
     FxFrames:
-    - {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
-    - {fileID: -1355137359, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
-    - {fileID: -2125214534, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
-    - {fileID: -1823027056, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    - {fileID: -1289814465, guid: 8553113c64b9f3a4ca45e200ec521a2e, type: 3}
+    - {fileID: 31791563, guid: 8553113c64b9f3a4ca45e200ec521a2e, type: 3}
+    - {fileID: -1231130540, guid: 8553113c64b9f3a4ca45e200ec521a2e, type: 3}
+    - {fileID: -292030410, guid: 8553113c64b9f3a4ca45e200ec521a2e, type: 3}
+    FxFrameSeconds: 0.16
     FrameSeconds: 0.16
     Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 2
@@ -77,6 +79,7 @@ MonoBehaviour:
     - {fileID: -1209148674, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
     - {fileID: 1600515107, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
     - {fileID: 701806635, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    FxFrameSeconds: 0
     FrameSeconds: 0.16
     Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 3
@@ -93,6 +96,7 @@ MonoBehaviour:
     - {fileID: 2084008566, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
     - {fileID: -1078397903, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
     - {fileID: -2089394142, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
+    FxFrameSeconds: 0
     FrameSeconds: 0.16
     Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 4
@@ -111,6 +115,7 @@ MonoBehaviour:
     - {fileID: -1368836233, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
     - {fileID: -2134885190, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
     - {fileID: 1278948067, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    FxFrameSeconds: 0
     FrameSeconds: 0.16
     Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 5
@@ -125,6 +130,7 @@ MonoBehaviour:
     FxFrames:
     - {fileID: -1356030976, guid: 66b0198b24e41724ead00be6b67ce9fd, type: 3}
     - {fileID: -1755497905, guid: 66b0198b24e41724ead00be6b67ce9fd, type: 3}
+    FxFrameSeconds: 0
     FrameSeconds: 0.16
     Tint: {r: 1, g: 1, b: 1, a: 1}
   FrenzyIcon: {fileID: -61238977, guid: d895cfbc218d82c4f9c9a93d975ff681, type: 3}

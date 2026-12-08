@@ -215,6 +215,7 @@ GameObject:
   - component: {fileID: 4852878866584266101}
   - component: {fileID: 7925012941695871706}
   - component: {fileID: 3091642613750729335}
+  - component: {fileID: 6139491313150378119}
   m_Layer: 0
   m_Name: Enemy_QueenMantis
   m_TagString: Untagged
@@ -348,3 +349,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.QueenMantisLook
   _body: {fileID: 509625386295786425}
+--- !u!114 &6139491313150378119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6483409811447509938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd987fb95748bf418a8df8e6c71e616, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.QueenMantisDeathLook
+  _body: {fileID: 509625386295786425}
+  _whiteDeath:
+  - {fileID: 1035474363, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: -695858616, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: 545577967, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: -1218888048, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: -2080921653, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: 1479050888, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: -656175114, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: -478127172, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  _blackDeath:
+  - {fileID: 951971637, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -81129744, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: 339416530, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -831085607, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -500389856, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -343714562, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: 1945884736, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -1650085737, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  _frameSeconds: 0.11
+  _fadeSeconds: 0.5

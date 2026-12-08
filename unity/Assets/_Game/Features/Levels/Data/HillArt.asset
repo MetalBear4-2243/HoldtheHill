@@ -698,7 +698,23 @@ MonoBehaviour:
     BuildFrameSeconds: 0.12
     FrameSeconds: 0.2
   - KingdomId: moon
-    Build: []
+    Build:
+    - {fileID: 1027421850, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -2045679011, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 433040430, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -981081834, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 175638125, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 413802212, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 1534731246, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -211793625, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 1777672764, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -1116801202, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -1906319203, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -1183885024, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 322348645, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 1968715269, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -1134416489, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -1336844363, guid: b56275d36e72b5545a789973897df326, type: 3}
     Idle:
     - {fileID: 2103209531, guid: b56275d36e72b5545a789973897df326, type: 3}
     - {fileID: 581139376, guid: b56275d36e72b5545a789973897df326, type: 3}
@@ -716,7 +732,7 @@ MonoBehaviour:
     - {fileID: 1156972701, guid: b56275d36e72b5545a789973897df326, type: 3}
     Ruined: {fileID: -953036821, guid: b56275d36e72b5545a789973897df326, type: 3}
     BuildFrameSeconds: 0.12
-    FrameSeconds: 0.22
+    FrameSeconds: 0.2
   Plain:
     KingdomId: 
     Build: []

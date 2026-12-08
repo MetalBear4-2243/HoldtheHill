@@ -48,7 +48,7 @@ MonoBehaviour:
   _warningSeconds: 2.5
   _stunSeconds: 4
   _cloud: {fileID: 4259046133213132298}
-  _peakAlpha: 0.3
+  _peakAlpha: 0.55
 --- !u!1 &8861957254034312640
 GameObject:
   m_ObjectHideFlags: 0
@@ -136,7 +136,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
-  m_Size: {x: 25, y: 15}
+  m_Size: {x: 30, y: 15}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
