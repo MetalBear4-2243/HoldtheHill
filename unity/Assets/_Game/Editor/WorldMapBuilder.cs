@@ -948,7 +948,7 @@ namespace HoldTheHill.EditorTools
                     continue;
                 }
 
-                Sprite drawn = body.sprite.texture != null ? MapSprite("Icon40_" + body.sprite.texture.name) : null;
+                Sprite drawn = body.sprite.texture != null ? MapSprite("Icon40_" + PlainSheetName(body.sprite.texture.name)) : null;
                 icons.Add(new MapIcon { Name = prefab.name, Icon = drawn != null ? drawn : body.sprite });
             }
 
@@ -962,6 +962,21 @@ namespace HoldTheHill.EditorTools
             }
 
             return icons;
+        }
+
+        // The outlined and rimmed copies of a creature sheet ("EnemyTick_Outline", "EnemyGrunt_Rim") share the
+        // plain sheet's 40 px icon.
+        private static string PlainSheetName(string sheet)
+        {
+            foreach (string suffix in new[] { BetaArtBuilder.RimSuffix, BetaArtBuilder.OutlineSuffix })
+            {
+                if (sheet.EndsWith(suffix, StringComparison.Ordinal))
+                {
+                    return sheet.Substring(0, sheet.Length - suffix.Length);
+                }
+            }
+
+            return sheet;
         }
 
         // Odd-r offset (odd rows pushed right) to pointy-top axial.
