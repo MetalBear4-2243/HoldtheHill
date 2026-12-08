@@ -65,14 +65,14 @@ namespace HoldTheHill.EditorTools
         // enemy and boss notes; edit them in the entry assets afterwards, a rerun keeps the edits.
         private static readonly EnemyEntrySpec[] EnemySpecs =
         {
-            new EnemyEntrySpec("Enemy_Basic", "Grunt", false,
-                "The basic walker. Follows the path to the Queen."),
+            new EnemyEntrySpec("Enemy_Basic", "Basic Beetle", false,
+                "Walks the road to the hill."),
             new EnemyEntrySpec("Enemy_Scarab", "Scarab", false,
                 "Small, fragile and very fast. Comes in swarms."),
             new EnemyEntrySpec("Enemy_RhinoBeetle", "Rhino Beetle", false,
                 "A shield soaks damage first and grows back after a few seconds without a hit."),
             new EnemyEntrySpec("Enemy_Wasp", "Wasp", false,
-                "Flies, so melee and lobbed towers can't reach it. Bullets, mines and the Sap Ant's slow still do."),
+                "Flies over the road. Only Bullet Ants can hit it."),
             new EnemyEntrySpec("Enemy_RollyPolly", "Rolly Polly", false,
                 "Curls up when hit: takes less damage and rolls faster for a few tiles. Three curls per life."),
             new EnemyEntrySpec("Enemy_Silverfish", "Silverfish", false,
@@ -80,7 +80,7 @@ namespace HoldTheHill.EditorTools
             new EnemyEntrySpec("Enemy_MantisSpawn", "Mantis Spawn", false,
                 "The Queen Mantis's young. She brings them in and raises fallen ones."),
             new EnemyEntrySpec("Enemy_Centipede", "Centipede", true,
-                "Tutorial Hill's boss. Splits in two when killed, and every part is faster than the last."),
+                "Royal Decree's boss. Splits in two when it dies, and each piece is faster."),
             new EnemyEntrySpec("Enemy_QueenMantis", "Queen Mantis", true,
                 "Meadow's boss. Each time she loses a third of her health she changes shade and stops to pray: your opening."),
         };
