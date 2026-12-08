@@ -154,8 +154,18 @@ namespace HoldTheHill.Features.Siege
 
             if (_hillBarLabel != null)
             {
-                _hillBarDefault = _hillBarLabel.text;
-                _hillBarLabel.text = _siege.Fight.Moon ? SiegeStrings.MoonHill : SiegeStrings.EnemyHill;
+                string title = _siege.Fight.Moon ? SiegeStrings.MoonHill : SiegeStrings.EnemyHill;
+                // AX 2: the bar writes "<title>  176/176" itself; it only needs the title.
+                if (_hillBarLabel.GetComponentInParent<QueenHealthBar>() is QueenHealthBar bar)
+                {
+                    _hillBarDefault = bar.Title;
+                    bar.SetTitle(title);
+                }
+                else
+                {
+                    _hillBarDefault = _hillBarLabel.text;
+                    _hillBarLabel.text = title;
+                }
             }
 
             for (int i = 0; i < _cards.Length; i++)
@@ -217,7 +227,14 @@ namespace HoldTheHill.Features.Siege
 
             if (_hillBarLabel != null && _hillBarDefault != null)
             {
-                _hillBarLabel.text = _hillBarDefault;
+                if (_hillBarLabel.GetComponentInParent<QueenHealthBar>() is QueenHealthBar bar)
+                {
+                    bar.SetTitle(_hillBarDefault);
+                }
+                else
+                {
+                    _hillBarLabel.text = _hillBarDefault;
+                }
             }
         }
 

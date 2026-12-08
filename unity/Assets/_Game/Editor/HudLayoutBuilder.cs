@@ -963,6 +963,12 @@ namespace HoldTheHill.EditorTools
                     B.Anchor((RectTransform)plate, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(196f, QueenLabelSize + 6f));
                     plate.SetSiblingIndex(label.GetSiblingIndex());
                     label.SetAsLastSibling();
+
+                    // AX 2 (12-08): the bar writes "Queen  14/20" on the label and sizes the plate to it.
+                    var healthSo = new SerializedObject(health);
+                    healthSo.FindProperty("_label").objectReferenceValue = label.GetComponent<TMP_Text>();
+                    healthSo.FindProperty("_plate").objectReferenceValue = plate;
+                    healthSo.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
 
