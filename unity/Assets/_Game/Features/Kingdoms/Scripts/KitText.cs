@@ -30,6 +30,9 @@ namespace HoldTheHill.Features.Kingdoms
 
         private TMP_Text _text;
         private bool _captured;
+
+        /// <summary>Title and Body texts take the kit's pixel fonts; Small keeps its own font.</summary>
+        public Role TextRole => _role;
         private bool _themed;
         private TMP_FontAsset _originalFont;
         private Material _originalMaterial;

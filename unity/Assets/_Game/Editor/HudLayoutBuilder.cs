@@ -1,6 +1,7 @@
 using System.IO;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Almanac;
+using HoldTheHill.Features.Home;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Features.UI;
@@ -352,7 +353,7 @@ namespace HoldTheHill.EditorTools
                             {
                                 description.richText = true;
                                 description.enableAutoSizing = true;
-                                description.fontSizeMin = 16f;
+                                description.fontSizeMin = MinReadable;
                                 description.fontSizeMax = DescriptionTextSize;
                                 description.fontSize = DescriptionTextSize;
                                 description.alignment = TextAlignmentOptions.TopLeft;
@@ -387,6 +388,13 @@ namespace HoldTheHill.EditorTools
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = B.ReferenceResolution;
                 scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            }
+
+            // AX 5 (12-08): the Settings UI size reaches the battle HUD the way it reaches the world map: the words
+            // grow or shrink inside the same boxes (the frame has no room to grow).
+            if (!canvas.TryGetComponent(out SettingsTextSize _))
+            {
+                canvas.gameObject.AddComponent<SettingsTextSize>();
             }
 
             // The wave line lives in the queen corner; bring it out before the corner is remade.
@@ -595,12 +603,12 @@ namespace HoldTheHill.EditorTools
                 Shrinks(label, 14f, 26f);
             }
 
-            TextMeshProUGUI hint = B.MakeText(button.transform, "Key Hint", key, 18, TextAlignmentOptions.Center, layer);
+            TextMeshProUGUI hint = B.MakeText(button.transform, "Key Hint", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
             hint.rectTransform.anchorMin = Vector2.zero;
             hint.rectTransform.anchorMax = new Vector2(1f, 0f);
             hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-            hint.rectTransform.anchoredPosition = new Vector2(0f, 16f);
-            hint.rectTransform.sizeDelta = new Vector2(0f, 22f);
+            hint.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+            hint.rectTransform.sizeDelta = new Vector2(0f, 24f);
             hint.color = label != null ? label.color : PlateTextColor;
             KitDressing.Text(hint, KitText.Role.Small, KitSlot.ButtonNormal);
         }
@@ -1000,7 +1008,7 @@ namespace HoldTheHill.EditorTools
                     name.rectTransform.offsetMin = new Vector2(BadgeCrestSize + 12f, 0f);
                     name.rectTransform.offsetMax = Vector2.zero;
                     name.enableAutoSizing = true;
-                    name.fontSizeMin = 20f;
+                    name.fontSizeMin = MinReadable;
                     name.fontSizeMax = TopLabelSize;
                     name.textWrappingMode = TextWrappingModes.NoWrap;
                     name.overflowMode = TextOverflowModes.Ellipsis;
@@ -1203,7 +1211,7 @@ namespace HoldTheHill.EditorTools
                     name.overflowMode = TextOverflowModes.Ellipsis;
                     name.enableAutoSizing = true;
                     name.fontSizeMax = full;
-                    name.fontSizeMin = Mathf.Round(full * 0.6f);
+                    name.fontSizeMin = Mathf.Max(MinReadable, Mathf.Round(full * 0.6f));
                     // End the name's box where the level label's begins, so the two never overlap.
                     if (so.FindProperty("_level").objectReferenceValue is TMP_Text level)
                     {
