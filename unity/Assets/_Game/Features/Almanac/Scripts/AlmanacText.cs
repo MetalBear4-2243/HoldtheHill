@@ -13,6 +13,9 @@ namespace HoldTheHill.Features.Almanac
         public const string HazardsHeader = "Hazards";
         public const string PowerUpsHeader = "Power-ups";
         public const string BossTag = "BOSS";
+        public const string PreviousPage = "< Back";
+        public const string NextPage = "Next >";
+        public const string PageFormat = "Page {0} of {1}";
 
         private const string BossColor = "#E8655A";
         private const string StatsColor = "#C8C8C8";
