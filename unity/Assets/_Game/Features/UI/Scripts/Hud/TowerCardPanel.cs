@@ -52,6 +52,7 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private bool _statsOneColumn;
 
         private static readonly string[] OrderNames = { UiStrings.OrderFirst, UiStrings.OrderLast, UiStrings.OrderClosest };
+        private const float DisabledLabelAlpha = 0.5f;
 
         private TowerPlacer _placer;
         private Honeydew _honeydew;
@@ -290,6 +291,12 @@ namespace HoldTheHill.Features.UI
             TowerUpgradeRule.Verdict verdict = TowerUpgradeRule.Check(
                 _tower.Level, _tower.MaxLevel, _tower.NextUpgradeCost, honeydew);
             _upgrade.interactable = verdict == TowerUpgradeRule.Verdict.Ready;
+            // The docked card's plate has no disabled piece, only a darker tint: the words dim too (12-08).
+            if (_upgradeLabel != null)
+            {
+                _upgradeLabel.alpha = _upgrade.interactable ? 1f : DisabledLabelAlpha;
+            }
+
             return verdict;
         }
 

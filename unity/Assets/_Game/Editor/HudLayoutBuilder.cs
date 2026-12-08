@@ -667,6 +667,12 @@ namespace HoldTheHill.EditorTools
                 text = B.MakeText(plate.transform, "Key", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
             }
 
+            // Flat and the theme builder dress every label under a button; the key's letter stays white on its dark tag.
+            if (text.TryGetComponent(out KitText dressed))
+            {
+                Object.DestroyImmediate(dressed);
+            }
+
             text.text = key;
             text.fontSize = MinReadable;
             text.alignment = TextAlignmentOptions.Center;
@@ -1371,7 +1377,7 @@ namespace HoldTheHill.EditorTools
             stats.color = PlateTextColor;
             stats.textWrappingMode = TextWrappingModes.NoWrap;
             Shrinks(stats, MinReadable, MinReadable);
-            KitDressing.Text(stats, KitText.Role.Small, KitSlot.Panel);
+            KitDressing.Text(stats, KitText.Role.Small, KitSlot.RailBlock);
             so.FindProperty("_stats").objectReferenceValue = stats;
             top += 4f * DockedStatLine + 8f;
 
@@ -1385,6 +1391,7 @@ namespace HoldTheHill.EditorTools
                 if (so.FindProperty(field).objectReferenceValue is Button button)
                 {
                     TopCentre((RectTransform)button.transform, top, buttonWidth, DockedButtonHeight);
+                    PlateButton(button);
                     if (button.GetComponentInChildren<TMP_Text>(true) is TMP_Text label)
                     {
                         Shrinks(label, MinReadable, 24f);
@@ -1408,6 +1415,7 @@ namespace HoldTheHill.EditorTools
                 if (orders.GetArrayElementAtIndex(i).objectReferenceValue is Button order)
                 {
                     TopCentre((RectTransform)order.transform, top, buttonWidth, DockedOrderHeight);
+                    PlateButton(order);
                     if (order.GetComponentInChildren<TMP_Text>(true) is TMP_Text label)
                     {
                         Shrinks(label, MinReadable, 22f);
@@ -1433,15 +1441,134 @@ namespace HoldTheHill.EditorTools
             {
                 KeyTag(cycleTitle.transform, CycleTargetKey, new Vector2(1f, 0.5f), Vector2.zero, layer);
             }
+
+            CheckPlateLabels(so, buttonWidth);
+        }
+
+        // ---- The docked card's short buttons on the kit's price plate (P1a-3, 12-08; PM-polish Job 4) ------------
+        // The kit button pieces are 32 kit px tall with 11 px frames top and bottom: 33 units each at 3x, so on the
+        // card's 56 and 48-unit buttons the frame motifs ran through the words in argentine, sugar, odorous, acrobat,
+        // grease, turtle, pharaoh, field and army. 96-unit buttons (the map's fix) need about 850 units for the six
+        // and the card has 616 above Next Wave. So these six use the kit's price plate instead: a dark face with a
+        // 3 kit px frame (9 units, 12 at the sides) that keeps clear of the label, white words in every kit, and a
+        // tint for hover, press and disabled (the plate has no state pieces of its own).
+        private const float PlateFrameX = 12f;
+        private const float PlateFrameY = 9f;
+        private const float PlateLabelPad = 2f;
+
+        private static readonly ColorBlock PlateColours = new ColorBlock
+        {
+            normalColor = new Color(0.85f, 0.85f, 0.85f, 1f),
+            highlightedColor = Color.white,
+            pressedColor = new Color(0.6f, 0.6f, 0.6f, 1f),
+            selectedColor = new Color(0.85f, 0.85f, 0.85f, 1f),
+            disabledColor = new Color(0.45f, 0.45f, 0.45f, 0.8f),
+            colorMultiplier = 1.2f,
+            fadeDuration = 0.08f,
+        };
+
+        private static void PlateButton(Button button)
+        {
+            if (button.TryGetComponent(out KitButton swap))
+            {
+                Object.DestroyImmediate(swap);
+            }
+
+            if (button.targetGraphic is Image face)
+            {
+                KitDressing.Image(face, KitSlot.CardPricePlate);
+                EditorUtility.SetDirty(face);
+            }
+
+            button.transition = Selectable.Transition.ColorTint;
+            button.colors = PlateColours;
+            foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.transform.parent != button.transform)
+                {
+                    continue; // the U / S key tag's letter
+                }
+
+                KitDressing.Text(label, KitText.Role.Small, KitSlot.CardPricePlate);
+                B.Stretch(label.rectTransform, new Vector2(PlateFrameX + PlateLabelPad, PlateFrameY - 3f));
+                label.alignment = TextAlignmentOptions.Center;
+                EditorUtility.SetDirty(label);
+            }
+
+            EditorUtility.SetDirty(button);
+        }
+
+        // The label fit check (as PM's on the map): the longest words each button can show, at the label's smallest
+        // size, against the plate's inside (the button less 3 x the plate's 9-slice border on each side).
+        private static void CheckPlateLabels(SerializedObject so, float buttonWidth)
+        {
+            var words = new List<(string Field, string Text)>
+            {
+                ("_upgrade", string.Format(UiStrings.UpgradeFormat, 999)),
+                ("_upgrade", UiStrings.MaxLevel),
+                ("_burrow", UiStrings.Burrow),
+                ("_burrow", UiStrings.Unburrow),
+                ("_sell", string.Format(UiStrings.SellFormat, 999)),
+            };
+
+            float room = buttonWidth - 2f * PlateFrameX;
+            float worst = float.MaxValue;
+            string worstText = string.Empty;
+            void Measure(Button button, string text)
+            {
+                if (button == null || !(button.GetComponentInChildren<TMP_Text>(true) is TMP_Text label))
+                {
+                    return;
+                }
+
+                float size = label.enableAutoSizing ? label.fontSizeMin : label.fontSize;
+                float saved = label.fontSize;
+                bool auto = label.enableAutoSizing;
+                label.enableAutoSizing = false;
+                label.fontSize = size;
+                float spare = room - label.GetPreferredValues(text, 9999f, 9999f).x;
+                label.fontSize = saved;
+                label.enableAutoSizing = auto;
+                if (spare < worst)
+                {
+                    worst = spare;
+                    worstText = text;
+                }
+            }
+
+            foreach ((string field, string text) in words)
+            {
+                Measure(so.FindProperty(field).objectReferenceValue as Button, text);
+            }
+
+            SerializedProperty orders = so.FindProperty("_orderButtons");
+            string[] names = { UiStrings.OrderFirst, UiStrings.OrderLast, UiStrings.OrderClosest };
+            for (int i = 0; i < orders.arraySize && i < names.Length; i++)
+            {
+                Measure(orders.GetArrayElementAtIndex(i).objectReferenceValue as Button, UiStrings.CurrentOrderMark + names[i]);
+            }
+
+            string line = $"[HudLayoutBuilder] tower card plate labels: smallest spare width {worst:0} units (\"{worstText}\").";
+            if (worst < 0f)
+            {
+                Debug.LogWarning(line);
+            }
+            else
+            {
+                Debug.Log(line);
+            }
         }
 
         private const string TowerCardFrameName = "Card Frame";
         private static readonly Color TowerCardBacking = new Color(0.08f, 0.08f, 0.1f, 1f);
 
-        // The kit panel art has a see-through rim (about 15 units at the kit's 3x scale), and the docked card lies on
-        // the rail's own blocks: the Colony list's title, icons and words showed through that rim. So the card itself
-        // is a solid backing, and the kit panel is drawn by a child on top of it. KingdomThemeBuilder dresses the card
-        // itself, and it runs before this builder, so its KitImage is taken off here every run.
+        // The docked card lies on the rail's own blocks, and kit art has see-through rims: the Colony list's title,
+        // icons and words showed through. So the card itself is a solid backing, and the kit piece is drawn by a child
+        // on top of it. KingdomThemeBuilder dresses the card itself as a Panel, and it runs before this builder, so
+        // its KitImage is taken off here every run.
+        // The piece is the rail's block, not the panel: the panel's frame is 14 kit px (42 units at 3x) on each side,
+        // and on a 184-wide card it ran through the name and the stat lines in argentine, sugar, pharaoh and field.
+        // The block's is 5 (15 units), and its words are white in every kit, so the card's words take its colour.
         private static void BackTowerCard(RectTransform card, int layer)
         {
             if (card.TryGetComponent(out KitImage dressed))
@@ -1463,8 +1590,19 @@ namespace HoldTheHill.EditorTools
             frame.raycastTarget = false;
             frame.rectTransform.SetAsFirstSibling();
             B.Stretch(frame.rectTransform, Vector2.zero);
-            KitDressing.Image(frame, KitSlot.Panel);
+            KitDressing.Image(frame, KitSlot.RailBlock, animate: false);
             EditorUtility.SetDirty(frame);
+
+            foreach (TMP_Text text in card.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.GetComponentInParent<Button>(true) != null || text.transform.parent.name == ShopPlacerBinding.KeyTagName)
+                {
+                    continue;
+                }
+
+                KitDressing.Text(text, KitText.Role.Small, KitSlot.RailBlock);
+                EditorUtility.SetDirty(text);
+            }
         }
 
         // The result panel: title, the kingdom line, one row of buttons (Restart, Back to map, Home; the
