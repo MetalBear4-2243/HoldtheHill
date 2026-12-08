@@ -121,8 +121,14 @@ namespace HoldTheHill.Features.Enemies
             Vector3 before = transform.position;
             base.Update();
 
-            if (IsActive && Charge.Phase == StagBeetlePhase.Charging
-                && Charge.Advance(Vector3.Distance(before, transform.position)))
+            if (!IsActive || Charge.Phase != StagBeetlePhase.Charging)
+            {
+                return;
+            }
+
+            // A stun or freeze mid-charge ends it: it is winded at once and takes full damage, instead
+            // of standing in its charge (taking 40%) until the effect wears off and it runs on.
+            if (Charge.Hold(SpeedMultiplier) || Charge.Advance(Vector3.Distance(before, transform.position)))
             {
                 EnterPhase();
             }

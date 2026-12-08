@@ -132,6 +132,16 @@ namespace HoldTheHill.Features.Enemies
             return Advance(float.MaxValue);
         }
 
+        /// <summary>
+        /// Ends the charge when something holds the beetle still: <paramref name="speedMultiplier"/>
+        /// is what its status effects leave of its speed, 0 under a stun (Trap Jaw) or a freeze. A
+        /// slow does not stop it. Returns true on the call that ends the charge.
+        /// </summary>
+        public bool Hold(float speedMultiplier)
+        {
+            return Phase == StagBeetlePhase.Charging && speedMultiplier <= 0f && StopCharge();
+        }
+
         private void Enter(StagBeetlePhase phase, float seconds)
         {
             Phase = phase;

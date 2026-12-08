@@ -133,6 +133,29 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
+        public IEnumerator StagBeetle_StunnedMidCharge_IsWindedAtOnce()
+        {
+            StagBeetleBoss stag = _kit.Spawn<StagBeetleBoss>("Enemy_StagBeetle", 1f);
+            yield return null;
+
+            yield return BetaEnemiesTestKit.WaitUntil(() => stag.Charge.Phase == StagBeetlePhase.Charging, 14f);
+            Assert.AreEqual(StagBeetlePhase.Charging, stag.Charge.Phase, "It never charged.");
+            Assert.Greater(stag.Charge.DistanceLeft, 1f, "The test must stun it early in the charge.");
+
+            // What a Trap Jaw's snap puts on it.
+            stag.ApplyStatusEffect(SnapKnockback.StunEffect(0.5f));
+            yield return null;
+
+            Assert.AreEqual(StagBeetlePhase.Winded, stag.Charge.Phase, "Stunned mid-charge, it should be winded at once.");
+            double before = stag.CurrentHealth;
+            stag.TakeDamage(10.0);
+            Assert.AreEqual(before - 10.0, stag.CurrentHealth, 0.0001, "Winded, it takes the whole hit, not 40%.");
+            Assert.AreEqual(0.9f, stag.MoveSpeed, 0.0001f, "The charge's speed was taken off again.");
+
+            yield return _kit.KillEverything();
+        }
+
+        [UnityTest]
         public IEnumerator Antlion_Digs_DropsItsShield_AndLeavesASandPit()
         {
             AntlionBoss antlion = _kit.Spawn<AntlionBoss>("Enemy_Antlion", 1f);

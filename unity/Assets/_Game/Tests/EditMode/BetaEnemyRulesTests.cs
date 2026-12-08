@@ -274,6 +274,28 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void StagBeetle_HeldStillMidCharge_IsWindedAtOnce_ASlowDoesNotStopIt()
+        {
+            var charge = new StagBeetleCharge(1f, 0f, 4f, 3f, 0.4, 2.5f);
+            Assert.IsFalse(charge.Hold(0f), "Walking: there is no charge to end.");
+            charge.Tick(1f);
+            Assert.AreEqual(StagBeetlePhase.WindUp, charge.Phase);
+            Assert.IsFalse(charge.Hold(0f), "Winding up: there is no charge to end.");
+            Assert.AreEqual(StagBeetlePhase.WindUp, charge.Phase);
+            charge.Tick(0.01f);
+            Assert.AreEqual(StagBeetlePhase.Charging, charge.Phase);
+
+            Assert.IsFalse(charge.Hold(0.5f), "A slow does not stop a charge.");
+            Assert.AreEqual(StagBeetlePhase.Charging, charge.Phase);
+
+            Assert.IsTrue(charge.Hold(0f), "A stun or a freeze ends it.");
+            Assert.AreEqual(StagBeetlePhase.Winded, charge.Phase);
+            Assert.AreEqual(2.5f, charge.TimeLeft, 0.0001f, "The whole winded time, from now.");
+            Assert.AreEqual(10.0, charge.Hit(10.0), "Winded, it takes full damage.");
+            Assert.IsFalse(charge.Hold(0f), "Ended once.");
+        }
+
+        [Test]
         public void PathAhead_FollowsTheRoadRoundACorner()
         {
             var path = new List<Vector3> { Vector3.zero, new Vector3(3f, 0f, 0f), new Vector3(3f, 5f, 0f) };
