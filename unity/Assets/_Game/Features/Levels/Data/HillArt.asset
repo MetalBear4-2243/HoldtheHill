@@ -697,6 +697,26 @@ MonoBehaviour:
     Ruined: {fileID: 587011261, guid: aa9c973ed899b0f49bd2dd299ec5ab31, type: 3}
     BuildFrameSeconds: 0.12
     FrameSeconds: 0.2
+  - KingdomId: moon
+    Build: []
+    Idle:
+    - {fileID: 2103209531, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 581139376, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -100822859, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -552112565, guid: b56275d36e72b5545a789973897df326, type: 3}
+    Damaged:
+    - {fileID: 25847368, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 1298415532, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -135258737, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 2011222227, guid: b56275d36e72b5545a789973897df326, type: 3}
+    Critical:
+    - {fileID: 1686441588, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -1125800420, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: -866683912, guid: b56275d36e72b5545a789973897df326, type: 3}
+    - {fileID: 1156972701, guid: b56275d36e72b5545a789973897df326, type: 3}
+    Ruined: {fileID: -953036821, guid: b56275d36e72b5545a789973897df326, type: 3}
+    BuildFrameSeconds: 0.12
+    FrameSeconds: 0.22
   Plain:
     KingdomId: 
     Build: []

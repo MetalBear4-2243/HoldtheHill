@@ -736,6 +736,214 @@ MonoBehaviour:
   _levelMusic: {fileID: 8300000, guid: 001842ca77430a843b83cb8a29b4ea55, type: 3}
   _playMusicDuringLevel: 1
   _musicFadeDuration: 1
+--- !u!1 &963856829
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 963856831}
+  - component: {fileID: 963856830}
+  m_Layer: 0
+  m_Name: Siege
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &963856830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963856829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12ef9838f833bd74ab9ec44e1aef9702, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Siege.SiegeDirector
+  _run: {fileID: 947532755}
+  _hill: {fileID: 1510741317}
+  _spawner: {fileID: 1456482060}
+  _path: {fileID: 1729843956}
+  _placer: {fileID: 491186562}
+  _wallet: {fileID: 2087705354}
+  _hillView: {fileID: 1423991287}
+  _camp: {fileID: 1530765743}
+  _campView: {fileID: 1530765745}
+  _thread: {fileID: 1363870867}
+  _offInSiege:
+  - {fileID: 2146985032}
+  - {fileID: 1981618194}
+  - {fileID: 897529991}
+  _roster: {fileID: 11400000, guid: eb8b6ed57fecc1f46a75ba0f76556e05, type: 2}
+  _kingdoms: {fileID: 11400000, guid: e7dfbce8b1cc7504482654dd3ddfabbc, type: 2}
+  _hillArt: {fileID: 11400000, guid: 0fbd53be643dc8b45b6fae48709c9ccc, type: 2}
+  _tuning:
+    DripPerSecond: 10
+    Brood: 50
+    TimerSeconds: 180
+    DigInSeconds: 30
+    DigInWarningSeconds: 3
+    QueueCap: 12
+    ReleaseGap: 0.4
+    WakeSeconds: 3
+    HillHealthBase: 164
+    HillHealthPerStep: 6
+    MoonHillFactor: 1.25
+    DefenceBudgetBase: 500
+    DefenceBudgetPerStep: 60
+    DefenceTowerShare: 0.75
+    DefenderDamageFactor: 1
+    AntHealthFactor: 10
+    ThreadFraysBelow: 0.5
+  _mapHalfWidth: 10
+  _labelSortingOrder: 40
+--- !u!4 &963856831
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963856829}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1363870869}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1363870866
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1363870869}
+  - component: {fileID: 1363870868}
+  - component: {fileID: 1363870867}
+  m_Layer: 0
+  m_Name: Moon Thread
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1363870867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363870866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3a28e05c90b8464785f2912068aefaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Siege.SiegeThreadView
+  _renderer: {fileID: 1363870868}
+  _intact:
+  - {fileID: 77834663, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: 910099141, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -1976937210, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -440488611, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  _fraying:
+  - {fileID: -351034113, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: 711248548, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -444126444, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -1159995882, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  _cut:
+  - {fileID: 730964461, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -1749303956, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -2063947351, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -179432878, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: 1925128481, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  - {fileID: -1370114378, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  _intactFrameSeconds: 0.2
+  _frayingFrameSeconds: 0.15
+  _cutFrameSeconds: 0.09
+--- !u!212 &1363870868
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363870866}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 8
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 77834663, guid: b810a49fd347c2b48b9dabd82c182fd5, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2, y: 3}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!4 &1363870869
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363870866}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 963856831}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1423991285
 GameObject:
   m_ObjectHideFlags: 0
@@ -1655,3 +1863,4 @@ SceneRoots:
   - {fileID: 897529992}
   - {fileID: 1466061893}
   - {fileID: 119192738}
+  - {fileID: 963856831}

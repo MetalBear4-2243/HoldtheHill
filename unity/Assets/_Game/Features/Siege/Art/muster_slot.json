@@ -1,0 +1,103 @@
+{
+ "frames": [
+  {
+   "filename": "muster_slot empty 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 72
+   },
+   "duration": 100
+  },
+  {
+   "filename": "muster_slot hover 0",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 72
+   },
+   "duration": 100
+  },
+  {
+   "filename": "muster_slot selected 0",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 72
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/content/siege.py",
+  "image": "muster_slot.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 168,
+   "h": 72
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "empty",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "hover",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "selected",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   }
+  ],
+  "note": "hover and selected are frames to draw over a card"
+ }
+}

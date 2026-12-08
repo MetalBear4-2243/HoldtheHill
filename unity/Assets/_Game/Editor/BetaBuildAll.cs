@@ -60,6 +60,9 @@ namespace HoldTheHill.EditorTools
             // The Almanac pages of step 5 read their icons from the prefabs step 8 dresses: write them again so one
             // run is enough after an art change.
             Step("8b/9 Almanac pages again (icons from the dressed prefabs)", BootCampBuilder.RefreshAlmanacPages);
+            // The siege after the art (it adds the Moon Hill to the hill art and copies the dressed enemy prefabs)
+            // and before the layout, which calls its HUD pieces into place.
+            Step("8c/9 siege (unit cards, ants, the Moon Hill, the director in the battle scene)", SiegeBuilder.BuildFromCommandLine);
             Step("9/9 battle layout (frame HUD)", HudLayoutBuilder.BuildFromCommandLine);
             Debug.Log("[BetaBuildAll] done: all 9 steps ran.");
         }

@@ -47,7 +47,7 @@ namespace HoldTheHill.EditorTools
         internal const float BottomBarHeight = HudFrameMath.BottomBarHeight;
         internal const float RailWidth = HudFrameMath.RailWidth;
         internal const float RailPad = 8f;
-        private const float RailInner = RailWidth - 2f * RailPad;
+        internal const float RailInner = RailWidth - 2f * RailPad;
 
         internal const string LeftRailName = "Left Rail";
         internal const string RightRailName = "Right Rail";
@@ -67,18 +67,18 @@ namespace HoldTheHill.EditorTools
         private const string QueenCornerName = "Queen Corner";
         private const string RunButtonsName = "Run Buttons";
 
-        private const float Gap = 12f;
+        internal const float Gap = 12f;
         private const float QueenBarScale = 1f;
         // Top bar text (Nilly 12-04: the first pass at 36 was too small to read). Kit labels round to 10 px steps.
-        private const float TopTextSize = 48f;
+        internal const float TopTextSize = 48f;
         private const float TopLabelSize = 40f;
         private const float QueenLabelSize = 30f;
         private const float BadgeCrestSize = 64f;
-        private const float QueenFrameSize = 208f;
+        internal const float QueenFrameSize = 208f;
         private const float QueenArtSize = 192f;
-        private const float SpeechWidth = 364f;
-        private const float ShopLeft = 4f + QueenFrameSize + 8f + SpeechWidth + Gap;
-        private const float ShopRight = Gap;
+        internal const float SpeechWidth = 364f;
+        internal const float ShopLeft = 4f + QueenFrameSize + 8f + SpeechWidth + Gap;
+        internal const float ShopRight = Gap;
         private const float CardSpacing = 8f;
         private const float CardClusterScale = 0.6f;
         // Cards show the tower and its cost only since 12-06 (Nilly: the names were too hard to read);
@@ -90,7 +90,7 @@ namespace HoldTheHill.EditorTools
         private static readonly Vector2 DescriptionSize = new Vector2(300f, 150f);
         private const int DescriptionSortingOrder = 20;
         // Keeps the cards clear of the bar's frame (some kits hang icicles or flames off it).
-        private const float ShopInset = 12f;
+        internal const float ShopInset = 12f;
         private static readonly Vector2 TopButtonSize = new Vector2(104f, 80f);
 
         // Rail blocks, top to bottom (DESIGN 2.2). The slot and Next Wave are pinned to the rails' feet.
@@ -104,7 +104,7 @@ namespace HoldTheHill.EditorTools
         private const float BurrowAllHeight = 88f;
         // Clear of a kit button's side art (Carpenter's posts are the widest).
         private const float RailButtonInset = 26f;
-        private const float NextWaveHeight = 120f;
+        internal const float NextWaveHeight = 120f;
         private const float AlmanacButtonHeight = 56f;
         private const float RailTitleSize = 22f;
         private const float RailTextSize = 20f;
@@ -117,10 +117,10 @@ namespace HoldTheHill.EditorTools
 
         // Opaque: nothing of the map may show through the frame.
         private static readonly Color BarColor = new Color(0.06f, 0.08f, 0.07f, 1f);
-        private static readonly Color FrameColor = new Color(0.14f, 0.18f, 0.15f, 1f);
-        private static readonly Color BlockColor = new Color(0.1f, 0.13f, 0.11f, 1f);
+        internal static readonly Color FrameColor = new Color(0.14f, 0.18f, 0.15f, 1f);
+        internal static readonly Color BlockColor = new Color(0.1f, 0.13f, 0.11f, 1f);
         private static readonly Color EdgeColor = new Color(0.27f, 0.33f, 0.28f, 1f);
-        private static readonly Color PlateTextColor = new Color(0.93f, 0.95f, 0.93f, 1f);
+        internal static readonly Color PlateTextColor = new Color(0.93f, 0.95f, 0.93f, 1f);
         private static readonly Color PipColor = new Color(0.02f, 0.03f, 0.02f, 1f);
         private static readonly Color PipFillColor = new Color(0.93f, 0.95f, 0.93f, 1f);
         private static readonly Color TooDearWash = new Color(0f, 0f, 0f, 0.55f);
@@ -397,6 +397,8 @@ namespace HoldTheHill.EditorTools
             EnsureBackdropCamera(ui);
             // The battle-feel pieces (Queen-hit vignette, wave banner, Honeydew coins) are made by the art builder.
             BetaArtBuilder.LayOutFeel(hud);
+            // The siege's own pieces (muster bar, queue, Charge, banner) are made and placed by its builder.
+            SiegeBuilder.LayOutHud(ui, hud, layer);
 
             // The rails and the top bar buttons were just remade, so their one-line tooltips are gone:
             // the tutorial builder puts them back by name (it only adds a component, it moves nothing).
@@ -470,7 +472,7 @@ namespace HoldTheHill.EditorTools
         // ---- Rails ----------------------------------------------------------------------------
 
         // One opaque block in a rail, measured from the rail's top.
-        private static Image Block(Transform rail, string name, float top, float height, int layer)
+        internal static Image Block(Transform rail, string name, float top, float height, int layer)
         {
             Image block = B.MakeImage(rail, name, BlockColor, layer);
             B.Anchor(block.rectTransform, new Vector2(0f, 1f), new Vector2(RailPad, -top), new Vector2(RailInner, height));
@@ -480,7 +482,7 @@ namespace HoldTheHill.EditorTools
         }
 
         // Rail text: the team font (the thin pixel fonts are too hard to read small), never pale yellow.
-        private static TextMeshProUGUI RailText(Transform parent, string name, string content, float size,
+        internal static TextMeshProUGUI RailText(Transform parent, string name, string content, float size,
             TextAlignmentOptions alignment, int layer, KitSlot colourFrom = KitSlot.Well)
         {
             TextMeshProUGUI text = B.MakeText(parent, name, content, Mathf.RoundToInt(size), alignment, layer);
@@ -496,7 +498,7 @@ namespace HoldTheHill.EditorTools
             B.Anchor(rect, new Vector2(0f, 1f), new Vector2(x, -top), new Vector2(width, height));
         }
 
-        private static void Shrinks(TMP_Text text, float min, float max)
+        internal static void Shrinks(TMP_Text text, float min, float max)
         {
             text.enableAutoSizing = true;
             text.fontSizeMin = min;

@@ -592,7 +592,18 @@ namespace HoldTheHill.EditorTools
             return frames[0];
         }
 
-        private static string In(string folder, string name) => $"{folder}/{name}.png";
+        internal static string In(string folder, string name) => $"{folder}/{name}.png";
+
+        /// <summary>
+        /// Copies one more sheet from the art source's <paramref name="source"/> folder and imports it
+        /// the way every sheet here is imported. For the packages that bring their own art (the siege).
+        /// </summary>
+        internal static void ImportExtra(string source, string folder, string name, float ppu)
+        {
+            var sheet = new Sheet(source, folder, name, ppu);
+            CopyArt(new List<Sheet> { sheet });
+            ImportSheet(sheet);
+        }
 
         // ---- 1. Enemies and bosses ----------------------------------------------------------------
 

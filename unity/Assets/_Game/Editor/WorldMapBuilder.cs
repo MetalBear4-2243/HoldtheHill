@@ -203,7 +203,8 @@ namespace HoldTheHill.EditorTools
                     new Roster("Enemy_WolfSpider", "Wolf Spider", 4.0f, 3, 0.8f),
                 },
                 Boss = "Enemy_MoonQueen", BossName = "Moon Queen",
-                // The Moon is always a boss hex, so its champion only ends the stand-in siege (TODO-H).
+                // The Moon is always a boss hex: wedge 6 ends with the Moon Queen (the boss), wedge 3 with the
+                // Queen Mantis (the mid champion). The champion line is never fielded; fight 7 is the real siege.
                 Champion = "Enemy_QueenMantis", ChampionName = "Queen Mantis", ChampionHealth = 1f, ChampionScale = 1f,
                 MidChampion = "Enemy_QueenMantis", MidChampionName = "Queen Mantis",
                 FirstHazard = "Hazard_Eclipse", FirstHazardName = "Eclipse",
