@@ -650,7 +650,7 @@ namespace HoldTheHill.EditorTools
             divider.color = new Color(Amber.r, Amber.g, Amber.b, 0.35f);
             PinTop(divider.rectTransform, 232f);
 
-            // Up to 152 units tall: the longest effect lines (the capstone perks) shrink to fit, down to 18.
+            // Up to 152 units tall: the longest effect lines (the capstone perks) shrink to fit, down to 21.
             // The box is built at the tallest; the card sets it from the text.
             TextMeshProUGUI description = K.Text(c, "Description", "", 27, TextAlignmentOptions.Top, Vector2.zero,
                 new Vector2(316f, SkillNodeCard.MaxDescriptionHeight), layer);
@@ -658,7 +658,7 @@ namespace HoldTheHill.EditorTools
             description.color = BodyText;
             description.lineSpacing = 6f;
             description.enableAutoSizing = true;
-            description.fontSizeMin = 18;
+            description.fontSizeMin = 21;   // 21 px at 1080p, the floor for any text (AX 5)
             description.fontSizeMax = 27;
             float y = PinTopEdge(description.rectTransform, SkillNodeCard.DescriptionTop) + SkillNodeCard.CostGap;
 
@@ -835,13 +835,18 @@ namespace HoldTheHill.EditorTools
         private static Button MakeButton(Transform parent, string name, string label, Vector2 position, Vector2 size, Color colour, int layer)
         {
             Button button = B.MakeButton(parent, name, label, layer);
-            ((Image)button.targetGraphic).color = colour;
+            // A flat plate, never Unity's default button sprite; the chosen kingdom's kit button over it.
+            var graphic = (Image)button.targetGraphic;
+            graphic.sprite = null;
+            graphic.type = Image.Type.Simple;
+            graphic.color = colour;
             B.Anchor((RectTransform)button.transform, new Vector2(0.5f, 0.5f), position, size);
             // The arrow keys stay on the sky; these are for the mouse.
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
             text.color = DarkButtonText;
             text.fontStyle = FontStyles.Bold;
+            KitDressing.Button(button);
             return button;
         }
 
@@ -875,6 +880,15 @@ namespace HoldTheHill.EditorTools
 
             TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
             text.color = Cream;
+
+            // In the chosen kingdom's kit the outline Image shows the kit's button and takes the hover pieces;
+            // the dark fill goes, or it would cover the kit button. With no kit, the mock's look above stays.
+            KitDressing.Image(outline, KitSlot.ButtonNormal);
+            KitButton kitButton = button.gameObject.AddComponent<KitButton>();
+            kitButton.SetKitTargetForBuilder(outline);
+            KitHides hides = button.gameObject.AddComponent<KitHides>();
+            hides.SetForBuilder(KitSlot.ButtonNormal, fill);
+            KitDressing.Text(text, KitText.Role.Body, KitSlot.ButtonNormal);
             return button;
         }
 

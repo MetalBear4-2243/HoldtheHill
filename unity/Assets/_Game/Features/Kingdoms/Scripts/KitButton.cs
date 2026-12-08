@@ -14,11 +14,16 @@ namespace HoldTheHill.Features.Kingdoms
         [SerializeField] private KitSlot _pressed = KitSlot.ButtonPressed;
         [SerializeField] private KitSlot _disabled = KitSlot.ButtonDisabled;
 
+        [Tooltip("Optional: the Image that shows the kit's button piece, when it is not the button's own target graphic "
+            + "(Amber Sky's outlined buttons tint a fill child with no kit). Empty keeps the target graphic.")]
+        [SerializeField] private Graphic _kitTarget;
+
         private Button _button;
         private bool _captured;
         private bool _themed;
         private Selectable.Transition _originalTransition;
         private SpriteState _originalSprites;
+        private Graphic _originalTarget;
 
         protected override void ApplyKit(KingdomUiKit kit)
         {
@@ -33,7 +38,14 @@ namespace HoldTheHill.Features.Kingdoms
             }
 
             _themed = true;
+            // Sprite swap before the target changes: setting the target replays the current transition, and a
+            // colour tint left on the kit target (Amber Sky's dark fill colours) would darken the kit's piece.
             _button.transition = Selectable.Transition.SpriteSwap;
+            if (_kitTarget != null)
+            {
+                _button.targetGraphic = _kitTarget;
+                _kitTarget.canvasRenderer.SetColor(Color.white);
+            }
             // No selected sprite: after a click the EventSystem keeps the button selected, and a hover look
             // stuck on would read as the pointer still being over it.
             _button.spriteState = new SpriteState
@@ -60,6 +72,7 @@ namespace HoldTheHill.Features.Kingdoms
             _button = GetComponent<Button>();
             _originalTransition = _button.transition;
             _originalSprites = _button.spriteState;
+            _originalTarget = _button.targetGraphic;
             _captured = true;
         }
 
@@ -71,8 +84,17 @@ namespace HoldTheHill.Features.Kingdoms
             }
 
             _themed = false;
-            _button.transition = _originalTransition;
+            // The target first, while the swap is still on, so the restored tint lands on the original target only.
+            _button.targetGraphic = _originalTarget;
             _button.spriteState = _originalSprites;
+            _button.transition = _originalTransition;
         }
+
+#if UNITY_EDITOR
+        public void SetKitTargetForBuilder(Graphic target)
+        {
+            _kitTarget = target;
+        }
+#endif
     }
 }
