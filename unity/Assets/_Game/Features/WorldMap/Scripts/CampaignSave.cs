@@ -6,7 +6,7 @@ namespace HoldTheHill.Features.WorldMap
 {
     /// <summary>
     /// Persistence for <see cref="CampaignState"/>. The campaign lives in the game's one save file
-    /// (<see cref="SaveData.campaignJson"/>, save version 4): <see cref="LoadCurrent"/>,
+    /// (<see cref="SaveData.campaignJson"/>, save version 4; the campaign carries its own version inside): <see cref="LoadCurrent"/>,
     /// <see cref="SaveCurrent"/> and <see cref="ClearCurrent"/> are what the game uses. Before version 4 it
     /// was its own file, campaign.json; the first load copies that in once. The path-based
     /// <see cref="Load"/> and <see cref="Save"/> read and write that old file format (the import and the tests).
@@ -49,17 +49,25 @@ namespace HoldTheHill.Features.WorldMap
 
             if (string.IsNullOrEmpty(data.campaignJson))
             {
-                return new CampaignState();
+                return Upgraded(new CampaignState());
             }
 
             try
             {
-                return JsonUtility.FromJson<CampaignState>(data.campaignJson) ?? new CampaignState();
+                return Upgraded(JsonUtility.FromJson<CampaignState>(data.campaignJson) ?? new CampaignState());
             }
             catch (System.Exception)
             {
-                return new CampaignState();
+                return Upgraded(new CampaignState());
             }
+        }
+
+        // Every load brings the campaign to the current shape: a hex claimed before the six-fights
+        // campaign counts as six wedges won (see CampaignState.Upgrade).
+        private static CampaignState Upgraded(CampaignState state)
+        {
+            state.Upgrade();
+            return state;
         }
 
         /// <summary>Puts the campaign into <paramref name="file"/> and saves it. Returns false if it was not written.</summary>
@@ -82,13 +90,13 @@ namespace HoldTheHill.Features.WorldMap
         {
             try
             {
-                if (!File.Exists(path)) return new CampaignState();
+                if (!File.Exists(path)) return Upgraded(new CampaignState());
                 CampaignState state = JsonUtility.FromJson<CampaignState>(File.ReadAllText(path));
-                return state ?? new CampaignState();
+                return Upgraded(state ?? new CampaignState());
             }
             catch (System.Exception)
             {
-                return new CampaignState();
+                return Upgraded(new CampaignState());
             }
         }
 

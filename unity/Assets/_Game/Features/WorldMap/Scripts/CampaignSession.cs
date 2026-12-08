@@ -1,0 +1,180 @@
+using System.Collections.Generic;
+using HoldTheHill.Core;
+using HoldTheHill.Features.Levels;
+using HoldTheHill.Features.UI;
+using UnityEngine;
+
+namespace HoldTheHill.Features.WorldMap
+{
+    /// <summary>
+    /// Starts campaign fights. The World Map screen and the result panel's "Next fight" both come
+    /// through here, so a fight is built the same way from either: the hex's next fight is read from
+    /// the saved campaign, generated, and handed to the battle scene.
+    /// </summary>
+    public static class CampaignSession
+    {
+        /// <summary>The map in play. The World Map screen sets it when it opens; it stays for "Next fight".</summary>
+        public static MapLayout Layout { get; set; }
+
+        /// <summary>
+        /// True when the fight just won has a next fight on the same hex that can be started from the
+        /// result panel (the next wedge, or the siege after wedge 6).
+        /// </summary>
+        public static bool NextFightAvailable => Layout != null && MapBattle.Active && MapBattle.NextFight > 0;
+
+        /// <summary>True when the next fight on the hex in play is its siege.</summary>
+        public static bool NextFightIsSiege => MapBattle.NextFight == FightTuning.SiegeFight;
+
+        /// <summary>Starts the next fight of the hex in play. False when there is none or the loader is busy.</summary>
+        public static bool LaunchNext()
+        {
+            return NextFightAvailable && Launch(MapBattle.Target);
+        }
+
+        /// <summary>
+        /// Starts the next fight of <paramref name="coord"/> as the saved campaign has it. False when
+        /// the hex has nothing to fight, the map is not known or a scene load is under way.
+        /// </summary>
+        public static bool Launch(HexCoord coord)
+        {
+            MapLayout layout = Layout;
+            SceneLoader loader = SceneLoader.Current;
+            if (layout == null || loader == null || loader.Busy) return false;
+
+            CampaignState state = CampaignSave.LoadCurrent();
+            HexEntry entry = layout.Find(coord);
+            int fight = MapRules.FightOf(layout, state, coord);
+            if (entry == null || fight == 0) return false;
+
+            string bootCamp = IsStartHex(state, entry) ? CampaignRules.BootCampLevelFor(fight) : null;
+            if (bootCamp != null)
+            {
+                MapBattle.BeginTutorial(coord, fight);
+                loader.LoadLevel(bootCamp);
+                return true;
+            }
+
+            RegionData region = layout.RegionOf(entry);
+            if (region == null)
+            {
+                Debug.LogError($"Hex {coord} has no region to fight in.");
+                return false;
+            }
+
+            FightPlan plan = PlanFor(layout, state, entry, fight);
+            BattlefieldData field = layout.Fields != null ? layout.Fields.Pick(region.Id, plan.FieldIndex + 1) : null;
+            List<Wave> waves = FightPlanBinder.ToWaves(plan, region);
+            BuffTotals buffs = HexBuffs.Sum(layout, state);
+            FightContext context = ContextFor(entry, region, fight);
+
+            if (fight == FightTuning.SiegeFight)
+            {
+                BeginSiegeStub(context, plan, waves, buffs, ClaimText(entry));
+            }
+            else
+            {
+                bool claims = fight == FightTuning.WedgesPerHex && !context.HasSiege;
+                int amber = claims && entry.Buff != null && entry.Buff.Kind == HexBuffKind.AmberCache ? entry.Buff.Amount : 0;
+                MapBattle.Begin(context, plan, waves, buffs, amber, ClaimText(entry));
+            }
+
+            BattlefieldChoice.Set(field, FightPlanBinder.ToHazards(plan, region, field));
+            RailFeed.SetExtraBuffs(ExtraBuffRows(layout, buffs));
+            if (fight <= FightTuning.WedgesPerHex) RailFeed.SetTriangles(fight - 1, fight);
+            else RailFeed.SetTriangles(FightTuning.WedgesPerHex, 0);
+
+            loader.LoadLevel(LevelCatalogue.FieldLevelId);
+            return true;
+        }
+
+        /// <summary>
+        /// TODO-H (siege package): the entry point of fight 7 on a kingdom tile and on the Moon.
+        /// Today it starts a stand-in: an ordinary Champion-style defence fight flagged
+        /// <see cref="MapBattle.IsSiege"/>, so the campaign can be finished end to end. The siege
+        /// package replaces this body with the reversed fight (DESIGN 5); everything after the win
+        /// (<see cref="MapBattleResult"/>: thread cut, kingdom freed, hex claimed) already keys on
+        /// <see cref="MapBattle.IsSiege"/> and fight 7. <c>MapBattle.Buffs.SiegeBrood</c> carries the brood bonus.
+        /// </summary>
+        public static void BeginSiegeStub(FightContext context, FightPlan stubPlan, IReadOnlyList<Wave> stubWaves,
+            BuffTotals buffs, string claimText)
+        {
+            MapBattle.Begin(context, stubPlan, stubWaves, buffs, 0, claimText);
+        }
+
+        /// <summary>The generated plan for fight <paramref name="fight"/> (1 to 7) of a hex. Not for the start hex's Boot Camp fights.</summary>
+        public static FightPlan PlanFor(MapLayout layout, CampaignState state, HexEntry entry, int fight)
+        {
+            RegionData region = layout.RegionOf(entry);
+            if (region == null) return null;
+
+            int fields = layout.Fields != null ? layout.Fields.ForRegion(region.Id).Count : 1;
+            FightSpec spec = FightPlanBinder.SpecOf(region, fields);
+            FightTuning tuning = layout.Tuning ?? new FightTuning();
+            int step = state.HasStart ? MapRules.StepOf(state, entry.Coord) : 0;
+            bool bossHex = entry.Kind == HexKind.Boss || entry.Kind == HexKind.Moon;
+            int seed = FightGenerator.SeedFor(layout.LayoutId, entry.Coord, fight);
+
+            if (fight >= FightTuning.SiegeFight)
+            {
+                // TODO-H: the stand-in siege (see BeginSiegeStub).
+                return FightGenerator.BuildSiegeStub(spec, tuning, step, bossHex, seed);
+            }
+
+            // The start hex's two generated fights (5 and 6) play at the difficulty of wedges 1 and 2.
+            int difficulty = IsStartHex(state, entry) ? Mathf.Max(1, fight - CampaignRules.BootCampLevels.Length) : 0;
+            FightPlan plan = FightGenerator.Build(spec, tuning, step, fight, bossHex, seed, difficulty);
+            if (entry.Kind == HexKind.Moon && fight == FightTuning.WedgesPerHex)
+            {
+                FightGenerator.WeakenMoonQueen(plan, tuning, state.ThreadsCut);
+            }
+
+            return plan;
+        }
+
+        public static bool IsStartHex(CampaignState state, HexEntry entry) =>
+            state != null && entry != null && state.HasStart && entry.Kind == HexKind.Start && entry.Coord == state.Start;
+
+        public static FightContext ContextFor(HexEntry entry, RegionData region, int fight) => new FightContext
+        {
+            Target = entry.Coord,
+            Fight = fight,
+            HasSiege = MapLayout.HasSiege(entry),
+            KingdomId = entry.KingdomId ?? "",
+            IsMoon = entry.Kind == HexKind.Moon,
+            BossHex = entry.Kind == HexKind.Boss,
+            RegionId = region != null ? region.Id : null,
+        };
+
+        private static string ClaimText(HexEntry entry)
+        {
+            if (entry.Buff != null) return entry.Buff.DisplayText ?? "";
+            return "";
+        }
+
+        /// <summary>Right-rail rows for the buff kinds the rail does not list by itself.</summary>
+        public static List<RailFeed.BuffRow> ExtraBuffRows(MapLayout layout, BuffTotals buffs)
+        {
+            var rows = new List<RailFeed.BuffRow>();
+            if (buffs.BuildCostPercent != 0)
+                rows.Add(new RailFeed.BuffRow(IconFor(layout, HexBuffKind.BuildCostPercent), string.Format(CampaignStrings.RailBuildCostFormat, buffs.BuildCostPercent)));
+            if (buffs.WaveReward != 0)
+                rows.Add(new RailFeed.BuffRow(IconFor(layout, HexBuffKind.WaveReward), string.Format(CampaignStrings.RailWaveRewardFormat, buffs.WaveReward)));
+            if (buffs.StartPowerUps != 0)
+                rows.Add(new RailFeed.BuffRow(IconFor(layout, HexBuffKind.StartPowerUp), CampaignStrings.RailStartPowerUp));
+            return rows;
+        }
+
+        private static Sprite IconFor(MapLayout layout, HexBuffKind kind)
+        {
+            foreach (HexEntry e in layout.Hexes)
+            {
+                if (e.Buff != null && e.Buff.Kind == kind && e.Buff.Icon != null) return e.Buff.Icon;
+            }
+
+            return null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Layout = null;
+    }
+}

@@ -12,9 +12,10 @@ namespace HoldTheHill.Features.Kingdoms
     /// <see cref="SaveStore"/>, whose one save file it reads and writes.
     /// </summary>
     /// <remarks>
-    /// Colony growth comes from one call, <see cref="Grow"/>. Today a first-time level win after the
-    /// tutorial makes it (<see cref="LevelProgressRecorder"/>). When the world map lands, a claimed
-    /// hex should call it instead (MapBattleResult.Apply on nilly/world-map).
+    /// Kingdoms open from the world map: winning a kingdom tile's siege cuts its moon thread and
+    /// calls <see cref="Unlock"/> with that kingdom's id (MapBattleResult). <see cref="Grow"/>, the
+    /// older random-order unlock, is no longer called by a level win; it stays for the dev console,
+    /// and what an old save had already opened stays open.
     /// </remarks>
     public static class ColonyGrowth
     {
@@ -83,6 +84,22 @@ namespace HoldTheHill.Features.Kingdoms
             }
 
             return opened;
+        }
+
+        /// <summary>
+        /// Opens one named kingdom (the world map: its moon thread was cut). Saves and raises
+        /// <see cref="KingdomUnlocked"/> when it was locked. False when the id is unknown or already open.
+        /// </summary>
+        public static bool Unlock(string id)
+        {
+            if (!KingdomCatalogue.TryFind(id, out _) || !KingdomUnlockRule.OpenOne(Data, id))
+            {
+                return false;
+            }
+
+            SaveStore.Save();
+            KingdomUnlocked?.Invoke(id);
+            return true;
         }
 
         /// <summary>Picks a kingdom. False (and nothing changes) when it is locked or unknown.</summary>

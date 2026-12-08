@@ -1,0 +1,103 @@
+using System;
+
+namespace HoldTheHill.Features.WorldMap
+{
+    /// <summary>
+    /// The campaign's numbers (DESIGN 3.3, 3.4, 9.3, 9.5), kept on the <see cref="MapLayout"/> asset so
+    /// the balance pass tunes them in the Inspector. All are starting values; none has been played.
+    /// </summary>
+    [Serializable]
+    public class FightTuning
+    {
+        public const int WedgesPerHex = 6;
+
+        /// <summary>The fight number of the siege on a kingdom tile (and of the Moon Hill siege).</summary>
+        public const int SiegeFight = 7;
+
+        /// <summary>Fight type names by wedge, 1 to 6.</summary>
+        public string[] TypeNames = { "Scouts", "Raid", "Swarm", "Storm", "Elite", "Champion" };
+
+        /// <summary>Waves per fight by wedge.</summary>
+        public int[] Waves = { 3, 3, 4, 4, 5, 5 };
+
+        /// <summary>Budget factor T by wedge.</summary>
+        public float[] BudgetFactor = { 1.00f, 1.20f, 1.45f, 1.70f, 2.00f, 2.40f };
+
+        /// <summary>Budget of wave 1 at wedge 1, step 0.</summary>
+        public float BaseBudget = 6f;
+
+        /// <summary>Each later wave adds this share of the base (0.40 = +40% per wave).</summary>
+        public float BudgetPerWave = 0.40f;
+
+        /// <summary>Each step from the start adds this share (0.15 = +15% per step).</summary>
+        public float BudgetPerStep = 0.15f;
+
+        public float HealthPerStep = 0.08f;
+        public float HealthPerWedge = 0.04f;
+
+        /// <summary>Share of a Swarm wave's budget that must go on cheap enemies.</summary>
+        public float SwarmCheapShare = 0.70f;
+        public float SwarmCheapCost = 1.0f;
+
+        /// <summary>Share of an Elite wave's budget that must go on heavy enemies.</summary>
+        public float EliteHeavyShare = 0.50f;
+        public float EliteHeavyCost = 2.5f;
+
+        public int GroupMin = 3;
+        public int GroupMax = 8;
+
+        /// <summary>Seconds between two enemies of one group; cheap ones (cost under 1) come faster.</summary>
+        public float GapInGroup = 0.9f;
+        public float GapInCheapGroup = 0.45f;
+        public float GapBetweenGroups = 2.5f;
+        public float GapBeforeChampion = 3f;
+
+        /// <summary>Honeydew a map fight starts with, before hex buffs (DESIGN 9.1).</summary>
+        public int StartingHoneydew = 150;
+
+        /// <summary>First hazard: this wave, this many seconds in. Second hazard likewise.</summary>
+        public int FirstHazardWave = 2;
+        public float FirstHazardDelay = 4f;
+        public int SecondHazardWave = 4;
+        public float SecondHazardDelay = 6f;
+
+        /// <summary>Threads that must be cut before the Moon hex can be attacked.</summary>
+        public int ThreadsToReachMoon = 6;
+
+        /// <summary>Each thread cut beyond those takes this share off the Moon Queen's health, up to the cap.</summary>
+        public float MoonQueenWeakenPerThread = 0.05f;
+        public float MoonQueenWeakenCap = 0.50f;
+
+        /// <summary>Amber paid once for ending the campaign.</summary>
+        public int EndingAmber = 25;
+
+        public int WavesFor(int wedge) => Waves[Index(wedge, Waves.Length)];
+
+        public float FactorFor(int wedge) => BudgetFactor[Index(wedge, BudgetFactor.Length)];
+
+        public string TypeNameFor(int wedge) => TypeNames[Index(wedge, TypeNames.Length)];
+
+        /// <summary>Budget of wave <paramref name="wave"/> (from 1): base x wave growth x T[wedge] x step growth.</summary>
+        public float WaveBudget(int wave, int wedge, int step)
+        {
+            return BaseBudget * (1f + BudgetPerWave * (wave - 1)) * FactorFor(wedge) * (1f + BudgetPerStep * Math.Max(0, step));
+        }
+
+        /// <summary>Enemy health multiplier: 1 + 0.08 per step + 0.04 per wedge after the first.</summary>
+        public float HealthFactor(int wedge, int step)
+        {
+            return 1f + HealthPerStep * Math.Max(0, step) + HealthPerWedge * (Clamp(wedge) - 1);
+        }
+
+        /// <summary>What is left of the Moon Queen's health with <paramref name="threadsCut"/> threads cut (1 down to 0.5).</summary>
+        public float MoonQueenHealthShare(int threadsCut)
+        {
+            int extra = Math.Max(0, threadsCut - ThreadsToReachMoon);
+            return 1f - Math.Min(MoonQueenWeakenCap, MoonQueenWeakenPerThread * extra);
+        }
+
+        private static int Clamp(int wedge) => Math.Max(1, Math.Min(WedgesPerHex, wedge));
+
+        private static int Index(int wedge, int length) => Math.Max(0, Math.Min(length - 1, wedge - 1));
+    }
+}
