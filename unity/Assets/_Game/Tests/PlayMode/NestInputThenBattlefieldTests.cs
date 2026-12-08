@@ -5,6 +5,7 @@ using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Hazards;
 using HoldTheHill.Features.Levels;
+using HoldTheHill.Features.Tutorial;
 using HoldTheHill.Features.Towers;
 using NUnit.Framework;
 using UnityEngine;
@@ -48,6 +49,8 @@ namespace HoldTheHill.Tests
             BattlefieldChoice.Clear();
             _arrivals.Clear();
             BasicEnemy.OnAnyDestinationReached += RecordArrival;
+            // An enemy's name card holds the clock until it is clicked; these tests are not about lessons.
+            Lessons.Store = new SeenEveryLesson();
         }
 
         // The level's objects (the Tower Placer above all) hold enabled input actions. They are switched
@@ -75,7 +78,23 @@ namespace HoldTheHill.Tests
         {
             BasicEnemy.OnAnyDestinationReached -= RecordArrival;
             BattlefieldChoice.Clear();
+            Lessons.Store = null;
             yield return NestSceneTestKit.UnloadGameScenesAndRestore("NestInputThenBattlefieldTests_Clean");
+        }
+
+        private sealed class SeenEveryLesson : ILessonStore
+        {
+            public bool HasLesson(string key) => true;
+
+            public bool HasCard(string key) => true;
+
+            public void AddLesson(string key)
+            {
+            }
+
+            public void AddCard(string key)
+            {
+            }
         }
 
         private void RecordArrival(BasicEnemy enemy)

@@ -181,7 +181,16 @@ namespace HoldTheHill.Tests
                 Assert.IsNotEmpty(_warnings[i].Answer);
                 Assert.IsNotEmpty(_warnings[i].IconKey);
             }
-            Assert.Greater(HazardWarningBanner.LiveCount, 0, "No warning banner is up.");
+            // With the HUD loaded, the rail's forecast shows the warning and the stand-in banner stays off.
+            if (HazardAnnouncer.ShowOwnBanner)
+            {
+                Assert.Greater(HazardWarningBanner.LiveCount, 0, "No warning banner is up.");
+            }
+            else
+            {
+                Assert.IsTrue(HoldTheHill.Features.UI.RailFeed.HazardAnnounced, "The rail's forecast shows no warning.");
+                Assert.AreEqual(0, HazardWarningBanner.LiveCount, "The stand-in banner is up beside the rail's forecast.");
+            }
             StringAssert.Contains("burrow", BannerTextFor(HazardKind.Pesticide), "The pesticide warning does not say to burrow.");
 
             // Faster, so the longest hazard (the dust: 13.5 s) is over in a few real seconds.
