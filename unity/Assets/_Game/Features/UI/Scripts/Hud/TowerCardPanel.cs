@@ -52,6 +52,7 @@ namespace HoldTheHill.Features.UI
         private Tower _tower;
         private RectTransform _card;
         private TMP_Text[] _orderLabels;
+        private TargetingPriority _shownOrder;
 
         private void Awake()
         {
@@ -223,6 +224,7 @@ namespace HoldTheHill.Features.UI
                 _orderTitle.SetActive(aims);
             }
 
+            _shownOrder = _tower.Priority;
             for (int i = 0; i < _orderButtons.Length; i++)
             {
                 _orderButtons[i].gameObject.SetActive(aims);
@@ -304,6 +306,16 @@ namespace HoldTheHill.Features.UI
             if (Run != null)
             {
                 Run.ToggleBurrowSelectedTower();
+            }
+        }
+
+        // The R key changes the order through the run, not through this card (AX 4, 12-08): a comparison per frame
+        // keeps the marked button in step.
+        private void Update()
+        {
+            if (_tower != null && _tower.Priority != _shownOrder)
+            {
+                Refresh();
             }
         }
 
