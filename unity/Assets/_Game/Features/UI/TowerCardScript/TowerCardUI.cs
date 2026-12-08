@@ -60,6 +60,12 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     /// <summary>True while the tower costs more Honeydew than the player holds.</summary>
     public bool TooDear => _tooDear;
 
+    /// <summary>Raised when any card shakes its head at a click (too dear, or not taught yet). The refusal sound listens.</summary>
+    public static event System.Action AnyRefused;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => AnyRefused = null;
+
     /// <summary>The name the hover box shows: the chosen kingdom's name for the tower, else its own (12-06).</summary>
     public string ShownName => string.IsNullOrEmpty(_shownName) && towerData != null ? towerData.towerName : _shownName;
 
@@ -168,6 +174,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (_locked || (_tooDear && !IsPicked()))
         {
             _shakeUntil = Time.unscaledTime + 0.25f;
+            AnyRefused?.Invoke();
             if (_tooDear && !_locked)
             {
                 Lessons.ShowOnce("too-dear");
