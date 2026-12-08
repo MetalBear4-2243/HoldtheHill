@@ -751,6 +751,8 @@ namespace HoldTheHill.EditorTools
             var chargeNav = charge.navigation;
             chargeNav.mode = Navigation.Mode.None;
             charge.navigation = chargeNav;
+            // F6 (12-08): the kit's own Charge looks; with no kit the button keeps btn_charge above.
+            KitDressing.Button(charge, KitSlot.ChargeNormal, KitSlot.ChargeHover, KitSlot.ChargePressed, KitSlot.ChargeDisabled);
             TextMeshProUGUI chargeLabel = B.MakeText(chargeImage.transform, "Label",
                 $"{SiegeStrings.Charge}  <size=70%>{SiegeStrings.ChargeKey}</size>", 26, TextAlignmentOptions.Center, layer);
             chargeLabel.rectTransform.anchorMin = Vector2.zero;
@@ -760,7 +762,7 @@ namespace HoldTheHill.EditorTools
             chargeLabel.rectTransform.offsetMax = new Vector2(-8f, 40f);
             chargeLabel.color = HudLayoutBuilder.PlateTextColor;
             chargeLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            KitDressing.Text(chargeLabel, KitText.Role.Small, KitSlot.ButtonNormal);
+            KitDressing.Text(chargeLabel, KitText.Role.Small, KitSlot.ChargeNormal);
 
             // -- Top bar: "Siege 2:41" where the wave count is.
             WaveLabel waveLabel = B.FindInScene<WaveLabel>(ui);
