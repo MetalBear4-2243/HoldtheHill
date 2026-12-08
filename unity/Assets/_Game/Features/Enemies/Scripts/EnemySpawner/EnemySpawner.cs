@@ -546,11 +546,32 @@ public class EnemySpawner : MonoBehaviour
         Quaternion spawnRotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
 
         GameObject spawnedEnemy = Instantiate(entry.enemyPrefab, spawnPosition, spawnRotation, enemyContainer);
+        GiveRoad(spawnedEnemy);
         activeLivingEnemies.Add(spawnedEnemy);
         livingEnemyCount++;
 
         onEnemySpawned?.Invoke(spawnedEnemy);
         return spawnedEnemy;
+    }
+
+    // The level's road, looked up once for every enemy this spawner sends (null until the first spawn).
+    private EnemyPath roadForSpawns;
+
+    // The road comes with the enemy, set before its Start: BasicEnemy.Start then skips its own
+    // scene search (about 0.4 ms a spawn). The same road and start as that search would give.
+    // Enemies placed by hand in a scene still find the road themselves in Start.
+    private void GiveRoad(GameObject spawnedEnemy)
+    {
+        if (roadForSpawns == null)
+        {
+            roadForSpawns = FindAnyObjectByType<EnemyPath>();
+        }
+
+        if (roadForSpawns != null && roadForSpawns.Waypoints != null && roadForSpawns.Waypoints.Count > 0
+            && spawnedEnemy.TryGetComponent(out BasicEnemy enemy) && enemy.PathCoordinates.Count == 0)
+        {
+            enemy.SetPath(roadForSpawns.Waypoints, teleportToStart: false);
+        }
     }
 
     /// <summary>

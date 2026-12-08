@@ -221,6 +221,25 @@ namespace HoldTheHill.Tests
         }
 
         [UnityTest]
+        public IEnumerator Spawner_GivesEachEnemyTheRoad_BeforeItsStart()
+        {
+            var spawner = new GameObject("Enemy Spawner").AddComponent<EnemySpawner>();
+            yield return null;
+
+            GameObject made = spawner.SpawnEnemy(BetaEnemiesTestKit.LoadPrefab(BetaEnemiesTestKit.EnemyFolder + "Enemy_MoonAnt.prefab"));
+            BasicEnemy enemy = made.GetComponent<BasicEnemy>();
+            Assert.AreEqual(_kit.Path.Waypoints.Count, enemy.PathCoordinates.Count, "The road came with the enemy, before its Start.");
+            Assert.AreEqual(_kit.Path.Waypoints[1], enemy.PathCoordinates[1]);
+            Assert.AreEqual(0, enemy.CurrentWaypointIndex, "It walks from where it spawned to the road's first waypoint, as before.");
+
+            float startX = enemy.transform.position.x;
+            yield return BetaEnemiesTestKit.WaitSeconds(1f);
+            Assert.That(enemy != null && enemy.IsActive);
+            Assert.AreNotEqual(startX, enemy.transform.position.x, "It did not walk.");
+            yield return _kit.KillEverything();
+        }
+
+        [UnityTest]
         public IEnumerator MoonQueen_OnAMapFight_HerMoonAntsGetTheFightsHealth()
         {
             // A plain map fight 10 steps out: every enemy at 2x health.
