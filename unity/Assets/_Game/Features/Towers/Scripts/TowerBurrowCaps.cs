@@ -35,6 +35,7 @@ namespace HoldTheHill.Features.Towers
             public bool Down;
             public float Clock;
             public bool Leaving;
+            public bool WasBuilding;
             public readonly List<SpriteRenderer> Hidden = new List<SpriteRenderer>();
         }
 
@@ -109,11 +110,17 @@ namespace HoldTheHill.Features.Towers
             renderer.sortingOrder = _sortingOrder;
             renderer.enabled = false;
             go.transform.localScale = Vector3.one * _scale;
-            return new Cap { Tower = tower, Renderer = renderer };
+            return new Cap { Tower = tower, Renderer = renderer, WasBuilding = tower.IsBuilding };
         }
 
         private void Tick(Cap cap)
         {
+            // A tower burrowed while its mound goes up: the mound shows the ant when the build ends
+            // (KingdomTowerMound, in Update), after the cap has already put the ant's other parts away.
+            bool building = cap.Tower.IsBuilding;
+            bool buildEnded = cap.WasBuilding && !building;
+            cap.WasBuilding = building;
+
             bool burrowed = cap.Tower.Burrowed;
             if (burrowed && !cap.Down)
             {
@@ -158,8 +165,10 @@ namespace HoldTheHill.Features.Towers
                 return;
             }
 
-            // The mound is closed: the ant under it is put away (the cap is smaller than some ants).
-            if (cap.Hidden.Count == 0)
+            // The mound is closed: the ant under it is put away (the cap is smaller than some ants), and
+            // put away again if the build ended under the cap and switched the ant back on. HideAnt only
+            // takes renderers that are on, so the unburrow shows exactly what was hidden.
+            if (cap.Hidden.Count == 0 || buildEnded)
             {
                 HideAnt(cap);
             }
