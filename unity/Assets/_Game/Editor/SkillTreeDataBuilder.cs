@@ -125,12 +125,12 @@ namespace HoldTheHill.EditorTools
             {
                 Stat("Sharp Mandibles", 2, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 5f),
                 Stat("Keen Antennae", 2, "Tower range +{value}%", StatId.TowerRange, ModOp.Percent, 5f),
-                Stat("Drilled Strikes", 3, "Tower fire rate +{value}%", StatId.TowerFireRate, ModOp.Percent, 5f),
+                Stat("Drilled Strikes", 3, "Tower attack speed +{value}%", StatId.TowerFireRate, ModOp.Percent, 5f),
                 Stat("Hardened Jaws", 3, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 5f),
                 Stat("Long Sight", 4, "Tower range +{value}%", StatId.TowerRange, ModOp.Percent, 5f),
-                Stat("Battle Rhythm", 4, "Tower fire rate +{value}%", StatId.TowerFireRate, ModOp.Percent, 5f),
+                Stat("Battle Rhythm", 4, "Tower attack speed +{value}%", StatId.TowerFireRate, ModOp.Percent, 5f),
                 Stat("Veteran Bite", 5, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 10f),
-                Capstone("Founding Swarm", 6, "Start each run with one free Ant tower: your first Ant costs 0.", RunPerk.FoundingSwarm),
+                Capstone("Founding Swarm", 6, "Your first Ant in each fight is free.", RunPerk.FoundingSwarm),
             };
         }
 
@@ -146,7 +146,7 @@ namespace HoldTheHill.EditorTools
                 // The spec's mine lifetime stat does not exist; mines gain blast radius instead.
                 Stat("Wide Blast", 4, "Mine blast radius +{value}%", StatId.MineBlastRadius, ModOp.Percent, 20f),
                 Stat("Wide Flame", 5, "Flame cone +{value}%", StatId.FlameCone, ModOp.Percent, 15f),
-                Capstone("Second Chance", 6, "Once per run, when the hill would fall, it holds at 25% health instead.", RunPerk.SecondChance),
+                Capstone("Second Chance", 6, "Once per fight, when the Queen would fall, she holds at 25% health instead.", RunPerk.SecondChance),
             };
         }
 
@@ -154,14 +154,14 @@ namespace HoldTheHill.EditorTools
         {
             return new[]
             {
-                Stat("Full Larder", 2, "Starting honeydew +{value}", StatId.StartingHoneydew, ModOp.Add, 25f),
+                Stat("Full Larder", 2, "Starting Honeydew +{value}", StatId.StartingHoneydew, ModOp.Add, 25f),
                 Stat("Rich Pickings", 2, "Honeydew bounty +{value}%", StatId.Bounty, ModOp.Percent, 5f),
                 Stat("Thrifty Builders", 3, "Build cost {value}%", StatId.TowerBuildCost, ModOp.Percent, -5f),
                 Stat("Good Harvest", 3, "Wave reward +{value}%", StatId.WaveReward, ModOp.Percent, 10f),
-                // SellRefund is a 0..1 fraction, so +10 points is Add 0.10; the text names the points itself.
-                Stat("Salvage Crew", 4, "Sell refund +10 points", StatId.SellRefund, ModOp.Add, 0.10f),
+                // SellRefund is a 0..1 fraction, so +10 points is Add 0.10 (75% to 85%); the text names the result itself.
+                Stat("Salvage Crew", 4, "Selling pays back 85%, not 75%", StatId.SellRefund, ModOp.Add, 0.10f),
                 Stat("Cheap Tools", 4, "Upgrade cost {value}%", StatId.TowerUpgradeCost, ModOp.Percent, -5f),
-                Stat("Deep Stores", 5, "Starting honeydew +{value}", StatId.StartingHoneydew, ModOp.Add, 50f),
+                Stat("Deep Stores", 5, "Starting Honeydew +{value}", StatId.StartingHoneydew, ModOp.Add, 50f),
                 Stat("Royal Guard", 6, "Queen max health +{value}%", StatId.QueenMaxHealth, ModOp.Percent, 20f),
             };
         }
@@ -172,9 +172,9 @@ namespace HoldTheHill.EditorTools
             {
                 Stat("Searing Bite", 3, "Fire Ant damage +{value}%", StatId.TowerDamage, ModOp.Percent, 10f, "FireAnt"),
                 Stat("Wider Flame", 3, "Fire Ant flame cone +{value}%", StatId.FlameCone, ModOp.Percent, 10f, "FireAnt"),
-                Stat("Kindled Rhythm", 3, "All towers' fire rate +{value}%", StatId.TowerFireRate, ModOp.Percent, 3f),
+                Stat("Kindled Rhythm", 3, "Tower attack speed +{value}%", StatId.TowerFireRate, ModOp.Percent, 3f),
                 Stat("Far Embers", 4, "Fire Ant range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "FireAnt"),
-                Capstone("Wildfire", 5, "Every tower's hits have a 15% chance to set a 3 second burn, 4 damage per second.", RunPerk.Wildfire),
+                Capstone("Wildfire", 5, "Each hit has a 15% chance to burn the bug: 4 damage a second for 3 s.", RunPerk.Wildfire),
             };
         }
 
@@ -187,7 +187,7 @@ namespace HoldTheHill.EditorTools
                 Stat("Blast Powder", 3, "Mine blast radius +{value}%", StatId.MineBlastRadius, ModOp.Percent, 15f),
                 Stat("Bulk Lumber", 3, "Carpenter Ant build cost {value}%", StatId.TowerBuildCost, ModOp.Percent, -10f, "CarpenterAnt"),
                 Stat("Sawyer's Eye", 4, "Carpenter Ant range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "CarpenterAnt"),
-                Capstone("Chain Reaction", 5, "A mine that goes off sets off any other mine within 1 cell, after a 0.15 second delay.", RunPerk.ChainReaction),
+                Capstone("Chain Reaction", 5, "A mine that goes off sets off every mine within 1 cell.", RunPerk.ChainReaction),
             };
         }
 
@@ -199,7 +199,7 @@ namespace HoldTheHill.EditorTools
                 Stat("Lingering Frost", 3, "Slow duration +{value}%", StatId.SlowDuration, ModOp.Percent, 10f),
                 Stat("Sap Reach", 3, "Sap Ant range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "SapAnt"),
                 Stat("Cold Fangs", 4, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 3f),
-                Capstone("Deep Frost", 5, "Every hit adds one chill stack (2% slow, up to 5). At 5 stacks the enemy freezes for 1 second, then the stacks clear. Bosses are immune to the freeze but not the slow.", RunPerk.DeepFrost),
+                Capstone("Deep Frost", 5, "Each hit slows a bug 2% more, up to 5 times. At 5 it freezes for 1 s. Bosses only slow.", RunPerk.DeepFrost),
             };
         }
 

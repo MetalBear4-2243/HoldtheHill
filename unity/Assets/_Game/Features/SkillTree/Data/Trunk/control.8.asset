@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: control.8
   DisplayName: Second Chance
-  Description: Once per run, when the hill would fall, it holds at 25% health instead.
+  Description: Once per fight, when the Queen would fall, she holds at 25% health instead.
   Cost: 6
   Requires:
   - {fileID: 11400000, guid: 030e317a24dfb5948968cd58e987fb87, type: 2}

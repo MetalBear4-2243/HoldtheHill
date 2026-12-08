@@ -614,6 +614,7 @@ namespace HoldTheHill.Tests
                 float buttonY = firstButton.anchoredPosition.y;
                 Assert.AreEqual(SkillNodeCard.ButtonBottomInset, buttonY, 0.001f);
 
+                float tallest = 0f;
                 foreach (SkillNodeData node in nodes)
                 {
                     string label = node.Id;
@@ -641,13 +642,16 @@ namespace HoldTheHill.Tests
                     Assert.AreEqual(buttonY, button.anchoredPosition.y, 0.001f, label + " same button y for every node");
                     Assert.AreEqual(280f, frame.anchoredPosition.y, 0.001f, label + " same card top");
                     Assert.GreaterOrEqual(buttonTop, 0f, label + " button inside the card");
+                    tallest = Mathf.Max(tallest, description.rectTransform.sizeDelta.y);
                 }
 
                 // The longest description in the catalogue wraps to three lines or more and still fits.
                 card.Show(longest, "Tree", Color.white, NodeState.Available, true, "Buy the one before it first", null, null);
                 Render(description);
                 Assert.GreaterOrEqual(description.textInfo.lineCount, 3, longest.Id + ": " + SkillNodeCard.FormatDescription(longest));
-                Assert.AreEqual(SkillNodeCard.MaxDescriptionHeight, description.rectTransform.sizeDelta.y, 0.001f, "the longest text gets the tallest box");
+                // 12-08 text pass: the descriptions are shorter now, so the longest no longer needs the largest box
+                // the card allows (MaxDescriptionHeight, still checked for every node above); it gets the tallest one used.
+                Assert.AreEqual(tallest, description.rectTransform.sizeDelta.y, 0.001f, "the longest text gets the tallest box");
                 Assert.IsFalse(description.isTextOverflowing, longest.Id);
 
                 // A one-line effect: the cost sits just under it, with no big empty gap (it was about 120); the

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: carpenter.5
   DisplayName: Chain Reaction
-  Description: A mine that goes off sets off any other mine within 1 cell, after a 0.15 second delay.
+  Description: A mine that goes off sets off every mine within 1 cell.
   Cost: 5
   Requires:
   - {fileID: 11400000, guid: 76839e3c57f5a5b4e89891052237fa76, type: 2}

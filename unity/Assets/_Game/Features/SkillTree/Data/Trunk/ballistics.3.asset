@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: ballistics.3
   DisplayName: Drilled Strikes
-  Description: Tower fire rate +{value}%
+  Description: Tower attack speed +{value}%
   Cost: 3
   Requires:
   - {fileID: 11400000, guid: 2c40440704138104a83aa029195fbf46, type: 2}

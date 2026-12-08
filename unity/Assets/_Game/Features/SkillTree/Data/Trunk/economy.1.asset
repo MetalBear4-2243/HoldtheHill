@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: economy.1
   DisplayName: Full Larder
-  Description: Starting honeydew +{value}
+  Description: Starting Honeydew +{value}
   Cost: 2
   Requires:
   - {fileID: 11400000, guid: 4777ae19cff1d154bbcd06d03a2e71ac, type: 2}
