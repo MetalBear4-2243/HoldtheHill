@@ -96,6 +96,52 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void NextWaveLesson_LetsGo_WhenTheWaveWentOutBeforeItShowed()
+        {
+            // B1: wave 1 sent early (Space on the objective card, or the button during the 12 s
+            // "second-ant" step). Waiting for wave 2 would freeze the run: wave 1's enemies stand
+            // still under the held clock and the next wave waits for them to be cleared.
+            var steps = new List<TutorialStep>
+            {
+                Step("second-ant", TutorialTrigger.Immediately, TutorialDone.Timer, seconds: 12f),
+                Step("next-wave", TutorialTrigger.Immediately, TutorialDone.WaveSent, gate: true),
+            };
+            var sequence = new TutorialSequence(steps, gatesOn: true);
+            var c = new TutorialCounters();
+
+            sequence.Tick(c, 0f);
+            c.WavesStarted = 1;
+            sequence.Tick(c, 12f);
+            Assert.AreEqual("next-wave", sequence.Current.Id);
+            sequence.Tick(c, 12.1f);
+            Assert.IsTrue(sequence.Reading, "the tip stays up to be read");
+            Assert.IsFalse(sequence.Holding, "and must not hold the clock");
+
+            sequence.Tick(c, 12.1f + TutorialSequence.ReadSeconds);
+            Assert.IsTrue(sequence.Finished);
+        }
+
+        [Test]
+        public void NextWaveLesson_HoldsUntilTheFirstWaveIsSent()
+        {
+            var steps = new List<TutorialStep>
+            {
+                Step("next-wave", TutorialTrigger.Immediately, TutorialDone.WaveSent, gate: true),
+            };
+            var sequence = new TutorialSequence(steps, gatesOn: true);
+            var c = new TutorialCounters();
+
+            sequence.Tick(c, 0f);
+            sequence.Tick(c, 30f);
+            Assert.IsTrue(sequence.Holding);
+            Assert.IsFalse(sequence.Reading);
+
+            c.WavesStarted = 1;
+            sequence.Tick(c, 31f);
+            Assert.IsTrue(sequence.Finished);
+        }
+
+        [Test]
         public void HeldUpgradeLesson_CountsDown_WhenNoUpgradeIsPossible()
         {
             var steps = new List<TutorialStep>

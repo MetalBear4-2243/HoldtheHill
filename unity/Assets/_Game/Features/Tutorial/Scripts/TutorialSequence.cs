@@ -280,6 +280,9 @@ namespace HoldTheHill.Features.Tutorial
                     }
 
                     return _doneFlagAtShow || (step.Tower != null && c.Honeydew < step.Tower.honeydewCost);
+                // A wave already out when "send the next wave" shows: the next one may wait for this
+                // one's enemies to be cleared, and they stand frozen while the lesson holds the clock.
+                case TutorialDone.WaveSent: return _atShow.WavesStarted > 0;
                 case TutorialDone.TowerUpgraded: return _atShow.Upgrades > 0 || c.UpgradeBlocked;
                 case TutorialDone.TowerSold: return _atShow.Sells > 0;
                 case TutorialDone.SpeedToggled: return _atShow.SpeedToggles > 0;
