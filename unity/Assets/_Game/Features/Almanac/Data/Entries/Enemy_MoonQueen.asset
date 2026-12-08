@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_MoonQueen
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 1
+  _displayName: Moon Queen
+  _icon: {fileID: 21300000, guid: d7685636c160cb242b052c137c0d5e3c, type: 3}
+  _description: 'Full Moon: shielded, and bugs near her speed up. New Moon: no shield, and she calls Moon Ants.
+
+    Tip: Save your power-ups for New Moon.'
+  _personality: The Moon Queen! Strike at New Moon, when her shield is gone.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 8563319761554318100, guid: cda647e4c9d7339428a7c449ec0dd228, type: 3}
+  _health: 2400
+  _damage: 100
+  _speed: 0.5

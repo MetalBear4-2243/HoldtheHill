@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_MoonAnt
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 0
+  _displayName: Moon Ant
+  _icon: {fileID: -850498291, guid: c357de54eff708145800db4a0fe27c06, type: 3}
+  _description: 'A spellbound ant that marches for the Moon Queen.
+
+    Tip: Any ant can stop it.'
+  _personality: Moon Ants. Her spell drives them. Stop them like any bug.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 3652764308253505908, guid: b3b37a5ffdc50714ca95c964930aef34, type: 3}
+  _health: 40
+  _damage: 8
+  _speed: 1.8

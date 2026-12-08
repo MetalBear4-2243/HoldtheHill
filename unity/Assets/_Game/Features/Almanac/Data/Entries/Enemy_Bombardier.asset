@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_Bombardier
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 0
+  _displayName: Bombardier Beetle
+  _icon: {fileID: -1326453476, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
+  _description: 'Stuns the towers near it when it dies.
+
+    Tip: Kill it at range, or burrow as it pops.'
+  _personality: A Bombardier! Kill it far from your ants, or burrow as it pops.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 4017151150779364798, guid: 99bd5141dde5e994fbf5062817742bdc, type: 3}
+  _health: 55
+  _damage: 10
+  _speed: 1.3

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_Tick
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 0
+  _displayName: Tick
+  _icon: {fileID: -409648351, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
+  _description: 'No single hit deals more than 6 damage to it.
+
+    Tip: Use many small hits: Crazy Ants, poison, fire.'
+  _personality: A Tick! Big hits bounce off. Sting it with many small ones.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 7656621260601221166, guid: 8774143f3af4766448019a5c105a5264, type: 3}
+  _health: 48
+  _damage: 10
+  _speed: 1.2

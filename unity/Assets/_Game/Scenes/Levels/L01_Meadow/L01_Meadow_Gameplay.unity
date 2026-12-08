@@ -1107,6 +1107,8 @@ MonoBehaviour:
   _pickupPrefab: {fileID: 3346537522657965348, guid: c58af20280bf5034aa6a7e41c92f59b3, type: 3}
   _placer: {fileID: 491186562}
   _actions: {fileID: -944628639613478452, guid: 333f2a6034804908bf9f41289bd5a047, type: 3}
+  _queen: {fileID: 0}
+  _dropChanceOverride: -1
 --- !u!4 &1981618195
 Transform:
   m_ObjectHideFlags: 0

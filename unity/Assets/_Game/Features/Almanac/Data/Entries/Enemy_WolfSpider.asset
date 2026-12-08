@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_WolfSpider
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 0
+  _displayName: Wolf Spider
+  _icon: {fileID: 2024523700, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
+  _description: 'Splits into 4 Spiderlings when she dies.
+
+    Tip: Kill her where fire or mines are waiting.'
+  _personality: A Wolf Spider carries her young. Kill her where your fire waits.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 7048394263634901892, guid: 40f34b989641ff44abc595ac98186c80, type: 3}
+  _health: 70
+  _damage: 15
+  _speed: 1.2

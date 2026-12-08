@@ -299,7 +299,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.36, g: 0.55, b: 0.32, a: 1}
+  m_BackGroundColor: {r: 0.06, g: 0.08, b: 0.07, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -369,9 +369,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Levels.LevelCameraFit
   _halfWidth: 10
   _halfHeight: 5
-  _bottomBand: 0.21
-  _topBand: 0.105
+  _bottomBand: 0
+  _topBand: 0
   _rightBand: 0
+  _useFrameWindow: 1
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1021,10 +1022,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b09f1040c03432c951247db2ad0e4d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.PowerUps.LevelPowerUps
-  _settings: {fileID: 11400000, guid: 63e0340dd5f4bbe4cbc370506e1df518, type: 2}
+  _settings: {fileID: 11400000, guid: 3cf4bb9a7a1904e43a471ed643d43c64, type: 2}
   _pickupPrefab: {fileID: 3346537522657965348, guid: c58af20280bf5034aa6a7e41c92f59b3, type: 3}
   _placer: {fileID: 491186562}
   _actions: {fileID: -944628639613478452, guid: 333f2a6034804908bf9f41289bd5a047, type: 3}
+  _queen: {fileID: 0}
+  _dropChanceOverride: 0
 --- !u!4 &1981618195
 Transform:
   m_ObjectHideFlags: 0
