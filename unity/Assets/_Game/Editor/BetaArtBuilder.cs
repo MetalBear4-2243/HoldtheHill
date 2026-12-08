@@ -1297,7 +1297,16 @@ namespace HoldTheHill.EditorTools
                 // The drawn range ring (thicker since the art fixes), near-opaque so it reads on every ground.
                 so.FindProperty("_rangeRingSprite").objectReferenceValue = First(In(TowerBetaArt, "range_ring_256"), "ring");
                 so.FindProperty("_rangeColor").colorValue = new Color(1f, 1f, 1f, 0.9f);
+                // Alpha #54 "colours too muted for selection": the picked tower's cell was cyan at 0.45.
+                so.FindProperty("_selectionColor").colorValue = new Color(0.35f, 0.95f, 1f, 0.8f);
             });
+
+            // The "not enough Honeydew" hook: a refused build or upgrade plays this (no clip picked yet).
+            TowerPlacer refusing = AlphaRunFrameBuilder.FindInScene<TowerPlacer>(scene);
+            if (refusing != null)
+            {
+                Set(Ensure<RefusedSound>(refusing.gameObject), so => so.FindProperty("_placer").objectReferenceValue = refusing);
+            }
 
             Camera camera = AlphaRunFrameBuilder.FindInScene<Camera>(scene);
             Set(Ensure<QueenHitShake>(feel), so => so.FindProperty("_camera").objectReferenceValue = camera);

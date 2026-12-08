@@ -102,6 +102,13 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Raised when the selected tower changes; null means nothing is selected.</summary>
         public event Action<Tower> SelectedTowerChanged;
 
+        /// <summary>
+        /// Raised when the player asks for something the wallet cannot pay: a build click on a free cell
+        /// with a tower that costs too much, or an upgrade without the Honeydew. A sound or a flash can
+        /// listen (polish 12-09, the "not enough Honeydew" hook).
+        /// </summary>
+        public event Action Refused;
+
         /// <summary>The offer the ghost shows, or null when nothing is selected.</summary>
         public Offer? Selected => _selected >= 0 ? _offers[_selected] : (Offer?)null;
 
@@ -292,6 +299,11 @@ namespace HoldTheHill.Features.Towers
                 _selectedTower.Level, _selectedTower.MaxLevel, _selectedTower.NextUpgradeCost, honeydew);
             if (verdict != TowerUpgradeRule.Verdict.Ready)
             {
+                if (verdict == TowerUpgradeRule.Verdict.CannotAfford)
+                {
+                    Refused?.Invoke();
+                }
+
                 return verdict;
             }
 
@@ -489,6 +501,14 @@ namespace HoldTheHill.Features.Towers
                     {
                         PlaceTower(_offers[_selected], cell, cost);
                     }
+                    break;
+                case TowerClickRule.Outcome.Nothing:
+                    // A free cell, a tower in hand, and not the Honeydew for it.
+                    if (armed && !blocked && !affordable)
+                    {
+                        Refused?.Invoke();
+                    }
+
                     break;
             }
         }
