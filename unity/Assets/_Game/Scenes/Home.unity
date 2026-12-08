@@ -8257,7 +8257,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Upgrades
+  m_text: Amber Sky
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 09da2023ae6dd04428484cca7aed65db, type: 2}
   m_sharedMaterial: {fileID: 2653262803842974854, guid: 09da2023ae6dd04428484cca7aed65db, type: 2}
@@ -10800,7 +10800,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 240595841105141643, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_text
-      value: Defend First Dig
+      value: Defend this hill
       objectReference: {fileID: 0}
     - target: {fileID: 240595841105141643, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_TextStyleHashCode
@@ -10836,7 +10836,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4704045603295452113, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 144
+      value: 102
       objectReference: {fileID: 0}
     - target: {fileID: 4704045603295452113, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_SizeDelta.y
@@ -10872,7 +10872,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4704045603295452113, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 32
+      value: 53
       objectReference: {fileID: 0}
     - target: {fileID: 4704045603295452113, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -11456,8 +11456,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 12, y: -82}
-  m_SizeDelta: {x: 60, y: 20}
+  m_AnchoredPosition: {x: 10, y: -82}
+  m_SizeDelta: {x: 64, y: 20}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &343477105
 MonoBehaviour:
@@ -20406,9 +20406,9 @@ Camera:
   m_NormalizedViewPortRect:
     serializedVersion: 2
     x: 0
-    y: 0.125
+    y: 0
     width: 1
-    height: 0.75000006
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -45985,7 +45985,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4704045603295452113, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 184
+      value: 163
       objectReference: {fileID: 0}
     - target: {fileID: 4704045603295452113, guid: e321e6699d8e1964b81c28d2db3985de, type: 3}
       propertyPath: m_AnchoredPosition.y
