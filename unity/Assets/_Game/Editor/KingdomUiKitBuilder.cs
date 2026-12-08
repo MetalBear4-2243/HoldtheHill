@@ -59,6 +59,46 @@ namespace HoldTheHill.EditorTools
             public int[] ms;
             public string text;
             public int[] border;
+
+            /// <summary>The strip's file name when it is not the slot's own (an F6 kitflat drop-in); empty otherwise.</summary>
+            public string file;
+        }
+
+        /// <summary>
+        /// F6 (12-08): per-kingdom rails, shop-card and world-map pieces, plus the Winter and Carpenter "kitflat"
+        /// label-zone copies of the kit's own text slots. Copied into each kit's art folder when the bytes differ.
+        /// </summary>
+        internal const string F6Source = @"B:\Projects\GameDev\Source\2D\hold-the-hill-beta-build-art\export\rails";
+
+        private const string KitFlatPrefix = "kitflat_";
+
+        // The F6 piece JSON (Aseprite layout); only what the kit table needs.
+        [Serializable]
+        private class F6Sheet
+        {
+            public F6Frame[] frames;
+            public F6Meta meta;
+        }
+
+        [Serializable]
+        private class F6Frame
+        {
+            public int duration;
+        }
+
+        [Serializable]
+        private class F6Meta
+        {
+            public F6Info f6;
+        }
+
+        [Serializable]
+        private class F6Info
+        {
+            public string kind;
+            public int[] canvas;
+            public string text;
+            public int[] unity_border_lbrt;
         }
 
         [MenuItem("Tools/Hold the Hill/Kingdoms/Build UI Kits")]
@@ -126,6 +166,7 @@ namespace HoldTheHill.EditorTools
             }
 
             PieceTable table = JsonUtility.FromJson<PieceTable>(File.ReadAllText(tablePath));
+            ImportF6(id, folder, table);
             var pieces = new List<KitPiece>();
             foreach (KitSlot slot in Enum.GetValues(typeof(KitSlot)))
             {
@@ -138,7 +179,7 @@ namespace HoldTheHill.EditorTools
                     continue;
                 }
 
-                Sprite[] frames = CutStrip($"{folder}/{name}.png", row);
+                Sprite[] frames = CutStrip($"{folder}/{(string.IsNullOrEmpty(row.file) ? name : row.file)}.png", row);
                 float[] seconds = row.ms != null ? row.ms.Select(ms => ms / 1000f).ToArray() : null;
                 bool hasText = !string.IsNullOrEmpty(row.text) && ColorUtility.TryParseHtmlString(row.text, out _);
                 Color text = Color.white;
@@ -166,6 +207,71 @@ namespace HoldTheHill.EditorTools
             return kit;
         }
 
+        /// <summary>
+        /// Brings in kingdom <paramref name="id"/>'s F6 pieces: each piece named after a slot is copied next to
+        /// the kit art and gets a table row from its own JSON (its kind, frames, text colour and Unity border);
+        /// a <c>kitflat_&lt;piece&gt;</c> copy replaces that kit piece's strip and text colour. A piece the
+        /// export does not have keeps the kit's own row. Nothing happens when the export folder is not here.
+        /// </summary>
+        private static void ImportF6(string id, string folder, PieceTable table)
+        {
+            string source = Path.Combine(F6Source, id);
+            if (!Directory.Exists(source))
+            {
+                return;
+            }
+
+            var slotNames = new HashSet<string>(Enum.GetValues(typeof(KitSlot)).Cast<KitSlot>().Select(FileName));
+            int copied = 0;
+            foreach (string png in Directory.GetFiles(source, "*.png"))
+            {
+                string file = Path.GetFileNameWithoutExtension(png);
+                bool flat = file.StartsWith(KitFlatPrefix, StringComparison.Ordinal);
+                string piece = flat ? file.Substring(KitFlatPrefix.Length) : file;
+                string jsonPath = Path.Combine(source, file + ".json");
+                if (!slotNames.Contains(piece) || !File.Exists(jsonPath))
+                {
+                    continue;
+                }
+
+                F6Sheet sheet = JsonUtility.FromJson<F6Sheet>(File.ReadAllText(jsonPath));
+                F6Info info = sheet?.meta?.f6;
+                if (info == null || info.canvas == null || info.canvas.Length != 2 || sheet.frames == null || sheet.frames.Length == 0)
+                {
+                    Debug.LogError($"{jsonPath} has no F6 meta; piece skipped.");
+                    continue;
+                }
+
+                string target = $"{folder}/{file}.png";
+                byte[] bytes = File.ReadAllBytes(png);
+                if (!File.Exists(target) || !File.ReadAllBytes(target).SequenceEqual(bytes))
+                {
+                    File.WriteAllBytes(target, bytes);
+                    AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceSynchronousImport);
+                    copied++;
+                }
+
+                var row = new PieceRow
+                {
+                    name = piece,
+                    kind = info.kind,
+                    canvas = info.canvas,
+                    frames = sheet.frames.Length,
+                    ms = sheet.frames.Select(f => f.duration).ToArray(),
+                    text = info.text,
+                    border = info.unity_border_lbrt != null && info.unity_border_lbrt.Length == 4 ? info.unity_border_lbrt : null,
+                    file = flat ? file : null,
+                };
+                table.pieces.RemoveAll(p => p.name == piece);
+                table.pieces.Add(row);
+            }
+
+            if (copied > 0)
+            {
+                Debug.Log($"UI kit '{id}': {copied} F6 piece(s) copied from {source}.");
+            }
+        }
+
         /// <summary>The art file name of a slot: ButtonNormal is button_normal.</summary>
         internal static string FileName(KitSlot slot)
         {
@@ -190,6 +296,19 @@ namespace HoldTheHill.EditorTools
 
             importer.GetSourceTextureWidthAndHeight(out int sourceWidth, out int sourceHeight);
             int needed = Mathf.NextPowerOfTwo(Mathf.Max(sourceWidth, sourceHeight));
+            // F6 (12-08): a 9-slice piece is drawn Tiled so its edge motif repeats instead of smearing, and a
+            // tiled Image needs the sprite's full rectangle as its mesh.
+            SpriteMeshType mesh = row.kind == "slice" ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+            var meshSettings = new TextureImporterSettings();
+            importer.ReadTextureSettings(meshSettings);
+            if (meshSettings.spriteMeshType != mesh)
+            {
+                meshSettings.spriteMeshType = mesh;
+                importer.SetTextureSettings(meshSettings);
+                importer.SaveAndReimport();
+                importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            }
+
             if (importer.textureType != TextureImporterType.Sprite
                 || importer.spriteImportMode != SpriteImportMode.Multiple
                 || !Mathf.Approximately(importer.spritePixelsPerUnit, 1f)
