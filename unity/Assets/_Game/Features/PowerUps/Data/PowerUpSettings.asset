@@ -30,37 +30,105 @@ MonoBehaviour:
   ShellDuration: 10
   Looks:
   - Kind: 0
-    HudIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    PickupSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    FxSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    Tint: {r: 1, g: 0.75, b: 0.2, a: 1}
+    HudIcon: {fileID: -61238977, guid: d895cfbc218d82c4f9c9a93d975ff681, type: 3}
+    PickupSprite: {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    FxSprite: {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    PickupFrames:
+    - {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    - {fileID: -1829127752, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    - {fileID: 272658918, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    - {fileID: -1101014761, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    FxFrames:
+    - {fileID: 2081995728, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    - {fileID: -1829127752, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    - {fileID: 272658918, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    - {fileID: -1101014761, guid: 64bb0155d1130fa48bef9789c25997bb, type: 3}
+    FrameSeconds: 0.16
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 1
-    HudIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    PickupSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    FxSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    Tint: {r: 0.75, g: 0.45, b: 1, a: 1}
+    HudIcon: {fileID: 573647407, guid: 254b3b96bb7afe548a9698854a5d9e69, type: 3}
+    PickupSprite: {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    FxSprite: {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    PickupFrames:
+    - {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    - {fileID: -1355137359, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    - {fileID: -2125214534, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    - {fileID: -1823027056, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    FxFrames:
+    - {fileID: -70434996, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    - {fileID: -1355137359, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    - {fileID: -2125214534, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    - {fileID: -1823027056, guid: 42d287ac2d94bb746946d628f0c53b5b, type: 3}
+    FrameSeconds: 0.16
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 2
-    HudIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    PickupSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    FxSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    Tint: {r: 1, g: 0.55, b: 0.75, a: 1}
+    HudIcon: {fileID: 1912512933, guid: f5d5c7864d423a74fbe81750b98e7135, type: 3}
+    PickupSprite: {fileID: 161244494, guid: c4c8b0596b1f93d40a082d781a7b5665, type: 3}
+    FxSprite: {fileID: -1789961247, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    PickupFrames:
+    - {fileID: 161244494, guid: c4c8b0596b1f93d40a082d781a7b5665, type: 3}
+    - {fileID: 2016987539, guid: c4c8b0596b1f93d40a082d781a7b5665, type: 3}
+    - {fileID: 1553996737, guid: c4c8b0596b1f93d40a082d781a7b5665, type: 3}
+    - {fileID: 1645406830, guid: c4c8b0596b1f93d40a082d781a7b5665, type: 3}
+    FxFrames:
+    - {fileID: -1789961247, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    - {fileID: -1703381145, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    - {fileID: -1770638830, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    - {fileID: -1209148674, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    - {fileID: 1600515107, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    - {fileID: 701806635, guid: 98d53d230fd90ea46b3a3661750d624a, type: 3}
+    FrameSeconds: 0.16
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 3
-    HudIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    PickupSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    FxSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    Tint: {r: 0.95, g: 0.65, b: 0.15, a: 1}
+    HudIcon: {fileID: 426535512, guid: 310823356bfd8104a905c4008f3348d8, type: 3}
+    PickupSprite: {fileID: 1687021930, guid: 44a76c2444628b34ea018f388853eb01, type: 3}
+    FxSprite: {fileID: 831286480, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
+    PickupFrames:
+    - {fileID: 1687021930, guid: 44a76c2444628b34ea018f388853eb01, type: 3}
+    - {fileID: -293275671, guid: 44a76c2444628b34ea018f388853eb01, type: 3}
+    - {fileID: -1582491575, guid: 44a76c2444628b34ea018f388853eb01, type: 3}
+    - {fileID: -1446775615, guid: 44a76c2444628b34ea018f388853eb01, type: 3}
+    FxFrames:
+    - {fileID: 831286480, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
+    - {fileID: 2084008566, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
+    - {fileID: -1078397903, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
+    - {fileID: -2089394142, guid: 4b4dc48c77da14f44a3d349b4cd1243a, type: 3}
+    FrameSeconds: 0.16
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 4
-    HudIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    PickupSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    FxSprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-    Tint: {r: 0.55, g: 0.9, b: 0.3, a: 1}
+    HudIcon: {fileID: 1067582014, guid: 056e36a4f3ea0104a87c5fe581b89d2a, type: 3}
+    PickupSprite: {fileID: 877591244, guid: 9b8d707e66eb2af43a52c85007843c85, type: 3}
+    FxSprite: {fileID: 1496376110, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    PickupFrames:
+    - {fileID: 877591244, guid: 9b8d707e66eb2af43a52c85007843c85, type: 3}
+    - {fileID: 259330098, guid: 9b8d707e66eb2af43a52c85007843c85, type: 3}
+    - {fileID: -222324044, guid: 9b8d707e66eb2af43a52c85007843c85, type: 3}
+    - {fileID: -1740824865, guid: 9b8d707e66eb2af43a52c85007843c85, type: 3}
+    FxFrames:
+    - {fileID: 1496376110, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    - {fileID: 161595129, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    - {fileID: -257039092, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    - {fileID: -1368836233, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    - {fileID: -2134885190, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    - {fileID: 1278948067, guid: 503228117d7438a40ac60bbf777604c8, type: 3}
+    FrameSeconds: 0.16
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   - Kind: 5
-    HudIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    PickupSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    FxSprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-    Tint: {r: 0.7, g: 0.72, b: 0.75, a: 1}
-  FrenzyIcon: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-  GiftIcon: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
+    HudIcon: {fileID: 1358052254, guid: d7ccbeb0aba3dff4284fae853fee4317, type: 3}
+    PickupSprite: {fileID: 1117452859, guid: b77586907e84bf34c8918bda135d1a18, type: 3}
+    FxSprite: {fileID: -1356030976, guid: 66b0198b24e41724ead00be6b67ce9fd, type: 3}
+    PickupFrames:
+    - {fileID: 1117452859, guid: b77586907e84bf34c8918bda135d1a18, type: 3}
+    - {fileID: -216807637, guid: b77586907e84bf34c8918bda135d1a18, type: 3}
+    - {fileID: 1569778930, guid: b77586907e84bf34c8918bda135d1a18, type: 3}
+    - {fileID: -849577341, guid: b77586907e84bf34c8918bda135d1a18, type: 3}
+    FxFrames:
+    - {fileID: -1356030976, guid: 66b0198b24e41724ead00be6b67ce9fd, type: 3}
+    - {fileID: -1755497905, guid: 66b0198b24e41724ead00be6b67ce9fd, type: 3}
+    FrameSeconds: 0.16
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+  FrenzyIcon: {fileID: -61238977, guid: d895cfbc218d82c4f9c9a93d975ff681, type: 3}
+  GiftIcon: {fileID: 573647407, guid: 254b3b96bb7afe548a9698854a5d9e69, type: 3}
   FrenzyColor: {r: 1, g: 0.75, b: 0.2, a: 1}
   GiftColor: {r: 0.75, g: 0.45, b: 1, a: 1}
   CollectSound: {fileID: 0}

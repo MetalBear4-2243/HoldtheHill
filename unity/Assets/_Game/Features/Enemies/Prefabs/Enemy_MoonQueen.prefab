@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7999184123430477261}
   - component: {fileID: 2537257898053549053}
+  - component: {fileID: 7267125272889554108}
   m_Layer: 0
   m_Name: Shield
   m_TagString: Untagged
@@ -27,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.35, y: 1.35, z: 1.35}
+  m_LocalScale: {x: 0.61538464, y: 0.61538464, z: 0.61538464}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7549841902513611037}
@@ -81,8 +82,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 7
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 69fcb56da855fee42af32540473708ae, type: 3}
-  m_Color: {r: 0.7, g: 0.8, b: 1, a: 0.55}
+  m_Sprite: {fileID: 1223534440, guid: b6431fdd6f3652b4484517951ea19041, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -92,6 +93,26 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &7267125272889554108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3483302956027981958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bbc85fd0a0ddc4c8ca54197abbe59c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
+  _renderer: {fileID: 2537257898053549053}
+  _frames:
+  - {fileID: 1223534440, guid: b6431fdd6f3652b4484517951ea19041, type: 3}
+  - {fileID: -535811690, guid: b6431fdd6f3652b4484517951ea19041, type: 3}
+  - {fileID: -1218283464, guid: b6431fdd6f3652b4484517951ea19041, type: 3}
+  - {fileID: -463323715, guid: b6431fdd6f3652b4484517951ea19041, type: 3}
+  _frameSeconds: 0.14
+  _randomStart: 1
 --- !u!1 &8310154249887782605
 GameObject:
   m_ObjectHideFlags: 0
@@ -102,6 +123,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6144654812301500963}
   - component: {fileID: 1573495408861258805}
+  - component: {fileID: 4823090739650215627}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -119,7 +141,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.61538464, y: 0.61538464, z: 0.61538464}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7549841902513611037}
@@ -173,8 +195,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d7685636c160cb242b052c137c0d5e3c, type: 3}
-  m_Color: {r: 0.75, g: 0.85, b: 1, a: 1}
+  m_Sprite: {fileID: -591928908, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -184,6 +206,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &4823090739650215627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8310154249887782605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bbc85fd0a0ddc4c8ca54197abbe59c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
+  _renderer: {fileID: 1573495408861258805}
+  _frames:
+  - {fileID: -591928908, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: -1159617091, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: -240027646, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 2133841922, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 168232223, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 1723372611, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  _frameSeconds: 0.13
+  _randomStart: 1
 --- !u!1 &8563319761554318100
 GameObject:
   m_ObjectHideFlags: 0
@@ -198,6 +242,7 @@ GameObject:
   - component: {fileID: 1291114817449600923}
   - component: {fileID: 7567959757794078554}
   - component: {fileID: 5429224217806660390}
+  - component: {fileID: 6173346734616482072}
   m_Layer: 0
   m_Name: Enemy_MoonQueen
   m_TagString: Untagged
@@ -293,7 +338,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.FaceTravel
   _body: {fileID: 6144654812301500963}
-  _artFacingDegrees: 90
+  _artFacingDegrees: 0
   _turnDegreesPerSecond: 720
   _teleportDistance: 1
 --- !u!114 &5429224217806660390
@@ -309,7 +354,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemySpriteStates
   _body: {fileID: 1573495408861258805}
-  _walk: {fileID: 0}
+  _walk: {fileID: 4823090739650215627}
   _states:
   - Name: FullMoon
     Fallback: 
@@ -317,16 +362,51 @@ MonoBehaviour:
     FrameSeconds: 0.1
     Loop: 1
     BareSeconds: 0.25
-    UseTint: 1
+    UseTint: 0
     Tint: {r: 0.75, g: 0.85, b: 1, a: 1}
   - Name: NewMoon
     Fallback: 
-    Frames: []
-    FrameSeconds: 0.1
+    Frames:
+    - {fileID: 177931310, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+    - {fileID: -83902120, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+    - {fileID: 846440744, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+    - {fileID: 2082171452, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+    - {fileID: -1110414461, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+    - {fileID: 283527728, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+    FrameSeconds: 0.15
     Loop: 1
     BareSeconds: 0.25
-    UseTint: 1
+    UseTint: 0
     Tint: {r: 0.4, g: 0.35, b: 0.65, a: 1}
+--- !u!114 &6173346734616482072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8563319761554318100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66bd863c9425458f8c78eef98d4542f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemyHurtAndDeath
+  _body: {fileID: 1573495408861258805}
+  _walk: {fileID: 4823090739650215627}
+  _hurtFrames:
+  - {fileID: 1411995698, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 359127688, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  _hurtFrameSeconds: 0.08
+  _deathFrames:
+  - {fileID: -1316325430, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: -598903886, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 316993794, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 917945011, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 1030725228, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 581568690, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: 972368592, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  - {fileID: -1378734501, guid: 796c186864aa58a4fa334bc012441501, type: 3}
+  _deathFrameSeconds: 0.11
+  _deathFadeSeconds: 0.35
 --- !u!1 &8975175598249486862
 GameObject:
   m_ObjectHideFlags: 0
@@ -408,8 +488,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-  m_Color: {r: 0.05, g: 0.04, b: 0.15, a: 0.45}
+  m_Sprite: {fileID: 449120305, guid: ad9e36641db3a7c43a9a10b74b1e30c0, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.45}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

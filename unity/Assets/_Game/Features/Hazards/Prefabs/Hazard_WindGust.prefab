@@ -51,7 +51,7 @@ MonoBehaviour:
   _missSeconds: 5
   _fadeSeconds: 0.8
   _band: {fileID: 7555951436166850324}
-  _peakAlpha: 0.4
+  _peakAlpha: 0.6
 --- !u!1 &6290217060109576371
 GameObject:
   m_ObjectHideFlags: 0
@@ -62,6 +62,7 @@ GameObject:
   m_Component:
   - component: {fileID: 44795915741047193}
   - component: {fileID: 7555951436166850324}
+  - component: {fileID: 1185766966764662800}
   m_Layer: 0
   m_Name: Band
   m_TagString: Untagged
@@ -79,7 +80,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 24, y: 3, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4182298727790630104}
@@ -133,14 +134,34 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 55
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-  m_Color: {r: 0.85, g: 0.95, b: 0.8, a: 0}
+  m_Sprite: {fileID: 1657761920, guid: b15ead3ad84301447a2dcad12b08bb55, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_FlipX: 0
   m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_DrawMode: 2
+  m_Size: {x: 24, y: 3}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1185766966764662800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290217060109576371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bbc85fd0a0ddc4c8ca54197abbe59c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
+  _renderer: {fileID: 7555951436166850324}
+  _frames:
+  - {fileID: 1657761920, guid: b15ead3ad84301447a2dcad12b08bb55, type: 3}
+  - {fileID: 702978711, guid: b15ead3ad84301447a2dcad12b08bb55, type: 3}
+  - {fileID: 2104643210, guid: b15ead3ad84301447a2dcad12b08bb55, type: 3}
+  - {fileID: -2115031078, guid: b15ead3ad84301447a2dcad12b08bb55, type: 3}
+  _frameSeconds: 0.09
+  _randomStart: 0

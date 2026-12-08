@@ -69,7 +69,7 @@ MonoBehaviour:
   - {fileID: 898389565043805652}
   - {fileID: 1727861471430116734}
   - {fileID: 3453006990575214471}
-  _chargeLineWidth: 0.3
+  _chargeLineWidth: 0.25
 --- !u!114 &5867264147941398006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -110,18 +110,19 @@ MonoBehaviour:
   _body: {fileID: 5266327407865576938}
   _walk: {fileID: 8455101995055592484}
   _hurtFrames:
-  - {fileID: -1887712236, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 2138330763, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  _hurtFrameSeconds: 0.06
+  - {fileID: -2007251949, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 626884795, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  _hurtFrameSeconds: 0.08
   _deathFrames:
-  - {fileID: -1427417939, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 1187566598, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: -1587234989, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: -560005302, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 808285961, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: -2070287663, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 1818576505, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  _deathFrameSeconds: 0.08
+  - {fileID: -1846478393, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 205822736, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 1395211110, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: -2066140885, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: -155500993, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 1597410237, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: -1814904564, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: -1294584779, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  _deathFrameSeconds: 0.11
   _deathFadeSeconds: 0.35
 --- !u!114 &4904238361502376549
 MonoBehaviour:
@@ -156,27 +157,40 @@ MonoBehaviour:
   _states:
   - Name: Windup
     Fallback: 
-    Frames: []
-    FrameSeconds: 0.1
+    Frames:
+    - {fileID: 622882194, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: 1033860655, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: 1652532425, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    FrameSeconds: 0.13
     Loop: 1
     BareSeconds: 0.25
-    UseTint: 1
+    UseTint: 0
     Tint: {r: 1, g: 0.85, b: 0.3, a: 1}
   - Name: Charge
     Fallback: 
-    Frames: []
-    FrameSeconds: 0.1
+    Frames:
+    - {fileID: -1056423574, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: -101259559, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: 1378410808, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: 1067077783, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: -263598791, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: -23277409, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    FrameSeconds: 0.06
     Loop: 1
     BareSeconds: 0.25
-    UseTint: 1
+    UseTint: 0
     Tint: {r: 1, g: 0.35, b: 0.3, a: 1}
   - Name: Winded
     Fallback: 
-    Frames: []
-    FrameSeconds: 0.1
+    Frames:
+    - {fileID: -1132195440, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: -2048524682, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: -676265145, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    - {fileID: 1481744513, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+    FrameSeconds: 0.16
     Loop: 1
     BareSeconds: 0.25
-    UseTint: 1
+    UseTint: 0
     Tint: {r: 0.55, g: 0.55, b: 0.6, a: 1}
 --- !u!1 &3843678634694971434
 GameObject:
@@ -188,6 +202,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4629688050137993036}
   - component: {fileID: 3453006990575214471}
+  - component: {fileID: 314768954333430703}
   m_Layer: 0
   m_Name: Charge Line 2
   m_TagString: Untagged
@@ -205,7 +220,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3352312622736100359}
@@ -259,17 +274,35 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-  m_Color: {r: 1, g: 0.3, b: 0.2, a: 0.55}
+  m_Sprite: {fileID: -769513054, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_DrawMode: 2
+  m_Size: {x: 1, y: 0.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &314768954333430703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3843678634694971434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bbc85fd0a0ddc4c8ca54197abbe59c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
+  _renderer: {fileID: 3453006990575214471}
+  _frames:
+  - {fileID: -769513054, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  - {fileID: 94376632, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  _frameSeconds: 0.12
+  _randomStart: 0
 --- !u!1 &5587264384965858157
 GameObject:
   m_ObjectHideFlags: 0
@@ -280,6 +313,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5039739838981902624}
   - component: {fileID: 898389565043805652}
+  - component: {fileID: 1234226704792541687}
   m_Layer: 0
   m_Name: Charge Line 0
   m_TagString: Untagged
@@ -297,7 +331,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3352312622736100359}
@@ -351,17 +385,35 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-  m_Color: {r: 1, g: 0.3, b: 0.2, a: 0.55}
+  m_Sprite: {fileID: -769513054, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_DrawMode: 2
+  m_Size: {x: 1, y: 0.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1234226704792541687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5587264384965858157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bbc85fd0a0ddc4c8ca54197abbe59c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
+  _renderer: {fileID: 898389565043805652}
+  _frames:
+  - {fileID: -769513054, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  - {fileID: 94376632, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  _frameSeconds: 0.12
+  _randomStart: 0
 --- !u!1 &6328728931120335803
 GameObject:
   m_ObjectHideFlags: 0
@@ -390,7 +442,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.53333336, y: 0.53333336, z: 0.53333336}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3352312622736100359}
@@ -444,8 +496,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1326453476, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  m_Color: {r: 0.75, g: 0.3, b: 0.28, a: 1}
+  m_Sprite: {fileID: -695504560, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -469,13 +521,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 5266327407865576938}
   _frames:
-  - {fileID: -1326453476, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 1018285284, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 1556677091, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: -1626803882, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 1050575292, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  - {fileID: 829264641, guid: a7d5183f271944b478dc171943a8a6e1, type: 3}
-  _frameSeconds: 0.1
+  - {fileID: -695504560, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 990757443, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 161801103, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 80880397, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: -684435648, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  - {fileID: 805708457, guid: dc44c630c41712e448faabcae47df38a, type: 3}
+  _frameSeconds: 0.11
   _randomStart: 1
 --- !u!1 &7920948842465934861
 GameObject:
@@ -487,6 +539,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7366586887767939712}
   - component: {fileID: 1727861471430116734}
+  - component: {fileID: 4553087357569226137}
   m_Layer: 0
   m_Name: Charge Line 1
   m_TagString: Untagged
@@ -504,7 +557,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3352312622736100359}
@@ -558,14 +611,32 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: abad4366ac24a6843aa982b7ee96e25c, type: 3}
-  m_Color: {r: 1, g: 0.3, b: 0.2, a: 0.55}
+  m_Sprite: {fileID: -769513054, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_DrawMode: 2
+  m_Size: {x: 1, y: 0.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &4553087357569226137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7920948842465934861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bbc85fd0a0ddc4c8ca54197abbe59c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
+  _renderer: {fileID: 1727861471430116734}
+  _frames:
+  - {fileID: -769513054, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  - {fileID: 94376632, guid: 5b6f814c14f249442bfaaa6ce1f42ae8, type: 3}
+  _frameSeconds: 0.12
+  _randomStart: 0

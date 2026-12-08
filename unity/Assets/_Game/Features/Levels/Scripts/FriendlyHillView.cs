@@ -1,0 +1,197 @@
+using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Kingdoms;
+using UnityEngine;
+
+namespace HoldTheHill.Features.Levels
+{
+    /// <summary>
+    /// Draws the player's hill at the end of the road: the chosen kingdom's hill (the plain one when
+    /// none is chosen), built up once as the level starts, then looping idle, damaged or critical as
+    /// the Queen loses health, and the ruin when she is lost. It only shows; the Queen keeps the health.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class FriendlyHillView : MonoBehaviour
+    {
+        /// <summary>What the hill shows.</summary>
+        public enum HillState
+        {
+            Build,
+            Idle,
+            Damaged,
+            Critical,
+            Ruined,
+        }
+
+        [Tooltip("The Queen whose health picks the hill's state.")]
+        [SerializeField] private Queen _queen;
+
+        [Tooltip("The renderer the hill is drawn on.")]
+        [SerializeField] private SpriteRenderer _renderer;
+
+        [Tooltip("Every hill's frames.")]
+        [SerializeField] private HillArt _art;
+
+        [Tooltip("Play the build row once when the level starts (kingdom hills only; about 2 s).")]
+        [SerializeField] private bool _playBuild = true;
+
+        [Tooltip("Below this share of the Queen's health the hill looks damaged.")]
+        [SerializeField, Range(0f, 1f)] private float _damagedBelow = 0.66f;
+
+        [Tooltip("Below this share of the Queen's health the hill looks critical.")]
+        [SerializeField, Range(0f, 1f)] private float _criticalBelow = 0.33f;
+
+        private HillArt.Hill _hill;
+        private Sprite[] _frames;
+        private float _frameSeconds = 0.2f;
+        private float _clock;
+        private int _shown = -1;
+
+        /// <summary>The state on show.</summary>
+        public HillState State { get; private set; } = HillState.Idle;
+
+        /// <summary>The kingdom whose hill is on show; empty for the plain hill.</summary>
+        public string KingdomId => _hill != null ? _hill.KingdomId : string.Empty;
+
+        /// <summary>The hill's state for a share of health left (1 = full): the rule the view follows.</summary>
+        public static HillState StateFor(float healthShare, bool lost, float damagedBelow, float criticalBelow)
+        {
+            if (lost || healthShare <= 0f)
+            {
+                return HillState.Ruined;
+            }
+
+            if (healthShare < criticalBelow)
+            {
+                return HillState.Critical;
+            }
+
+            return healthShare < damagedBelow ? HillState.Damaged : HillState.Idle;
+        }
+
+        private void OnEnable()
+        {
+            ColonyGrowth.KingdomChosen += HandleKingdomChosen;
+            if (_queen != null)
+            {
+                _queen.OnHealthChanged += HandleHealthChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            ColonyGrowth.KingdomChosen -= HandleKingdomChosen;
+            if (_queen != null)
+            {
+                _queen.OnHealthChanged -= HandleHealthChanged;
+            }
+        }
+
+        private void Start()
+        {
+            ShowKingdom(ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : string.Empty, _playBuild);
+        }
+
+        /// <summary>Shows the hill of <paramref name="kingdomId"/> (empty = plain), optionally building it up first.</summary>
+        public void ShowKingdom(string kingdomId, bool build)
+        {
+            if (_art == null || _renderer == null)
+            {
+                return;
+            }
+
+            _hill = _art.For(kingdomId);
+            bool canBuild = build && _hill.Build != null && _hill.Build.Length > 0;
+            Enter(canBuild ? HillState.Build : StateFromQueen(), force: true);
+        }
+
+        private void HandleKingdomChosen(string id)
+        {
+            ShowKingdom(id, build: false);
+        }
+
+        private void HandleHealthChanged(double current, double max)
+        {
+            if (_hill == null || State == HillState.Build)
+            {
+                return;
+            }
+
+            Enter(StateFromQueen(), force: false);
+        }
+
+        private HillState StateFromQueen()
+        {
+            if (_queen == null || _queen.MaxHealth <= 0.0)
+            {
+                return HillState.Idle;
+            }
+
+            float share = (float)(_queen.CurrentHealth / _queen.MaxHealth);
+            return StateFor(share, _queen.IsGameOver, _damagedBelow, _criticalBelow);
+        }
+
+        private void Enter(HillState state, bool force)
+        {
+            if (!force && state == State)
+            {
+                return;
+            }
+
+            State = state;
+            _clock = 0f;
+            _shown = -1;
+            _frameSeconds = state == HillState.Build ? _hill.BuildFrameSeconds : _hill.FrameSeconds;
+            switch (state)
+            {
+                case HillState.Build: _frames = _hill.Build; break;
+                case HillState.Damaged: _frames = Or(_hill.Damaged, _hill.Idle); break;
+                case HillState.Critical: _frames = Or(_hill.Critical, Or(_hill.Damaged, _hill.Idle)); break;
+                case HillState.Ruined: _frames = null; break;
+                default: _frames = _hill.Idle; break;
+            }
+
+            if (state == HillState.Ruined && _hill.Ruined != null)
+            {
+                _renderer.sprite = _hill.Ruined;
+            }
+            else
+            {
+                ShowFrame(0);
+            }
+        }
+
+        private static Sprite[] Or(Sprite[] first, Sprite[] second)
+        {
+            return first != null && first.Length > 0 ? first : second;
+        }
+
+        private void Update()
+        {
+            if (_frames == null || _frames.Length == 0)
+            {
+                return;
+            }
+
+            _clock += Time.deltaTime;
+            int index = (int)(_clock / _frameSeconds);
+            if (State == HillState.Build && index >= _frames.Length)
+            {
+                Enter(StateFromQueen(), force: true);
+                return;
+            }
+
+            ShowFrame(index % _frames.Length);
+        }
+
+        private void ShowFrame(int index)
+        {
+            if (_frames == null || index >= _frames.Length || index == _shown || _frames[index] == null)
+            {
+                return;
+            }
+
+            _shown = index;
+            _renderer.sprite = _frames[index];
+        }
+    }
+}

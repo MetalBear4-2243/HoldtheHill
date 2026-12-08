@@ -8,6 +8,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2519944237132965408, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
+      propertyPath: _frameSeconds
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 2519944237132965408, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
+      propertyPath: '_frames.Array.data[0]'
+      value: 
+      objectReference: {fileID: 970949212, guid: a8c3a48dbfc4659498882830b6a6c6ff, type: 3}
+    - target: {fileID: 2519944237132965408, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
+      propertyPath: '_frames.Array.data[1]'
+      value: 
+      objectReference: {fileID: -33087297, guid: a8c3a48dbfc4659498882830b6a6c6ff, type: 3}
+    - target: {fileID: 2519944237132965408, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
+      propertyPath: '_frames.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2103165272, guid: a8c3a48dbfc4659498882830b6a6c6ff, type: 3}
+    - target: {fileID: 2519944237132965408, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
+      propertyPath: '_frames.Array.data[3]'
+      value: 
+      objectReference: {fileID: -1644705788, guid: a8c3a48dbfc4659498882830b6a6c6ff, type: 3}
     - target: {fileID: 3971304271481301640, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -77,20 +97,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8912941894473484752, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 970949212, guid: a8c3a48dbfc4659498882830b6a6c6ff, type: 3}
+    - target: {fileID: 8912941894473484752, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
       propertyPath: m_Color.a
-      value: 0.6
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8912941894473484752, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
       propertyPath: m_Color.b
-      value: 0.4
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8912941894473484752, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
       propertyPath: m_Color.g
-      value: 0.65
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8912941894473484752, guid: 196e008bc5eab3a49ba6ec8a5c5494a7, type: 3}
       propertyPath: m_Color.r
-      value: 0.8
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -27,6 +27,15 @@ namespace HoldTheHill.Features.PowerUps
             [Tooltip("Drawn on the towers, bugs or Queen when the power-up is used. Art file: fx_<name>. Falls back to the HUD icon.")]
             public Sprite FxSprite;
 
+            [Tooltip("Optional shimmer loop for the drop (the pickup sheet's frames). Empty: the drop shows Pickup Sprite still.")]
+            public Sprite[] PickupFrames = Array.Empty<Sprite>();
+
+            [Tooltip("Optional frames for the use effect, played once for a burst and looped for a lasting effect. Empty: Fx Sprite grows and fades.")]
+            public Sprite[] FxFrames = Array.Empty<Sprite>();
+
+            [Tooltip("Seconds each pickup and effect frame shows.")]
+            [Min(0.01f)] public float FrameSeconds = 0.12f;
+
             [Tooltip("Tint for the stand-in sprites and the use effect. White once real art is in.")]
             public Color Tint = Color.white;
         }

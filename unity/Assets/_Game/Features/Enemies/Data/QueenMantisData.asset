@@ -28,14 +28,30 @@ MonoBehaviour:
   SummonOnShadeChange: 2
   SummonRingRadius: 0.7
   EscortsKeepHerPace: 1
-  WhiteSprite: {fileID: 21300000, guid: d7685636c160cb242b052c137c0d5e3c, type: 3}
-  BlackSprite: {fileID: 21300000, guid: c3438e6b3aeb2814384193a2bc216bd8, type: 3}
+  WhiteSprite: {fileID: 610178583, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  BlackSprite: {fileID: 1948563303, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
   ShiftFrames:
-  - {fileID: 21300000, guid: dbe5979ff7b20ec48abf9bd7b7c60616, type: 3}
-  - {fileID: 21300000, guid: 16c60d595a2ed3643b80999072e3b558, type: 3}
-  - {fileID: 21300000, guid: 5be9dd399cf407846917868e5bffe4d4, type: 3}
+  - {fileID: 1862958699, guid: bc02fc78fde5642469fcca3c31a0ff7a, type: 3}
+  - {fileID: -1203032544, guid: 18d6cbbea0f5ffe48b9f38dd8e372e0a, type: 3}
+  - {fileID: -1144013574, guid: 86f337b5417c3474d9377e42b696cf33, type: 3}
+  WhiteWalk:
+  - {fileID: 610178583, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: -1376537800, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: -2120386405, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: 573706148, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: 96837374, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  - {fileID: 1245552087, guid: c4ca5142c42d9854aa862b3e44a310e4, type: 3}
+  BlackWalk:
+  - {fileID: 1948563303, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: 2046761017, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: 1209147538, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -353543212, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -207532282, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  - {fileID: -605115747, guid: 286f112669a64984488a6e5ed4bc3f69, type: 3}
+  WalkFrameSeconds: 0.12
+  ArtFacingDegrees: 0
   TurnDegreesPerSecond: 360
-  RingSprite: {fileID: 21300000, guid: 5e153381ab107294f9361cf10ae641fc, type: 3}
+  RingSprite: {fileID: 239242600, guid: eb63357de7bbbd04fa5e8472113e20d5, type: 3}
   HealPulseColor: {r: 0.95, g: 1, b: 0.8, a: 0.8}
   MarkerColor: {r: 0.35, g: 0.15, b: 0.5, a: 0.85}
   WindUpColor: {r: 0.75, g: 0.45, b: 1, a: 1}

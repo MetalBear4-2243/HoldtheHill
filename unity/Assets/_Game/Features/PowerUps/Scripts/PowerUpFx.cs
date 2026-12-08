@@ -63,6 +63,32 @@ namespace HoldTheHill.Features.PowerUps
             return fx;
         }
 
+        private Sprite[] _frames;
+        private float _frameSeconds;
+
+        /// <summary>
+        /// Gives the effect its own frames: a burst plays them once over its life, a lasting effect
+        /// loops them. The effect is then drawn at the art's own pixel size (no growing), and only
+        /// fades at the very end.
+        /// </summary>
+        public void SetFrames(Sprite[] frames, float frameSeconds)
+        {
+            if (frames == null || frames.Length == 0)
+            {
+                return;
+            }
+
+            _frames = frames;
+            _frameSeconds = Mathf.Max(0.01f, frameSeconds);
+            if (!_lasting)
+            {
+                // Long enough to show every frame once.
+                _seconds = Mathf.Max(_seconds, _frames.Length * _frameSeconds);
+            }
+
+            Show();
+        }
+
         private void Update()
         {
             _age += Time.deltaTime;
@@ -85,6 +111,21 @@ namespace HoldTheHill.Features.PowerUps
             float share = Mathf.Clamp01(_age / _seconds);
             Color color = _color;
             float scale;
+            if (_frames != null)
+            {
+                int index = (int)(_age / _frameSeconds);
+                index = _lasting ? index % _frames.Length : Mathf.Min(index, _frames.Length - 1);
+                if (_frames[index] != null)
+                {
+                    _renderer.sprite = _frames[index];
+                }
+
+                color.a = _lasting ? Mathf.Clamp01((_seconds - _age) / 0.5f) : Mathf.Clamp01((1f - share) / 0.2f);
+                transform.localScale = Vector3.one;
+                _renderer.color = color;
+                return;
+            }
+
             if (_lasting)
             {
                 // Breathes twice a second so it reads as "still running"; fades over the last half second.
