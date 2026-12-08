@@ -65,6 +65,47 @@ namespace HoldTheHill.Tests
             Assert.IsTrue(kit.BodyFont.HasCharacters("Honeydew 0123456789", out _), $"{id}'s body font is missing glyphs.");
         }
 
+        // Nilly's rule: no pale yellow text. A kit source may still say #fff19b; the builder makes it white.
+        [Test]
+        public void NoKitTextColour_IsPaleYellow()
+        {
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
+            Assert.IsNotNull(roster);
+            var kits = new System.Collections.Generic.List<KingdomUiKit> { roster.PlainKit };
+            foreach (KingdomData kingdom in roster.Kingdoms)
+            {
+                kits.Add(kingdom.UiKit);
+            }
+
+            foreach (KingdomUiKit kit in kits)
+            {
+                Assert.IsNotNull(kit);
+                foreach (KitSlot slot in Enum.GetValues(typeof(KitSlot)))
+                {
+                    KitPiece piece = kit.Piece(slot);
+                    if (piece != null && piece.HasText)
+                    {
+                        Assert.IsFalse(KingdomUiKit.IsPaleYellow(piece.Text),
+                            $"{kit.Id} {slot} text is pale yellow (#{ColorUtility.ToHtmlStringRGB(piece.Text)}); rerun Build UI Kits.");
+                    }
+                }
+            }
+        }
+
+        [TestCase("#fff19b", true)]
+        [TestCase("#ffe9a0", true)]
+        [TestCase("#ffffff", false)]
+        [TestCase("#bebebe", false)]
+        [TestCase("#ffaf78", false)]
+        [TestCase("#ace9ff", false)]
+        [TestCase("#d5a6ff", false)]
+        [TestCase("#ffd400", false)]
+        public void IsPaleYellow_PicksOutWashedOutYellowsOnly(string hex, bool expected)
+        {
+            Assert.IsTrue(ColorUtility.TryParseHtmlString(hex, out Color colour));
+            Assert.AreEqual(expected, KingdomUiKit.IsPaleYellow(colour), hex);
+        }
+
         [Test]
         public void KitImage_ShowsThePiece_AndGivesTheOriginalBackWithNoKit()
         {

@@ -26,14 +26,14 @@ namespace HoldTheHill.EditorTools
         internal const string PlainId = "plain";
 
         /// <summary>
-        /// The kits' shared pale yellow text (#fff19b) is white in the game: Nilly found the yellow hard to read
-        /// (12-06). The kit sources (ant-kingdoms/ui) keep their colours; every other colour is used as given.
+        /// Pale yellow text is white in the game: Nilly found the kits' shared #fff19b hard to read (12-06), and her
+        /// rule is no pale yellow text. The kit tables here say #ffffff since 12-08; the kit sources (ant-kingdoms/ui)
+        /// keep their colours, so a fresh prep_uikits.py copy brings #fff19b back, and this turns it (or any other
+        /// pale yellow, <see cref="KingdomUiKit.IsPaleYellow"/>) white again. Every other colour is used as given.
         /// </summary>
-        internal const string ReplacedTextColour = "#fff19b";
-
         internal static string GameTextColour(string kitColour)
         {
-            return string.Equals(kitColour, ReplacedTextColour, System.StringComparison.OrdinalIgnoreCase) ? "#ffffff" : kitColour;
+            return ColorUtility.TryParseHtmlString(kitColour, out Color colour) && KingdomUiKit.IsPaleYellow(colour) ? "#ffffff" : kitColour;
         }
         internal const string KitFolder = KingdomDataBuilder.DataFolder + "/UiKits";
         private const string FontFolder = KitFolder + "/Fonts";

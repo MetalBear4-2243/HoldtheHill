@@ -1104,7 +1104,12 @@ namespace HoldTheHill.EditorTools
         // The map screen's frame, at the 1920 x 1080 reference: a top bar, the side panel down the right,
         // thin rails left and below. Opaque, like the battle frame, so the board never runs under the UI.
         private const float TopBarHeight = 104f;
-        private const float TopButtonHeight = 96f;
+
+        // The kit button's own height (32 kit px): its frame is 11 kit px top and bottom and 12-14 at the sides, so
+        // anything shorter squeezes the label in some kits (Sugar). Every map FrameButton uses it, and each width
+        // leaves the widest frame (14 kit px = 42 a side) a middle wider than the label.
+        private const float KitButtonHeight = 96f;
+        private const float TopButtonHeight = KitButtonHeight;
         private const float PanelWidth = 540f;
         private const float RailThickness = 24f;
         private const float PanelPad = 32f;
@@ -1261,7 +1266,7 @@ namespace HoldTheHill.EditorTools
             Button keepViewing = ActionButton(complete.transform, "Keep Playing", CampaignStrings.EndingKeepPlaying, 40, uiLayer);
             AlphaRunFrameBuilder.Anchor((RectTransform)keepViewing.transform, new Vector2(0.5f, 0.5f), new Vector2(-120f, -150f), new Vector2(420f, 96f));
             Button startOver = FrameButton(complete.transform, "Start Over", WorldMapStrings.StartOver, 30, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(250f, -150f), new Vector2(260f, 68f));
+            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(260f, -150f), new Vector2(280f, KitButtonHeight));
             endingScrim.gameObject.SetActive(false);
 
             // Abandon-campaign confirm: dims the whole screen, with the question in a box.
@@ -1272,10 +1277,11 @@ namespace HoldTheHill.EditorTools
             KitDressing.Image(confirmBox, KitSlot.Dialog);
             TextMeshProUGUI confirmText = FrameText(confirmBox.transform, "Text", WorldMapStrings.ConfirmNewCampaign, 40, TextAlignmentOptions.Center, uiLayer, KitSlot.Dialog);
             AlphaRunFrameBuilder.Anchor(confirmText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(900f, 110f));
+            // Yes at the kit button's height, and No beside it at the same height so the pair lines up.
             Button no = ActionButton(confirmBox.transform, "No", WorldMapStrings.No, 34, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)no.transform, new Vector2(0.5f, 0.5f), new Vector2(-190f, -80f), new Vector2(340f, 80f));
+            AlphaRunFrameBuilder.Anchor((RectTransform)no.transform, new Vector2(0.5f, 0.5f), new Vector2(-190f, -80f), new Vector2(340f, KitButtonHeight));
             Button yes = FrameButton(confirmBox.transform, "Yes", WorldMapStrings.Yes, 34, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)yes.transform, new Vector2(0.5f, 0.5f), new Vector2(190f, -80f), new Vector2(340f, 80f));
+            AlphaRunFrameBuilder.Anchor((RectTransform)yes.transform, new Vector2(0.5f, 0.5f), new Vector2(190f, -80f), new Vector2(340f, KitButtonHeight));
             confirm.gameObject.SetActive(false);
 
             // No coach mark of its own: the UI scene's (always loaded) shows the map's lessons. Two of them stacked
@@ -1563,8 +1569,9 @@ namespace HoldTheHill.EditorTools
                 label.fontStyle = FontStyles.Bold;
             }
 
+            // Between the action button (26-118) and the note's box (bottom at 228); it takes the colony line's place.
             Button secondary = FrameButton(back.transform, "Secondary Button", WorldMapStrings.ChangeStart, 30, layer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 128f), new Vector2(320f, 60f));
+            AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 124f), new Vector2(360f, KitButtonHeight));
 
             // The colony's bonuses: a heading and two rows of four picture-and-total chips.
             TextMeshProUGUI colony = FrameText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, TextSize, TextAlignmentOptions.BottomLeft, layer, KitSlot.MapSidePanel);

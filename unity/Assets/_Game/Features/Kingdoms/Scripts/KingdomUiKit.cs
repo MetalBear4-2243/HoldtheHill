@@ -34,6 +34,18 @@ namespace HoldTheHill.Features.Kingdoms
             return _pieces != null && index >= 0 && index < _pieces.Count ? _pieces[index] : null;
         }
 
+        /// <summary>
+        /// Nilly's rule: no pale yellow text. True for a light, washed-out yellow (hue 40-70 degrees, saturation
+        /// 0.15-0.6, value 0.85 or more), such as the kit sources' shared #fff19b. White, the greys, strong golds and
+        /// oranges, and every other hue are false. The kit builder turns such a text colour white.
+        /// </summary>
+        public static bool IsPaleYellow(Color colour)
+        {
+            Color.RGBToHSV(colour, out float hue, out float saturation, out float value);
+            float degrees = hue * 360f;
+            return degrees >= 40f && degrees <= 70f && saturation >= 0.15f && saturation <= 0.6f && value >= 0.85f;
+        }
+
 #if UNITY_EDITOR
         public void SetForBuilder(string id, List<KitPiece> pieces, TMP_FontAsset titleFont, TMP_FontAsset bodyFont)
         {
