@@ -38,7 +38,8 @@ namespace HoldTheHill.Features.UI
         // A few reads per card per frame; the look changes only when the answer does.
         private void Update()
         {
-            bool tooDear = _card != null && _card.towerData != null && _card.towerPlacer != null
+            // A locked card already says LOCKED; the red X on top of it was a second, confusing signal.
+            bool tooDear = _card != null && !_card.Locked && _card.towerData != null && _card.towerPlacer != null
                 && _card.towerPlacer.Wallet != null && _card.towerPlacer.Wallet.Honeydew != null
                 && IsTooDear(_card.towerPlacer.CostNow(_card.towerData), _card.towerPlacer.Wallet.Honeydew.Amount);
             if (tooDear != _shown)

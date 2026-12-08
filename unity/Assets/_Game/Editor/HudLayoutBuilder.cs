@@ -86,6 +86,7 @@ namespace HoldTheHill.EditorTools
         private const float CardIconPad = 112f;
         private const float CardIconSize = 96f;
         private const float CardCostSize = 30f;
+        private static readonly Color CardIconWellColor = new Color(1f, 0.93f, 0.78f, 0.32f);
         private const float DescriptionTextSize = 24f;
         private static readonly Vector2 DescriptionSize = new Vector2(300f, 150f);
         private const int DescriptionSortingOrder = 20;
@@ -96,10 +97,10 @@ namespace HoldTheHill.EditorTools
         // Rail blocks, top to bottom (DESIGN 2.2). The slot and Next Wave are pinned to the rails' feet.
         private const float BlockGap = 8f;
         private const float ObjectiveHeight = 84f;
-        private const float TrackerHeight = 300f;
+        private const float TrackerHeight = 240f;
         private const float ForecastHeight = 96f;
         private const float BadgeHeight = 128f;
-        private const float SlotHeight = 92f;
+        private const float SlotHeight = 152f;
         private const float BuffsHeight = 220f;
         private const float BurrowAllHeight = 88f;
         // Clear of a kit button's side art (Carpenter's posts are the widest).
@@ -257,6 +258,24 @@ namespace HoldTheHill.EditorTools
                 if (t.Find("TowerIconSprite") is Transform icon && icon.TryGetComponent(out Image iconImage))
                 {
                     iconImage.preserveAspect = true;
+
+                    // Polish 12-09: the kingdom icons are dark (fire red, carpenter brown) on a dark card.
+                    // A soft light disc behind the icon lifts them without touching the art.
+                    const string wellName = "Icon Well";
+                    Transform well = t.Find(wellName);
+                    if (well == null)
+                    {
+                        var wellObject = new GameObject(wellName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)) { layer = icon.gameObject.layer };
+                        wellObject.transform.SetParent(t, false);
+                        well = wellObject.transform;
+                    }
+
+                    var wellImage = well.GetComponent<Image>();
+                    wellImage.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+                    wellImage.color = CardIconWellColor;
+                    wellImage.raycastTarget = false;
+                    Place(well, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f - (CardIconPad - CardIconSize) / 2f + 4f), new Vector2(CardIconSize + 8f, CardIconSize + 8f));
+                    well.SetSiblingIndex(icon.GetSiblingIndex());
                 }
 
                 if (t.Find("towerName") is Transform name)
@@ -485,7 +504,7 @@ namespace HoldTheHill.EditorTools
         internal static TextMeshProUGUI RailText(Transform parent, string name, string content, float size,
             TextAlignmentOptions alignment, int layer, KitSlot colourFrom = KitSlot.Well)
         {
-            TextMeshProUGUI text = B.MakeText(parent, name, content, Mathf.RoundToInt(size), alignment, layer);
+            TextMeshProUGUI text = B.MakeText(parent, name, content, Mathf.RoundToInt(Mathf.Max(size, MinReadable)), alignment, layer);
             text.color = PlateTextColor;
             text.textWrappingMode = TextWrappingModes.Normal;
             text.overflowMode = TextOverflowModes.Ellipsis;
@@ -498,8 +517,16 @@ namespace HoldTheHill.EditorTools
             B.Anchor(rect, new Vector2(0f, 1f), new Vector2(x, -top), new Vector2(width, height));
         }
 
+        /// <summary>
+        /// The smallest HUD text, in reference-canvas units: 21 is 14 px at 1280x720 (polish pass 12-09:
+        /// lines of 7 to 10 px at 720p could not be read).
+        /// </summary>
+        internal const float MinReadable = 21f;
+
         internal static void Shrinks(TMP_Text text, float min, float max)
         {
+            max = Mathf.Max(max, MinReadable);
+            min = Mathf.Clamp(min, MinReadable, max);
             text.enableAutoSizing = true;
             text.fontSizeMin = min;
             text.fontSizeMax = max;
@@ -736,8 +763,8 @@ namespace HoldTheHill.EditorTools
                 {
                     B.Stretch(label.rectTransform, Vector2.zero);
                     // Room for a two-word name on one row, with its description and "Click to use" under it.
-                    label.rectTransform.offsetMin = new Vector2(56f, 10f);
-                    label.rectTransform.offsetMax = new Vector2(-20f, -10f);
+                    label.rectTransform.offsetMin = new Vector2(54f, 8f);
+                    label.rectTransform.offsetMax = new Vector2(-8f, -8f);
                     label.alignment = TextAlignmentOptions.MidlineLeft;
                     label.textWrappingMode = TextWrappingModes.Normal;
                     Shrinks(label, 12f, 20f);
@@ -754,14 +781,14 @@ namespace HoldTheHill.EditorTools
             In(title.rectTransform, 10f, 8f, inner, 28f);
             var icons = new Image[BuffRows];
             var lines = new TMP_Text[BuffRows];
-            const float rowHeight = 29f;
+            const float rowHeight = 30f;
             for (int i = 0; i < BuffRows; i++)
             {
                 float y = 40f + i * rowHeight;
                 icons[i] = B.MakeImage(buffs.transform, $"Icon {i + 1}", Color.white, layer);
                 icons[i].raycastTarget = false;
                 icons[i].preserveAspect = true;
-                In(icons[i].rectTransform, 10f, y, 26f, 26f);
+                In(icons[i].rectTransform, 10f, y, 28f, 28f);
                 TextMeshProUGUI line = RailText(buffs.transform, $"Line {i + 1}", string.Empty, 18f, TextAlignmentOptions.MidlineLeft, layer);
                 line.textWrappingMode = TextWrappingModes.NoWrap;
                 In(line.rectTransform, 42f, y, inner - 32f, 26f);
@@ -885,7 +912,29 @@ namespace HoldTheHill.EditorTools
                         text.alignment = TextAlignmentOptions.Center;
                         text.enableAutoSizing = false;
                         text.fontSize = QueenLabelSize;
+                        // Polish 12-09: the kit's pale text on the yellow fill could not be read ("Queen",
+                        // "Enemy hill"). White on a dark plate reads on a full bar and an empty one.
+                        text.color = Color.white;
+                        if (label.TryGetComponent(out KitText kitText))
+                        {
+                            var kitSo = new SerializedObject(kitText);
+                            kitSo.FindProperty("_useKitColour").boolValue = false;
+                            kitSo.ApplyModifiedPropertiesWithoutUndo();
+                        }
                     }
+
+                    const string plateName = "Label Plate";
+                    Transform plate = rect.Find(plateName);
+                    if (plate == null)
+                    {
+                        Image plateImage = B.MakeImage(rect, plateName, new Color(0.08f, 0.05f, 0.03f, 0.7f), layer);
+                        plateImage.raycastTarget = false;
+                        plate = plateImage.transform;
+                    }
+
+                    B.Anchor((RectTransform)plate, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(196f, QueenLabelSize + 6f));
+                    plate.SetSiblingIndex(label.GetSiblingIndex());
+                    label.SetAsLastSibling();
                 }
             }
 
@@ -1066,13 +1115,35 @@ namespace HoldTheHill.EditorTools
             if (box != null)
             {
                 var rect = (RectTransform)box.transform;
-                B.Anchor(rect, new Vector2(1f, 1f), new Vector2(-RailWidth - Gap, -TopBarHeight - Gap), rect.sizeDelta);
+                // Polish 12-09: sized to its twelve lines at a readable size (the text ran out of the top
+                // of the old box), and drawn above the objective banner, which crossed it.
+                int lines = UiStrings.ControlsText.Split('\n').Length;
+                var size = new Vector2(Mathf.Max(rect.sizeDelta.x, 600f), 32f + lines * 28f);
+                B.Anchor(rect, new Vector2(1f, 1f), new Vector2(-RailWidth - Gap, -TopBarHeight - Gap), size);
+                if (!box.TryGetComponent(out Canvas boxLayer))
+                {
+                    boxLayer = box.AddComponent<Canvas>();
+                }
+
+                boxLayer.overrideSorting = true;
+                boxLayer.sortingOrder = DescriptionSortingOrder + 10;
 
                 // The scene's copy of the text follows the strings (it still said "1-6" for eight cards).
-                if (new SerializedObject(overlay).FindProperty("_text").objectReferenceValue is TMP_Text helpText
-                    && helpText.text != UiStrings.ControlsText)
+                if (new SerializedObject(overlay).FindProperty("_text").objectReferenceValue is TMP_Text helpText)
                 {
-                    helpText.text = UiStrings.ControlsText;
+                    if (helpText.text != UiStrings.ControlsText)
+                    {
+                        helpText.text = UiStrings.ControlsText;
+                    }
+
+                    if (helpText.transform.IsChildOf(box.transform))
+                    {
+                        B.Stretch(helpText.rectTransform, new Vector2(16f, 14f));
+                    }
+
+                    helpText.enableAutoSizing = false;
+                    helpText.fontSize = MinReadable;
+                    helpText.alignment = TextAlignmentOptions.TopLeft;
                     EditorUtility.SetDirty(helpText);
                 }
             }
@@ -1119,7 +1190,7 @@ namespace HoldTheHill.EditorTools
         {
             const string statsName = "Stats";
             const float statsTop = 54f;
-            const float statsHeight = 52f;
+            const float statsHeight = 60f;
             const float buttonsTop = statsTop + statsHeight + 6f;
             const float buttonStep = 64f;
             const float textInset = 28f;
