@@ -37,8 +37,11 @@ namespace HoldTheHill.Features.Siege
         public int HillHealthBase = 164;
         public int HillHealthPerStep = 6;
 
-        /// <summary>The Moon Hill has this many times a kingdom hill's health.</summary>
-        public float MoonHillFactor = 1.25f;
+        /// <summary>
+        /// The Moon Hill has this many times a kingdom hill's health. 1.10 since SG (12-08, coordinator's
+        /// call): at 1.25 the reference muster lost the campaign's last fight on every seed.
+        /// </summary>
+        public float MoonHillFactor = 1.1f;
 
         /// <summary>
         /// The defence is counted in towers and levels, never in Honeydew, so a change to the shop's

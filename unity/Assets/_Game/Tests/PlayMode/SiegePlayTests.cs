@@ -288,7 +288,23 @@ namespace HoldTheHill.Tests
             [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
             [Values(11, 29)] int seed)
         {
-            yield return LoadSiege(new SiegeDirector.Request { KingdomId = step == 1 ? "leafcutter" : "army", Step = step, Seed = seed });
+            yield return Balance(new SiegeDirector.Request { KingdomId = step == 1 ? "leafcutter" : "army", Step = step, Seed = seed }, strategy);
+        }
+
+        /// <summary>The campaign's last fight: the Moon Hill at step 9 (SG; target: Balanced wins about half the seeds, narrowly).</summary>
+        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
+        public IEnumerator Balance_MoonHill_ThreeStrategies(
+            [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
+            [Values(11, 29, 47, 83)] int seed)
+        {
+            yield return Balance(new SiegeDirector.Request { KingdomId = "moon", Moon = true, Step = 9, Seed = seed }, strategy);
+        }
+
+        private static IEnumerator Balance(SiegeDirector.Request request, SiegeBot.Strategy strategy)
+        {
+            int step = request.Step;
+            int seed = request.Seed;
+            yield return LoadSiege(request);
             LevelRun run = LevelRun.Current;
             SiegeDirector siege = SiegeDirector.Active;
             run.Wallet.Honeydew.Set(150);
@@ -314,7 +330,7 @@ namespace HoldTheHill.Tests
             Debug.Log($"[SiegeBalance] step={step} seed={seed} strategy={strategy} outcome={run.Outcome} " +
                       $"secondsLeft={Mathf.Max(0f, siege.SecondsLeft):0} hill={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} " +
                       $"broodLeft={siege.BroodLeft} antsSent={siege.Muster.AntsSent} charges={bot.Charges} " +
-                      $"towers={towers} startUpgrades={levels}");
+                      $"towers={towers} startUpgrades={levels}" + (request.Moon ? " moon=True" : string.Empty));
         }
 
         // ---- Helpers --------------------------------------------------------------------------
