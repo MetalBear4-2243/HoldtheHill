@@ -32,6 +32,13 @@ namespace HoldTheHill.Core.Settings
         /// <summary>The bridge in the Bootstrap scene, or null before Bootstrap has loaded.</summary>
         public static GameSettingsBridge Current => s_current;
 
+        /// <summary>
+        /// The player's Reduce Motion setting, for any scene (nest, map, battle): false while Bootstrap's settings
+        /// are not loaded yet. Read it each time it matters; it follows the Settings screen at once.
+        /// </summary>
+        public static bool ReducedMotion =>
+            s_current != null && s_current._host != null && s_current._host.Model != null && s_current._host.Model.ReducedMotion;
+
         /// <summary>The settings host the Settings screen should edit.</summary>
         public SettingsHost Host => _host;
 

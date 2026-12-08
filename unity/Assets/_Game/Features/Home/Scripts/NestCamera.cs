@@ -45,14 +45,7 @@ namespace HoldTheHill.Features.Home
         public bool IsHome => _direction == 0 && _progress <= 0f;
 
         /// <summary>Reduced motion from the saved settings (Bootstrap); off while Bootstrap is not loaded yet.</summary>
-        public static bool ReducedMotion
-        {
-            get
-            {
-                GameSettingsBridge bridge = GameSettingsBridge.Current;
-                return bridge != null && bridge.Host != null && bridge.Host.Model.ReducedMotion;
-            }
-        }
+        public static bool ReducedMotion => GameSettingsBridge.ReducedMotion;
 
         private void Awake()
         {
