@@ -43,6 +43,9 @@ namespace HoldTheHill.EditorTools
         private static readonly Color NoticeColor = new Color(1f, 0.88f, 0.45f, 1f);
         private static readonly Color HintColor = new Color(0.8f, 0.8f, 0.84f, 1f);
         private static readonly Color AmberColor = new Color(0.91f, 0.64f, 0.24f, 1f);
+        private static readonly Color AmberTextColor = new Color(0.12f, 0.08f, 0.03f, 1f);
+        private static readonly Color ButtonColor = new Color(0.3f, 0.38f, 0.32f, 1f);
+        private static readonly Color ButtonTextColor = new Color(0.95f, 0.95f, 0.92f, 1f);
         private static readonly Vector2 AmberButtonSize = new Vector2(240f, 56f);
 
         private const float LeftColumnX = -330f;
@@ -173,20 +176,29 @@ namespace HoldTheHill.EditorTools
             Image detailLock = Picture(p, "Lock", padlock, new Vector2(56f, 168f), new Vector2(72f, 69f), layer);
             TextMeshProUGUI name = Text(p, "Name", "", 40, TextAlignmentOptions.Center, new Vector2(0f, 110f), new Vector2(520f, 56f), layer);
             name.fontStyle = FontStyles.Bold;
+            // One line in every kit: a wide pixel title ("Carpenter Ants") shrinks rather than wrapping onto the trait.
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.enableAutoSizing = true;
+            name.fontSizeMin = 30;
+            name.fontSizeMax = 40;
             TextMeshProUGUI trait = Text(p, "Trait", "", 28, TextAlignmentOptions.Top, new Vector2(0f, -30f), new Vector2(480f, 200f), layer);
             trait.textWrappingMode = TextWrappingModes.Normal;
             trait.color = HintColor;
             Button choose = B.MakeButton(p, "Choose", UiStrings.Choose, layer);
             B.Anchor((RectTransform)choose.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -250f), B.MenuButtonSize);
+            Flat(choose, ButtonColor, ButtonTextColor);
             Button back = B.MakeButton(p, "Back", UiStrings.Back, layer);
             B.Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -350f), B.MenuButtonSize);
+            Flat(back, ButtonColor, ButtonTextColor);
 
-            // Above the detail panel: the amber to spend, which opens Amber Sky.
+            // Above the detail panel: the amber to spend, which opens Amber Sky. In a kit it wears the kit's button
+            // pieces: some kits' resource plates (Carpenter's plank) leave no room for a dark label.
             Button amber = B.MakeButton(page, "Amber", string.Format(UiStrings.AmberCountFormat, 0), layer);
-            ((Image)amber.targetGraphic).color = AmberColor;
+            Flat(amber, AmberColor, AmberTextColor);
             B.Anchor((RectTransform)amber.transform, new Vector2(0.5f, 0.5f), new Vector2(620f, 480f), AmberButtonSize);
             TMP_Text amberLabel = amber.GetComponentInChildren<TMP_Text>(true);
             amberLabel.fontStyle = FontStyles.Bold;
+            KitDressing.Button(amber);
             // The detail panel previews the selected kingdom's UI kit (KingdomSelectPage sets the scope).
             KitScope detailKit = panel.gameObject.AddComponent<KitScope>();
             KitDressing.Image(panel, KitSlot.Panel);
@@ -234,31 +246,38 @@ namespace HoldTheHill.EditorTools
             B.Stretch(background.rectTransform, Vector2.zero);
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
+            // The chosen kingdom's kit well behind each tile (the flat green with no kit).
+            KitDressing.Image(background, KitSlot.Well, animate: false);
 
             // A green bar along the bottom while this is the chosen kingdom, with the word "Chosen".
             Image chosen = B.MakeImage(tile, "Chosen Bar", ChosenColor, layer);
             B.Anchor(chosen.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(size.x, 6f));
             chosen.raycastTarget = false;
 
-            float crestSize = 96f;
-            Image crest = Picture(tile, "Crest", kingdom.Crest, new Vector2(0f, big ? 30f : 22f), new Vector2(crestSize, crestSize), layer);
-            Image lockImage = Picture(tile, "Lock", padlock, new Vector2(big ? 44f : 36f, big ? -6f : -14f), new Vector2(48f, 46f), layer);
+            // No word under 21 px at 1080p (AX 5): a small tile's crest is a little smaller, so its name can take
+            // two lines ("Yellow Goo / Ants") above the status.
+            // The small tile's lock sits on the crest, clear of a two-line name.
+            float crestSize = big ? 96f : 72f;
+            Image crest = Picture(tile, "Crest", kingdom.Crest, new Vector2(0f, big ? 30f : 42f), new Vector2(crestSize, crestSize), layer);
+            Image lockImage = Picture(tile, "Lock", padlock, new Vector2(big ? 44f : 34f, big ? -6f : 30f),
+                big ? new Vector2(48f, 46f) : new Vector2(40f, 38f), layer);
 
-            TextMeshProUGUI name = Text(tile, "Name", kingdom.DisplayName, big ? 30 : 20, TextAlignmentOptions.Center,
-                new Vector2(0f, big ? -60f : -50f), new Vector2(size.x - 8f, big ? 40f : 44f), layer);
-            name.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI name = Text(tile, "Name", kingdom.DisplayName, big ? 30 : 22, TextAlignmentOptions.Center,
+                new Vector2(0f, big ? -60f : -27f), new Vector2(size.x - 8f, big ? 40f : 50f), layer);
+            name.textWrappingMode = big ? TextWrappingModes.NoWrap : TextWrappingModes.Normal;
             name.enableAutoSizing = true;
-            name.fontSizeMin = big ? 20 : 13;
-            name.fontSizeMax = big ? 30 : 20;
-            TextMeshProUGUI status = Text(tile, "Status", UiStrings.Locked, big ? 22 : 18, TextAlignmentOptions.Center,
-                new Vector2(0f, big ? -94f : -76f), new Vector2(size.x - 8f, 26f), layer);
+            name.fontSizeMin = big ? 24 : 21;
+            name.fontSizeMax = big ? 30 : 22;
+            name.lineSpacing = big ? 0f : -12f;
+            TextMeshProUGUI status = Text(tile, "Status", UiStrings.Locked, big ? 24 : 22, TextAlignmentOptions.Center,
+                new Vector2(0f, big ? -94f : -66f), new Vector2(size.x - 8f, 26f), layer);
             status.color = HintColor;
 
             Image newTag = B.MakeImage(tile, "New", NewTagColor, layer);
-            Vector2 tagSize = big ? new Vector2(72f, 32f) : new Vector2(52f, 24f);
+            Vector2 tagSize = big ? new Vector2(72f, 32f) : new Vector2(62f, 28f);
             B.Anchor(newTag.rectTransform, new Vector2(0f, 1f), new Vector2(4f, -4f), tagSize);
             newTag.raycastTarget = false;
-            TextMeshProUGUI tagText = B.MakeText(newTag.transform, "Text", UiStrings.NewTag, big ? 22 : 16, TextAlignmentOptions.Center, layer);
+            TextMeshProUGUI tagText = B.MakeText(newTag.transform, "Text", UiStrings.NewTag, big ? 24 : 21, TextAlignmentOptions.Center, layer);
             tagText.color = Color.black;
             tagText.fontStyle = FontStyles.Bold;
             B.Stretch(tagText.rectTransform, Vector2.zero);
@@ -378,6 +397,27 @@ namespace HoldTheHill.EditorTools
             image.preserveAspect = true;
             B.Anchor(image.rectTransform, new Vector2(0.5f, 0.5f), position, size);
             return image;
+        }
+
+        // A flat plate in its own colour (never Unity's default button sprite), lighter under the pointer and with
+        // focus. A kit dressing added after it swaps in the kit's pieces.
+        private static void Flat(Button button, Color fill, Color textColour)
+        {
+            var graphic = (Image)button.targetGraphic;
+            graphic.sprite = null;
+            graphic.type = Image.Type.Simple;
+            graphic.color = fill;
+            ColorBlock colours = button.colors;
+            colours.normalColor = new Color(0.85f, 0.85f, 0.85f, 1f);
+            colours.highlightedColor = Color.white;
+            colours.selectedColor = Color.white;
+            colours.pressedColor = new Color(0.65f, 0.65f, 0.65f, 1f);
+            colours.disabledColor = new Color(0.45f, 0.45f, 0.45f, 0.75f);
+            button.colors = colours;
+            foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
+            {
+                label.color = textColour;
+            }
         }
 
         internal static TextMeshProUGUI Text(Transform parent, string name, string content, int size, TextAlignmentOptions alignment,

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using HoldTheHill.Features.Home;
 using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Core;
@@ -65,11 +66,13 @@ namespace HoldTheHill.EditorTools
         // Draw order inside a hex, bottom to top.
         private const int OrderFill = 0;
         private const int OrderGround = 10;
+        private const int OrderRim = 12;
         private const int OrderDividers = 15;
         private const int OrderWedgeFill = 20;
         private const int OrderShade = 30;
         private const int OrderWedgeLine = 40;
         private const int OrderWonMark = 42;
+        private const int OrderWonCheck = 44;
         private const int OrderThread = 55;     // under the emblems (60): threads never cross a medallion
         private const int OrderClaimed = 50;
         private const int OrderReward = 60;
@@ -374,9 +377,83 @@ namespace HoldTheHill.EditorTools
                 float top = ax <= 9.5f ? Mathf.Lerp(16f, 1f, ax / 9.5f) : Mathf.Lerp(1f, 15f, (ax - 9.5f) / 9.5f);
                 return y <= top || jewels;
             }, withOutline: true, fill: new Color32(0xd9, 0x59, 0x8c, 0xff));
+
+            EnsureWonCheck();
         }
 
         private static bool Circle(float x, float y, float cx, float cy, float r) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+
+        // The won wedge's check badge, crisp pixels at the map art's scale (128 px a hex): a 26 px disc with a
+        // 2 px dark rim and a dark tick, so won reads by shape on any ground and in every colour vision (AX 13).
+        // About twice the area of the coin in the old won art, which still fits between medallion and edge.
+        private const int WonCheckSize = 26;
+        private static readonly Color32 WonCheckRim = new Color32(0x1d, 0x1a, 0x14, 0xff);
+        private static readonly Color32 WonCheckFill = new Color32(0xa6, 0xea, 0x9c, 0xff);
+
+        private static void EnsureWonCheck()
+        {
+            string path = ArtPath("Won_Check");
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(path) != null)
+            {
+                return;
+            }
+
+            var pixels = new Color32[WonCheckSize * WonCheckSize];
+            float half = WonCheckSize * 0.5f;
+            var a = new Vector2(-6f, 0.5f);
+            var b = new Vector2(-2f, -3.5f);
+            var c = new Vector2(6f, 5f);
+            for (int py = 0; py < WonCheckSize; py++)
+            {
+                for (int px = 0; px < WonCheckSize; px++)
+                {
+                    var p = new Vector2(px + 0.5f - half, py + 0.5f - half);
+                    float d = p.magnitude;
+                    Color32 colour = new Color32(0, 0, 0, 0);
+                    if (d <= half)
+                    {
+                        bool tick = SegmentDistance(p, a, b) <= 1.6f || SegmentDistance(p, b, c) <= 1.6f;
+                        colour = d > half - 2f || tick ? WonCheckRim : WonCheckFill;
+                    }
+                    pixels[py * WonCheckSize + px] = colour;
+                }
+            }
+
+            var texture = new Texture2D(WonCheckSize, WonCheckSize, TextureFormat.RGBA32, false);
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = PixelsPerUnit;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            Debug.Log($"Drew {path}.");
+        }
+
+        private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - (a + t * ab)).magnitude;
+        }
+
+        // Where wedge i's check sits: on the line from the centre through the wedge's middle (wedge 1 points up
+        // and right at 60 degrees, then clockwise), 0.67 of the way to the edge, clear of the medallion.
+        internal static Vector3 WonCheckPosition(int wedge)
+        {
+            float angle = (60f - 60f * wedge) * Mathf.Deg2Rad;
+            float apothem = HexSize * 0.8660254f;
+            float distance = apothem * 0.775f;
+            return new Vector3(Mathf.Cos(angle) * distance, Mathf.Sin(angle) * distance, 0f);
+        }
 
         private static bool InTriangle(float x, float y, Vector2 a, Vector2 b, Vector2 c)
         {
@@ -772,6 +849,7 @@ namespace HoldTheHill.EditorTools
             }
 
             layout.Hexes = new List<HexEntry>();
+            var bossesSeen = new Dictionary<char, int>();
             for (int row = 0; row < Board.Length; row++)
             {
                 string[] cells = Board[row].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -800,7 +878,11 @@ namespace HoldTheHill.EditorTools
                         entry.Region = regions[regionCode];
                         entry.Kind = HexKind.Boss;
                         entry.Buff = bossBuffs[BossBuffByRegion[regionCode]];
-                        entry.Ground = MapSprite("hex_ground_boss");
+                        // F5: each region's own blighted boss ground, a then b; the shared one if missing.
+                        bossesSeen.TryGetValue(regionCode, out int seen);
+                        bossesSeen[regionCode] = seen + 1;
+                        entry.Ground = MapSprite($"hex_ground_boss_{spec.Id}_{(seen % 2 == 0 ? "a" : "b")}")
+                            ?? MapSprite("hex_ground_boss");
                         entry.Emblem = MapSprite("emblem_boss");
                     }
                     else if (prize.StartsWith("k-"))
@@ -816,6 +898,8 @@ namespace HoldTheHill.EditorTools
                         entry.Kind = HexKind.Normal;
                         entry.KingdomId = kingdom;
                         entry.Ground = MapSprite("hex_kingdom_" + kingdom);
+                        // F5: the region's rim over the kingdom land (variant by hex parity).
+                        entry.Rim = MapSprite($"hex_kingdom_rim_{spec.Id}_{((col + row) % 2 == 0 ? "a" : "b")}");
                         entry.Emblem = MapSprite("emblem_kingdom_" + kingdom);
                     }
                     else
@@ -902,6 +986,9 @@ namespace HoldTheHill.EditorTools
             Sprite hexFill = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Hex_Fill"));
             SpriteRenderer fill = Child(root, "Fill", hexFill, OrderFill);
             SpriteRenderer ground = Child(root, "Ground", null, OrderGround);
+            // A kingdom tile's region rim (F5), over its land.
+            SpriteRenderer rim = Child(root, "Rim", null, OrderRim);
+            rim.enabled = false;
             // The six-way split, always drawn: every hex reads as six fights before any is won.
             SpriteRenderer dividers = Child(root, "Dividers", MapSprite("wedge_dividers"), OrderDividers);
             SpriteRenderer shade = Child(root, "Shade", hexFill, OrderShade);
@@ -911,14 +998,21 @@ namespace HoldTheHill.EditorTools
             var wedgeFills = new SpriteRenderer[FightTuning.WedgesPerHex];
             var wedgeLines = new SpriteRenderer[FightTuning.WedgesPerHex];
             var wonMarks = new SpriteRenderer[FightTuning.WedgesPerHex];
+            var wonChecks = new SpriteRenderer[FightTuning.WedgesPerHex];
+            Sprite check = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Won_Check"));
             for (int i = 0; i < FightTuning.WedgesPerHex; i++)
             {
                 wedgeFills[i] = Child(root, $"Wedge {i + 1} Fill", MapSprite($"wedge_fill_{i + 1}"), OrderWedgeFill);
                 wedgeLines[i] = Child(root, $"Wedge {i + 1} Outline", MapSprite($"wedge_outline_{i + 1}"), OrderWedgeLine);
-                wonMarks[i] = Child(root, $"Wedge {i + 1} Won Mark", MapSprite($"wedge_won_{i + 1}"), OrderWonMark);
+                // The won wedge's green border: the outline art (the old won art's small coin gave way to the big
+                // check badge below), tinted by HexTile.WonTint.
+                wonMarks[i] = Child(root, $"Wedge {i + 1} Won Mark", MapSprite($"wedge_outline_{i + 1}"), OrderWonMark);
+                wonChecks[i] = Child(root, $"Wedge {i + 1} Won Check", check, OrderWonCheck);
+                wonChecks[i].transform.localPosition = WonCheckPosition(i);
                 wedgeFills[i].enabled = false;
                 wedgeLines[i].enabled = false;
                 wonMarks[i].enabled = false;
+                wonChecks[i].enabled = false;
             }
 
             Sprite claimed = MapSprite("map_overlay_claimed");
@@ -942,10 +1036,12 @@ namespace HoldTheHill.EditorTools
             var so = new SerializedObject(tile);
             so.FindProperty("_fill").objectReferenceValue = fill;
             so.FindProperty("_ground").objectReferenceValue = ground;
+            so.FindProperty("_rim").objectReferenceValue = rim;
             so.FindProperty("_shade").objectReferenceValue = shade;
             SetArray(so.FindProperty("_wedgeFills"), wedgeFills);
             SetArray(so.FindProperty("_wedgeOutlines"), wedgeLines);
             SetArray(so.FindProperty("_wedgeWonMarks"), wonMarks);
+            SetArray(so.FindProperty("_wedgeWonChecks"), wonChecks);
             so.FindProperty("_outline").objectReferenceValue = outline;
             so.FindProperty("_reward").objectReferenceValue = reward;
             so.FindProperty("_buffIcon").objectReferenceValue = buffIcon;
@@ -996,7 +1092,7 @@ namespace HoldTheHill.EditorTools
         // thin rails left and below. Opaque, like the battle frame, so the board never runs under the UI.
         private const float TopBarHeight = 104f;
         private const float PanelWidth = 540f;
-        private const float RailThickness = 16f;
+        private const float RailThickness = 24f;
         private const float PanelPad = 32f;
         private const float PanelInner = PanelWidth - 2f * PanelPad;
         private const float TextSize = 24f; // 16 px on a 1280 x 720 screen: the smallest text on the map
@@ -1062,6 +1158,8 @@ namespace HoldTheHill.EditorTools
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
+            // The Settings UI size: the words grow or shrink inside the same boxes (the layout has no room to grow).
+            canvasGo.AddComponent<SettingsTextSize>();
             Transform ui = canvasGo.transform;
 
             // The map wears the chosen kingdom's UI kit, like the battle frame; the plain kit before a choice.
@@ -1082,8 +1180,10 @@ namespace HoldTheHill.EditorTools
 
             FramePiece(ui, "Left Rail", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(RailThickness, -TopBarHeight), uiLayer);
             FramePiece(ui, "Bottom Rail", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(-PanelWidth, RailThickness), uiLayer);
-            Image topBar = FramePiece(ui, "Top Bar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -TopBarHeight), new Vector2(0f, 0f), uiLayer);
-            Image side = FramePiece(ui, "Side Panel", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-PanelWidth, 0f), new Vector2(0f, -TopBarHeight), uiLayer);
+            Image topBar = FramePiece(ui, "Top Bar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -TopBarHeight), new Vector2(0f, 0f), uiLayer,
+                KitSlot.MapTopBar);
+            Image side = FramePiece(ui, "Side Panel", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-PanelWidth, 0f), new Vector2(0f, -TopBarHeight), uiLayer,
+                KitSlot.MapSidePanel);
             WindowEdge(ui, uiLayer);
 
             MapSidePanel panel = MakeSidePanel(side, uiLayer);
@@ -1095,10 +1195,10 @@ namespace HoldTheHill.EditorTools
             Button newCampaign = FrameButton(topBar.transform, "New Campaign Button", WorldMapStrings.NewCampaignShort, 30, uiLayer);
             AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(218f, barMid), new Vector2(220f, 72f));
 
-            TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, 16), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, 16), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
             AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0f, 0.5f), new Vector2(480f, 0f), new Vector2(400f, 64f));
             threads.textWrappingMode = TextWrappingModes.NoWrap;
-            TextMeshProUGUI amber = FrameText(topBar.transform, "Amber", string.Format(WorldMapStrings.AmberFormat, 0), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            TextMeshProUGUI amber = FrameText(topBar.transform, "Amber", string.Format(WorldMapStrings.AmberFormat, 0), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
             AlphaRunFrameBuilder.Anchor(amber.rectTransform, new Vector2(0f, 0.5f), new Vector2(900f, 0f), new Vector2(300f, 64f));
             amber.textWrappingMode = TextWrappingModes.NoWrap;
 
@@ -1109,7 +1209,7 @@ namespace HoldTheHill.EditorTools
             AlphaRunFrameBuilder.Anchor(crest.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
             crest.preserveAspect = true;
             crest.raycastTarget = false;
-            TextMeshProUGUI kingdomName = FrameText(badgeGo.transform, "Name", string.Empty, 38, TextAlignmentOptions.Left, uiLayer, KitSlot.Panel);
+            TextMeshProUGUI kingdomName = FrameText(badgeGo.transform, "Name", string.Empty, 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
             kingdomName.rectTransform.anchorMin = Vector2.zero;
             kingdomName.rectTransform.anchorMax = Vector2.one;
             kingdomName.rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -1198,7 +1298,8 @@ namespace HoldTheHill.EditorTools
         }
 
         // One opaque piece of the frame, in the kit's panel art once a kingdom is chosen.
-        private static Image FramePiece(Transform ui, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, int layer)
+        private static Image FramePiece(Transform ui, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, int layer,
+            KitSlot slot = KitSlot.Panel)
         {
             Image piece = AlphaRunFrameBuilder.MakeImage(ui, name, HudLayoutBuilder.FrameColor, layer);
             RectTransform rect = piece.rectTransform;
@@ -1207,21 +1308,32 @@ namespace HoldTheHill.EditorTools
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.offsetMin = offsetMin;
             rect.offsetMax = offsetMax;
-            KitDressing.Image(piece, KitSlot.Panel);
+            KitDressing.Image(piece, slot);
             return piece;
         }
 
-        // A thin line round the board window, so the frame reads as one piece.
+        // The board window's edge, drawn over the inner sides of the bars and rails so the frame reads as one
+        // piece, as in the battle (HudLayoutBuilder.InnerEdge): the kit's well border with its middle left open,
+        // over thin flat strips (the look with no kit). Never catches the pointer.
+        private const float EdgeOverlap = 8f;
+
         private static void WindowEdge(Transform ui, int layer)
         {
             const float strip = 3f;
-            var go = new GameObject("Window Edge", typeof(RectTransform)) { layer = layer };
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(ui, false);
+            Image edge = AlphaRunFrameBuilder.MakeImage(ui, "Window Edge", new Color(1f, 1f, 1f, 0f), layer);
+            RectTransform rect = edge.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(RailThickness - strip, RailThickness - strip);
-            rect.offsetMax = new Vector2(-(PanelWidth - strip), -(TopBarHeight - strip));
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = new Vector2(RailThickness - EdgeOverlap, RailThickness - EdgeOverlap);
+            rect.offsetMax = new Vector2(-(PanelWidth - EdgeOverlap), -(TopBarHeight - EdgeOverlap));
+            edge.raycastTarget = false;
+            edge.type = Image.Type.Sliced;
+            edge.fillCenter = false;
+            // F6: the kit's map-window border (centre clear), like the battle board's.
+            KitDressing.Image(edge, KitSlot.RailInnerEdge, animate: false);
+
+            float inset = EdgeOverlap - strip;
             for (int i = 0; i < 4; i++)
             {
                 bool horizontal = i < 2;
@@ -1229,20 +1341,21 @@ namespace HoldTheHill.EditorTools
                 Image line = AlphaRunFrameBuilder.MakeImage(rect, $"Strip {i}", EdgeColour, layer);
                 line.raycastTarget = false;
                 RectTransform r = line.rectTransform;
-                r.pivot = new Vector2(0.5f, 0.5f);
                 if (horizontal)
                 {
                     r.anchorMin = new Vector2(0f, far ? 1f : 0f);
                     r.anchorMax = new Vector2(1f, far ? 1f : 0f);
-                    r.offsetMin = new Vector2(0f, far ? -strip : 0f);
-                    r.offsetMax = new Vector2(0f, far ? 0f : strip);
+                    r.pivot = new Vector2(0.5f, far ? 1f : 0f);
+                    r.offsetMin = new Vector2(inset, far ? -inset - strip : inset);
+                    r.offsetMax = new Vector2(-inset, far ? -inset : inset + strip);
                 }
                 else
                 {
                     r.anchorMin = new Vector2(far ? 1f : 0f, 0f);
                     r.anchorMax = new Vector2(far ? 1f : 0f, 1f);
-                    r.offsetMin = new Vector2(far ? -strip : 0f, 0f);
-                    r.offsetMax = new Vector2(far ? 0f : strip, 0f);
+                    r.pivot = new Vector2(far ? 1f : 0f, 0.5f);
+                    r.offsetMin = new Vector2(far ? -inset - strip : inset, inset);
+                    r.offsetMax = new Vector2(far ? -inset : inset + strip, -inset);
                 }
             }
         }
@@ -1272,11 +1385,12 @@ namespace HoldTheHill.EditorTools
         private static Button ActionButton(Transform parent, string name, string label, float size, int layer)
         {
             Button button = AlphaRunFrameBuilder.MakeButton(parent, name, label, layer);
-            Style(button, ActionBase, ActionText, size);
+            Style(button, ActionBase, ActionText, size, fight: true);
             return button;
         }
 
-        private static void Style(Button button, Color fill, Color textColour, float size)
+        // fight: the kit's own Fight looks (F6, accent face) instead of its plain buttons.
+        private static void Style(Button button, Color fill, Color textColour, float size, bool fight = false)
         {
             if (button.targetGraphic is Image graphic)
             {
@@ -1294,13 +1408,22 @@ namespace HoldTheHill.EditorTools
             colours.fadeDuration = 0.05f;
             button.colors = colours;
 
-            KitDressing.Button(button);
+            KitSlot normal = fight ? KitSlot.FightNormal : KitSlot.ButtonNormal;
+            if (fight)
+            {
+                KitDressing.Button(button, KitSlot.FightNormal, KitSlot.FightHover, KitSlot.FightPressed, KitSlot.FightDisabled);
+            }
+            else
+            {
+                KitDressing.Button(button);
+            }
+
             foreach (TMP_Text text in button.GetComponentsInChildren<TMP_Text>(true))
             {
                 text.fontSize = size;
                 text.color = textColour;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
-                KitDressing.Text(text, KitText.Role.Small, KitSlot.ButtonNormal);
+                KitDressing.Text(text, KitText.Role.Small, normal);
             }
         }
 
@@ -1399,7 +1522,7 @@ namespace HoldTheHill.EditorTools
             AlphaRunFrameBuilder.Anchor((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(0f, 128f), new Vector2(320f, 60f));
 
             // The colony's bonuses: a heading and two rows of four picture-and-total chips.
-            TextMeshProUGUI colony = FrameText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, TextSize, TextAlignmentOptions.BottomLeft, layer, KitSlot.Panel);
+            TextMeshProUGUI colony = FrameText(back.transform, "Colony", WorldMapStrings.ColonyEmpty, TextSize, TextAlignmentOptions.BottomLeft, layer, KitSlot.MapSidePanel);
             AlphaRunFrameBuilder.Anchor(colony.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 190f), new Vector2(PanelInner, 30f));
             colony.textWrappingMode = TextWrappingModes.NoWrap;
 
@@ -1417,7 +1540,7 @@ namespace HoldTheHill.EditorTools
                 TopLeft(icon.rectTransform, new Vector2(x, y), new Vector2(32f, 32f));
                 icon.preserveAspect = true;
                 icon.raycastTarget = false;
-                TextMeshProUGUI text = FrameText(colonyRow.transform, $"Chip {i + 1} Text", string.Empty, TextSize, TextAlignmentOptions.Left, layer, KitSlot.Panel);
+                TextMeshProUGUI text = FrameText(colonyRow.transform, $"Chip {i + 1} Text", string.Empty, TextSize, TextAlignmentOptions.Left, layer, KitSlot.MapSidePanel);
                 TopLeft(text.rectTransform, new Vector2(x + 36f, y), new Vector2(chipWidth - 38f, 32f));
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 chipIcons[i] = icon;
@@ -1479,7 +1602,7 @@ namespace HoldTheHill.EditorTools
 
         private static TextMeshProUGUI PanelText(Transform parent, string name, float fontSize, float top, float height, int layer)
         {
-            TextMeshProUGUI text = FrameText(parent, name, string.Empty, fontSize, TextAlignmentOptions.TopLeft, layer, KitSlot.Panel);
+            TextMeshProUGUI text = FrameText(parent, name, string.Empty, fontSize, TextAlignmentOptions.TopLeft, layer, KitSlot.MapSidePanel);
             TopLeft(text.rectTransform, new Vector2(PanelPad, top), new Vector2(PanelInner, height));
             return text;
         }

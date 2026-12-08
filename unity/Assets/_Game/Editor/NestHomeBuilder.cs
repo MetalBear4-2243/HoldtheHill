@@ -1022,6 +1022,8 @@ namespace HoldTheHill.EditorTools
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
             Ensure<GraphicRaycaster>(canvasObject);
+            // The Settings UI size reaches the pages too (the kit canvas takes it through NestSettingsLink).
+            Ensure<SettingsTextSize>(canvasObject);
 
             GameObject pagesObject = EnsureUiChild(canvasObject.transform, PagesName, 0);
             Stretch(EnsureRect(pagesObject));
