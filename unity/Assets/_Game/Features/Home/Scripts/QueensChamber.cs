@@ -127,13 +127,21 @@ namespace HoldTheHill.Features.Home
             }
         }
 
-        // The kit closed its screen (Back): close the page.
+        // The kit closed its screen (Back): one step back, as the page's Back button does. Amber Sky opened from
+        // the kingdom page goes back to the kingdom page, so the kit screen opens again next frame (not inside
+        // its own Closing).
         private void ClosePages()
         {
-            if (_pages != null && _pages.IsOpen)
+            if (_pages != null && _pages.IsOpen && _pages.BackOneStep() && isActiveAndEnabled)
             {
-                _pages.Close();
+                StartCoroutine(ReopenPagesScreen());
             }
+        }
+
+        private System.Collections.IEnumerator ReopenPagesScreen()
+        {
+            yield return null;
+            if (_pages != null && _pages.IsOpen) OpenPagesScreen();
         }
 
         private void SayNotice()
