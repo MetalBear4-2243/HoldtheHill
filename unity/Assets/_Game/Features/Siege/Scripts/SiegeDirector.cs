@@ -242,6 +242,7 @@ namespace HoldTheHill.Features.Siege
 
         private void Awake()
         {
+            bool fromMap = false;
             if (Forced.HasValue)
             {
                 _request = Forced.Value;
@@ -263,8 +264,7 @@ namespace HoldTheHill.Features.Siege
                     BroodBonus = MapBattle.Buffs.SiegeBrood,
                 };
                 _isSiege = true;
-                // The siege has no waves; nothing else may take the empty hand-off for its own.
-                MapBattle.TryConsume(out _, out _);
+                fromMap = true;
             }
 
             if (!_isSiege || _run == null || _hill == null || _spawner == null || _placer == null || _wallet == null || _roster == null)
@@ -277,6 +277,13 @@ namespace HoldTheHill.Features.Siege
                 _isSiege = false;
                 enabled = false;
                 return;
+            }
+
+            // The siege has no waves; nothing else may take the empty hand-off for its own. Taken only
+            // once the references are checked, so a broken scene leaves the hand-off for the map to see.
+            if (fromMap)
+            {
+                MapBattle.TryConsume(out _, out _);
             }
 
             Active = this;

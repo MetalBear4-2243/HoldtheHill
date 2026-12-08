@@ -7,7 +7,7 @@ namespace HoldTheHill.Features.GameFlow
     /// </summary>
     public interface ISiegeRun
     {
-        /// <summary>True when at least one ant is mustered and none is still leaving the camp.</summary>
+        /// <summary>True when at least one ant is mustered. Ants mustered while others are still leaving the camp join the back of the line.</summary>
         bool CanCharge { get; }
 
         /// <summary>Seconds left before the siege is lost.</summary>

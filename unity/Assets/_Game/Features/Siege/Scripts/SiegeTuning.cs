@@ -24,7 +24,7 @@ namespace HoldTheHill.Features.Siege
         /// <summary>Seconds of warning before a dig-in.</summary>
         public float DigInWarningSeconds = 3f;
 
-        /// <summary>Cards the muster queue holds. A full queue charges by itself.</summary>
+        /// <summary>Cards the muster queue holds. A full queue refuses more cards; it never charges by itself.</summary>
         public int QueueCap = 12;
 
         /// <summary>Seconds between two ants leaving the camp.</summary>
