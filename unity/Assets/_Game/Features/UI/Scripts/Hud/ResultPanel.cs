@@ -49,7 +49,7 @@ namespace HoldTheHill.Features.UI
         /// <summary>The level the Next Level button would open, or null while it is hidden. For tests.</summary>
         public string NextLevelId => _next != null && _next.gameObject.activeSelf ? _nextLevelId : null;
 
-        /// <summary>True while the Next button is "Choose your kingdom" (First Dig just won, no kingdom yet). For tests.</summary>
+        /// <summary>True while the Next button is "Choose your kingdom" (Boot Camp just won, no kingdom yet). For tests.</summary>
         public bool KingdomChoiceShown => _next != null && _next.gameObject.activeSelf && _nextIsKingdomChoice;
 
         protected override void OnEnable()

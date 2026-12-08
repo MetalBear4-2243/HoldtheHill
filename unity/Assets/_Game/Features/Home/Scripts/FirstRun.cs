@@ -5,7 +5,8 @@ using HoldTheHill.Features.Progression;
 namespace HoldTheHill.Features.Home
 {
     /// <summary>
-    /// Where a new player is sent next: First Dig until it is won, then the throne until a kingdom is chosen.
+    /// Where a new player is sent next: First Dig until it is won, then on through Boot Camp, then the throne
+    /// (once B4 Royal Decree is won) until a kingdom is chosen.
     /// The nest home and the result panel both ask, so the first steps read the same everywhere.
     /// </summary>
     public static class FirstRun
