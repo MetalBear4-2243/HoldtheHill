@@ -1432,6 +1432,18 @@ namespace HoldTheHill.EditorTools
                 }
             }
 
+            // P1a-4: the chosen order wears the kit's selection ring (the shop card's), with the ">" mark.
+            var rings = new Object[orders.arraySize];
+            for (int i = 0; i < orders.arraySize; i++)
+            {
+                if (orders.GetArrayElementAtIndex(i).objectReferenceValue is Button order)
+                {
+                    rings[i] = ChosenRing(order.transform, layer).gameObject;
+                }
+            }
+
+            SetArray(so.FindProperty("_orderChosen"), rings);
+
             // P1a-4: the rows must end inside the card, clear of the rail block's 15-unit frame.
             float end = top - (DockedOrderStep - DockedOrderHeight);
             string fit = $"[HudLayoutBuilder] docked tower card: rows end at {end:0} of {DockedCardHeight:0} units.";
@@ -1514,6 +1526,36 @@ namespace HoldTheHill.EditorTools
             }
 
             EditorUtility.SetDirty(button);
+        }
+
+        private const string ChosenRingName = "Chosen Ring";
+        private const float ChosenRingOutset = 3f;
+
+        // The kit's selection ring around a target order plate, over its words (the ring's middle is see-through).
+        // Off until TowerCardPanel shows the order is the chosen one. Clear with no kit. A rerun keeps the ring it
+        // made before, so the scene's ids stay put.
+        private static Image ChosenRing(Transform order, int layer)
+        {
+            Transform found = order.Find(ChosenRingName);
+            Image ring = found != null ? found.GetComponent<Image>() : null;
+            if (ring == null)
+            {
+                if (found != null)
+                {
+                    Object.DestroyImmediate(found.gameObject);
+                }
+
+                ring = B.MakeImage(order, ChosenRingName, new Color(1f, 1f, 1f, 0f), layer);
+            }
+
+            ring.color = new Color(1f, 1f, 1f, 0f);
+            ring.raycastTarget = false;
+            B.Stretch(ring.rectTransform, new Vector2(-ChosenRingOutset, -ChosenRingOutset));
+            ring.transform.SetAsLastSibling();
+            KitDressing.Image(ring, KitSlot.CardSelectedRing, animate: false);
+            ring.gameObject.SetActive(false);
+            EditorUtility.SetDirty(ring);
+            return ring;
         }
 
         // The label fit check (as PM's on the map): the longest words each button can show, at the label's smallest

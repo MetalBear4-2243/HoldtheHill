@@ -42,6 +42,9 @@ namespace HoldTheHill.Features.UI
         [Tooltip("The 'Target' heading over the order buttons; hidden with them for a tower that doesn't aim.")]
         [SerializeField] private GameObject _orderTitle;
 
+        [Tooltip("Optional, one per order button: the kit's selection ring, shown on the chosen order only (P1a-4).")]
+        [SerializeField] private GameObject[] _orderChosen = new GameObject[0];
+
         [Tooltip("Gap between the card and the screen's side, and its height above the screen's bottom (clear of the bottom bar).")]
         [SerializeField] private Vector2 _sideOffset = new Vector2(12f, 220f);
 
@@ -246,10 +249,17 @@ namespace HoldTheHill.Features.UI
                 TMP_Text label = _orderLabels[i];
                 if (label != null)
                 {
-                    // A mark as well as the colour, so the choice never rides on colour alone.
+                    // A mark as well as the ring, so the choice never rides on colour alone.
                     label.text = (current ? UiStrings.CurrentOrderMark : string.Empty) + OrderNames[i];
                 }
-                _orderButtons[i].interactable = !current;
+
+                // P1a-4: every order stays pressable (choosing the current one again does nothing). The chosen one
+                // wears the kit's selection ring; before, it was disabled and so looked greyed out, not chosen.
+                _orderButtons[i].interactable = true;
+                if (i < _orderChosen.Length && _orderChosen[i] != null && _orderChosen[i].activeSelf != current)
+                {
+                    _orderChosen[i].SetActive(current);
+                }
             }
         }
 
