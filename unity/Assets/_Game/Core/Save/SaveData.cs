@@ -51,6 +51,24 @@ namespace HoldTheHill.Core.Save
         /// <summary>Ids of the skill tree nodes the player has bought.</summary>
         public List<string> ownedNodes = new List<string>();
 
+        // ---- Campaign and tutorial (version 4) ----
+
+        /// <summary>
+        /// The world map campaign, as the JSON of the WorldMap feature's CampaignState; empty when no
+        /// campaign has started. Kept as text so Core need not know hexes, and the campaign can change
+        /// shape without a change here. Before version 4 it was its own file, campaign.json.
+        /// </summary>
+        public string campaignJson = "";
+
+        /// <summary>
+        /// True once an old campaign.json has been looked for (and copied in if found), so it is
+        /// only imported once and a campaign started over is not brought back.
+        /// </summary>
+        public bool campaignImported;
+
+        /// <summary>Ids of the tutorial name cards (Boot Camp) the player has already been shown.</summary>
+        public List<string> seenCards = new List<string>();
+
         /// <summary>Fresh data for a new player, at the current layout version.</summary>
         public static SaveData CreateNew() => new SaveData { version = SaveMigrations.CurrentVersion };
 

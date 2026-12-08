@@ -1,12 +1,82 @@
 using System.IO;
+using HoldTheHill.Core.Save;
 using UnityEngine;
 
 namespace HoldTheHill.Features.WorldMap
 {
-    /// <summary>JSON persistence for <see cref="CampaignState"/>. Load never throws; Save swaps the file in whole or throws.</summary>
+    /// <summary>
+    /// Persistence for <see cref="CampaignState"/>. The campaign lives in the game's one save file
+    /// (<see cref="SaveData.campaignJson"/>, save version 4): <see cref="LoadCurrent"/>,
+    /// <see cref="SaveCurrent"/> and <see cref="ClearCurrent"/> are what the game uses. Before version 4 it
+    /// was its own file, campaign.json; the first load copies that in once. The path-based
+    /// <see cref="Load"/> and <see cref="Save"/> read and write that old file format (the import and the tests).
+    /// </summary>
     public static class CampaignSave
     {
-        public static string DefaultPath => Path.Combine(Application.persistentDataPath, "campaign.json");
+        /// <summary>Where the campaign was kept before save version 4. Read once, never written by the game now.</summary>
+        public static string LegacyPath => Path.Combine(Application.persistentDataPath, "campaign.json");
+
+        /// <summary>The campaign from the game's save file. Never throws.</summary>
+        public static CampaignState LoadCurrent() => LoadFrom(SaveStore.File, LegacyPath);
+
+        /// <summary>Writes the campaign into the game's save file. Returns false if it was not written.</summary>
+        public static bool SaveCurrent(CampaignState s) => SaveTo(SaveStore.File, s);
+
+        /// <summary>Forgets the campaign in the game's save file. Returns false if it was not written.</summary>
+        public static bool ClearCurrent() => ClearIn(SaveStore.File);
+
+        /// <summary>
+        /// The campaign kept in <paramref name="file"/>. The first time, an old campaign.json at
+        /// <paramref name="legacyPath"/> that holds a started campaign is copied into the file and saved.
+        /// </summary>
+        public static CampaignState LoadFrom(SaveFile file, string legacyPath)
+        {
+            SaveData data = file.Data;
+            if (!data.campaignImported)
+            {
+                data.campaignImported = true;
+                if (string.IsNullOrEmpty(data.campaignJson) && !string.IsNullOrEmpty(legacyPath) && File.Exists(legacyPath))
+                {
+                    CampaignState old = Load(legacyPath);
+                    if (old.HasStart)
+                    {
+                        data.campaignJson = JsonUtility.ToJson(old);
+                    }
+                }
+
+                file.Save();
+            }
+
+            if (string.IsNullOrEmpty(data.campaignJson))
+            {
+                return new CampaignState();
+            }
+
+            try
+            {
+                return JsonUtility.FromJson<CampaignState>(data.campaignJson) ?? new CampaignState();
+            }
+            catch (System.Exception)
+            {
+                return new CampaignState();
+            }
+        }
+
+        /// <summary>Puts the campaign into <paramref name="file"/> and saves it. Returns false if it was not written.</summary>
+        public static bool SaveTo(SaveFile file, CampaignState s)
+        {
+            file.Data.campaignImported = true;
+            file.Data.campaignJson = JsonUtility.ToJson(s);
+            return file.Save();
+        }
+
+        /// <summary>Removes the campaign from <paramref name="file"/> and saves it. Returns false if it was not written.</summary>
+        public static bool ClearIn(SaveFile file)
+        {
+            file.Data.campaignImported = true;
+            file.Data.campaignJson = "";
+            return file.Save();
+        }
 
         public static CampaignState Load(string path)
         {

@@ -24,7 +24,7 @@ namespace HoldTheHill.Tests
 
             Assert.IsTrue(SaveMigrations.Upgrade(data));
 
-            Assert.AreEqual(3, data.version);
+            Assert.AreEqual(SaveMigrations.CurrentVersion, data.version);
             Assert.AreEqual(15, data.amber);
             Assert.IsNotNull(data.ownedNodes);
             Assert.AreEqual("fire", data.chosenKingdom);
@@ -43,7 +43,7 @@ namespace HoldTheHill.Tests
 
             Assert.IsTrue(SaveMigrations.Upgrade(data));
 
-            Assert.AreEqual(3, data.version);
+            Assert.AreEqual(SaveMigrations.CurrentVersion, data.version);
             Assert.AreEqual(0, data.amber);
         }
 
@@ -62,12 +62,12 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void V4_IsRefused()
+        public void ANewerVersion_IsRefused()
         {
-            var data = new SaveData { version = 4 };
+            var data = new SaveData { version = SaveMigrations.CurrentVersion + 1 };
 
             Assert.IsFalse(SaveMigrations.Upgrade(data));
-            Assert.AreEqual(4, data.version);
+            Assert.AreEqual(SaveMigrations.CurrentVersion + 1, data.version);
         }
     }
 }

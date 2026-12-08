@@ -135,7 +135,7 @@ namespace HoldTheHill.Features.WorldMap
                 }
             }
 
-            _state = Reconcile(CampaignSave.Load(CampaignSave.DefaultPath), _layout != null ? _layout.LayoutId : null);
+            _state = Reconcile(CampaignSave.LoadCurrent(), _layout != null ? _layout.LayoutId : null);
             RefreshAll();
         }
 
@@ -293,7 +293,7 @@ namespace HoldTheHill.Features.WorldMap
                 if (e.Kind != HexKind.Start) return;
                 _state.ChooseStart(e.Coord);
                 _state.LayoutId = _layout.LayoutId;
-                TryWriteSave(() => CampaignSave.Save(_state, CampaignSave.DefaultPath), "save");
+                WriteSave(CampaignSave.SaveCurrent(_state), "save");
                 RefreshAll();
                 LaunchTutorial();
                 return;
@@ -326,29 +326,25 @@ namespace HoldTheHill.Features.WorldMap
         {
             if (_mode != Mode.TutorialPending) return;
             _state.ClearStart();
-            TryWriteSave(() => CampaignSave.Save(_state, CampaignSave.DefaultPath), "save");
+            WriteSave(CampaignSave.SaveCurrent(_state), "save");
             RefreshAll();
         }
 
         void ResetCampaign()
         {
-            TryWriteSave(() => CampaignSave.Delete(CampaignSave.DefaultPath), "delete");
+            WriteSave(CampaignSave.ClearCurrent(), "clear");
             _state = new CampaignState();
             _teaserDismissed = false;
             SetActive(_confirmPanel, false);
             RefreshAll();
         }
 
-        // A disk error must not escape a button handler and leave the screen half-updated: log it and carry on.
-        static void TryWriteSave(Action write, string verb)
+        // The save file logs its own disk errors and never throws; this adds which campaign step was lost.
+        static void WriteSave(bool written, string verb)
         {
-            try
+            if (!written)
             {
-                write();
-            }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                Debug.LogError($"Could not {verb} the campaign at '{CampaignSave.DefaultPath}': {e.Message}");
+                Debug.LogError($"Could not {verb} the campaign in the save file.");
             }
         }
 

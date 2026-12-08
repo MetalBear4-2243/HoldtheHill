@@ -9,7 +9,7 @@ namespace HoldTheHill.Core.Save
     public static class SaveMigrations
     {
         /// <summary>The layout this build writes.</summary>
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         /// <summary>
         /// Upgrades <paramref name="data"/> in place, one version at a time. Returns false (and
@@ -44,6 +44,12 @@ namespace HoldTheHill.Core.Save
                         data.version = 3;
                         break;
 
+                    // 3 to 4: the world map campaign moves into this file (CampaignSave copies an
+                    // old campaign.json in on first use), and the tutorial's seen name cards.
+                    case 3:
+                        data.version = 4;
+                        break;
+
                     default:
                         // A gap in the steps: no way to upgrade from here.
                         return false;
@@ -56,6 +62,8 @@ namespace HoldTheHill.Core.Save
             data.newKingdoms ??= new System.Collections.Generic.List<string>();
             data.kingdomOrder ??= new System.Collections.Generic.List<string>();
             data.ownedNodes ??= new System.Collections.Generic.List<string>();
+            data.campaignJson ??= "";
+            data.seenCards ??= new System.Collections.Generic.List<string>();
             RemoveDuplicateNodes(data);
             return true;
         }

@@ -13,8 +13,26 @@ namespace HoldTheHill.Features.WorldMap
     /// </summary>
     public class MapBattleResult : LevelRunListener
     {
-        /// <summary>On a win: claims the target hex, marks the region's boss beaten if it was a boss battle, saves. A loss, or a state with no start (missing or corrupt save), changes nothing.</summary>
+        /// <summary>On a win: claims the target hex, marks the region's boss beaten if it was a boss battle, saves to the old campaign file at <paramref name="savePath"/>. A loss, or a state with no start (missing or corrupt save), changes nothing.</summary>
         public static void Apply(RunOutcome outcome, CampaignState state, string savePath)
+        {
+            Apply(outcome, state, s =>
+            {
+                try
+                {
+                    CampaignSave.Save(s, savePath);
+                    return true;
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    Debug.LogError($"Could not save the campaign to '{savePath}': {e.Message}");
+                    return true; // already said
+                }
+            });
+        }
+
+        /// <summary>As above, saving through <paramref name="save"/> (false = not written).</summary>
+        public static void Apply(RunOutcome outcome, CampaignState state, Func<CampaignState, bool> save)
         {
             if (outcome != RunOutcome.Won) return;
 
@@ -22,20 +40,16 @@ namespace HoldTheHill.Features.WorldMap
             // save a lone hex the map cannot reach, so leave the save alone instead.
             if (!state.HasStart)
             {
-                Debug.LogWarning($"Map battle won, but the campaign at '{savePath}' has no start; the hex was not claimed.");
+                Debug.LogWarning("Map battle won, but the saved campaign has no start; the hex was not claimed.");
                 return;
             }
 
             state.Claim(MapBattle.IsTutorial ? state.Start : MapBattle.Target);
             if (MapBattle.IsBoss) state.MarkBossBeaten(MapBattle.RegionId);
 
-            try
+            if (!save(state))
             {
-                CampaignSave.Save(state, savePath);
-            }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                Debug.LogError($"Could not save the campaign to '{savePath}': {e.Message}");
+                Debug.LogError("Could not save the campaign to the save file.");
             }
         }
 
@@ -46,8 +60,7 @@ namespace HoldTheHill.Features.WorldMap
         private static void OnFinished(RunOutcome outcome)
         {
             if (!MapBattle.Active) return;
-            string path = CampaignSave.DefaultPath;
-            Apply(outcome, CampaignSave.Load(path), path);
+            Apply(outcome, CampaignSave.LoadCurrent(), CampaignSave.SaveCurrent);
         }
     }
 }
