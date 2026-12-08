@@ -26,7 +26,7 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] MapTopBar _topBar;
 
         [Tooltip("The colour of a won wedge. Art wiring may set it from the chosen kingdom.")]
-        [SerializeField] Color _wonColour = new Color32(0xf2, 0xb3, 0x3d, 0xff);
+        [SerializeField] Color _wonColour = new Color32(0x3f, 0xae, 0x4a, 0xff);   // green: never the claimed gold
 
         [Header("Ending panel")]
         [SerializeField] GameObject _completePanel;
@@ -422,7 +422,8 @@ namespace HoldTheHill.Features.WorldMap
                     Highlighted = highlight,
                     Dimmed = hoverRegion != null && !highlight,
                     Unshaded = _mode == Mode.ChoosingStart,
-                    Selected = t == _selected,
+                    // While choosing, every start hex wears the white ring: the "glowing hex" the panel names.
+                    Selected = t == _selected || (_mode == Mode.ChoosingStart && e.Kind == HexKind.Start),
                     WonColour = _wonColour,
                 });
             }

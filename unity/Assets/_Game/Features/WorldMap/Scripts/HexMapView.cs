@@ -175,7 +175,10 @@ namespace HoldTheHill.Features.WorldMap
                 Sprite sprite = strandArt ? (cut && _strandCut != null ? _strandCut : _strandFrames[0]) : _threadSprite;
                 line.sprite = sprite;
                 line.enabled = shown && sprite != null && length > 0f;
-                line.color = cut ? _cutThreadColour : _threadColour;
+                // With the Moon selected every thread shows, at half strength, so the board stays readable.
+                Color whole = _threadColour;
+                if (showAll && selected != pair.Key) whole.a *= 0.5f;
+                line.color = cut ? _cutThreadColour : whole;
                 line.transform.localPosition = from + direction * (length * 0.5f);
                 line.transform.localRotation = turn;
                 thread.Whole = line.enabled && !cut && strandArt;

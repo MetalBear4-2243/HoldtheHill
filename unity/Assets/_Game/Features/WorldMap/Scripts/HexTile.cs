@@ -47,6 +47,12 @@ namespace HoldTheHill.Features.WorldMap
     {
         public static readonly Color MoonColour = new Color32(0x4a, 0x4f, 0x7a, 0xff);
         public static readonly Color OwnedOutline = new Color32(0xff, 0xd8, 0x4a, 0xff);
+
+        /// <summary>
+        /// Won wedges are green (the side panel's Won rows are green too), never the claimed hex's gold, so a hex
+        /// with a gold medallion never reads yellow on yellow. Multiplies the hatched won art (drawn yellow).
+        /// </summary>
+        public static readonly Color WonTint = new Color(0.45f, 1f, 0.5f, 1f);
         public const float DimmedAlpha = 0.35f;
         const float HighlightBoost = 0.25f;
 
@@ -95,6 +101,7 @@ namespace HoldTheHill.Features.WorldMap
         bool _siegeBadge;
 
         SpriteRenderer _pulsing;
+        SpriteRenderer _pulsingFill;
         SpriteRenderer _pulsingMarker;
 
         public HexEntry Entry { get; private set; }
@@ -211,6 +218,7 @@ namespace HoldTheHill.Features.WorldMap
         void ShowWedges(HexLook look, bool owned, bool fightable)
         {
             _pulsing = null;
+            _pulsingFill = null;
             _pulsingWedge = -1;
             KeepStillOutlines();
             Color won = look.WonColour;
@@ -227,21 +235,29 @@ namespace HoldTheHill.Features.WorldMap
 
                 if (fill != null)
                 {
-                    fill.enabled = show && !isNext;
-                    fill.color = isWon ? won : new Color(0f, 0f, 0f, WaitingWedgeShade);
+                    // On the selected hex the next wedge glows (a pale pulsing fill), so it reads apart from the
+                    // white selection ring round the whole hex (AX 13).
+                    bool glow = isNext && look.Selected;
+                    fill.enabled = show && (!isNext || glow);
+                    fill.color = glow ? new Color(1f, 1f, 1f, 0.3f) : isWon ? won : new Color(0f, 0f, 0f, WaitingWedgeShade);
+                    if (show && glow) _pulsingFill = fill;
                 }
 
                 if (i < _wedgeWonMarks.Length && _wedgeWonMarks[i] != null)
                 {
                     _wedgeWonMarks[i].enabled = show && isWon;
+                    _wedgeWonMarks[i].color = WonTint;
                 }
 
+                // The next fight's white outline only on the selected hex, where the side panel's "Next" row
+                // explains it; elsewhere the next wedge is simply left unshaded. (Bare white outlines on every
+                // contested hex read as unexplained "V" marks.)
                 if (line != null)
                 {
-                    line.enabled = show && (isWon || isNext);
+                    line.enabled = show && (isWon || (isNext && look.Selected));
                     line.color = isNext ? Color.white : OwnedOutline;
                     if (_stillOutlines != null && i < _stillOutlines.Length) line.sprite = _stillOutlines[i];
-                    if (show && isNext)
+                    if (show && isNext && look.Selected)
                     {
                         _pulsing = line;
                         _pulsingWedge = i;
@@ -267,8 +283,16 @@ namespace HoldTheHill.Features.WorldMap
         // its frames; the collar on an old-art hex breathes. Unscaled time: the map has no game clock.
         void Update()
         {
-            if (_pulsing == null && _pulsingMarker == null && !_siegeBadge) return;
-            float wave = 0.5f + 0.5f * Mathf.Cos(Time.unscaledTime * (2f * Mathf.PI / PulseSeconds));
+            if (_pulsing == null && _pulsingFill == null && _pulsingMarker == null && !_siegeBadge) return;
+            // Reduce Motion: everything holds still at full strength (frame 0 of each animation).
+            bool still = HoldTheHill.Core.Settings.GameSettingsBridge.ReducedMotion;
+            float time = still ? 0f : Time.unscaledTime;
+            float wave = still ? 1f : 0.5f + 0.5f * Mathf.Cos(time * (2f * Mathf.PI / PulseSeconds));
+            if (_pulsingFill != null)
+            {
+                _pulsingFill.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.15f, 0.4f, wave));
+            }
+
             if (_pulsing != null)
             {
                 Color c = _pulsing.color;
@@ -276,14 +300,14 @@ namespace HoldTheHill.Features.WorldMap
                 _pulsing.color = c;
                 if (_pulsingWedge >= 0 && HasNextFrames(_pulsingWedge))
                 {
-                    int frame = (int)(Time.unscaledTime * _nextFramesPerSecond) % FramesPerWedge;
+                    int frame = (int)(time * _nextFramesPerSecond) % FramesPerWedge;
                     _pulsing.sprite = _nextFrames[_pulsingWedge * FramesPerWedge + frame];
                 }
             }
 
             if (_siegeBadge && _marker != null && _siegeBadgeFrames.Length > 0)
             {
-                int frame = (int)(Time.unscaledTime * _siegeFramesPerSecond) % _siegeBadgeFrames.Length;
+                int frame = (int)(time * _siegeFramesPerSecond) % _siegeBadgeFrames.Length;
                 _marker.sprite = _siegeBadgeFrames[frame];
             }
 

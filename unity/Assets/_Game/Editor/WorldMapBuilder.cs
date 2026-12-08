@@ -48,7 +48,6 @@ namespace HoldTheHill.EditorTools
         private const string EnemyFolder = "Assets/_Game/Features/Enemies/Prefabs";
         private const string HazardFolder = "Assets/_Game/Features/Hazards/Prefabs";
         private const string FieldsPath = "Assets/_Game/Features/Levels/Data/BattlefieldSet.asset";
-        private const string CoachRingPath = "Assets/_Game/Features/Tutorial/Art/TutorialRing.png";
 
         // Where the map art is drawn (Aseprite exports). Only read when it exists on this computer.
         private const string ArtExportFolder = "B:/Projects/GameDev/Source/2D/hold-the-hill-beta-build-art/export";
@@ -71,7 +70,7 @@ namespace HoldTheHill.EditorTools
         private const int OrderShade = 30;
         private const int OrderWedgeLine = 40;
         private const int OrderWonMark = 42;
-        private const int OrderThread = 75;
+        private const int OrderThread = 55;     // under the emblems (60): threads never cross a medallion
         private const int OrderClaimed = 50;
         private const int OrderReward = 60;
         private const int OrderBadge = 62;
@@ -1131,19 +1130,22 @@ namespace HoldTheHill.EditorTools
             barSo.FindProperty("_kingdom").objectReferenceValue = kingdomName;
             barSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // The ending: a box over the board, so the map (every thread cut) stays in view around it.
-            Image complete = AlphaRunFrameBuilder.MakeImage(ui, "Ending Panel", HudLayoutBuilder.FrameColor, uiLayer);
+            // The ending: a box over the board on a 60% scrim, so the map (every thread cut) still shows through
+            // but the box reads as the one thing to act on. One primary button (Keep playing); Start over is smaller.
+            Image endingScrim = AlphaRunFrameBuilder.MakeImage(ui, "Ending Scrim", new Color(0f, 0f, 0f, 0.6f), uiLayer);
+            AlphaRunFrameBuilder.Stretch(endingScrim.rectTransform, Vector2.zero);
+            Image complete = AlphaRunFrameBuilder.MakeImage(endingScrim.transform, "Ending Panel", HudLayoutBuilder.FrameColor, uiLayer);
             AlphaRunFrameBuilder.Anchor(complete.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-(PanelWidth - RailThickness) / 2f, -TopBarHeight / 2f + RailThickness / 2f), new Vector2(980f, 480f));
             KitDressing.Image(complete, KitSlot.Dialog);
             TextMeshProUGUI completeTitle = FrameText(complete.transform, "Title", CampaignStrings.EndingTitle, 56, TextAlignmentOptions.Center, uiLayer, KitSlot.Dialog);
             AlphaRunFrameBuilder.Anchor(completeTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(900f, 80f));
             TextMeshProUGUI completeBody = FrameText(complete.transform, "Body", CampaignStrings.EndingBody, 32, TextAlignmentOptions.Center, uiLayer, KitSlot.Dialog);
             AlphaRunFrameBuilder.Anchor(completeBody.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(860f, 140f));
-            Button keepViewing = ActionButton(complete.transform, "Keep Playing", CampaignStrings.EndingKeepPlaying, 34, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)keepViewing.transform, new Vector2(0.5f, 0.5f), new Vector2(-190f, -150f), new Vector2(340f, 80f));
-            Button startOver = FrameButton(complete.transform, "Start Over", WorldMapStrings.StartOver, 34, uiLayer);
-            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(190f, -150f), new Vector2(340f, 80f));
-            complete.gameObject.SetActive(false);
+            Button keepViewing = ActionButton(complete.transform, "Keep Playing", CampaignStrings.EndingKeepPlaying, 40, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)keepViewing.transform, new Vector2(0.5f, 0.5f), new Vector2(-120f, -150f), new Vector2(420f, 96f));
+            Button startOver = FrameButton(complete.transform, "Start Over", WorldMapStrings.StartOver, 30, uiLayer);
+            AlphaRunFrameBuilder.Anchor((RectTransform)startOver.transform, new Vector2(0.5f, 0.5f), new Vector2(250f, -150f), new Vector2(260f, 68f));
+            endingScrim.gameObject.SetActive(false);
 
             // Abandon-campaign confirm: dims the whole screen, with the question in a box.
             Image confirm = AlphaRunFrameBuilder.MakeImage(ui, "Confirm Panel", new Color(0f, 0f, 0f, 0.7f), uiLayer);
@@ -1159,9 +1161,8 @@ namespace HoldTheHill.EditorTools
             AlphaRunFrameBuilder.Anchor((RectTransform)yes.transform, new Vector2(0.5f, 0.5f), new Vector2(190f, -80f), new Vector2(340f, 80f));
             confirm.gameObject.SetActive(false);
 
-            // The map's own coach mark (lesson keys map, map-reward, map-thread, ...), above everything else.
-            CoachMark coach = BootCampBuilder.EnsureCoachMark(ui, AssetDatabase.LoadAssetAtPath<Sprite>(CoachRingPath), uiLayer);
-            coach.transform.SetAsLastSibling();
+            // No coach mark of its own: the UI scene's (always loaded) shows the map's lessons. Two of them stacked
+            // every hint twice and a click closed only one (R2 #8).
 
             var screenGo = new GameObject("World Map Screen");
             WorldMapScreen screen = screenGo.AddComponent<WorldMapScreen>();
@@ -1170,7 +1171,7 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_view").objectReferenceValue = view;
             so.FindProperty("_panel").objectReferenceValue = panel;
             so.FindProperty("_topBar").objectReferenceValue = bar;
-            so.FindProperty("_completePanel").objectReferenceValue = complete.gameObject;
+            so.FindProperty("_completePanel").objectReferenceValue = endingScrim.gameObject;
             so.FindProperty("_completeTitle").objectReferenceValue = completeTitle;
             so.FindProperty("_completeBody").objectReferenceValue = completeBody;
             so.FindProperty("_startOverButton").objectReferenceValue = startOver;
@@ -1550,7 +1551,7 @@ namespace HoldTheHill.EditorTools
             Debug.Log($"World Map Screen: layout = {AlphaRunFrameBuilder.Name(so, "_layout")}, view = {AlphaRunFrameBuilder.Name(so, "_view")}, "
                       + $"panel = {AlphaRunFrameBuilder.Name(so, "_panel")}, ending = {AlphaRunFrameBuilder.Name(so, "_completePanel")}, "
                       + $"home = {AlphaRunFrameBuilder.Name(so, "_homeButton")}, new campaign = {AlphaRunFrameBuilder.Name(so, "_newCampaignButton")}, "
-                      + $"confirm = {AlphaRunFrameBuilder.Name(so, "_confirmPanel")}, coach mark = {(AlphaRunFrameBuilder.FindInScene<CoachMark>(scene) != null ? "yes" : "MISSING")}");
+                      + $"confirm = {AlphaRunFrameBuilder.Name(so, "_confirmPanel")}, coach mark = {(AlphaRunFrameBuilder.FindInScene<CoachMark>(scene) != null ? "DUPLICATE" : "the UI scene's")}");
 
             MapSidePanel panel = AlphaRunFrameBuilder.FindInScene<MapSidePanel>(scene);
             if (panel != null)
