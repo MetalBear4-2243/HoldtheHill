@@ -1460,43 +1460,71 @@ namespace HoldTheHill.EditorTools
             var rowMore = new TMP_Text[FightRows];
             var enemyIcons = new Image[FightRows * MapSidePanel.EnemySlots];
             var hazardIcons = new Image[FightRows * MapSidePanel.HazardSlots];
+            var contents = new RectTransform[FightRows];
+            var kitLater = new KitImage[FightRows];
+            var kitNext = new KitImage[FightRows];
+            var kitWon = new KitImage[FightRows];
             for (int i = 0; i < FightRows; i++)
             {
                 Image row = AlphaRunFrameBuilder.MakeImage(back.transform, $"Fight Row {i + 1}", new Color(0f, 0f, 0f, 0.45f), layer);
                 TopLeft(row.rectTransform, new Vector2(PanelPad, RowsTop - i * RowPitch), new Vector2(PanelInner, RowHeight));
                 row.raycastTarget = false;
 
-                TextMeshProUGUI rowTitle = AlphaRunFrameBuilder.MakeText(row.transform, "Title", string.Empty, 26, TextAlignmentOptions.TopLeft, layer);
+                // F6: the kit's row pieces, one per state, behind everything (MapSidePanel shows one). Clear with no kit.
+                kitLater[i] = RowKitPiece(row.transform, "Kit Later", KitSlot.MapRowNormal, RowKitHeight, layer);
+                kitNext[i] = RowKitPiece(row.transform, "Kit Next", KitSlot.MapRowNext, RowKitNextHeight, layer);
+                kitWon[i] = RowKitPiece(row.transform, "Kit Won", KitSlot.MapRowWon, RowKitHeight, layer);
+
+                // Everything on the row. On a kit row MapSidePanel insets it clear of the piece's sides (its state
+                // icon on the left, its frame on the right); the state word and the hazards hang from its right edge.
+                var contentGo = new GameObject("Content", typeof(RectTransform)) { layer = layer };
+                contentGo.transform.SetParent(row.transform, false);
+                var content = (RectTransform)contentGo.transform;
+                content.anchorMin = Vector2.zero;
+                content.anchorMax = Vector2.one;
+                content.pivot = new Vector2(0f, 1f);
+                content.offsetMin = Vector2.zero;
+                content.offsetMax = Vector2.zero;
+                contents[i] = content;
+
+                TextMeshProUGUI rowTitle = AlphaRunFrameBuilder.MakeText(content, "Title", string.Empty, 26, TextAlignmentOptions.TopLeft, layer);
                 TopLeft(rowTitle.rectTransform, new Vector2(10f, -1f), new Vector2(330f, 30f));
                 rowTitle.textWrappingMode = TextWrappingModes.NoWrap;
                 rowTitle.fontStyle = FontStyles.Bold;
 
-                TextMeshProUGUI rowState = AlphaRunFrameBuilder.MakeText(row.transform, "State", string.Empty, (int)TextSize, TextAlignmentOptions.TopRight, layer);
-                TopLeft(rowState.rectTransform, new Vector2(PanelInner - 160f, -2f), new Vector2(150f, 30f));
+                TextMeshProUGUI rowState = AlphaRunFrameBuilder.MakeText(content, "State", string.Empty, (int)TextSize, TextAlignmentOptions.TopRight, layer);
+                TopRight(rowState.rectTransform, new Vector2(-10f, -2f), new Vector2(150f, 30f));
                 rowState.textWrappingMode = TextWrappingModes.NoWrap;
                 rowState.fontStyle = FontStyles.Bold;
 
-                // Words, for a row with no pictures (a Boot Camp lesson, the siege): one line.
-                TextMeshProUGUI rowDetail = AlphaRunFrameBuilder.MakeText(row.transform, "Detail", string.Empty, (int)TextSize, TextAlignmentOptions.TopLeft, layer);
-                TopLeft(rowDetail.rectTransform, new Vector2(10f, -34f), new Vector2(PanelInner - 20f, 32f));
+                // Words, for a row with no pictures (a Boot Camp lesson, the siege): one line, to the row's right edge.
+                TextMeshProUGUI rowDetail = AlphaRunFrameBuilder.MakeText(content, "Detail", string.Empty, (int)TextSize, TextAlignmentOptions.TopLeft, layer);
+                RectTransform detailRect = rowDetail.rectTransform;
+                detailRect.anchorMin = new Vector2(0f, 1f);
+                detailRect.anchorMax = new Vector2(1f, 1f);
+                detailRect.pivot = new Vector2(0f, 1f);
+                detailRect.offsetMin = new Vector2(10f, -34f - 32f);
+                detailRect.offsetMax = new Vector2(-10f, -34f);
                 rowDetail.textWrappingMode = TextWrappingModes.NoWrap;
                 rowDetail.overflowMode = TextOverflowModes.Ellipsis;
 
                 // Pictures: the enemies from the left, the hazards against the right edge.
                 for (int slot = 0; slot < MapSidePanel.EnemySlots; slot++)
                 {
-                    enemyIcons[i * MapSidePanel.EnemySlots + slot] = IconPlateAt(row.transform, $"Enemy {slot + 1}", 8f + slot * IconPitch, layer);
+                    enemyIcons[i * MapSidePanel.EnemySlots + slot] = IconPlateAt(content, $"Enemy {slot + 1}", 8f + slot * IconPitch, layer);
                 }
 
-                TextMeshProUGUI more = AlphaRunFrameBuilder.MakeText(row.transform, "More", string.Empty, (int)TextSize, TextAlignmentOptions.Left, layer);
+                TextMeshProUGUI more = AlphaRunFrameBuilder.MakeText(content, "More", string.Empty, (int)TextSize, TextAlignmentOptions.Left, layer);
                 TopLeft(more.rectTransform, new Vector2(8f + MapSidePanel.EnemySlots * IconPitch, -33f), new Vector2(44f, 34f));
                 more.textWrappingMode = TextWrappingModes.NoWrap;
                 more.gameObject.SetActive(false);
 
                 for (int slot = 0; slot < MapSidePanel.HazardSlots; slot++)
                 {
-                    float x = PanelInner - 8f - IconPlate - (MapSidePanel.HazardSlots - 1 - slot) * IconPitch;
-                    hazardIcons[i * MapSidePanel.HazardSlots + slot] = IconPlateAt(row.transform, $"Hazard {slot + 1}", x, layer);
+                    float fromRight = 8f + (MapSidePanel.HazardSlots - 1 - slot) * IconPitch;
+                    Image hazard = IconPlateAt(content, $"Hazard {slot + 1}", 0f, layer);
+                    TopRight((RectTransform)hazard.transform.parent, new Vector2(-fromRight, -32f), new Vector2(IconPlate, 36f));
+                    hazardIcons[i * MapSidePanel.HazardSlots + slot] = hazard;
                 }
 
                 rows[i] = row.gameObject;
@@ -1563,6 +1591,10 @@ namespace HoldTheHill.EditorTools
             SetArray(so.FindProperty("_rowEnemyIcons"), enemyIcons);
             SetArray(so.FindProperty("_rowHazardIcons"), hazardIcons);
             SetArray(so.FindProperty("_rowMore"), rowMore);
+            SetArray(so.FindProperty("_rowContents"), contents);
+            SetArray(so.FindProperty("_rowKitLater"), kitLater);
+            SetArray(so.FindProperty("_rowKitNext"), kitNext);
+            SetArray(so.FindProperty("_rowKitWon"), kitWon);
             so.FindProperty("_note").objectReferenceValue = note;
             so.FindProperty("_actionButton").objectReferenceValue = action;
             so.FindProperty("_actionLabel").objectReferenceValue = action.GetComponentInChildren<TMP_Text>(true);
@@ -1574,6 +1606,30 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_secondaryLabel").objectReferenceValue = secondary.GetComponentInChildren<TMP_Text>(true);
             so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
+        }
+
+        // A fight row's kit piece for one state (F6 MapRow*), hidden until MapSidePanel shows it, centred on the
+        // 70-high row. 474 wide: the piece's 158 kit px, so no part tile at the right. The later and won pieces are
+        // 74 high (the rows are 74 apart; Tiled draws the left edge from the bottom up, and 74 keeps the Won check
+        // whole). The next piece has a thicker frame, so it keeps its own 84 (28 kit px): its frame then clears the
+        // title and the pictures, and it reaches only into the next rows' clear margins.
+        private const float RowKitWidth = 474f;
+        private const float RowKitHeight = 74f;
+        private const float RowKitNextHeight = 84f;
+
+        private static KitImage RowKitPiece(Transform row, string name, KitSlot slot, float height, int layer)
+        {
+            Image image = AlphaRunFrameBuilder.MakeImage(row, name, new Color(1f, 1f, 1f, 0f), layer);
+            image.raycastTarget = false;
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(RowKitWidth, height);
+            KitImage kit = KitDressing.Image(image, slot, animate: false);
+            image.gameObject.SetActive(false);
+            return kit;
         }
 
         // A plate with a picture on it, on a fight row's second line. Returns the picture.
@@ -1596,6 +1652,16 @@ namespace HoldTheHill.EditorTools
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        // Anchored to the parent's top-right corner, measured from it (x left and y down are negative).
+        private static void TopRight(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
         }
