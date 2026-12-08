@@ -175,6 +175,74 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(0, chill.Stacks);
         }
 
+        // Every boss there is: the five boss classes, and the Centipede, a plain CentipedeEnemy made
+        // a boss by its CentipedeBossBar (adding the bar adds the centipede it requires).
+        private static readonly System.Type[] BossTypes =
+        {
+            typeof(StagBeetleBoss), typeof(MarshToadBoss), typeof(AntlionBoss), typeof(MoonQueenBoss),
+            typeof(QueenMantisBoss), typeof(CentipedeBossBar),
+        };
+
+        [Test]
+        public void ChillStacks_NoBossEverFreezes_ButKeepsTheFullSlow([ValueSource(nameof(BossTypes))] System.Type bossType)
+        {
+            var go = new GameObject(bossType.Name);
+            _made.Add(go);
+            go.AddComponent(bossType);
+            BasicEnemy boss = go.GetComponent<BasicEnemy>();
+            Assert.That(boss, Is.Not.Null, bossType.Name + " is not an enemy.");
+            Assert.IsTrue(BossBars.IsBoss(boss), bossType.Name + " is not seen as a boss.");
+
+            for (int i = 0; i < ChillStacks.MaxStacks + 2; i++)
+            {
+                ChillStacks.AddStack(boss);
+            }
+
+            ChillStacks chill = boss.GetComponent<ChillStacks>();
+            Assert.IsFalse(chill.IsFrozen, bossType.Name + " froze.");
+            Assert.AreEqual(ChillStacks.MaxStacks, chill.Stacks, "It stays at 5 stacks.");
+            Assert.AreEqual(ChillStacks.SlowFor(ChillStacks.MaxStacks), boss.SpeedMultiplier, 1e-5f, "It keeps the 10% slow.");
+        }
+
+        [Test]
+        public void ChillStacks_APlainCentipedeWithNoBossBar_StillFreezes()
+        {
+            var centipede = Make<CentipedeEnemy>("Centipede");
+            Assert.IsFalse(BossBars.IsBoss(centipede));
+
+            for (int i = 0; i < ChillStacks.MaxStacks; i++)
+            {
+                ChillStacks.AddStack(centipede);
+            }
+
+            Assert.IsTrue(centipede.GetComponent<ChillStacks>().IsFrozen);
+            Assert.AreEqual(0f, centipede.SpeedMultiplier);
+        }
+
+        [Test]
+        public void BossBars_IsBoss_EveryBossPrefabAndNoOtherEnemy()
+        {
+            const string folder = "Assets/_Game/Features/Enemies/Prefabs/";
+            string[] bosses = { "Enemy_StagBeetle", "Enemy_MarshToad", "Enemy_Antlion", "Enemy_MoonQueen", "Enemy_QueenMantis", "Enemy_Centipede" };
+            string[] others = { "Enemy_Basic", "Enemy_WolfSpider", "Enemy_Spiderling", "Enemy_MoonAnt", "Enemy_MantisSpawn", "Enemy_RhinoBeetle" };
+
+            foreach (string name in bosses)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(folder + name + ".prefab");
+                Assert.That(prefab, Is.Not.Null, name + " is missing.");
+                Assert.IsTrue(BossBars.IsBoss(prefab.GetComponent<BasicEnemy>()), name + " should be a boss.");
+            }
+
+            foreach (string name in others)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(folder + name + ".prefab");
+                Assert.That(prefab, Is.Not.Null, name + " is missing.");
+                Assert.IsFalse(BossBars.IsBoss(prefab.GetComponent<BasicEnemy>()), name + " should not be a boss.");
+            }
+
+            Assert.IsFalse(BossBars.IsBoss(null));
+        }
+
         [Test]
         public void BurnOnHit_Rolls()
         {

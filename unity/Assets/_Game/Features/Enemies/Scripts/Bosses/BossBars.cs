@@ -43,6 +43,22 @@ namespace HoldTheHill.Features.Enemies
             }
         }
 
+        /// <summary>
+        /// True for any boss: an enemy that has a boss bar, because it is an <see cref="IBossBarSource"/>
+        /// itself or carries a component that is one (the Centipede's <see cref="CentipedeBossBar"/>).
+        /// Rules that spare bosses (Deep Frost's freeze) ask this, so a new boss is covered the day it
+        /// gets its bar. Works before the boss has walked in and been added to <see cref="Live"/>.
+        /// </summary>
+        public static bool IsBoss(Component enemy)
+        {
+            if (enemy == null)
+            {
+                return false;
+            }
+
+            return enemy is IBossBarSource || enemy.GetComponent<IBossBarSource>() != null;
+        }
+
         // Domain reload is on, but clearing keeps Play mode safe if that ever changes.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
