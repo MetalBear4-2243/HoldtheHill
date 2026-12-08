@@ -139,9 +139,19 @@ namespace HoldTheHill.EditorTools
         /// </summary>
         internal static string CreatureSheet(string name)
         {
+            // P1a-2 (12-08): the darkest bugs also get a light rim outside the outline; the black edge alone
+            // did not lift them off the dark Garden and grey Moon roads.
+            string rimmed = In(CreatureArt, name + RimSuffix);
+            if (File.Exists(rimmed))
+            {
+                return rimmed;
+            }
+
             string outlined = In(CreatureArt, name + OutlineSuffix);
             return File.Exists(outlined) ? outlined : In(CreatureArt, name);
         }
+
+        internal const string RimSuffix = "_Rim";
 
         /// <summary>The colony buffs with a drawn 32 px icon ("icon32_buff_honeydew").</summary>
         internal static readonly string[] BuffIcons =
@@ -175,6 +185,12 @@ namespace HoldTheHill.EditorTools
                     || File.Exists(In(CreatureArt, name + OutlineSuffix)))
                 {
                     sheets.Add(new Sheet("creatures", CreatureArt, name + OutlineSuffix));
+                }
+
+                if (File.Exists(Path.Combine(ArtSource(), "creatures", name + RimSuffix + ".png"))
+                    || File.Exists(In(CreatureArt, name + RimSuffix)))
+                {
+                    sheets.Add(new Sheet("creatures", CreatureArt, name + RimSuffix));
                 }
             }
 
