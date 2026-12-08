@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using HoldTheHill.Core;
+using HoldTheHill.Core.Audio;
+using HoldTheHill.Features.Combat;
 using HoldTheHill.Features.Enemies;
+using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Towers;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,7 +17,11 @@ namespace HoldTheHill.Features.PowerUps
     /// <see cref="EnemyRegistry.EnemyDied"/>, so Jason's enemy class is untouched), lets a click on
     /// the map collect a drop into the one <see cref="PowerUpSlot"/>, and carries out the slot when
     /// the HUD asks: Swarm Frenzy speeds every tower up through <see cref="TowerTempo"/> for a while;
-    /// Royal Gift waits for a click on a standing tower and upgrades it for free.
+    /// Royal Gift waits for a click on a standing tower and upgrades it for free; Royal Jelly heals
+    /// the Queen; Sticky Flood slows and Acid Rain hurts every enemy on the map; Hard Shell keeps
+    /// hazards off every tower for a while (<see cref="Tower.HazardImmuneUntil"/>).
+    /// Which kinds may drop is asked of <see cref="PowerUpTeaching"/>. Every use shows a picture on
+    /// what it touched and plays the settings' sound when there is one.
     /// A click it acts on claims <see cref="MapClick"/>, so the placer does not also build or select.
     /// </summary>
     // After the silverfish reader (-10), before the placer (0): one map click does one thing.
@@ -34,6 +41,16 @@ namespace HoldTheHill.Features.PowerUps
         [Tooltip("The game's actions asset. Uses its Gameplay map: Point, Place, Cancel.")]
         [SerializeField] private InputActionAsset _actions;
 
+        [Tooltip("The level's Queen, healed by Royal Jelly. Found in the scene at Start when left empty.")]
+        [SerializeField] private Queen _queen;
+
+        [Tooltip("Drop chance for this level only, 0 to 1 (Boot Camp's power-up lesson uses 0.25). Below 0 uses the settings' chance.")]
+        [SerializeField, Range(-1f, 1f)] private float _dropChanceOverride = -1f;
+
+        private const int FxSortingOrder = 40;
+        private const float BurstSeconds = 0.6f;
+
+        private readonly List<BasicEnemy> _enemiesHit = new List<BasicEnemy>();
         private readonly List<PowerUpPickup> _pickups = new List<PowerUpPickup>();
         private readonly PowerUpSlot _slot = new PowerUpSlot();
         private System.Random _random;
@@ -43,6 +60,8 @@ namespace HoldTheHill.Features.PowerUps
         private InputAction _place;
         private InputAction _cancel;
         private float _frenzyLeft;
+        private PowerUpPickup _hoveredPickup;
+        private bool _shellShown;
 
         /// <summary>Raised when the slot, the gift targeting or the frenzy state changes. The HUD listens.</summary>
         public event Action Changed;
@@ -52,6 +71,15 @@ namespace HoldTheHill.Features.PowerUps
 
         /// <summary>Raised when a click lands on a drop while the slot is already full, so the HUD can say so.</summary>
         public event Action SlotFull;
+
+        /// <summary>Raised when a kill (or a script) put a drop on the map.</summary>
+        public event Action<PowerUpKind> Dropped;
+
+        /// <summary>Raised when a drop was collected into the slot.</summary>
+        public event Action<PowerUpKind> Collected;
+
+        /// <summary>Raised when a power-up was used and has taken effect (for a Royal Gift: when the tower got it).</summary>
+        public event Action<PowerUpKind> Used;
 
         /// <summary>The numbers and looks. The HUD reads icons from here.</summary>
         public PowerUpSettings Settings => _settings;
@@ -66,6 +94,14 @@ namespace HoldTheHill.Features.PowerUps
         public float FrenzySecondsLeft => _frenzyLeft;
 
         public bool FrenzyActive => _frenzyLeft > 0f;
+
+        /// <summary>Seconds of Hard Shell left, or 0.</summary>
+        public float ShellSecondsLeft => Mathf.Max(0f, Tower.HazardImmuneUntil - Time.time);
+
+        public bool ShellActive => Tower.HazardImmune;
+
+        /// <summary>The chance, 0 to 1, that a kill in this level drops a power-up.</summary>
+        public float DropChance => _dropChanceOverride >= 0f ? _dropChanceOverride : (_settings != null ? _settings.DropChance : 0f);
 
         /// <summary>
         /// False while the run is paused or over: clicks and right-click then leave drops and the
@@ -90,8 +126,19 @@ namespace HoldTheHill.Features.PowerUps
             _cancel = _gameplay.FindAction("Cancel", throwIfNotFound: true);
         }
 
+        // Start, not Awake: it looks at another object.
+        private void Start()
+        {
+            if (_queen == null)
+            {
+                _queen = FindAnyObjectByType<Queen>();
+            }
+        }
+
         private void OnEnable()
         {
+            // A shell from the level before must not cover this one.
+            Tower.HazardImmuneUntil = 0f;
             EnemyRegistry.EnemyDied += HandleEnemyDied;
             if (_gameplay != null)
             {
@@ -113,6 +160,8 @@ namespace HoldTheHill.Features.PowerUps
                 _frenzyLeft = 0f;
                 TowerTempo.FrenzyFactor = 1f;
             }
+
+            Tower.HazardImmuneUntil = 0f;
         }
 
         private void HandleEnemyDied(BasicEnemy enemy)
@@ -122,7 +171,7 @@ namespace HoldTheHill.Features.PowerUps
                 return;
             }
 
-            if (!PowerUpRule.RollDrop(_random.NextDouble(), _settings.DropChance, out PowerUpKind kind))
+            if (!RollDrop(_random.NextDouble(), out PowerUpKind kind))
             {
                 return;
             }
@@ -130,24 +179,61 @@ namespace HoldTheHill.Features.PowerUps
             Drop(kind, enemy.transform.position);
         }
 
+        /// <summary>
+        /// One kill's roll: true, with the kind, when it drops. Weighted by the settings, and only
+        /// among the kinds <see cref="PowerUpTeaching"/> allows (taught, and open in this fight).
+        /// </summary>
+        public bool RollDrop(double roll, out PowerUpKind kind)
+        {
+            kind = default;
+            return _settings != null
+                && PowerUpRule.RollDrop(roll, DropChance, _settings.Weights, PowerUpTeaching.Allows, out kind);
+        }
+
         /// <summary>Puts a drop of <paramref name="kind"/> on the map at <paramref name="where"/>.</summary>
         public PowerUpPickup Drop(PowerUpKind kind, Vector3 where)
         {
             where.z = 0f;
             PowerUpPickup pickup = Instantiate(_pickupPrefab, where, Quaternion.identity, transform);
-            pickup.Init(kind, _settings.IconFor(kind), _settings.ColorFor(kind), _settings.DropLifetime);
+            pickup.Init(kind, _settings.PickupFor(kind), _settings.ColorFor(kind), _settings.DropLifetime,
+                PowerUpStrings.Description(kind, _settings));
             _pickups.Add(pickup);
+            Dropped?.Invoke(kind);
             return pickup;
+        }
+
+        /// <summary>
+        /// Puts a random allowed power-up straight into the slot (the map's "start with a power-up"
+        /// tile). False when the slot is full or nothing is allowed.
+        /// </summary>
+        public bool GrantRandom()
+        {
+            if (_settings == null || !_slot.IsEmpty
+                || !PowerUpRule.RollDrop(_random.NextDouble(), 1f, _settings.Weights, PowerUpTeaching.Allows, out PowerUpKind kind))
+            {
+                return false;
+            }
+
+            _slot.TryStore(kind);
+            Collected?.Invoke(kind);
+            Changed?.Invoke();
+            return true;
         }
 
         private void Update()
         {
             TickFrenzy();
+            TickShell();
 
             if (_gameplay == null || _camera == null || !AcceptsInput)
             {
                 return;
             }
+
+            // The drop under the pointer says what it does.
+            Vector3 pointer = _camera.ScreenToWorldPoint(_point.ReadValue<Vector2>());
+            pointer.z = 0f;
+            Hover(PickupAt(pointer));
 
             // A tower taken in hand (a number key or a shop card) ends the gift pick, so one click
             // never both gifts and builds.
@@ -166,9 +252,38 @@ namespace HoldTheHill.Features.PowerUps
                 return;
             }
 
-            Vector3 world = _camera.ScreenToWorldPoint(_point.ReadValue<Vector2>());
-            world.z = 0f;
-            ClickAt(world);
+            ClickAt(pointer);
+        }
+
+        private void Hover(PowerUpPickup pickup)
+        {
+            if (pickup == _hoveredPickup)
+            {
+                return;
+            }
+
+            if (_hoveredPickup != null)
+            {
+                _hoveredPickup.SetHovered(false);
+            }
+
+            _hoveredPickup = pickup;
+            if (_hoveredPickup != null)
+            {
+                _hoveredPickup.SetHovered(true);
+            }
+        }
+
+        // The slot's countdown ends without an event of its own; tell the HUD when the shell drops.
+        private void TickShell()
+        {
+            bool shell = Tower.HazardImmune;
+            if (_shellShown && !shell)
+            {
+                Changed?.Invoke();
+            }
+
+            _shellShown = shell;
         }
 
         /// <summary>
@@ -234,8 +349,13 @@ namespace HoldTheHill.Features.PowerUps
                 return false;
             }
 
+            PowerUpKind kind = pickup.Kind;
+            Vector3 where = pickup.transform.position;
             _pickups.Remove(pickup);
             Destroy(pickup.gameObject);
+            Burst(kind, where, null, 0.5f, 1.4f);
+            Play(_settings != null ? _settings.CollectSound : null);
+            Collected?.Invoke(kind);
             Changed?.Invoke();
             return true;
         }
@@ -260,8 +380,8 @@ namespace HoldTheHill.Features.PowerUps
         }
 
         /// <summary>
-        /// The HUD slot was clicked. Swarm Frenzy starts at once; Royal Gift starts (or stops) waiting
-        /// for a tower to be clicked. Nothing happens with an empty slot.
+        /// The HUD slot was clicked. Royal Gift starts (or stops) waiting for a tower to be clicked;
+        /// every other power-up takes effect at once. Nothing happens with an empty slot.
         /// </summary>
         public void Use()
         {
@@ -282,21 +402,146 @@ namespace HoldTheHill.Features.PowerUps
                 return;
             }
 
-            _slot.Take();
-            StartFrenzy();
+            PowerUpKind kind = _slot.Take().Value;
+            Apply(kind);
+            Play(_settings != null ? _settings.UseSound : null);
+            Used?.Invoke(kind);
             Changed?.Invoke();
         }
 
-        private void StartFrenzy()
+        private void Apply(PowerUpKind kind)
         {
             if (_settings == null)
             {
                 return;
             }
 
+            switch (kind)
+            {
+                case PowerUpKind.SwarmFrenzy:
+                    StartFrenzy();
+                    break;
+                case PowerUpKind.RoyalJelly:
+                    HealQueen();
+                    break;
+                case PowerUpKind.StickyFlood:
+                    FloodEnemies();
+                    break;
+                case PowerUpKind.AcidRain:
+                    RainOnEnemies();
+                    break;
+                case PowerUpKind.HardShell:
+                    RaiseShell();
+                    break;
+            }
+        }
+
+        private void StartFrenzy()
+        {
             // A second frenzy during the first restarts the clock rather than stacking the factor.
             _frenzyLeft = _settings.FrenzyDuration;
             TowerTempo.FrenzyFactor = _settings.FrenzyFireRateFactor;
+            OnEveryTower(PowerUpKind.SwarmFrenzy, _settings.FrenzyDuration, 1.5f, Vector3.zero);
+        }
+
+        private void HealQueen()
+        {
+            if (_queen == null)
+            {
+                return;
+            }
+
+            _queen.Heal(_settings.JellyHeal);
+            Burst(PowerUpKind.RoyalJelly, _queen.transform.position, _queen.transform, 0.8f, 2.6f);
+        }
+
+        private void FloodEnemies()
+        {
+            StatusEffectData slow = PowerUpRule.FloodEffect(_settings.FloodSlow, _settings.FloodDuration);
+            IReadOnlyList<BasicEnemy> enemies = EnemyRegistry.All;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                BasicEnemy enemy = enemies[i];
+                if (enemy != null && enemy.IsActive)
+                {
+                    enemy.ApplyStatusEffect(slow);
+                    Burst(PowerUpKind.StickyFlood, enemy.transform.position, enemy.transform, 0.4f, 1.2f);
+                }
+            }
+        }
+
+        private void RainOnEnemies()
+        {
+            // Collect first: a death removes the enemy from the registry while it is read.
+            _enemiesHit.Clear();
+            IReadOnlyList<BasicEnemy> enemies = EnemyRegistry.All;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                if (enemies[i] != null && enemies[i].IsActive)
+                {
+                    _enemiesHit.Add(enemies[i]);
+                }
+            }
+
+            for (int i = 0; i < _enemiesHit.Count; i++)
+            {
+                Burst(PowerUpKind.AcidRain, _enemiesHit[i].transform.position, null, 0.4f, 1.2f);
+                _enemiesHit[i].TakeDamage((double)_settings.RainDamage);
+            }
+
+            _enemiesHit.Clear();
+        }
+
+        private void RaiseShell()
+        {
+            Tower.HazardImmuneUntil = PowerUpRule.ShellUntil(Time.time, Tower.HazardImmuneUntil, _settings.ShellDuration);
+            _shellShown = true;
+            // The cap sits on the tower's head for as long as the shell lasts.
+            OnEveryTower(PowerUpKind.HardShell, _settings.ShellDuration, 0.9f, new Vector3(0f, 0.35f, 0f));
+        }
+
+        // A picture on every standing tower for as long as the power-up runs.
+        private void OnEveryTower(PowerUpKind kind, float seconds, float size, Vector3 offset)
+        {
+            IReadOnlyList<Tower> towers = TowerRegistry.All;
+            for (int i = 0; i < towers.Count; i++)
+            {
+                Tower tower = towers[i];
+                if (tower != null)
+                {
+                    PowerUpFx.Spawn(kind, _settings.FxFor(kind), FxColor(kind), tower.transform.position + offset,
+                        tower.transform, transform, seconds, size, size, lasting: true, FxSortingOrder);
+                }
+            }
+        }
+
+        // A picture that grows and fades where the power-up landed.
+        private void Burst(PowerUpKind kind, Vector3 where, Transform follow, float fromSize, float toSize)
+        {
+            if (_settings == null)
+            {
+                return;
+            }
+
+            where.z = 0f;
+            PowerUpFx.Spawn(kind, _settings.FxFor(kind), FxColor(kind), where, follow, transform,
+                BurstSeconds, fromSize, toSize, lasting: false, FxSortingOrder);
+        }
+
+        // See-through, so the tower or bug under the picture still shows.
+        private Color FxColor(PowerUpKind kind)
+        {
+            Color color = _settings.ColorFor(kind);
+            color.a *= 0.6f;
+            return color;
+        }
+
+        private static void Play(SoundEffectSO sound)
+        {
+            if (sound != null && AudioManager.Current != null)
+            {
+                AudioManager.Current.PlayOneShot(sound);
+            }
         }
 
         // True if the click landed on a tower, gifted or refused.
@@ -318,6 +563,9 @@ namespace HoldTheHill.Features.PowerUps
             tower.Upgrade();
             _slot.Take();
             PickingGiftTarget = false;
+            Burst(PowerUpKind.RoyalGift, tower.transform.position, tower.transform, 0.6f, 2f);
+            Play(_settings != null ? _settings.UseSound : null);
+            Used?.Invoke(PowerUpKind.RoyalGift);
             Changed?.Invoke();
             return true;
         }
