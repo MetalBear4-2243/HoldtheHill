@@ -124,6 +124,10 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(0, run.Spawner.TotalWaves);
             Assert.IsFalse(run.CanSendNextWave, "nothing to charge with yet");
             Assert.AreEqual(SiegeThreadView.ThreadState.Intact, siege.Thread.State);
+            // Owner (12-08): every besieged hill carries the rival flag and is drawn darker.
+            Assert.IsNotNull(siege.RivalFlag, "the besieged hill carries the rival flag");
+            Assert.IsTrue(siege.RivalFlag.gameObject.activeInHierarchy);
+            Assert.Less(siege.RivalFlag.transform.parent.GetComponent<SpriteRenderer>().color.r, 0.7f, "the besieged hill is drawn darker");
 
             SiegeHud hud = UnityEngine.Object.FindAnyObjectByType<SiegeHud>();
             Assert.IsNotNull(hud, "the UI scene has the siege HUD");

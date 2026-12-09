@@ -359,6 +359,9 @@ namespace HoldTheHill.Features.Siege
             }
         }
 
+        /// <summary>The rival flag on the besieged hill (null before Start, or with no hill view).</summary>
+        public SpriteRenderer RivalFlag { get; private set; }
+
         private void Start()
         {
             _hill.SecondChanceArmed = false;
@@ -370,6 +373,8 @@ namespace HoldTheHill.Features.Siege
             if (_hillView != null)
             {
                 _hillView.ShowFixed(_request.KingdomId);
+                // Every besieged hill is marked as the rival's: darker, with the rival flag on it.
+                RivalFlag = RivalHillMark.Mark(_hillView.GetComponentInChildren<SpriteRenderer>());
             }
 
             if (_camp != null && _hillArt != null)

@@ -12,6 +12,54 @@ namespace HoldTheHill.Tests.Siege
     /// <summary>The siege's plain rules: the muster, the win and lose rule, the amber, the numbers.</summary>
     public class SiegeRulesTests
     {
+        // Owner (12-08): the besieged hill never relies on its label or on colour alone.
+        [Test]
+        public void RivalFlag_IsAShape_BlackClothWhiteCrossOnAPole()
+        {
+            Color32[] pixels = RivalHillMark.FlagPixels();
+            Assert.AreEqual(RivalHillMark.FlagWidth * RivalHillMark.FlagHeight, pixels.Length);
+            int clear = 0, black = 0, white = 0;
+            foreach (Color32 pixel in pixels)
+            {
+                if (pixel.a == 0) clear++;
+                else if (pixel.r < 40) black++;
+                else if (pixel.r > 240) white++;
+            }
+
+            Assert.Greater(black, 40, "black cloth");
+            Assert.Greater(white, 40, "a white edge and cross, so it shows on a dark and on a light hill");
+            Assert.Greater(clear, 100, "a flag's outline, not a filled box");
+            // The pole runs the whole height; the cloth hangs from its top half only.
+            Assert.AreNotEqual(0, pixels[1].a, "the pole reaches the foot");
+            Assert.AreEqual(0, pixels[RivalHillMark.FlagWidth - 1].a, "nothing beside the pole's foot");
+        }
+
+        [Test]
+        public void RivalMark_DarkensTheHill_AndPlantsTheFlagOnIt()
+        {
+            var hill = new GameObject("hill").AddComponent<SpriteRenderer>();
+            try
+            {
+                var texture = new Texture2D(32, 32);
+                hill.sprite = Sprite.Create(texture, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0f), 16f);
+                hill.sortingOrder = 5;
+                SpriteRenderer flag = RivalHillMark.Mark(hill);
+                Assert.IsNotNull(flag);
+                Assert.AreEqual(RivalHillMark.FlagName, flag.name);
+                Assert.AreSame(hill.transform, flag.transform.parent);
+                Assert.IsNotNull(flag.sprite);
+                Assert.Greater(flag.sortingOrder, hill.sortingOrder, "drawn over the hill");
+                Assert.Less(hill.color.r, 0.7f, "the hill is drawn darker");
+                Assert.AreEqual(Color.white, flag.color, "the flag itself is not darkened");
+                Assert.AreSame(flag, RivalHillMark.Mark(hill), "marking twice keeps one flag");
+                Assert.IsNull(RivalHillMark.Mark(null));
+            }
+            finally
+            {
+                Object.DestroyImmediate(hill.gameObject);
+            }
+        }
+
         // Five kingdoms (12-08): every kingdom has a tile, so a colony can besiege its own kingdom's hill.
         [Test]
         public void HillName_SaysRival_WhenTheHillIsOfThePlayersOwnKingdom()
