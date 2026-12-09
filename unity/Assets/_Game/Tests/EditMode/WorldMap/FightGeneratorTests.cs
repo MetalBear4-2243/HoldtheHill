@@ -228,6 +228,58 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.That(far.HealthFactor(1, 2), Is.EqualTo(Tuning.HealthFactor(1, 2)).Within(0.0001f));
         }
 
+        // KC (12-08, owner "raise both"): late growth starts after LateFromStep and leaves near fights alone.
+        [Test]
+        public void LateGrowth_LeavesNearFightsAndBossesAlone_AndRaisesTheFarOnes()
+        {
+            var old = new FightTuning { FarHealthPerStep = 0.1f, FarFromStep = 0 };
+            var late = new FightTuning { FarHealthPerStep = 0.1f, FarFromStep = 0, LateFromStep = 2, LateBudgetPerStep = 0.10f, LateHealthPerStep = 0.06f };
+
+            for (int step = 0; step <= 2; step++)
+            {
+                for (int wedge = 1; wedge <= 6; wedge++)
+                {
+                    Assert.AreEqual(old.WaveBudget(3, wedge, step), late.WaveBudget(3, wedge, step), $"budget, step {step} wedge {wedge}");
+                    Assert.AreEqual(old.HealthFactor(wedge, step), late.HealthFactor(wedge, step), $"health, step {step} wedge {wedge}");
+                }
+            }
+
+            for (int step = 0; step <= 7; step++)
+            {
+                Assert.AreEqual(old.FarFactor(step), late.FarFactor(step), $"a boss's own health does not move, step {step}");
+            }
+
+            for (int step = 3; step <= 7; step++)
+            {
+                Assert.Greater(late.WaveBudget(1, 1, step), old.WaveBudget(1, 1, step), $"budget grows, step {step}");
+                Assert.Greater(late.HealthFactor(1, step), old.HealthFactor(1, step), $"health grows, step {step}");
+            }
+
+            // Step 6 of the 6 x 4 board is what step 8 to 9 of the 8 x 6 board was; step 7 goes past it.
+            Assert.That(late.StepBudgetFactor(6), Is.InRange(old.StepBudgetFactor(8), old.StepBudgetFactor(9)));
+            Assert.That(late.StepBudgetFactor(7), Is.EqualTo(2.55f).Within(0.001f));
+            Assert.That(late.HealthFactor(1, 6), Is.EqualTo(2.752f).Within(0.001f));
+            Assert.That(late.HealthFactor(1, 7), Is.EqualTo(3.162f).Within(0.001f));
+        }
+
+        [Test]
+        public void LateGrowth_IsOffInCode_AndTheMoonsCopyHasNone()
+        {
+            var plain = new FightTuning();
+            Assert.AreEqual(0f, plain.LateBudgetPerStep);
+            Assert.AreEqual(0f, plain.LateHealthPerStep);
+            Assert.That(plain.StepBudgetFactor(7), Is.EqualTo(2.05f).Within(0.0001f));
+
+            var late = new FightTuning { FarHealthPerStep = 0.1f, LateBudgetPerStep = 0.10f, LateHealthPerStep = 0.06f, MoonMinStep = 6 };
+            FightTuning moon = late.WithoutLateGrowth();
+            Assert.AreEqual(0f, moon.LateBudgetPerStep);
+            Assert.AreEqual(0f, moon.LateHealthPerStep);
+            Assert.AreEqual(0.10f, late.LateBudgetPerStep, "the campaign's own numbers are not changed by the copy");
+            Assert.AreEqual(late.MoonMinStep, moon.MoonMinStep);
+            Assert.That(moon.StepBudgetFactor(6), Is.EqualTo(1.9f).Within(0.0001f));
+            Assert.That(moon.HealthFactor(1, 6), Is.EqualTo(1.48f * 1.6f).Within(0.0001f));
+        }
+
         [Test]
         public void EarlierWedges_HaveNoChampion_UnlessTheRegionNamesAMidBoss()
         {

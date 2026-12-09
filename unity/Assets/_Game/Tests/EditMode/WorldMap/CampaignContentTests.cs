@@ -110,6 +110,8 @@ namespace HoldTheHill.Tests.WorldMap
                 FightPlan siege = CampaignSession.PlanFor(layout, state, moon, FightTuning.SiegeFight);
                 Assert.AreEqual(6, sixth.Step, $"start {start.Coord}: the Moon is never an easy step");
                 Assert.AreEqual(6, siege.Step);
+                // KC (12-08): the Moon's fights take no late growth; they were already in the design's band.
+                Assert.That(sixth.HealthFactor, Is.EqualTo((1f + 0.08f * 6 + 0.04f * 5) * 1.6f).Within(1e-3f), "the Moon's bugs: step 6, wedge 6, no late growth");
                 Assert.AreEqual(1f, siege.HillStrength);
 
                 foreach (string id in new[] { "fire", "carpenter", "winter", "army" }) state.Sever(id);
@@ -241,6 +243,12 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.AreEqual(25, layout.Tuning.EndingAmber);
             Assert.AreEqual(0.1f, layout.Tuning.FarHealthPerStep, 1e-5f, "far fights: +10% health per step (BAL2)");
             Assert.AreEqual(0, layout.Tuning.FarFromStep);
+            // KC (12-08, owner): late growth, so the board's last hexes are about as hard as the old far ones.
+            Assert.AreEqual(2, layout.Tuning.LateFromStep);
+            Assert.AreEqual(0.10f, layout.Tuning.LateBudgetPerStep, 1e-5f);
+            Assert.AreEqual(0.06f, layout.Tuning.LateHealthPerStep, 1e-5f);
+            Assert.That(layout.Tuning.StepBudgetFactor(7), Is.EqualTo(2.55f).Within(0.001f));
+            Assert.That(layout.Tuning.StepBudgetFactor(2), Is.EqualTo(1.30f).Within(0.001f), "near fights did not move");
             CollectionAssert.AreEqual(new[] { 3, 3, 4, 4, 5, 5 }, layout.Tuning.Waves);
             foreach (string region in new[] { "garden", "swamp", "dunes", "moon" })
             {

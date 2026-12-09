@@ -46,6 +46,20 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>The step after which <see cref="FarHealthPerStep"/> starts to count (0 = from the start hex).</summary>
         public int FarFromStep = 0;
 
+        /// <summary>
+        /// Late growth (KC, 12-08, owner: "raise both"). The 6 x 4 board ends at step 7; the 8 x 6 board's far
+        /// hexes were at step 8 and more, so its last hexes were much harder. Past <see cref="LateFromStep"/>
+        /// every step adds this much more to the wave budget and to enemy health, on top of the per-step
+        /// shares above. Steps up to LateFromStep are untouched, so near fights do not move. Bosses' own
+        /// health (<see cref="FarFactor"/>) and the Moon's fights (<see cref="WithoutLateGrowth"/>) are left
+        /// out: the balance model lost both to the expected player when they grew too.
+        /// 0 in code (DESIGN 9.3 as written); the campaign asset sets 0.10 and 0.06 from step 2, which makes
+        /// step 6 what step 8 to 9 was (budget x2.30, health x2.75) and step 7 budget x2.55, health x3.16.
+        /// </summary>
+        public int LateFromStep = 2;
+        public float LateBudgetPerStep = 0f;
+        public float LateHealthPerStep = 0f;
+
         /// <summary>Share of a Swarm wave's budget that must go on cheap enemies.</summary>
         public float SwarmCheapShare = 0.70f;
         public float SwarmCheapCost = 1.0f;
@@ -105,13 +119,19 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>Budget of wave <paramref name="wave"/> (from 1): base x wave growth x T[wedge] x step growth.</summary>
         public float WaveBudget(int wave, int wedge, int step)
         {
-            return BaseBudget * (1f + BudgetPerWave * (wave - 1)) * FactorFor(wedge) * (1f + BudgetPerStep * Math.Max(0, step));
+            return BaseBudget * (1f + BudgetPerWave * (wave - 1)) * FactorFor(wedge) * StepBudgetFactor(step);
+        }
+
+        /// <summary>The wave budget's growth with distance: 1 + <see cref="BudgetPerStep"/> per step + <see cref="LateBudgetPerStep"/> per step past <see cref="LateFromStep"/>.</summary>
+        public float StepBudgetFactor(int step)
+        {
+            return 1f + BudgetPerStep * Math.Max(0, step) + LateBudgetPerStep * LateSteps(step);
         }
 
         /// <summary>Enemy health multiplier: (1 + 0.08 per step + 0.04 per wedge after the first) x <see cref="FarFactor"/>.</summary>
         public float HealthFactor(int wedge, int step)
         {
-            return (1f + HealthPerStep * Math.Max(0, step) + HealthPerWedge * (Clamp(wedge) - 1)) * FarFactor(step);
+            return (1f + HealthPerStep * Math.Max(0, step) + LateHealthPerStep * LateSteps(step) + HealthPerWedge * (Clamp(wedge) - 1)) * FarFactor(step);
         }
 
         /// <summary>The far-fight multiplier: 1 + <see cref="FarHealthPerStep"/> per step past <see cref="FarFromStep"/>. Bosses get it too.</summary>
@@ -119,6 +139,17 @@ namespace HoldTheHill.Features.WorldMap
         {
             return 1f + FarHealthPerStep * Math.Max(0, step - FarFromStep);
         }
+
+        /// <summary>A copy of these numbers with no late growth. The Moon's fights use it: they are planned at a fixed far step already.</summary>
+        public FightTuning WithoutLateGrowth()
+        {
+            var copy = (FightTuning)MemberwiseClone();
+            copy.LateBudgetPerStep = 0f;
+            copy.LateHealthPerStep = 0f;
+            return copy;
+        }
+
+        private int LateSteps(int step) => Math.Max(0, step - Math.Max(0, LateFromStep));
 
         /// <summary>The step the Moon's fights are planned at: its distance from the start, or <see cref="MoonMinStep"/> when that is more.</summary>
         public int MoonStep(int step) => Math.Max(step, MoonMinStep);

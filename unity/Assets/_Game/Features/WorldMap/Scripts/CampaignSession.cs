@@ -109,7 +109,11 @@ namespace HoldTheHill.Features.WorldMap
             FightTuning tuning = layout.Tuning ?? new FightTuning();
             int step = state.HasStart ? MapRules.StepOf(state, entry.Coord) : 0;
             bool moon = entry.Kind == HexKind.Moon;
-            if (moon) step = tuning.MoonStep(step); // the finale is as hard from every start
+            if (moon)
+            {
+                step = tuning.MoonStep(step); // the finale is as hard from every start
+                tuning = tuning.WithoutLateGrowth(); // and already as hard as it should be (KC, 12-08)
+            }
             bool bossHex = entry.Kind == HexKind.Boss || moon;
             int seed = FightGenerator.SeedFor(layout.LayoutId, entry.Coord, fight);
 

@@ -279,6 +279,9 @@ MonoBehaviour:
     HealthPerWedge: 0.04
     FarHealthPerStep: 0.1
     FarFromStep: 0
+    LateFromStep: 2
+    LateBudgetPerStep: 0.1
+    LateHealthPerStep: 0.06
     SwarmCheapShare: 0.7
     SwarmCheapCost: 1
     EliteHeavyShare: 0.5
