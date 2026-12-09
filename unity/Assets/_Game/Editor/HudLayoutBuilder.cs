@@ -682,6 +682,12 @@ namespace HoldTheHill.EditorTools
         private const float KeyTagHeight = 26f;
         private static readonly Color KeyTagColor = new Color(0.02f, 0.02f, 0.02f, 0.85f);
 
+        // A key tag's width: square for one letter, wider for "F1" and "Esc".
+        private static float KeyTagWidth(string key) => Mathf.Max(KeyTagHeight, 12f + 12f * key.Length);
+
+        // The room between a word and the key tag beside it.
+        private const float KeyTagGap = 4f;
+
         // A key's name in white on a small dark plate at one corner of a control (AX 8). Not kit-dressed, so it
         // reads the same on every kingdom's kit; drawn over the control, and never takes a click.
         private static TextMeshProUGUI KeyTag(Transform parent, string key, Vector2 corner, Vector2 offset, int layer)
@@ -706,7 +712,7 @@ namespace HoldTheHill.EditorTools
             rect.anchorMax = corner;
             rect.pivot = corner;
             rect.anchoredPosition = offset;
-            rect.sizeDelta = new Vector2(Mathf.Max(KeyTagHeight, 12f + 12f * key.Length), KeyTagHeight);
+            rect.sizeDelta = new Vector2(KeyTagWidth(key), KeyTagHeight);
             plate.transform.SetAsLastSibling();
 
             Transform oldText = plate.transform.Find("Key");
@@ -1681,10 +1687,51 @@ namespace HoldTheHill.EditorTools
 
             if (so.FindProperty("_orderTitle").objectReferenceValue is GameObject cycleTitle)
             {
-                KeyTag(cycleTitle.transform, CycleTargetKey, new Vector2(1f, 0.5f), Vector2.zero, layer);
+                // FX3 (12-08): the R tag sat over the last letter of "Target order" in every kit. It now ends where the
+                // U and S tags end (the buttons' right edge), and the title's words stop short of it: a right margin,
+                // and the size shrinks from 24 to fit (21 at the least, AX 5). The title keeps the team font in every kit.
+                float titleRight = DockedCardInset + inner;
+                float buttonRight = (width + buttonWidth) / 2f;
+                KeyTag(cycleTitle.transform, CycleTargetKey, new Vector2(1f, 0.5f), new Vector2(buttonRight - titleRight, 0f), layer);
+                if (cycleTitle.GetComponent<TMP_Text>() is TMP_Text titleText)
+                {
+                    float clear = titleRight - (buttonRight - KeyTagWidth(CycleTargetKey) - KeyTagGap);
+                    titleText.margin = new Vector4(0f, 0f, clear, 0f);
+                    titleText.textWrappingMode = TextWrappingModes.NoWrap;
+                    Shrinks(titleText, MinReadable, 24f);
+                    EditorUtility.SetDirty(titleText);
+                    CheckTitleFit(titleText, inner - clear);
+                }
             }
 
             CheckPlateLabels(so, buttonWidth);
+        }
+
+        // The order title's fit check: at its smallest size its words end before the R tag.
+        private static void CheckTitleFit(TMP_Text title, float room)
+        {
+            float saved = title.fontSize;
+            bool auto = title.enableAutoSizing;
+            Vector4 margin = title.margin;
+            title.enableAutoSizing = false;
+            title.margin = Vector4.zero;
+            title.fontSize = title.fontSizeMin;
+            float smallest = title.GetPreferredValues(title.text, 9999f, 9999f).x;
+            title.fontSize = title.fontSizeMax;
+            float largest = title.GetPreferredValues(title.text, 9999f, 9999f).x;
+            title.fontSize = saved;
+            title.enableAutoSizing = auto;
+            title.margin = margin;
+            string line = $"[HudLayoutBuilder] order title \"{title.text}\": {room:0} units before the R tag, {smallest:0} wide at "
+                + $"{title.fontSizeMin:0}, {largest:0} at {title.fontSizeMax:0}.";
+            if (smallest > room)
+            {
+                Debug.LogWarning(line);
+            }
+            else
+            {
+                Debug.Log(line);
+            }
         }
 
         // ---- The docked card's short buttons on the kit's price plate (P1a-3, 12-08; PM-polish Job 4) ------------
