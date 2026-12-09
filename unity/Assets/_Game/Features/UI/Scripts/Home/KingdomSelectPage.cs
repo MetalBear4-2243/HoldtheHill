@@ -38,6 +38,15 @@ namespace HoldTheHill.Features.UI
 
         [SerializeField] private KingdomRoster _roster;
 
+        [Header("Rows")]
+        [Tooltip("The 'Waiting to be freed' heading: hidden while no kingdom is locked.")]
+        [SerializeField] private GameObject _lockedHeading;
+        [Tooltip("Where the two rows of tiles sit: the centre x, the open row's y, the locked row's y, and the step between tiles.")]
+        [SerializeField] private float _rowCentreX = -330f;
+        [SerializeField] private float _openRowY = 205f;
+        [SerializeField] private float _lockedRowY = -95f;
+        [SerializeField] private float _tileStep = 236f;
+
         private static readonly Color SilhouetteTint = new Color(0f, 0f, 0f, 0.85f);
 
         private KingdomData _selected;
@@ -104,8 +113,48 @@ namespace HoldTheHill.Features.UI
             }
         }
 
+        /// <summary>The x of tile number <paramref name="index"/> in a row of <paramref name="count"/>, centred on <paramref name="centre"/>.</summary>
+        public static float SlotX(int index, int count, float centre, float step)
+        {
+            return centre + (index - (count - 1) / 2f) * step;
+        }
+
+        /// <summary>
+        /// Puts every open kingdom's tile in the "Ready to lead" row and every locked one under "Waiting to be
+        /// freed", in the roster's order. A freed kingdom moves up; the lower heading hides when nothing is locked
+        /// (owner, 2026-12-08: Army and Sugar sat under "Waiting to be freed" after they were freed).
+        /// </summary>
+        public void Arrange()
+        {
+            int open = 0;
+            int locked = 0;
+            foreach (KingdomTile tile in _tiles)
+            {
+                if (tile == null || tile.Kingdom == null) continue;
+                if (ColonyGrowth.IsUnlocked(tile.Kingdom.Id)) open++; else locked++;
+            }
+
+            int openAt = 0;
+            int lockedAt = 0;
+            foreach (KingdomTile tile in _tiles)
+            {
+                if (tile == null || tile.Kingdom == null) continue;
+                bool isOpen = ColonyGrowth.IsUnlocked(tile.Kingdom.Id);
+                var rect = (RectTransform)tile.transform;
+                rect.anchoredPosition = isOpen
+                    ? new Vector2(SlotX(openAt++, open, _rowCentreX, _tileStep), _openRowY)
+                    : new Vector2(SlotX(lockedAt++, locked, _rowCentreX, _tileStep), _lockedRowY);
+            }
+
+            if (_lockedHeading != null)
+            {
+                _lockedHeading.SetActive(locked > 0);
+            }
+        }
+
         private void Redraw()
         {
+            Arrange();
             string chosen = ColonyGrowth.Chosen;
             foreach (KingdomTile tile in _tiles)
             {

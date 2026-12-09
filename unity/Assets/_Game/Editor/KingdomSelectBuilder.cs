@@ -49,7 +49,10 @@ namespace HoldTheHill.EditorTools
         private static readonly Vector2 AmberButtonSize = new Vector2(240f, 56f);
 
         private const float LeftColumnX = -330f;
-        private static readonly Vector2 StarterTileSize = new Vector2(300f, 230f);
+        private static readonly Vector2 StarterTileSize = new Vector2(220f, 230f);
+        private const float TileStep = 236f;
+        private const float OpenRowY = 205f;
+        private const float LockedRowY = -95f;
         private static readonly Vector2 SmallTileSize = new Vector2(140f, 170f);
         private const float SmallTileStep = 150f;
         private const int SmallTilesPerRow = 8;
@@ -142,31 +145,25 @@ namespace HoldTheHill.EditorTools
             heading.fontStyle = FontStyles.Bold;
             Text(page, "Starters Heading", UiStrings.StartersHeading, 32, TextAlignmentOptions.Center,
                 new Vector2(LeftColumnX, 350f), new Vector2(1100f, 44f), layer).color = HintColor;
-            Text(page, "Others Heading", UiStrings.OthersHeading, 32, TextAlignmentOptions.Center,
-                new Vector2(LeftColumnX, 50f), new Vector2(1100f, 44f), layer).color = HintColor;
+            TextMeshProUGUI othersHeading = Text(page, "Others Heading", UiStrings.OthersHeading, 32, TextAlignmentOptions.Center,
+                new Vector2(LeftColumnX, 50f), new Vector2(1100f, 44f), layer);
+            othersHeading.color = HintColor;
 
+            // Five kingdoms (12-08): every tile is the same size, because a freed kingdom moves up into the
+            // "Ready to lead" row (KingdomSelectPage.Arrange places the tiles each time the page is drawn).
+            // Starters first, then the rest, in the roster's order; a row of five is 1164 wide.
             var tiles = new List<KingdomTile>();
-            var starters = new List<KingdomData>();
-            var others = new List<KingdomData>();
-            foreach (KingdomData kingdom in roster.Kingdoms)
+            var ordered = new List<KingdomData>();
+            foreach (KingdomData kingdom in roster.Kingdoms) if (kingdom.IsStarter) ordered.Add(kingdom);
+            foreach (KingdomData kingdom in roster.Kingdoms) if (!kingdom.IsStarter) ordered.Add(kingdom);
+            int startersCount = ordered.FindAll(k => k.IsStarter).Count;
+            for (int i = 0; i < ordered.Count; i++)
             {
-                (kingdom.IsStarter ? starters : others).Add(kingdom);
-            }
-
-            for (int i = 0; i < starters.Count; i++)
-            {
-                var position = new Vector2(LeftColumnX + (i - (starters.Count - 1) / 2f) * 320f, 205f);
-                tiles.Add(MakeTile(page, starters[i], padlock, position, big: true, layer));
-            }
-
-            for (int i = 0; i < others.Count; i++)
-            {
-                // Each row is centred on the tiles it holds (the Beta has two; a full row is eight).
-                int row = i / SmallTilesPerRow;
-                int column = i % SmallTilesPerRow;
-                int inRow = Mathf.Min(SmallTilesPerRow, others.Count - row * SmallTilesPerRow);
-                var position = new Vector2(LeftColumnX + (column - (inRow - 1) / 2f) * SmallTileStep, -65f - row * 190f);
-                tiles.Add(MakeTile(page, others[i], padlock, position, big: false, layer));
+                bool starter = i < startersCount;
+                int inRow = starter ? startersCount : ordered.Count - startersCount;
+                int at = starter ? i : i - startersCount;
+                var position = new Vector2(KingdomSelectPage.SlotX(at, inRow, LeftColumnX, TileStep), starter ? OpenRowY : LockedRowY);
+                tiles.Add(MakeTile(page, ordered[i], padlock, position, big: true, layer));
             }
 
             // Detail panel on the right.
@@ -230,6 +227,11 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_amberLabel").objectReferenceValue = amberLabel;
             so.FindProperty("_detailKit").objectReferenceValue = detailKit;
             so.FindProperty("_roster").objectReferenceValue = roster;
+            so.FindProperty("_lockedHeading").objectReferenceValue = othersHeading.gameObject;
+            so.FindProperty("_rowCentreX").floatValue = LeftColumnX;
+            so.FindProperty("_openRowY").floatValue = OpenRowY;
+            so.FindProperty("_lockedRowY").floatValue = LockedRowY;
+            so.FindProperty("_tileStep").floatValue = TileStep;
             so.ApplyModifiedPropertiesWithoutUndo();
             return component;
         }
