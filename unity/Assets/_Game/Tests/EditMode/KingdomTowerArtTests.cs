@@ -135,7 +135,7 @@ namespace HoldTheHill.Tests
         }
 
         [TestCase("Art/fire/towers/fire_tank.png")]
-        [TestCase("Art/goo/towers/upgrades/goo_cleric_a2.png")]
+        [TestCase("Art/army/towers/upgrades/army_cleric_a2.png")]
         [TestCase("Art/winter/towers/fx/winter_sniper_fx.png")]
         [TestCase("Art/plain/towers/plain_monk.png")]
         [TestCase("Art/plain/mound/plain_mound.png")]

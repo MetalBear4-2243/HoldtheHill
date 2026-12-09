@@ -68,15 +68,28 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void EveryStart_AtLeast5FromMoon()
+        // Rule changed 2026-12-08 (owner, five kingdoms): on the 6 x 4 board the owner chose, the Dunes start is
+        // 3 steps from the Moon (the Swamp's is 5, the Garden's 6). The old rule was "every start is at least 5
+        // steps from the Moon", so that the Moon's fights were far fights. That is now kept by the plan, not by
+        // the distance: the Moon is fought at step 6 or more from every start (FightTuning.MoonMinStep), and it
+        // stays shut until three threads are cut.
+        public void EveryStart_FightsTheMoonAsAFarHex_AndIsAtLeast3StepsFromIt()
         {
             MapLayout layout = LoadLayout();
             HexEntry moon = TheMoon(layout);
             foreach (HexEntry start in MapRules.StartHexes(layout))
             {
-                Assert.That(HexGrid.Distance(start.Coord, moon.Coord), Is.GreaterThanOrEqualTo(5),
-                    $"The {start.Region.name} start at {start.Coord}");
+                int steps = HexGrid.Distance(start.Coord, moon.Coord);
+                Assert.That(steps, Is.GreaterThanOrEqualTo(3), $"The {start.Region.name} start at {start.Coord}");
+                Assert.That(layout.Tuning.MoonStep(steps), Is.GreaterThanOrEqualTo(5),
+                    $"The {start.Region.name} start at {start.Coord}: the Moon's fights are far fights");
+                foreach (HexCoord beside in HexGrid.Neighbours(start.Coord))
+                {
+                    Assert.AreNotEqual(moon.Coord, beside, "no start touches the Moon");
+                }
             }
+
+            Assert.That(layout.Tuning.ThreadsToReachMoon, Is.GreaterThanOrEqualTo(3));
         }
 
         [TestCase("Garden")]

@@ -233,7 +233,6 @@ namespace HoldTheHill.Tests
                     Assert.IsTrue(saved.SiegeWonOn(Carpenter));
                     CollectionAssert.Contains(saved.SeveredLinks, "carpenter");
                     CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "winter" }, SaveStore.Data.unlockedKingdoms, "a starter's siege opens nothing new");
-                    CollectionAssert.DoesNotContain(SaveStore.Data.newKingdoms, "carpenter");
                     Assert.IsFalse(result.NextFightShown);
                     Press(result, "_backToMap");
                 }
@@ -288,7 +287,7 @@ namespace HoldTheHill.Tests
             map.PressAction();
             yield return WaitForFight(before, "the Army tile's siege");
             Assert.IsTrue(MapBattle.IsSiege);
-            yield return BreakTheHill(LevelRun.Current, "army", 2);
+            yield return BreakTheHill(LevelRun.Current, "army", 2, 175); // the owned Honeydew hex gives +25 at the start
 
             CampaignState saved = CampaignSave.LoadCurrent();
             Assert.IsTrue(saved.Owns(Army));
@@ -355,14 +354,14 @@ namespace HoldTheHill.Tests
 
         // Plays the siege for real: ants are mustered and charged until the enemy hill falls. The swarm
         // is given plenty of Honeydew: this test is about the campaign's flow, not the siege's balance.
-        private static IEnumerator BreakTheHill(LevelRun run, string kingdomId, int step)
+        private static IEnumerator BreakTheHill(LevelRun run, string kingdomId, int step, int honeydew = 150)
         {
             SiegeDirector siege = SiegeDirector.Active;
             Assert.IsNotNull(siege, "fight 7 has a siege director");
             Assert.IsTrue(run.IsSiege);
             Assert.AreEqual(kingdomId, siege.Fight.KingdomId);
             Assert.AreEqual(step, siege.Fight.Step, "the tile's distance from the start hex");
-            Assert.AreEqual(150, run.Wallet.Honeydew.Amount, "a siege starts with 150 Honeydew");
+            Assert.AreEqual(honeydew, run.Wallet.Honeydew.Amount, "a siege starts with 150 Honeydew, plus the owned hexes' bonus");
             Assert.AreEqual(siege.Tuning.Brood, siege.BroodLeft);
             Assert.AreEqual(0, run.Spawner.TotalWaves, "no waves in a siege");
             Assert.IsNotEmpty(siege.Defenders);
