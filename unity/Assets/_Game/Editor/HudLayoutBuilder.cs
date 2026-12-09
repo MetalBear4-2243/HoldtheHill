@@ -130,6 +130,8 @@ namespace HoldTheHill.EditorTools
         private static readonly Color PipColor = new Color(0.02f, 0.03f, 0.02f, 1f);
         private static readonly Color PipFillColor = new Color(0.93f, 0.95f, 0.93f, 1f);
         private static readonly Color SpeechColor = new Color(0.1f, 0.12f, 0.11f, 0.95f);
+        // The room between the speech box's kit frame and the Queen's words.
+        private const float SpeechPad = 6f;
 
         private const string HexFillPath = "Assets/_Game/Features/WorldMap/Art/Hex_Fill.png";
         private const string HexOutlinePath = "Assets/_Game/Features/WorldMap/Art/Hex_Outline.png";
@@ -1368,7 +1370,10 @@ namespace HoldTheHill.EditorTools
             if (waveLine != null)
             {
                 waveLine.transform.SetParent(speech.transform, false);
-                B.Stretch((RectTransform)waveLine.transform, new Vector2(16f, 14f));
+                // FX3 (12-08): the line sat 16 units in, but a kit's tooltip frame is 27 (9 kit px), so in the Army kit
+                // the words ran to the edge of the box. The padding now starts inside the widest tooltip frame of any kit.
+                Vector2 border = new Vector2(WidestKitBorder(KitSlot.Tooltip), WidestKitBorder(false, KitSlot.Tooltip));
+                B.Stretch((RectTransform)waveLine.transform, Vector2.Max(new Vector2(16f, 14f), border + Vector2.one * SpeechPad));
                 line = waveLine.GetComponent<TMP_Text>();
                 line.alignment = TextAlignmentOptions.TopLeft;
                 line.textWrappingMode = TextWrappingModes.Normal;
