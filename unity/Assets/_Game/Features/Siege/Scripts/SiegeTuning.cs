@@ -38,10 +38,11 @@ namespace HoldTheHill.Features.Siege
         public int HillHealthPerStep = 6;
 
         /// <summary>
-        /// The Moon Hill has this many times a kingdom hill's health. 1.10 since SG (12-08, coordinator's
-        /// call): at 1.25 the reference muster lost the campaign's last fight on every seed.
+        /// The Moon Hill has this many times a kingdom hill's health. 1.20 since the five-kingdom board (KC,
+        /// 12-08): the Moon is fought at step 6 there (hill 240 with three threads cut, 204 with four, 168 with
+        /// all five; see FightTuning.MoonQueenWeakenPerThread). It was 1.10 at step 9 on the 8 x 6 board (SG).
         /// </summary>
-        public float MoonHillFactor = 1.1f;
+        public float MoonHillFactor = 1.2f;
 
         /// <summary>
         /// The defence is counted in towers and levels, never in Honeydew, so a change to the shop's
