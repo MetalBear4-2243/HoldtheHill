@@ -30,9 +30,18 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void ReplayWin_TenWaves_Pays7()
+        public void ReplayWin_TenWaves_Pays5()
         {
-            Assert.AreEqual(7, AmberPayout.For(10, true, false, true).Total);
+            // Rule changed 2026-12-08 (owner): the +2 win bonus is paid on the first win only. It was 7.
+            AmberBreakdown pay = AmberPayout.For(10, true, false, true);
+            Assert.AreEqual(0, pay.Win);
+            Assert.AreEqual(5, pay.Total);
+        }
+
+        [Test]
+        public void FirstDigReplayWin_ThreeWaves_Pays1()
+        {
+            Assert.AreEqual(1, AmberPayout.For(3, true, false, false).Total);
         }
 
         [Test]

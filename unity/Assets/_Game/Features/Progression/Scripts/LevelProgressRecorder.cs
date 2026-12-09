@@ -143,7 +143,8 @@ namespace HoldTheHill.Features.Progression
 
         /// <summary>
         /// Pays a campaign fight's amber into <paramref name="data"/> (DESIGN 9.5): the same rule as a
-        /// level, where "first win" is the first win of that wedge and "boss" is a boss fight. No
+        /// level, where "first win" is the first win of that wedge and "boss" is a boss fight (so a
+        /// fight won again after a Restart pays its waves only, like a replayed level). No
         /// level is recorded. The caller saves when <paramref name="changed"/> is true.
         /// </summary>
         public static AmberBreakdown SettleMapFight(SaveData data, bool won, int wavesCleared, bool bossFight,
@@ -167,8 +168,10 @@ namespace HoldTheHill.Features.Progression
 
         /// <summary>
         /// Writes a finished run into <paramref name="data"/> and returns what it paid; the caller saves.
-        /// A win records the level (first-win is read before the win is recorded); every run pays amber,
-        /// win or lose. A win with no level id records and pays nothing; a loss with none still pays its waves.
+        /// A win records the level (first-win is read from the save before the win is recorded, so it
+        /// survives a restart and an old save that already won the level is not paid the win bonuses
+        /// again); every run pays amber for its waves, win or lose. A win with no level id records and
+        /// pays nothing; a loss with none still pays its waves.
         /// </summary>
         /// <param name="firstWin">True when this win is the level's first.</param>
         /// <param name="changed">True when <paramref name="data"/> changed and needs saving.</param>
