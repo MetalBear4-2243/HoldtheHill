@@ -63,7 +63,6 @@ namespace HoldTheHill.Features.Enemies
             add => OnAnyDied += value;
             remove => OnAnyDied -= value;
         }
-        public static event Action<int> OnAnyEnemiesSpawned;
         public event Action<BasicEnemy> OnDestinationReached;
         public static event Action<BasicEnemy> OnAnyDestinationReached;
         public event Action<double, double> OnHealthChanged;
@@ -131,7 +130,6 @@ namespace HoldTheHill.Features.Enemies
             OnAnyDestinationReached = null;
             OnAnyDamaged = null;
             OnAnyDied = null;
-            OnAnyEnemiesSpawned = null;
         }
 
         protected virtual void Awake()
@@ -601,17 +599,6 @@ namespace HoldTheHill.Features.Enemies
             else
             {
                 DestroyImmediate(gameObject);
-            }
-        }
-
-        /// <summary>
-        /// Fires an event indicating that enemies were spawned by an existing enemy (e.g., splitting or summoning).
-        /// </summary>
-        public static void NotifyEnemiesSpawned(int count)
-        {
-            if (count > 0)
-            {
-                OnAnyEnemiesSpawned?.Invoke(count);
             }
         }
 

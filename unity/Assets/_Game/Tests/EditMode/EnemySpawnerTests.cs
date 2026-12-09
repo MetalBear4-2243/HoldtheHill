@@ -178,15 +178,24 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void GenericEnemiesSpawned_ViaStaticEvent_IncrementsLivingEnemyCount()
+        public void TrackEnemy_CountsAnEnemyMadeOutsideTheSpawner_Once()
         {
+            // Replaces GenericEnemiesSpawned_ViaStaticEvent_IncrementsLivingEnemyCount: BasicEnemy.NotifyEnemiesSpawned(count)
+            // had no caller in the game and added a bare number with no enemy behind it, so nothing could ever
+            // take it off again. An enemy made outside the spawner is now counted as itself.
             Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(0));
 
-            BasicEnemy.NotifyEnemiesSpawned(3);
-            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(3));
+            var summon = new GameObject("Summon");
+            BasicEnemy enemy = summon.AddComponent<BasicEnemy>();
+            enemy.SetMaxHealth(10.0, resetCurrentHealth: true);
+            _spawnedObjects.Add(summon);
 
-            BasicEnemy.NotifyEnemiesSpawned(2);
-            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(5));
+            _spawner.TrackEnemy(summon);
+            _spawner.TrackEnemy(summon);
+            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(1));
+
+            enemy.TakeDamage(20.0);
+            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(0));
         }
 
         [Test]

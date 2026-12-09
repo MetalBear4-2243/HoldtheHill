@@ -107,10 +107,10 @@ namespace HoldTheHill.Tests
             externalEnemy.SetMaxHealth(20.0, resetCurrentHealth: true);
             Assert.That(EnemyRegistry.Contains(externalEnemy), Is.True, "The external enemy should be registered.");
 
-            // Killing only the spawner-tracked enemy drops LivingEnemyCount to 0,
-            // but the external registered enemy is still active, so wave is not cleared yet.
+            // Killing only the spawned enemy leaves the external registered enemy alive: it is in the
+            // one count (it was 0 here while the spawner kept three tallies), so the wave is not cleared yet.
             spawnedEnemies[0].TakeDamage(50.0);
-            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(0));
+            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(1));
             Assert.That(clearedCount, Is.EqualTo(0));
 
             // Killing the external registered enemy clears the wave.

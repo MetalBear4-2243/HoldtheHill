@@ -82,10 +82,10 @@ public class EnemySpawner : MonoBehaviour
     private bool waveClearPending = false;
     private List<Wave> activeWaves = new List<Wave>();
     private Coroutine spawnCoroutine;
-    private readonly List<GameObject> activeLivingEnemies = new List<GameObject>();
-
-    [Tooltip("Number of living enemies currently tracked on the map.")]
-    [SerializeField] private int livingEnemyCount = 0;
+    // The one tally of living enemies. Only SetLiving writes it; LivingEnemyCount, WaitingForClear
+    // and the wave-clear check all read it. Enemies this spawner sends, centipede children, summons
+    // and every enemy that joins the EnemyRegistry (husks, enemies placed by hand) are in it.
+    private readonly HashSet<GameObject> activeLivingEnemies = new HashSet<GameObject>();
 
     // Public Getters
     public SpawnerState CurrentState { get { return currentState; } }
@@ -95,18 +95,19 @@ public class EnemySpawner : MonoBehaviour
     public int TotalWaves { get { return activeWaves != null ? activeWaves.Count : 0; } }
 
     /// <summary>
-    /// Current count of alive enemies on the map.
-    /// Increments when this spawner spawns an enemy or when enemies spawn other enemies (e.g. Centipede splitting),
-    /// and decrements when an enemy dies or reaches the destination.
+    /// Current count of alive enemies on the map: the size of the one tally (see SetLiving).
+    /// Goes up when this spawner spawns an enemy, when enemies make other enemies (Centipede splitting,
+    /// summons, husks) and when any enemy joins the EnemyRegistry; goes down when an enemy dies, reaches
+    /// the destination, is disabled or is destroyed.
     /// </summary>
-    public int LivingEnemyCount { get { return livingEnemyCount; } }
+    public int LivingEnemyCount { get { PruneGoneEnemies(); return activeLivingEnemies.Count; } }
     public bool IsSpawning { get { return currentState == SpawnerState.Spawning; } }
 
     /// <summary>
     /// True while this map holds the next wave back until every living enemy is gone
     /// (<c>requireEnemiesClearedBeforeNextWave</c>) and some are still alive. StartNextWave refuses then.
     /// </summary>
-    public bool WaitingForClear { get { return requireEnemiesClearedBeforeNextWave && livingEnemyCount > 0; } }
+    public bool WaitingForClear { get { return requireEnemiesClearedBeforeNextWave && LivingEnemyCount > 0; } }
 
     /// <summary>
     /// Returns the wave at the zero-based index, or null if out of range.
@@ -170,11 +171,11 @@ public class EnemySpawner : MonoBehaviour
         if (onAllWavesCompleted == null) onAllWavesCompleted = new UnityEvent();
         if (onMapChanged == null) onMapChanged = new UnityEvent<string>();
 
-        livingEnemyCount = 0;
         activeWaveNumber = 0;
         allEntriesSpawnedForActiveWave = false;
         waveClearPending = false;
         activeLivingEnemies.Clear();
+        scaledSummons.Clear();
     }
 
     private void OnEnable()
@@ -198,7 +199,9 @@ public class EnemySpawner : MonoBehaviour
         BasicEnemy.OnAnyDied += HandleEnemyDied;
         BasicEnemy.OnAnyDestinationReached += HandleEnemyDestinationReached;
         CentipedeEnemy.OnAnyCentipedeSplit += HandleCentipedeSplit;
-        BasicEnemy.OnAnyEnemiesSpawned += HandleEnemiesSpawned;
+        EnemyRegistry.Added += HandleEnemyRegistered;
+        EnemyRegistry.Removed += HandleEnemyUnregistered;
+        CountRegisteredEnemies();
     }
 
     /// <summary>
@@ -209,7 +212,58 @@ public class EnemySpawner : MonoBehaviour
         BasicEnemy.OnAnyDied -= HandleEnemyDied;
         BasicEnemy.OnAnyDestinationReached -= HandleEnemyDestinationReached;
         CentipedeEnemy.OnAnyCentipedeSplit -= HandleCentipedeSplit;
-        BasicEnemy.OnAnyEnemiesSpawned -= HandleEnemiesSpawned;
+        EnemyRegistry.Added -= HandleEnemyRegistered;
+        EnemyRegistry.Removed -= HandleEnemyUnregistered;
+    }
+
+    /// <summary>
+    /// The one write path of the living-enemy tally: <paramref name="living"/> true puts the enemy in,
+    /// false takes it out. Putting one in twice, or taking out one that is not in, changes nothing.
+    /// </summary>
+    private void SetLiving(GameObject enemy, bool living)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        if (living)
+        {
+            activeLivingEnemies.Add(enemy);
+        }
+        else
+        {
+            activeLivingEnemies.Remove(enemy);
+        }
+    }
+
+    // An enemy joined the registry (spawned, split off, raised as a husk, re-enabled): it is alive.
+    private void HandleEnemyRegistered(BasicEnemy enemy)
+    {
+        if (enemy != null && enemy.IsActive)
+        {
+            SetLiving(enemy.gameObject, true);
+        }
+    }
+
+    // An enemy left the registry without dying or reaching the Queen (disabled or unloaded): it is
+    // out of the tally. No wave-clear check here, so a level being unloaded never "clears" a wave.
+    private void HandleEnemyUnregistered(BasicEnemy enemy)
+    {
+        if (enemy != null)
+        {
+            SetLiving(enemy.gameObject, false);
+        }
+    }
+
+    // Enemies registered before this spawner listened (placed in the scene by hand).
+    private void CountRegisteredEnemies()
+    {
+        IReadOnlyList<BasicEnemy> registered = EnemyRegistry.All;
+        for (int i = 0; i < registered.Count; i++)
+        {
+            HandleEnemyRegistered(registered[i]);
+        }
     }
 
     /// <summary>
@@ -218,10 +272,9 @@ public class EnemySpawner : MonoBehaviour
     /// </summary>
     public void HandleEnemyDied(BasicEnemy enemy)
     {
-        livingEnemyCount = Mathf.Max(0, livingEnemyCount - 1);
         if (enemy != null)
         {
-            activeLivingEnemies.Remove(enemy.gameObject);
+            SetLiving(enemy.gameObject, false);
         }
 
         TryInvokeWaveCleared();
@@ -233,10 +286,9 @@ public class EnemySpawner : MonoBehaviour
     /// </summary>
     public void HandleEnemyDestinationReached(BasicEnemy enemy)
     {
-        livingEnemyCount = Mathf.Max(0, livingEnemyCount - 1);
         if (enemy != null)
         {
-            activeLivingEnemies.Remove(enemy.gameObject);
+            SetLiving(enemy.gameObject, false);
         }
 
         TryInvokeWaveCleared();
@@ -250,26 +302,13 @@ public class EnemySpawner : MonoBehaviour
     {
         if (children != null && children.Count > 0)
         {
-            livingEnemyCount += children.Count;
             for (int i = 0; i < children.Count; i++)
             {
                 if (children[i] != null)
                 {
-                    activeLivingEnemies.Add(children[i].gameObject);
+                    SetLiving(children[i].gameObject, true);
                 }
             }
-        }
-    }
-
-    /// <summary>
-    /// Event handler invoked when an enemy spawns additional enemies into the scene.
-    /// Increments the live enemy counter.
-    /// </summary>
-    public void HandleEnemiesSpawned(int count)
-    {
-        if (count > 0)
-        {
-            livingEnemyCount += count;
         }
     }
 
@@ -364,7 +403,8 @@ public class EnemySpawner : MonoBehaviour
         waveClearPending = false;
         currentState = SpawnerState.Idle;
         activeLivingEnemies.Clear();
-        livingEnemyCount = 0;
+        scaledSummons.Clear();
+        CountRegisteredEnemies(); // enemies still on the map keep holding the wave, as they did before
 
         onMapChanged?.Invoke(activeMapId);
         LogProgress($"[EnemySpawner] Active map changed to '{activeMapId}' with {activeWaves.Count} waves.");
@@ -450,9 +490,9 @@ public class EnemySpawner : MonoBehaviour
         }
 
         // Optional check if living enemies must be defeated first
-        if (requireEnemiesClearedBeforeNextWave && livingEnemyCount > 0)
+        if (WaitingForClear)
         {
-            Debug.LogWarning($"[EnemySpawner] Cannot start next wave: {livingEnemyCount} enemies still alive.");
+            Debug.LogWarning($"[EnemySpawner] Cannot start next wave: {LivingEnemyCount} enemies still alive.");
             return;
         }
 
@@ -547,8 +587,7 @@ public class EnemySpawner : MonoBehaviour
 
         GameObject spawnedEnemy = Instantiate(entry.enemyPrefab, spawnPosition, spawnRotation, enemyContainer);
         GiveRoad(spawnedEnemy);
-        activeLivingEnemies.Add(spawnedEnemy);
-        livingEnemyCount++;
+        SetLiving(spawnedEnemy, true);
 
         onEnemySpawned?.Invoke(spawnedEnemy);
         return spawnedEnemy;
@@ -597,11 +636,7 @@ public class EnemySpawner : MonoBehaviour
     /// </summary>
     public void TrackEnemy(GameObject enemy)
     {
-        if (enemy != null && !activeLivingEnemies.Contains(enemy))
-        {
-            activeLivingEnemies.Add(enemy);
-            livingEnemyCount++;
-        }
+        SetLiving(enemy, true);
     }
 
     /// <summary>
@@ -612,7 +647,9 @@ public class EnemySpawner : MonoBehaviour
     /// </summary>
     public void TrackSummonedEnemy(GameObject enemy)
     {
-        if (enemy == null || activeLivingEnemies.Contains(enemy))
+        // Scaled once, however often it is passed in. Not "is it counted yet": a summon with a
+        // RegisteredEnemy joined the tally by itself the moment it was made.
+        if (enemy == null || !scaledSummons.Add(enemy))
         {
             return;
         }
@@ -624,9 +661,13 @@ public class EnemySpawner : MonoBehaviour
     // Destroyed enemies read as null; a cached predicate, so pruning allocates nothing.
     private static readonly System.Predicate<GameObject> IsGone = enemy => enemy == null;
 
+    // Summons that already have their World Map health (see TrackSummonedEnemy). Not a tally.
+    private readonly HashSet<GameObject> scaledSummons = new HashSet<GameObject>();
+
     private void PruneGoneEnemies()
     {
-        activeLivingEnemies.RemoveAll(IsGone);
+        activeLivingEnemies.RemoveWhere(IsGone);
+        scaledSummons.RemoveWhere(IsGone);
     }
 
     private void LogProgress(string message)
@@ -637,32 +678,9 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    private bool HasLivingEnemies()
-    {
-        PruneGoneEnemies();
-        livingEnemyCount = activeLivingEnemies.Count;
-
-        if (livingEnemyCount > 0)
-        {
-            return true;
-        }
-
-        IReadOnlyList<BasicEnemy> registered = EnemyRegistry.All;
-        for (int i = 0; i < registered.Count; i++)
-        {
-            BasicEnemy enemy = registered[i];
-            if (enemy != null && enemy.IsActive)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private void TryInvokeWaveCleared()
     {
-        if (!waveClearPending || !allEntriesSpawnedForActiveWave || HasLivingEnemies())
+        if (!waveClearPending || !allEntriesSpawnedForActiveWave || LivingEnemyCount > 0)
         {
             return;
         }
@@ -678,10 +696,9 @@ public class EnemySpawner : MonoBehaviour
     /// </summary>
     public void NotifyEnemyDefeated(GameObject enemy)
     {
-        if (activeLivingEnemies.Contains(enemy))
+        if (enemy != null && activeLivingEnemies.Contains(enemy))
         {
-            activeLivingEnemies.Remove(enemy);
-            livingEnemyCount = Mathf.Max(0, livingEnemyCount - 1);
+            SetLiving(enemy, false);
             TryInvokeWaveCleared();
         }
     }
