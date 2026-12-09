@@ -81,6 +81,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Home and Levels (all)")]
         private static void BuildAll()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHomeAndLevelsBuilder)))
+            {
+                return;
+            }
+
             EnsureCoreLoopAssets();
             foreach (LevelInfo level in LevelCatalogue.All)
             {
@@ -98,6 +103,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Home Screen")]
         private static void BuildHomeMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHomeAndLevelsBuilder)))
+            {
+                return;
+            }
+
             BuildHome();
             AssetDatabase.SaveAssets();
             Debug.Log("Home screen built: the nest home (the same scene as Tools > Hold the Hill > Build Nest Home, which only writes Home and Bootstrap; this one also updates Build Settings).");
@@ -106,18 +116,33 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Level L00_TutorialHill")]
         private static void BuildTutorialHill()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHomeAndLevelsBuilder)))
+            {
+                return;
+            }
+
             BuildLevelMenu("L00_TutorialHill");
         }
 
         [MenuItem("Tools/Hold the Hill/Alpha/Build Level L01_Meadow")]
         private static void BuildMeadow()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHomeAndLevelsBuilder)))
+            {
+                return;
+            }
+
             BuildLevelMenu("L01_Meadow");
         }
 
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaHomeAndLevelsBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHomeAndLevelsBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 

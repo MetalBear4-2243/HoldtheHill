@@ -73,6 +73,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Hazards (burrow button, four hazards, schedules)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHazardsBuilder)))
+            {
+                return;
+            }
+
             Sprite circle = AlphaCoreLoopBuilder.EnsureSprite("Circle", circle: true);
             Sprite square = AlphaCoreLoopBuilder.EnsureSprite("Square", circle: false);
             AlphaCoreLoopBuilder.EnsureFolder(HazardPrefabFolder);
@@ -105,6 +110,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaHazardsBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHazardsBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

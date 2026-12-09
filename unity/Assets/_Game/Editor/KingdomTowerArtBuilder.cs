@@ -116,12 +116,22 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Kingdoms/Build Tower Art")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(KingdomTowerArtBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.KingdomTowerArtBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(KingdomTowerArtBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

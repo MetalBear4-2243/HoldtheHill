@@ -121,6 +121,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Beta/Build Siege")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(SiegeBuilder)))
+            {
+                return;
+            }
+
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Build();
@@ -130,6 +135,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Batch entry.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(SiegeBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

@@ -70,6 +70,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Boot Camp/Build Boot Camp (B1 to B4)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(BootCampBuilder)))
+            {
+                return;
+            }
+
             // Read what lives in scenes first; nothing is held across the scene loads but plain values.
             List<(string data, string prefab)> offers = ReadMeadowOffers();
             int wavePay = ReadWavePay(GameplayPath(BootCampPlan.B1));
@@ -115,6 +120,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.BootCampBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(BootCampBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

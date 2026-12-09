@@ -68,6 +68,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Battlefields/Build Battlefields (L10_Field)")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(BattlefieldBuilder)))
+            {
+                return;
+            }
+
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Build(DefaultArtSource);
@@ -77,6 +82,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.BattlefieldBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(BattlefieldBuilder)))
+            {
+                return;
+            }
+
             string source = DefaultArtSource;
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)

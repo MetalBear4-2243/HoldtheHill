@@ -66,12 +66,22 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Kingdoms/Build Kingdom Select (data, home page, HUD)")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(KingdomSelectBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.KingdomSelectBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(KingdomSelectBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 

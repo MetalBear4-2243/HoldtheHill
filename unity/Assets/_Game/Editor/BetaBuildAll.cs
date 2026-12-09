@@ -36,6 +36,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Beta/Build Everything (canonical order)")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaBuildAll)))
+            {
+                return;
+            }
+
             if (UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Build();
@@ -45,6 +50,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.BetaBuildAll.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaBuildAll)))
+            {
+                return;
+            }
+
             Build();
         }
 

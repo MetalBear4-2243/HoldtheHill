@@ -135,6 +135,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Enemies (six kinds, waves, Silverfish click)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaEnemiesBuilder)))
+            {
+                return;
+            }
+
             Sprite circle = AlphaCoreLoopBuilder.EnsureSprite("Circle", circle: true);
             GameObject basic = AlphaCoreLoopBuilder.EnsureEnemyPrefab(circle);
 
@@ -171,6 +176,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaEnemiesBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaEnemiesBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

@@ -45,6 +45,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Bosses (Centipede, Queen Mantis, last waves)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaBossesBuilder)))
+            {
+                return;
+            }
+
             Sprite circle = AlphaCoreLoopBuilder.EnsureSprite("Circle", circle: true);
             AlphaCoreLoopBuilder.EnsureFolder(EnemyPrefabFolder);
 
@@ -67,6 +72,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaBossesBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaBossesBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

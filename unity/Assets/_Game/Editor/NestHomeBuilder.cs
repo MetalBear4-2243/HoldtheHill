@@ -96,6 +96,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Build Nest Home")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(NestHomeBuilder)))
+            {
+                return;
+            }
+
             Build();
             WireBootstrap();
             AssetDatabase.SaveAssets();
@@ -104,6 +109,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.NestHomeBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(NestHomeBuilder)))
+            {
+                return;
+            }
+
             BuildMenu();
         }
 

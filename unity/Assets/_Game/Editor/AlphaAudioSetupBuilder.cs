@@ -40,6 +40,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Setup Audio (Manager and Directors)")]
         public static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaAudioSetupBuilder)))
+            {
+                return;
+            }
+
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 return;

@@ -31,6 +31,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Add Dev Keys and Camera Fit")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaPlaytestToolsBuilder)))
+            {
+                return;
+            }
+
             // From the menu, the open scenes are about to be replaced: offer to save them first.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
@@ -60,6 +65,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaPlaytestToolsBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaPlaytestToolsBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

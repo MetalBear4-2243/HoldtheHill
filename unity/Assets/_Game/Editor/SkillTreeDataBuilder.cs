@@ -50,6 +50,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Skill Tree/Build Tree Data")]
         public static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(SkillTreeDataBuilder)))
+            {
+                return;
+            }
+
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 return;

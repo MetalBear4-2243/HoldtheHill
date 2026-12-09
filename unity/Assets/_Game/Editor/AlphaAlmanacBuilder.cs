@@ -88,6 +88,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Almanac")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaAlmanacBuilder)))
+            {
+                return;
+            }
+
             EnsureFolder(AlmanacFolder, "Data");
             EnsureFolder(DataFolder, "Entries");
 
@@ -113,6 +118,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaAlmanacBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaAlmanacBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

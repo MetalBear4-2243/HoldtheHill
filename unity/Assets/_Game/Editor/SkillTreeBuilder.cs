@@ -112,12 +112,22 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Skill Tree/Build Amber Sky Page")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(SkillTreeBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.SkillTreeBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(SkillTreeBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

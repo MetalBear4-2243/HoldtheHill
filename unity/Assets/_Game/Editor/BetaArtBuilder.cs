@@ -300,6 +300,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Beta/Build Beta Art (enemies, hills, hazards, power-ups, feel)")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaArtBuilder)))
+            {
+                return;
+            }
+
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Build();
@@ -309,6 +314,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.BetaArtBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaArtBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

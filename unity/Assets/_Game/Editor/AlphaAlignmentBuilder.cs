@@ -45,6 +45,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Apply Alignment Fixes (10-29 items 7-20)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaAlignmentBuilder)))
+            {
+                return;
+            }
+
             // From the menu, the open scenes are about to be replaced: offer to save them first.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
@@ -76,6 +81,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaAlignmentBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaAlignmentBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

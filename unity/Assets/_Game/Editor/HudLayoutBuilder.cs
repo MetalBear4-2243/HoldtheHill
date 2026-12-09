@@ -152,6 +152,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Lay Out Battle Screen (frame: bars, rails, queen corner)")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(HudLayoutBuilder)))
+            {
+                return;
+            }
+
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Build();
@@ -161,6 +166,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.HudLayoutBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(HudLayoutBuilder)))
+            {
+                return;
+            }
+
             Build();
             AssetDatabase.SaveAssets();
         }

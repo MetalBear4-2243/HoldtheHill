@@ -91,6 +91,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Queen Mantis (art, data, prefab, wave, boss bar)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(QueenMantisBuilder)))
+            {
+                return;
+            }
+
             // From the menu, the open scenes are about to be replaced: offer to save them first.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
@@ -103,6 +108,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.QueenMantisBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(QueenMantisBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 

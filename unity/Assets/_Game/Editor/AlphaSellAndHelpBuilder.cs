@@ -32,6 +32,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Sell Button and Controls Help")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaSellAndHelpBuilder)))
+            {
+                return;
+            }
+
             Scene ui = EditorSceneManager.OpenScene(UiScenePath, OpenSceneMode.Single);
             EnsureSellButton(ui);
             EnsureControlsOverlay(ui);
@@ -46,6 +51,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaSellAndHelpBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaSellAndHelpBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

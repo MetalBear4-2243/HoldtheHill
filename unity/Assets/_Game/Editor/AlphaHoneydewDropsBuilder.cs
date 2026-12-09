@@ -48,6 +48,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Honeydew Drops")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHoneydewDropsBuilder)))
+            {
+                return;
+            }
+
             AlphaCoreLoopBuilder.EnsureFolder(DataFolder);
             AlphaCoreLoopBuilder.EnsureFolder(PrefabFolder);
 
@@ -69,6 +74,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaHoneydewDropsBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaHoneydewDropsBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

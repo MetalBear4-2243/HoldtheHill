@@ -39,6 +39,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Beta/Build Hazards (Wind Gust, Sap Drip, Sunbeam, Eclipse, Sand Pit)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaHazardsBuilder)))
+            {
+                return;
+            }
+
             Sprite circle = AlphaCoreLoopBuilder.EnsureSprite("Circle", circle: true);
             Sprite square = AlphaCoreLoopBuilder.EnsureSprite("Square", circle: false);
             AlphaCoreLoopBuilder.EnsureFolder(HazardPrefabFolder);
@@ -59,6 +64,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.BetaHazardsBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaHazardsBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

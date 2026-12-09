@@ -42,6 +42,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Build Map Art (Tutorial Hill, Meadow)")]
         public static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(MapArtBuilder)))
+            {
+                return;
+            }
+
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 return;

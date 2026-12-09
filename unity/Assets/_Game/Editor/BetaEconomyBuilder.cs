@@ -33,6 +33,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Beta/Build Economy Numbers")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaEconomyBuilder)))
+            {
+                return;
+            }
+
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Build();
@@ -42,6 +47,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Batch entry: <c>-executeMethod HoldTheHill.EditorTools.BetaEconomyBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaEconomyBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

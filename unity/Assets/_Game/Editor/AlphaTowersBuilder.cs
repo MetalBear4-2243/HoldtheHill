@@ -42,6 +42,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Towers (all six, upgrades, card)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaTowersBuilder)))
+            {
+                return;
+            }
+
             AlphaCoreLoopBuilder.EnsureTowerAssets();
 
             for (int i = 0; i < Levels.Length; i++)
@@ -68,6 +73,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaTowersBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaTowersBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

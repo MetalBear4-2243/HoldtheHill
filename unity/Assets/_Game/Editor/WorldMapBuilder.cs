@@ -288,6 +288,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/World Map/Build World Map")]
         private static void BuildMenu()
         {
+            if (!BuilderFreeze.Allow(nameof(WorldMapBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 
@@ -297,6 +302,11 @@ namespace HoldTheHill.EditorTools
         /// </summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(WorldMapBuilder)))
+            {
+                return;
+            }
+
             Build();
             AssetDatabase.SaveAssets();
         }

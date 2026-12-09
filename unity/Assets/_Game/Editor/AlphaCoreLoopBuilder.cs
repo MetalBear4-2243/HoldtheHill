@@ -142,6 +142,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Core Loop (Hill01)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaCoreLoopBuilder)))
+            {
+                return;
+            }
+
             EnsureTowerAssets();
 
             Sprite circle = EnsureSprite("Circle", circle: true);
@@ -179,6 +184,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaCoreLoopBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaCoreLoopBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

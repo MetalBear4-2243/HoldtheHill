@@ -196,6 +196,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Beta/Build Beta Enemies")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaEnemiesBuilder)))
+            {
+                return;
+            }
+
             AlphaCoreLoopBuilder.EnsureFolder(EnemyPrefabFolder);
             AlphaCoreLoopBuilder.EnsureFolder(HazardPrefabFolder);
 
@@ -218,6 +223,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Batch entry: -executeMethod HoldTheHill.EditorTools.BetaEnemiesBuilder.BuildFromCommandLine.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(BetaEnemiesBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 
