@@ -6,19 +6,30 @@ using NUnit.Framework;
 
 namespace HoldTheHill.Tests
 {
+    // Rule changed 2026-12-08 (owner): the Beta has five kingdoms, three of them starters, so two wait in
+    // the line (it was 19, 3 and 16). The counts below follow; the rule itself is as it was. The two
+    // shuffle tests run the rule over a longer made-up list, because two ids have only two orders.
     public class KingdomUnlockRuleTests
     {
         private static readonly List<string> All = KingdomCatalogue.AllIds();
         private static readonly List<string> Starters = KingdomCatalogue.StarterIds();
 
+        private static readonly List<string> Many = new List<string>
+        {
+            "fire", "carpenter", "winter", "k01", "k02", "k03", "k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12",
+        };
+
         private static List<string> Apply(SaveData data, bool tutorialDone = true, int seed = 1234) =>
             KingdomUnlockRule.Apply(data, tutorialDone, All, Starters, seed);
 
+        private static List<string> ApplyMany(SaveData data, int seed) =>
+            KingdomUnlockRule.Apply(data, true, Many, Starters, seed);
+
         [Test]
-        public void Catalogue_HasNineteenUniqueKingdoms_AndThreeStarters()
+        public void Catalogue_HasFiveUniqueKingdoms_AndThreeStarters()
         {
-            Assert.AreEqual(19, All.Count);
-            Assert.AreEqual(19, new HashSet<string>(All).Count, "Ids are unique.");
+            Assert.AreEqual(5, All.Count);
+            Assert.AreEqual(5, new HashSet<string>(All).Count, "Ids are unique.");
             CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter" }, Starters);
         }
 
@@ -43,7 +54,8 @@ namespace HoldTheHill.Tests
             CollectionAssert.AreEqual(Starters, opened);
             CollectionAssert.AreEquivalent(Starters, data.unlockedKingdoms);
             CollectionAssert.AreEquivalent(Starters, data.newKingdoms);
-            Assert.AreEqual(16, data.kingdomOrder.Count, "The other 16 wait in a shuffled line.");
+            Assert.AreEqual(2, data.kingdomOrder.Count, "The other two wait in a shuffled line.");
+            CollectionAssert.AreEquivalent(new[] { "sugar", "army" }, data.kingdomOrder);
             CollectionAssert.IsEmpty(Apply(data), "A second call opens nothing more.");
         }
 
@@ -57,8 +69,23 @@ namespace HoldTheHill.Tests
             data.colonyGrowth = 1;
             CollectionAssert.AreEqual(new[] { line[0] }, Apply(data));
 
+            data.colonyGrowth = 2;
+            CollectionAssert.AreEqual(new[] { line[1] }, Apply(data));
+            Assert.AreEqual(5, data.unlockedKingdoms.Count);
+        }
+
+        [Test]
+        public void SeveralGrowthStepsAtOnce_OpenThatManyInLineOrder()
+        {
+            SaveData data = SaveData.CreateNew();
+            ApplyMany(data, 1234);
+            List<string> line = new List<string>(data.kingdomOrder);
+
+            data.colonyGrowth = 1;
+            CollectionAssert.AreEqual(new[] { line[0] }, ApplyMany(data, 1234));
+
             data.colonyGrowth = 3;
-            CollectionAssert.AreEqual(new[] { line[1], line[2] }, Apply(data));
+            CollectionAssert.AreEqual(new[] { line[1], line[2] }, ApplyMany(data, 1234));
             Assert.AreEqual(6, data.unlockedKingdoms.Count);
         }
 
@@ -68,9 +95,9 @@ namespace HoldTheHill.Tests
             SaveData a = SaveData.CreateNew();
             SaveData b = SaveData.CreateNew();
             SaveData c = SaveData.CreateNew();
-            Apply(a, seed: 77);
-            Apply(b, seed: 77);
-            Apply(c, seed: 78);
+            ApplyMany(a, 77);
+            ApplyMany(b, 77);
+            ApplyMany(c, 78);
 
             CollectionAssert.AreEqual(a.kingdomOrder, b.kingdomOrder);
             CollectionAssert.AreNotEqual(a.kingdomOrder, c.kingdomOrder);
@@ -93,16 +120,16 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void SixteenSteps_OpenAllNineteen_AndMoreStepsChangeNothing()
+        public void TwoSteps_OpenAllFive_AndMoreStepsChangeNothing()
         {
             SaveData data = SaveData.CreateNew();
-            data.colonyGrowth = 16;
+            data.colonyGrowth = 2;
             Apply(data);
             CollectionAssert.AreEquivalent(All, data.unlockedKingdoms);
 
             data.colonyGrowth = 40;
             CollectionAssert.IsEmpty(Apply(data));
-            Assert.AreEqual(19, data.unlockedKingdoms.Count);
+            Assert.AreEqual(5, data.unlockedKingdoms.Count);
             CollectionAssert.IsEmpty(KingdomUnlockRule.StillLocked(data));
         }
 
@@ -110,9 +137,10 @@ namespace HoldTheHill.Tests
         public void AnOpenKingdom_NeverLocksAgain()
         {
             SaveData data = SaveData.CreateNew();
-            data.colonyGrowth = 4;
+            data.colonyGrowth = 1;
             Apply(data);
             List<string> before = new List<string>(data.unlockedKingdoms);
+            Assert.AreEqual(4, before.Count);
 
             data.colonyGrowth = 0;
             Apply(data);
@@ -131,9 +159,9 @@ namespace HoldTheHill.Tests
             var withMoon = new List<string>(All) { "moon" };
             KingdomUnlockRule.Apply(data, true, withMoon, Starters, 1);
 
-            Assert.AreEqual(17, data.kingdomOrder.Count);
-            CollectionAssert.AreEqual(line, data.kingdomOrder.GetRange(0, 16));
-            Assert.AreEqual("moon", data.kingdomOrder[16]);
+            Assert.AreEqual(3, data.kingdomOrder.Count);
+            CollectionAssert.AreEqual(line, data.kingdomOrder.GetRange(0, 2));
+            Assert.AreEqual("moon", data.kingdomOrder[2]);
         }
 
         [Test]

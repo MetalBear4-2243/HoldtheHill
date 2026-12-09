@@ -135,7 +135,8 @@ namespace HoldTheHill.Tests
         [Test]
         public void NoCrownForNonStarters()
         {
-            Assert.IsNull(_catalogue.CrownFor("goo"));
+            Assert.IsNull(_catalogue.CrownFor("army"));
+            Assert.IsNull(_catalogue.CrownFor("sugar"));
         }
 
         [Test]

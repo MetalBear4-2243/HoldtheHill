@@ -24,6 +24,9 @@ namespace HoldTheHill.Features.WorldMap
         public const string MoonSiegeDetail = "Break the Moon Hill: the last thread";
         public const string RewardKingdomFormat = "Frees the {0}";
         public const string RewardKingdomFreedFormat = "The {0} are free";
+        // A starter kingdom is open from the start: its tile's siege cuts a thread and frees nobody new.
+        public const string RewardThreadFormat = "Cuts the {0}' thread";
+        public const string RewardThreadCutFormat = "The {0}' thread is cut";
         public const string RewardBuffFormat = "Gives {0}";
         public const string RewardBuffOwnedFormat = "Yours: {0}";
         public const string RewardStart = "Your home hill";
@@ -89,6 +92,7 @@ namespace HoldTheHill.Features.WorldMap
         public const string NoticeClaimedFormat = "The land is yours: {0}.";
         public const string NoticeClaimedPlain = "The land is yours.";
         public const string NoticeFreedFormat = "The thread is cut. The {0} are free.";
+        public const string NoticeThreadCutFormat = "The {0}' thread is cut.";
         public const string NoticeSiegeReady = "All six won. Now break their hill.";
         public const string NoticeAmberFormat = "+{0} amber";
 

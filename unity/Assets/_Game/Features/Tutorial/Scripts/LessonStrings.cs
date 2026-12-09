@@ -133,7 +133,7 @@ namespace HoldTheHill.Features.Tutorial
             Coach("map-distance", "The farther from home, the tougher the bugs."),
             Coach("map-thread", "That hill is tied to the Moon Queen. Win the land, then break the hill."),
             Coach("map-border", "Her captain holds this border. Beat it to pass."),
-            Coach("moon-open", "Six threads cut. She can be reached. March on the Moon."),
+            Coach("moon-open", "Three threads cut. She can be reached. March on the Moon."),
 
             // ---- The siege ----
             Line("siege-1", "Now we attack. Click cards to muster ants, then press Charge."),

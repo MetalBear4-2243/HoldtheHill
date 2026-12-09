@@ -60,8 +60,27 @@ namespace HoldTheHill.Tests
             return file;
         }
 
-        /// <summary>The campaign the World Map would show for <paramref name="file"/>: the game's own load and repair-free reconcile.</summary>
+        /// <summary>The layout id of the 8 x 6 board every campaign fixture was saved on.</summary>
+        public const string FixtureLayoutId = "handmade-v1";
+
+        /// <summary>
+        /// The campaign as <paramref name="file"/> holds it: the game's own load (import, upgrade), reconciled
+        /// with the board the fixtures were saved on. Since the five-kingdom board (layout "handmade-v2", owner,
+        /// 2026-12-08) the live map starts these campaigns again (<see cref="OnTodaysMap"/>); what the file holds
+        /// must still load whole, for the import, the backup and the all-20 branch.
+        /// </summary>
         public CampaignState Campaign(SaveFile file)
+        {
+            CampaignState state = null;
+            Assert.DoesNotThrow(() =>
+            {
+                state = WorldMapScreen.Reconcile(CampaignSave.LoadFrom(file, LegacyCampaignPath), FixtureLayoutId);
+            }, "loading the campaign must never throw");
+            return state;
+        }
+
+        /// <summary>The campaign the World Map shows for <paramref name="file"/> today: the game's own load and reconcile with the live map.</summary>
+        public CampaignState OnTodaysMap(SaveFile file)
         {
             CampaignState state = null;
             Assert.DoesNotThrow(() =>

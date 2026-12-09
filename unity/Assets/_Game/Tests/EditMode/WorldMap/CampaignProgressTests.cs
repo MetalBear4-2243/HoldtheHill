@@ -129,7 +129,7 @@ namespace HoldTheHill.Tests.WorldMap
                     new HexEntry { Coord = Home, Kind = HexKind.Start },
                     new HexEntry { Coord = Plain, Kind = HexKind.Normal },
                     new HexEntry { Coord = Sugar, Kind = HexKind.Normal, KingdomId = "sugar" },
-                    new HexEntry { Coord = Moon, Kind = HexKind.Normal, KingdomId = "goo" },
+                    new HexEntry { Coord = Moon, Kind = HexKind.Normal, KingdomId = "army" },
                 };
 
                 CollectionAssert.AreEqual(new[] { "sugar" }, CampaignRules.FreeOwnedKingdoms(layout, s));
@@ -289,36 +289,62 @@ namespace HoldTheHill.Tests.WorldMap
         public void OpenOne_OpensTheNamedKingdom_Once_AndKeepsWhatWasOpen()
         {
             SaveData data = SaveData.CreateNew();
-            data.unlockedKingdoms = new List<string> { "fire", "bull" };
+            data.unlockedKingdoms = new List<string> { "fire", "army" };
 
             Assert.IsTrue(KingdomUnlockRule.OpenOne(data, "sugar"));
             Assert.IsFalse(KingdomUnlockRule.OpenOne(data, "sugar"));
-            Assert.IsFalse(KingdomUnlockRule.OpenOne(data, "bull"), "already open in the old save");
+            Assert.IsFalse(KingdomUnlockRule.OpenOne(data, "army"), "already open in the old save");
 
-            CollectionAssert.AreEquivalent(new[] { "fire", "bull", "sugar" }, data.unlockedKingdoms);
+            CollectionAssert.AreEquivalent(new[] { "fire", "army", "sugar" }, data.unlockedKingdoms);
             CollectionAssert.Contains(data.newKingdoms, "sugar");
             Assert.IsFalse(KingdomUnlockRule.OpenOne(data, ""));
             Assert.IsFalse(KingdomUnlockRule.OpenOne(null, "sugar"));
         }
 
         [Test]
-        public void EveryKingdomTileOfTheDesign_IsInTheCatalogue_AndNoneIsAStarter()
+        // Rule changed 2026-12-08 (owner, five kingdoms): every kingdom has a tile, the starters too. It was
+        // "sixteen tiles, none a starter; the tiles and the starters are every kingdom".
+        public void EveryKingdomTileOfTheDesign_IsInTheCatalogue_AndTheFiveTilesAreEveryKingdom()
         {
-            string[] tiles =
-            {
-                "goo", "turtle", "odorous", "redwood", "crazy", "grease", "sugar", "pharaoh", "field", "bighead",
-                "leafcutter", "acrobat", "trapjaw", "army", "argentine", "bull",
-            };
-            List<string> starters = KingdomCatalogue.StarterIds();
+            string[] tiles = { "winter", "sugar", "army", "carpenter", "fire" };
 
-            Assert.AreEqual(16, tiles.Length);
+            Assert.AreEqual(5, tiles.Length);
             foreach (string id in tiles)
             {
                 Assert.IsTrue(KingdomCatalogue.TryFind(id, out _), id);
-                CollectionAssert.DoesNotContain(starters, id);
             }
 
-            Assert.AreEqual(KingdomCatalogue.AllIds().Count, tiles.Length + starters.Count, "sixteen tiles and the starters are every kingdom");
+            CollectionAssert.AreEquivalent(KingdomCatalogue.AllIds(), tiles, "five tiles are every kingdom");
+            CollectionAssert.IsSubsetOf(KingdomCatalogue.StarterIds(), tiles, "a starter has a tile too: its siege cuts a thread");
+        }
+
+        [Test]
+        public void AStarterTilesSiege_CutsItsThread_AndOpensNothingNew()
+        {
+            var state = new CampaignState();
+            state.ChooseStart(Home);
+            state.RecordWedge(Sugar, 6);
+            SaveData data = SaveData.CreateNew();
+            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter" };
+
+            FightResult siege = CampaignRules.ApplyWin(state, new FightContext
+            {
+                Target = Sugar, Fight = FightTuning.SiegeFight, HasSiege = true, KingdomId = "fire", RegionId = "garden",
+            });
+
+            Assert.AreEqual("fire", siege.FreedKingdom, "the thread is cut");
+            Assert.AreEqual(1, state.ThreadsCut);
+            Assert.IsTrue(siege.Claimed);
+            Assert.IsFalse(KingdomUnlockRule.OpenOne(data, siege.FreedKingdom), "Fire was open already: nothing new opens");
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter" }, data.unlockedKingdoms);
+            CollectionAssert.IsEmpty(data.newKingdoms, "and no New tag is raised");
+
+            StringAssert.Contains("thread is cut", MapBattleResult.NoticeFor(siege, 0, newlyFreed: false));
+            StringAssert.DoesNotContain("are free", MapBattleResult.NoticeFor(siege, 0, newlyFreed: false));
+            StringAssert.Contains("are free", MapBattleResult.NoticeFor(siege, 0));
+            Assert.AreEqual("Cuts the Fire Ants' thread", WorldMapScreen.KingdomRewardLine("Fire Ants", owned: false, starter: true));
+            Assert.AreEqual("The Fire Ants' thread is cut", WorldMapScreen.KingdomRewardLine("Fire Ants", owned: true, starter: true));
+            Assert.AreEqual("Frees the Army Ants", WorldMapScreen.KingdomRewardLine("Army Ants", owned: false, starter: false));
         }
 
         [Test]
@@ -334,6 +360,8 @@ namespace HoldTheHill.Tests.WorldMap
 
             AmberBreakdown replay = LevelProgressRecorder.SettleMapFight(data, true, 4, false, firstWin: false, out _);
             Assert.AreEqual(0, replay.FirstWin);
+            Assert.AreEqual(0, replay.Win, "a fight already won pays no win bonus again (owner, 2026-12-08)");
+            Assert.AreEqual(2, replay.Total, "the waves only");
             Assert.That(replay.Total, Is.LessThan(first.Total));
 
             AmberBreakdown boss = LevelProgressRecorder.SettleMapFight(data, true, 5, bossFight: true, firstWin: true, out _);

@@ -369,18 +369,21 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void MoonQueen_LosesFivePercentPerThreadBeyondSix_ToHalfAtMost()
+        // Rule changed 2026-12-08 (owner, five kingdoms): the Moon opens at 3 of 5 threads and each thread
+        // past the third takes 15% off (it was 6 of 16 and 5% each, to half at most).
+        public void MoonQueen_LosesFifteenPercentPerThreadBeyondThree_ToHalfAtMost()
         {
+            Assert.AreEqual(3, Tuning.ThreadsToReachMoon);
             Assert.That(Tuning.MoonQueenHealthShare(0), Is.EqualTo(1f));
-            Assert.That(Tuning.MoonQueenHealthShare(6), Is.EqualTo(1f));
-            Assert.That(Tuning.MoonQueenHealthShare(8), Is.EqualTo(0.9f).Within(0.0001f));
-            Assert.That(Tuning.MoonQueenHealthShare(16), Is.EqualTo(0.5f).Within(0.0001f));
+            Assert.That(Tuning.MoonQueenHealthShare(3), Is.EqualTo(1f));
+            Assert.That(Tuning.MoonQueenHealthShare(4), Is.EqualTo(0.85f).Within(0.0001f));
+            Assert.That(Tuning.MoonQueenHealthShare(5), Is.EqualTo(0.7f).Within(0.0001f));
             Assert.That(Tuning.MoonQueenHealthShare(40), Is.EqualTo(0.5f).Within(0.0001f));
 
-            FightPlan plan = FightGenerator.Build(Garden(), Tuning, 9, 6, bossHex: true, seed: 1);
+            FightPlan plan = FightGenerator.Build(Garden(), Tuning, 7, 6, bossHex: true, seed: 1);
             float before = plan.ChampionOverFightHealth;
-            FightGenerator.WeakenMoonQueen(plan, Tuning, 10);
-            Assert.That(plan.ChampionOverFightHealth, Is.EqualTo(before * 0.8f).Within(0.0001f));
+            FightGenerator.WeakenMoonQueen(plan, Tuning, 5);
+            Assert.That(plan.ChampionOverFightHealth, Is.EqualTo(before * 0.7f).Within(0.0001f));
         }
     }
 }

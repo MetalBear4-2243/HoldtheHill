@@ -7,7 +7,7 @@ namespace HoldTheHill.Features.WorldMap
     /// Spawns one hex prefab per layout entry and centres the board on this transform, and owns the
     /// moon threads: one per kingdom tile, from the tile to the Moon hex. A cut thread is always a
     /// short faint stub. A whole thread is drawn only for the selected kingdom tile, or all of them
-    /// while the Moon hex is selected, so the board is not scratched over with sixteen lines.
+    /// while the Moon hex is selected, so the board is not scratched over with a line from every kingdom tile.
     /// </summary>
     public class HexMapView : MonoBehaviour
     {

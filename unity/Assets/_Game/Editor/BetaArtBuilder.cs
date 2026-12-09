@@ -92,12 +92,11 @@ namespace HoldTheHill.EditorTools
             "Assets/_Game/Scenes/Levels/B4_RoyalDecree/B4_RoyalDecree_Gameplay.unity",
         };
 
-        /// <summary>The kingdoms with a drawn hill (Fire from the homes pilot, 18 from the Beta art).</summary>
-        internal static readonly string[] HillKingdoms =
-        {
-            "fire", "carpenter", "crazy", "pharaoh", "grease", "argentine", "field", "odorous", "bull", "sugar",
-            "acrobat", "bighead", "leafcutter", "trapjaw", "winter", "redwood", "turtle", "army", "goo",
-        };
+        /// <summary>
+        /// The kingdoms with a hill in the build: the Beta's five (KingdomCatalogue). The export folder
+        /// still holds all 19 hills; only these are copied in.
+        /// </summary>
+        internal static readonly string[] HillKingdoms = { "fire", "carpenter", "sugar", "winter", "army" };
 
         // ---- What is copied and how it is imported ----------------------------------------------
 
@@ -1815,7 +1814,10 @@ namespace HoldTheHill.EditorTools
             foreach (AseFrame frame in data.frames)
             {
                 string[] parts = frame.filename.Split(' ');
-                Sprite first = parts.Length >= 2 ? First(sheet, parts[1]) : null;
+                // The pad sheet still has a frame for every one of the 19 kingdoms; only the plain pad and
+                // the catalogue's kingdoms are wired.
+                bool inGame = parts.Length >= 2 && (parts[1] == "plain" || KingdomCatalogue.TryFind(parts[1], out _));
+                Sprite first = inGame ? First(sheet, parts[1]) : null;
                 if (first != null && !pads.Exists(p => p.KingdomId == parts[1]))
                 {
                     pads.Add(new KingdomTowerPad.Entry { KingdomId = parts[1], Sprite = first });

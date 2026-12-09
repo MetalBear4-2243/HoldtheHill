@@ -16,7 +16,7 @@ namespace HoldTheHill.Tests
         {
             var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
             Assert.IsNotNull(roster, "No roster; run Build Kingdom Select.");
-            Assert.AreEqual(19, roster.Kingdoms.Count);
+            Assert.AreEqual(5, roster.Kingdoms.Count, "the Beta has five kingdoms (owner, 2026-12-08; it was 19)");
             foreach (KingdomData kingdom in roster.Kingdoms)
             {
                 foreach (QueenClip clip in new[] { kingdom.QueenIdle, kingdom.QueenTalk, kingdom.QueenHurt })

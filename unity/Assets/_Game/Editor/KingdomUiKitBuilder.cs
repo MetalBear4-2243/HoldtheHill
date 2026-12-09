@@ -151,7 +151,7 @@ namespace HoldTheHill.EditorTools
             ok &= plain != null;
 
             AssetDatabase.SaveAssets();
-            Debug.Log(ok ? "Built 19 kingdom UI kits and the plain kit." : "UI kits built with errors; see above.");
+            Debug.Log(ok ? $"Built {KingdomCatalogue.All.Count} kingdom UI kits and the plain kit." : "UI kits built with errors; see above.");
             return ok;
         }
 

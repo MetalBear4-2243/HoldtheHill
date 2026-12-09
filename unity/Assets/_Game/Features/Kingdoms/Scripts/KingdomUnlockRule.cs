@@ -50,7 +50,12 @@ namespace HoldTheHill.Features.Kingdoms
             int due = Math.Min(Math.Max(0, data.colonyGrowth) / GrowthPerUnlock, data.kingdomOrder.Count);
             for (int i = 0; i < due; i++)
             {
-                Open(data, data.kingdomOrder[i], opened);
+                // An old save's line can name a kingdom this build does not have: it keeps its place in
+                // the line (and its growth step) but is never opened.
+                if (Contains(allIds, data.kingdomOrder[i]))
+                {
+                    Open(data, data.kingdomOrder[i], opened);
+                }
             }
 
             return opened;

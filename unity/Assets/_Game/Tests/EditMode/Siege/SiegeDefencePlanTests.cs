@@ -200,11 +200,18 @@ namespace HoldTheHill.Tests.Siege
             }
         }
 
-        /// <summary>The numbers the 12 siege balance runs were tuned on (reports\SG-siege.md). Change them with a new table.</summary>
+        /// <summary>
+        /// The numbers the siege balance runs were tuned on. Rule changed 2026-12-08 (owner, five kingdoms):
+        /// the 6 x 4 board ends at step 7, so the defence grows every 3 steps (it was every 4: 4 / 3 from
+        /// step 4, 5 / 4 from step 8). Tables: reports\KC-five-kingdoms.md. Change them with a new table.
+        /// </summary>
+        [TestCase(0, 3, 2)]
         [TestCase(1, 3, 2)]
-        [TestCase(4, 4, 3)]
-        [TestCase(8, 5, 4)]
-        [TestCase(9, 5, 4)]
+        [TestCase(2, 3, 2)]
+        [TestCase(3, 4, 3)]
+        [TestCase(5, 4, 3)]
+        [TestCase(6, 5, 4)]
+        [TestCase(7, 5, 4)]
         public void Defence_PerStep(int step, int towers, int startLevels)
         {
             var tuning = new SiegeTuning();

@@ -138,9 +138,11 @@ namespace HoldTheHill.Features.WorldMap
                 SaveStore.Save();
             }
 
+            // A starter kingdom's tile cuts its thread but frees nobody new: it was open already.
+            bool newlyFreed = true;
             if (!string.IsNullOrEmpty(result.FreedKingdom))
             {
-                ColonyGrowth.Unlock(result.FreedKingdom);
+                newlyFreed = ColonyGrowth.Unlock(result.FreedKingdom);
             }
 
             if (result.Ending)
@@ -149,19 +151,21 @@ namespace HoldTheHill.Features.WorldMap
             }
 
             LastResult = result;
-            LastNotice = NoticeFor(result, amber);
+            LastNotice = NoticeFor(result, amber, newlyFreed);
         }
 
         /// <summary>The 20th kingdom's id, unlocked by the ending once it exists in the catalogue.</summary>
         public const string MoonKingdomId = "moon";
 
         /// <summary>The map's line for what a won fight changed; empty when it only filled a wedge.</summary>
-        public static string NoticeFor(FightResult result, int amber)
+        /// <param name="newlyFreed">False when the kingdom whose thread was cut was open already (a starter's tile).</param>
+        public static string NoticeFor(FightResult result, int amber, bool newlyFreed = true)
         {
             string line = "";
             if (!string.IsNullOrEmpty(result.FreedKingdom))
             {
-                line = string.Format(CampaignStrings.NoticeFreedFormat, KingdomCatalogue.NameOf(result.FreedKingdom));
+                line = string.Format(newlyFreed ? CampaignStrings.NoticeFreedFormat : CampaignStrings.NoticeThreadCutFormat,
+                    KingdomCatalogue.NameOf(result.FreedKingdom));
             }
             else if (result.Ending)
             {

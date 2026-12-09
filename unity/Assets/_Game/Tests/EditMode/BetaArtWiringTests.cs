@@ -133,8 +133,9 @@ namespace HoldTheHill.Tests
         {
             var art = AssetDatabase.LoadAssetAtPath<HillArt>(HillArtPath);
             Assert.That(art, Is.Not.Null, "HillArt.asset is missing; run Build Beta Art.");
-            // The nineteen kingdoms, and the Moon Hill the last siege breaks.
-            Assert.That(art.Hills, Has.Count.EqualTo(20));
+            // The Beta's five kingdoms (owner, 2026-12-08; it was nineteen), and the Moon Hill the last siege breaks.
+            Assert.That(art.Hills, Has.Count.EqualTo(6));
+            Assert.That(art.For("bull"), Is.SameAs(art.Plain), "a kingdom that is not in the game gets the plain hill");
             Assert.That(art.For("moon").KingdomId, Is.EqualTo("moon"));
             var hills = new List<HillArt.Hill>(art.Hills) { art.Plain };
             foreach (HillArt.Hill hill in hills)

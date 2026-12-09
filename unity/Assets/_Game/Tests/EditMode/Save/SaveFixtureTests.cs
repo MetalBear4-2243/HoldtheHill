@@ -129,15 +129,46 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void NillysCampaign_StillFitsTheCurrentMap()
+        // Rule changed 2026-12-08 (owner, five kingdoms): the board is new, so her campaign starts again. It was
+        // "her campaign still fits the current map" (same layout id, her start hex still a start).
+        public void NillysCampaign_StartsAgainOnTheNewBoard_AndEverythingElseIsKept()
         {
             MapLayout map = SaveFixtures.Map;
             Assert.IsNotNull(map, "the World Map layout asset exists");
             CampaignState legacy = JsonUtility.FromJson<CampaignState>(System.Text.Encoding.UTF8.GetString(SaveFixtures.Bytes("v3-nilly-real.campaign.json")));
-            Assert.AreEqual(legacy.LayoutId, map.LayoutId, "a new layout id would drop her campaign (WorldMapScreen.Reconcile)");
-            HexEntry start = map.Find(legacy.Start);
-            Assert.IsNotNull(start, "her start hex is still on the map");
-            Assert.AreEqual(HexKind.Start, start.Kind, "her start hex is still a start");
+            Assert.AreEqual(SaveFixtures.FixtureLayoutId, legacy.LayoutId);
+            Assert.AreNotEqual(legacy.LayoutId, map.LayoutId, "the five-kingdom board has its own layout id");
+
+            PutNillysFolder();
+            SaveFile file = _f.Load();
+            CampaignState today = _f.OnTodaysMap(file);
+            Assert.IsFalse(today.HasStart, "she chooses a start again");
+            Assert.IsEmpty(today.Owned);
+            Assert.AreEqual(0, today.ThreadsCut);
+
+            AssertLevel(file.Data, L00, 1f);
+            Assert.AreEqual("carpenter", file.Data.chosenKingdom);
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter" }, file.Data.unlockedKingdoms);
+            Assert.AreEqual(5, file.Data.amber);
+        }
+
+        [Test]
+        public void EveryCampaignFixture_StartsAgainOnTheNewBoard_WithoutThrowing()
+        {
+            foreach (string name in new[] { "v4-integrator.json", "v5-full.json", "v5-campaign-odd-wins.json", "v5-own-campaign-not-imported.json" })
+            {
+                _f.Put(name, _f.SavePath);
+                SaveFile file = _f.Load();
+                int amber = file.Data.amber;
+                string chosen = file.Data.chosenKingdom;
+
+                CampaignState today = _f.OnTodaysMap(file);
+
+                Assert.IsFalse(today.HasStart, name);
+                Assert.AreEqual(0, today.ThreadsCut, name + ": threads cut on the old board are not counted");
+                Assert.AreEqual(amber, file.Data.amber, name);
+                Assert.AreEqual(chosen, file.Data.chosenKingdom, name);
+            }
         }
 
         [Test]

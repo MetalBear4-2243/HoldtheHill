@@ -161,9 +161,11 @@ namespace HoldTheHill.EditorTools
 
             for (int i = 0; i < others.Count; i++)
             {
+                // Each row is centred on the tiles it holds (the Beta has two; a full row is eight).
                 int row = i / SmallTilesPerRow;
                 int column = i % SmallTilesPerRow;
-                var position = new Vector2(LeftColumnX + (column - (SmallTilesPerRow - 1) / 2f) * SmallTileStep, -65f - row * 190f);
+                int inRow = Mathf.Min(SmallTilesPerRow, others.Count - row * SmallTilesPerRow);
+                var position = new Vector2(LeftColumnX + (column - (inRow - 1) / 2f) * SmallTileStep, -65f - row * 190f);
                 tiles.Add(MakeTile(page, others[i], padlock, position, big: false, layer));
             }
 

@@ -99,7 +99,7 @@ namespace HoldTheHill.Tests
         [UnityTest]
         public IEnumerator Siege_FromItsStart_ToABrokenHill()
         {
-            yield return LoadSiege(new SiegeDirector.Request { KingdomId = "leafcutter", Step = 1, Seed = 11 });
+            yield return LoadSiege(new SiegeDirector.Request { KingdomId = "carpenter", Step = 1, Seed = 11 });
             LevelRun run = LevelRun.Current;
             SiegeDirector siege = SiegeDirector.Active;
             var tuning = siege.Tuning;
@@ -119,7 +119,7 @@ namespace HoldTheHill.Tests
             }
 
             Assert.AreEqual(tuning.StartLevels(1), startLevels, "the step's start levels");
-            Assert.AreEqual("leafcutter", KingdomTowerLook.DefenderOverrideId, "the defenders wear the besieged kingdom's art");
+            Assert.AreEqual("carpenter", KingdomTowerLook.DefenderOverrideId, "the defenders wear the besieged kingdom's art");
             Assert.IsFalse(run.Spawner.enabled, "no waves come in a siege");
             Assert.AreEqual(0, run.Spawner.TotalWaves);
             Assert.IsFalse(run.CanSendNextWave, "nothing to charge with yet");
@@ -282,22 +282,55 @@ namespace HoldTheHill.Tests
 
         // ---- Balance runs (run by name; they print "[SiegeBalance] ..." lines) -------------------
 
+        // The five-kingdom board (KC, 12-08): the kingdom tiles are 1 to 5 steps from a start, so near is
+        // step 1 (Carpenter beside the Garden start) and far is step 5 (Army from the Swamp or Garden start).
+        // It was step 1 (Leafcutter) and step 8 (Army) on the 8 x 6 board. Tables: reports\KC-five-kingdoms.md.
         [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
         public IEnumerator Balance_ThreeStrategies_NearAndFar(
-            [Values(1, 8)] int step,
+            [Values(1, 5)] int step,
             [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
             [Values(11, 29)] int seed)
         {
-            yield return Balance(new SiegeDirector.Request { KingdomId = step == 1 ? "leafcutter" : "army", Step = step, Seed = seed }, strategy);
+            yield return Balance(new SiegeDirector.Request { KingdomId = step == 1 ? "carpenter" : "army", Step = step, Seed = seed }, strategy);
         }
 
-        /// <summary>The campaign's last fight: the Moon Hill at step 9 (SG; target: Balanced wins about half the seeds, narrowly).</summary>
+        /// <summary>The middle of the board: a kingdom tile three steps out, where the fourth tower first stands.</summary>
+        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
+        public IEnumerator Balance_ThreeStrategies_Middle(
+            [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
+            [Values(11, 29)] int seed)
+        {
+            yield return Balance(new SiegeDirector.Request { KingdomId = "sugar", Step = 3, Seed = seed }, strategy);
+        }
+
+        /// <summary>
+        /// The campaign's last fight: the Moon Hill, planned at the Moon's floor step (FightTuning.MoonMinStep,
+        /// 6) with 3, 4 or 5 threads cut. Target: with 3 threads Balanced wins about half the seeds, narrowly;
+        /// with all 5 it is clearly easier. It was step 9 on the 8 x 6 board, with no thread effect on the hill.
+        /// </summary>
         [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
         public IEnumerator Balance_MoonHill_ThreeStrategies(
+            [Values(3, 5)] int threads,
             [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
             [Values(11, 29, 47, 83)] int seed)
         {
-            yield return Balance(new SiegeDirector.Request { KingdomId = "moon", Moon = true, Step = 9, Seed = seed }, strategy);
+            var campaign = new FightTuning();
+            Debug.Log($"[SiegeBalance] moon threads={threads} share={campaign.MoonQueenHealthShare(threads):0.00}");
+            yield return Balance(new SiegeDirector.Request
+            {
+                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillShare = campaign.MoonQueenHealthShare(threads),
+            }, strategy);
+        }
+
+        /// <summary>The Moon Hill with four threads cut, Balanced only: the step between the two tables.</summary>
+        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
+        public IEnumerator Balance_MoonHill_FourThreads_Balanced([Values(11, 29, 47, 83)] int seed)
+        {
+            var campaign = new FightTuning();
+            yield return Balance(new SiegeDirector.Request
+            {
+                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillShare = campaign.MoonQueenHealthShare(4),
+            }, SiegeBot.Strategy.Balanced);
         }
 
         private static IEnumerator Balance(SiegeDirector.Request request, SiegeBot.Strategy strategy)
@@ -330,7 +363,7 @@ namespace HoldTheHill.Tests
             Debug.Log($"[SiegeBalance] step={step} seed={seed} strategy={strategy} outcome={run.Outcome} " +
                       $"secondsLeft={Mathf.Max(0f, siege.SecondsLeft):0} hill={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} " +
                       $"broodLeft={siege.BroodLeft} antsSent={siege.Muster.AntsSent} charges={bot.Charges} " +
-                      $"towers={towers} startUpgrades={levels}" + (request.Moon ? " moon=True" : string.Empty));
+                      $"towers={towers} startUpgrades={levels}" + (request.Moon ? $" moon=True hillShare={(request.HillShare > 0f ? request.HillShare : 1f):0.00}" : string.Empty));
         }
 
         // ---- Helpers --------------------------------------------------------------------------

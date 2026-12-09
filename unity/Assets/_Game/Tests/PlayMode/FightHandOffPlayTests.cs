@@ -284,7 +284,7 @@ namespace HoldTheHill.Tests
         {
             var context = new FightContext
             {
-                Target = Target, Fight = FightTuning.SiegeFight, HasSiege = true, KingdomId = "leafcutter", RegionId = "test",
+                Target = Target, Fight = FightTuning.SiegeFight, HasSiege = true, KingdomId = "carpenter", RegionId = "test",
             };
             var plan = new FightPlan { IsSiege = true, Step = 1, Seed = 12345 };
             return CampaignSession.SiegeRequest(context, plan, BuffTotals.None, "");
@@ -321,7 +321,7 @@ namespace HoldTheHill.Tests
             Assert.AreSame(siege, MapBattle.Fight);
             Assert.IsTrue(MapBattle.IsSiege);
             Assert.IsTrue(run.IsSiege);
-            Assert.AreEqual("leafcutter", SiegeDirector.Active.Fight.KingdomId);
+            Assert.AreEqual("carpenter", SiegeDirector.Active.Fight.KingdomId);
             Assert.AreEqual(1, SiegeDirector.Active.Fight.Step);
             Assert.AreEqual(12345, SiegeDirector.Active.Fight.Seed);
             Assert.AreEqual(0, run.Spawner.TotalWaves, "No waves in a siege.");

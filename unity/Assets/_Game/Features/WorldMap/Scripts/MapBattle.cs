@@ -73,6 +73,8 @@ namespace HoldTheHill.Features.WorldMap
         public static bool IsSiege => Fight != null && Fight.IsSiege;
         /// <summary>The hex's distance from the start hex in steps; the siege's hill and defence grow with it.</summary>
         public static int Step => Fight != null ? Fight.Step : 0;
+        /// <summary>A siege's hill health against the step's own; 1 outside a weakened Moon Hill.</summary>
+        public static float HillShare => Fight != null ? Fight.HillShare : 1f;
         /// <summary>The fight's seed; the same hex always gets the same siege defence.</summary>
         public static int Seed => Fight != null ? Fight.Seed : 0;
         /// <summary>The kingdom this hex frees, or empty. Set for every fight on a kingdom tile.</summary>

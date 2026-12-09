@@ -20,7 +20,7 @@ namespace HoldTheHill.EditorTools
     /// <summary>
     /// The World Map of the six-fights campaign: the map art (copied in from the art export), the four
     /// regions (Garden, Swamp, Dunes, Moon) with their rosters, bosses, champions and hazards, the hex
-    /// bonuses, the hand-made 8 x 6 board with a named reward on every hex, the <c>Hex_Base</c> prefab
+    /// bonuses, the hand-made 6 x 4 board with a named reward on every hex, the <c>Hex_Base</c> prefab
     /// and the <c>WorldMap</c> scene (board on the left, side panel on the right). Adds the scene to the
     /// Build Settings list, which writes ProjectSettings/EditorBuildSettings.asset: commit that only with a yes.
     /// </summary>
@@ -43,8 +43,10 @@ namespace HoldTheHill.EditorTools
         private const string LayoutPath = DataFolder + "/Map_Handmade.asset";
         private const string ScenePath = "Assets/_Game/Scenes/WorldMap.unity";
 
-        // Unchanged on purpose: a campaign saved on the old board keeps its land (the hexes did not move).
-        private const string LayoutId = "handmade-v1";
+        // "handmade-v2" since the five-kingdom board (KC, 12-08, owner): the hexes moved, so a campaign
+        // saved on the 8 x 6 board ("handmade-v1") starts again (WorldMapScreen.Reconcile). Unlocks, amber,
+        // the skill tree and Boot Camp wins are not part of the campaign and are kept.
+        private const string LayoutId = "handmade-v2";
 
         private const string EnemyFolder = "Assets/_Game/Features/Enemies/Prefabs";
         private const string HazardFolder = "Assets/_Game/Features/Hazards/Prefabs";
@@ -210,18 +212,18 @@ namespace HoldTheHill.EditorTools
             },
         };
 
-        // The board, 8 columns x 6 rows, odd rows pushed half a hex right (odd-r offset). Each cell is
+        // The board, 6 columns x 4 rows (24 hexes: 3 starts, 3 bosses, the Moon, the 5 kingdoms, 12 bonuses),
+        // odd rows pushed half a hex right (odd-r offset). Every kingdom of the catalogue has one tile, the
+        // three starters too: their siege cuts a thread and frees nobody new. Each cell is
         // region:prize. Regions: S Swamp, G Garden, D Dunes, M Moon. Prizes: ST a start, BOSS the region's
         // boss, MOON the Moon Hill, k-<id> a kingdom tile, or a bonus letter:
         // H Honeydew, D damage, S speed, Q Queen health, C builder, W honeypot, B brood, A amber, P parcel.
         private static readonly string[] Board =
         {
-            "S:ST        S:H             S:k-goo        S:D          S:Q          S:k-turtle   S:S          M:MOON",
-            "S:W         S:k-odorous     S:C            S:BOSS       S:k-redwood  D:k-crazy    D:A          D:B",
-            "S:k-grease  S:Q             S:P            S:k-sugar    S:H          D:D          D:k-pharaoh  D:W",
-            "G:H         G:k-field       G:S            G:A          D:C          D:k-bighead  D:BOSS       D:Q",
-            "G:D         G:k-leafcutter  G:BOSS         G:k-acrobat  D:S          D:k-trapjaw  D:H          D:k-army",
-            "G:ST        G:Q             G:k-argentine  G:W          D:k-bull     D:P          D:D          D:ST",
+            "S:ST  S:H            S:k-winter  S:D       S:P       M:MOON",
+            "S:W   S:BOSS         S:k-sugar   D:Q       D:k-army  D:B",
+            "G:Q   G:k-carpenter  G:S         D:C       D:BOSS    D:H",
+            "G:ST  G:A            G:BOSS      D:k-fire  D:D       D:ST",
         };
 
         private sealed class BuffSpec
@@ -556,6 +558,25 @@ namespace HoldTheHill.EditorTools
             return string.IsNullOrEmpty(name) ? null : AssetDatabase.LoadAssetAtPath<Sprite>(MapArtPath(name));
         }
 
+        // The export folder keeps the land and emblem of every kingdom ever drawn ("hex_kingdom_bull",
+        // "emblem_kingdom_bull"); only the catalogue's kingdoms come into the project. The region rims
+        // ("hex_kingdom_rim_garden_a") are not a kingdom's and always come in.
+        internal static bool IsArtOfAKingdomNotInTheGame(string name)
+        {
+            foreach (string prefix in new[] { "hex_kingdom_", "emblem_kingdom_" })
+            {
+                if (!name.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string id = name.Substring(prefix.Length);
+                return !id.StartsWith("rim_", StringComparison.Ordinal) && !KingdomCatalogue.TryFind(id, out _);
+            }
+
+            return false;
+        }
+
         // Copies the map pieces in when the export folder is here and a piece is new or changed, cuts
         // the strips into one file per frame, and sets every piece to the pixel-art import.
         private static void ImportMapArt()
@@ -575,7 +596,7 @@ namespace HoldTheHill.EditorTools
                     string name = Path.GetFileNameWithoutExtension(source);
                     bool wanted = name.StartsWith("hex_") || name.StartsWith("emblem_") || name.StartsWith("map_") || name.StartsWith("wedge_")
                         || name.StartsWith("Icon40_");
-                    if (!wanted)
+                    if (!wanted || IsArtOfAKingdomNotInTheGame(name))
                     {
                         continue;
                     }
@@ -1217,7 +1238,7 @@ namespace HoldTheHill.EditorTools
             Button newCampaign = FrameButton(topBar.transform, "New Campaign Button", WorldMapStrings.NewCampaignShort, 30, uiLayer);
             AlphaRunFrameBuilder.Anchor((RectTransform)newCampaign.transform, new Vector2(0f, 1f), new Vector2(RailThickness + 212f, barMid), new Vector2(280f, TopButtonHeight));
 
-            TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, 16), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
+            TextMeshProUGUI threads = FrameText(topBar.transform, "Threads", string.Format(CampaignStrings.ThreadsFormat, 0, new FightTuning().ThreadsToReachMoon), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);
             AlphaRunFrameBuilder.Anchor(threads.rectTransform, new Vector2(0f, 0.5f), new Vector2(548f, 0f), new Vector2(400f, 64f));
             threads.textWrappingMode = TextWrappingModes.NoWrap;
             TextMeshProUGUI amber = FrameText(topBar.transform, "Amber", string.Format(WorldMapStrings.AmberFormat, 0), 38, TextAlignmentOptions.Left, uiLayer, KitSlot.MapTopBar);

@@ -108,12 +108,16 @@ namespace HoldTheHill.Features.WorldMap
             FightSpec spec = FightPlanBinder.SpecOf(region, fields);
             FightTuning tuning = layout.Tuning ?? new FightTuning();
             int step = state.HasStart ? MapRules.StepOf(state, entry.Coord) : 0;
-            bool bossHex = entry.Kind == HexKind.Boss || entry.Kind == HexKind.Moon;
+            bool moon = entry.Kind == HexKind.Moon;
+            if (moon) step = tuning.MoonStep(step); // the finale is as hard from every start
+            bool bossHex = entry.Kind == HexKind.Boss || moon;
             int seed = FightGenerator.SeedFor(layout.LayoutId, entry.Coord, fight);
 
             if (fight >= FightTuning.SiegeFight)
             {
-                return FightGenerator.BuildSiege(spec, tuning, step, seed);
+                FightPlan siege = FightGenerator.BuildSiege(spec, tuning, step, seed);
+                if (moon) FightGenerator.WeakenMoonQueen(siege, tuning, state.ThreadsCut);
+                return siege;
             }
 
             // The start hex's two generated fights (5 and 6) play at the difficulty of wedges 1 and 2.

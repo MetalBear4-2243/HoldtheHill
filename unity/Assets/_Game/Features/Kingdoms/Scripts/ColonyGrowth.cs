@@ -33,17 +33,46 @@ namespace HoldTheHill.Features.Kingdoms
         /// <summary>The chosen kingdom's id, or empty when none is chosen.</summary>
         public static string Chosen => Data.chosenKingdom ?? "";
 
-        /// <summary>True when a kingdom is chosen and still open.</summary>
+        /// <summary>
+        /// True when a kingdom is chosen, still open and in the game. A save that leads a kingdom the
+        /// catalogue no longer has reads as "none chosen", so the throne asks again.
+        /// </summary>
         public static bool HasChosen => !string.IsNullOrEmpty(Chosen) && IsUnlocked(Chosen);
 
-        /// <summary>True when the kingdom may be picked.</summary>
-        public static bool IsUnlocked(string id) => KingdomUnlockRule.IsUnlocked(Data, id);
+        /// <summary>
+        /// True when the kingdom may be picked: open in the save and in the catalogue. The save's lists are
+        /// filtered here, at read, and never trimmed: an id the catalogue does not have (a kingdom cut from
+        /// this build) stays in the file and counts again if the kingdom comes back.
+        /// </summary>
+        public static bool IsUnlocked(string id) => InGame(id) && KingdomUnlockRule.IsUnlocked(Data, id);
 
         /// <summary>True when the kingdom opened since the kingdom page last showed it.</summary>
-        public static bool IsNew(string id) => Data.newKingdoms != null && Data.newKingdoms.Contains(id);
+        public static bool IsNew(string id) => InGame(id) && Data.newKingdoms != null && Data.newKingdoms.Contains(id);
 
         /// <summary>Kingdoms opened since the page last showed them.</summary>
-        public static int NewCount => Data.newKingdoms?.Count ?? 0;
+        public static int NewCount => CountInGame(Data.newKingdoms);
+
+        /// <summary>How many kingdoms are open.</summary>
+        public static int OpenCount => CountInGame(Data.unlockedKingdoms);
+
+        private static bool InGame(string id) => !string.IsNullOrEmpty(id) && KingdomCatalogue.TryFind(id, out _);
+
+        private static int CountInGame(List<string> ids)
+        {
+            int count = 0;
+            if (ids != null)
+            {
+                foreach (string id in ids)
+                {
+                    if (InGame(id))
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
 
         /// <summary>
         /// Brings the open kingdoms up to date (the starters open once the tutorial is won) and saves

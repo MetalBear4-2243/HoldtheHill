@@ -193,7 +193,7 @@ namespace HoldTheHill.Features.DebugTools
         {
             SaveData data = SaveStore.Data;
             string state = ColonyGrowth.KingdomsOpen
-                ? $"{data.unlockedKingdoms.Count}/{KingdomCatalogue.All.Count} open, growth {data.colonyGrowth}, chosen {(ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "none")}"
+                ? $"{ColonyGrowth.OpenCount}/{KingdomCatalogue.All.Count} open, growth {data.colonyGrowth}, chosen {(ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "none")}"
                 : "locked until the tutorial is won";
             GUILayout.Label($"Kingdoms: {state}");
 

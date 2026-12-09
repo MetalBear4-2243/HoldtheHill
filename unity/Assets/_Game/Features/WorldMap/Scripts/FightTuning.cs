@@ -72,12 +72,26 @@ namespace HoldTheHill.Features.WorldMap
         public int SecondHazardWave = 4;
         public float SecondHazardDelay = 6f;
 
-        /// <summary>Threads that must be cut before the Moon hex can be attacked.</summary>
-        public int ThreadsToReachMoon = 6;
+        /// <summary>
+        /// Threads that must be cut before the Moon hex can be attacked. 3 of the Beta's 5 since KC
+        /// (12-08, owner); it was 6 of 16.
+        /// </summary>
+        public int ThreadsToReachMoon = 3;
 
-        /// <summary>Each thread cut beyond those takes this share off the Moon Queen's health, up to the cap.</summary>
-        public float MoonQueenWeakenPerThread = 0.05f;
+        /// <summary>
+        /// Each thread cut beyond those takes this share off the Moon Queen's health and off the Moon
+        /// Hill's (the siege), up to the cap. 0.15 since KC (12-08, owner): with five threads only two
+        /// are extra, and at 0.05 each they were not worth a siege. It was 0.05.
+        /// </summary>
+        public float MoonQueenWeakenPerThread = 0.15f;
         public float MoonQueenWeakenCap = 0.50f;
+
+        /// <summary>
+        /// The Moon's fights and its siege are never easier than a hex this many steps from the start.
+        /// On the 6 x 4 board the Moon is 3, 5 or 6 steps from the three starts; this keeps the finale as
+        /// hard from the Dunes as from the Garden (KC, 12-08). 0 switches it off.
+        /// </summary>
+        public int MoonMinStep = 6;
 
         /// <summary>Amber paid once for ending the campaign.</summary>
         public int EndingAmber = 25;
@@ -106,7 +120,10 @@ namespace HoldTheHill.Features.WorldMap
             return 1f + FarHealthPerStep * Math.Max(0, step - FarFromStep);
         }
 
-        /// <summary>What is left of the Moon Queen's health with <paramref name="threadsCut"/> threads cut (1 down to 0.5).</summary>
+        /// <summary>The step the Moon's fights are planned at: its distance from the start, or <see cref="MoonMinStep"/> when that is more.</summary>
+        public int MoonStep(int step) => Math.Max(step, MoonMinStep);
+
+        /// <summary>What is left of the Moon Queen's health, and of the Moon Hill's, with <paramref name="threadsCut"/> threads cut (1 down to 0.5).</summary>
         public float MoonQueenHealthShare(int threadsCut)
         {
             int extra = Math.Max(0, threadsCut - ThreadsToReachMoon);

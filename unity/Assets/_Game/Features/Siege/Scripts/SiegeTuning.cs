@@ -46,14 +46,15 @@ namespace HoldTheHill.Features.Siege
         /// <summary>
         /// The defence is counted in towers and levels, never in Honeydew, so a change to the shop's
         /// prices does not move a siege (SG, 12-08). Towers at distance 0, and one more every
-        /// <see cref="StepsPerExtraDefender"/> steps (0: never).
+        /// <see cref="StepsPerExtraDefender"/> steps (0: never). Every 3 steps since KC (12-08, owner):
+        /// the 6 x 4 board ends at step 7, and at every 4 its far sieges would never see a fifth tower.
         /// </summary>
         public int DefendersBase = 3;
-        public int StepsPerExtraDefender = 4;
+        public int StepsPerExtraDefender = 3;
 
         /// <summary>Upgrade levels the defenders start with, nearest the hill first, and one more every <see cref="StepsPerExtraStartLevel"/> steps (0: never).</summary>
         public int StartLevelsBase = 2;
-        public int StepsPerExtraStartLevel = 4;
+        public int StepsPerExtraStartLevel = 3;
 
         /// <summary>
         /// How hard the spellbound towers hit, against their own numbers. They are towers built to
@@ -76,6 +77,16 @@ namespace HoldTheHill.Features.Siege
         {
             int health = HillHealthBase + HillHealthPerStep * Math.Max(0, step);
             return moon ? (int)Math.Round(health * MoonHillFactor) : health;
+        }
+
+        /// <summary>
+        /// The hill's health with <paramref name="share"/> of it left before the fight (the Moon Hill
+        /// loses a share for every thread cut past the ones that open it). 0 or less reads as the whole hill.
+        /// </summary>
+        public int HillHealth(int step, bool moon, float share)
+        {
+            int health = HillHealth(step, moon);
+            return share > 0f && share < 1f ? Math.Max(1, (int)Math.Round(health * share)) : health;
         }
 
         /// <summary>How many towers defend a hill <paramref name="step"/> steps from home.</summary>

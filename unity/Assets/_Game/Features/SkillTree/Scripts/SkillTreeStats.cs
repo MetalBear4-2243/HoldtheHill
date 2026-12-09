@@ -33,7 +33,8 @@ namespace HoldTheHill.Features.SkillTree
         public static string ActiveKingdom(SaveData data)
         {
             string chosen = data != null ? data.chosenKingdom : null;
-            return !string.IsNullOrEmpty(chosen) && KingdomUnlockRule.IsUnlocked(data, chosen) ? chosen : "";
+            return !string.IsNullOrEmpty(chosen) && KingdomCatalogue.TryFind(chosen, out _)
+                && KingdomUnlockRule.IsUnlocked(data, chosen) ? chosen : "";
         }
 
         public static void Refresh(SaveData data, SkillTreeCatalogue catalogue, string kingdomId)

@@ -112,11 +112,27 @@ namespace HoldTheHill.Features.WorldMap
             return (WorldMapStrings.Locked, false, CampaignStrings.NotReachable);
         }
 
-        /// <summary>A save made for another layout (an older or different map) is dropped: a fresh campaign starts.</summary>
+        /// <summary>
+        /// What a kingdom tile gives, for the side panel. A starter kingdom is open from the end of Boot
+        /// Camp, so its tile promises a cut thread, not a freed kingdom.
+        /// </summary>
+        public static string KingdomRewardLine(string kingdomName, bool owned, bool starter)
+        {
+            string format = starter
+                ? (owned ? CampaignStrings.RewardThreadCutFormat : CampaignStrings.RewardThreadFormat)
+                : (owned ? CampaignStrings.RewardKingdomFreedFormat : CampaignStrings.RewardKingdomFormat);
+            return string.Format(format, kingdomName);
+        }
+
+        /// <summary>
+        /// A save made for another layout (an older or different map) is dropped: a fresh campaign starts.
+        /// A started campaign with no layout id was made before ids, on the first board: dropped too.
+        /// </summary>
         public static CampaignState Reconcile(CampaignState loaded, string layoutId)
         {
             if (loaded == null) return Fresh();
             if (!string.IsNullOrEmpty(loaded.LayoutId) && loaded.LayoutId != layoutId) return Fresh();
+            if (string.IsNullOrEmpty(loaded.LayoutId) && loaded.HasStart && !string.IsNullOrEmpty(layoutId)) return Fresh();
             loaded.Upgrade();
             return loaded;
         }
@@ -693,8 +709,10 @@ namespace HoldTheHill.Features.WorldMap
             if (e.Kind == HexKind.Moon) return owned ? CampaignStrings.RewardMoonDone : CampaignStrings.RewardMoon;
             if (e.IsKingdomTile)
             {
-                return string.Format(owned ? CampaignStrings.RewardKingdomFreedFormat : CampaignStrings.RewardKingdomFormat,
-                    KingdomCatalogue.NameOf(e.KingdomId));
+                bool starter = KingdomCatalogue.TryFind(e.KingdomId, out KingdomInfo info) && info.IsStarter;
+                // An old save can hold a non-starter open already: its tile cuts a thread too.
+                bool openAlready = starter || (!owned && ColonyGrowth.IsUnlocked(e.KingdomId));
+                return KingdomRewardLine(KingdomCatalogue.NameOf(e.KingdomId), owned, openAlready);
             }
 
             if (e.Buff != null)
