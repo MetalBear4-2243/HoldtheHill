@@ -1,4 +1,5 @@
 using HoldTheHill.Core.Audio;
+using HoldTheHill.Core.Save;
 using Nilly.GameUiKit;
 using Nilly.GameUiKit.UGui;
 using UnityEngine;
@@ -43,6 +44,19 @@ namespace HoldTheHill.Core.Settings
         public SettingsHost Host => _host;
 
         private bool _syncing;
+
+        // FX3 (12-08): the SettingsHost (execution order -200) has opened SettingsFile.DefaultPath by now. In an Editor
+        // batch run with no tests' folder set (every PlayMode run loads Bootstrap before its tests set one) that is the
+        // player's own settings.json, and the volumes copied in at Start marked it changed, so it was written back when
+        // the scene went away. Such a run opens a throwaway file instead (BatchRunFolder); a Play session and the
+        // player keep the real one.
+        private void Awake()
+        {
+            if (_host != null && BatchRunFolder.Active && SettingsFile.Folder == Application.persistentDataPath)
+            {
+                _host.Open(System.IO.Path.Combine(BatchRunFolder.Path, SettingsFile.FileName));
+            }
+        }
 
         private void OnEnable()
         {

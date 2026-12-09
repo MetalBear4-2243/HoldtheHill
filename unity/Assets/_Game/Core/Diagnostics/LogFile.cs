@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using HoldTheHill.Core.Save;
 using UnityEngine;
 
 namespace HoldTheHill.Core.Diagnostics
@@ -27,8 +28,13 @@ namespace HoldTheHill.Core.Diagnostics
 
         private static string s_testRoot;
 
-        /// <summary>The folder that holds the session logs: persistentDataPath/logs, or under the tests' own folder.</summary>
-        public static string Folder => Path.Combine(string.IsNullOrEmpty(s_testRoot) ? Application.persistentDataPath : s_testRoot, FolderName);
+        /// <summary>
+        /// The folder that holds the session logs: persistentDataPath/logs, or under the tests' own folder. An Editor
+        /// batch run keeps them under <see cref="BatchRunFolder"/> (FX3, 12-08), so it never rotates out the player's.
+        /// </summary>
+        public static string Folder => Path.Combine(
+            !string.IsNullOrEmpty(s_testRoot) ? s_testRoot : BatchRunFolder.Active ? BatchRunFolder.Path : Application.persistentDataPath,
+            FolderName);
 
         /// <summary>
         /// Tests only: writes the session logs under <paramref name="folder"/> instead of persistentDataPath, so
