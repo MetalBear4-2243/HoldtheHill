@@ -4,13 +4,15 @@ Every file that exists on `origin/Indev` and differs on this branch, where a tea
 
 Owner = authors of the file on `origin/Indev` (`git log origin/Indev --format=%an -- <file>`), commit counts in brackets. nilly-ctrl is Nilly, Jason_Kimoto is Jason, 1103-Montgomery-Adam is Adam. Rebuild the list with `git diff --name-status origin/Indev...HEAD` (merge base df7935ae4).
 
-Size of the branch: about 10,180 files added, 169 changed, one removed (the empty `Assets/Resources` folder). Of the 169, 114 were written by Nilly alone and are not listed.
+Size of the branch at the five-kingdom cut plus the last fixes (2026-12-09): 360 commits ahead of Indev, 5,568 files added, 180 changed, one removed (`Assets/Resources.meta`, with its empty folder). It was about 10,180 added before the cut: the 14 kingdoms that left the Beta took 4,620 files with them, none of them a teammate's. Of the 181 changed or removed, 123 were written by Nilly alone and are not listed.
 
 ## Jason
 
 | File | Authors on Indev | What changed |
 |---|---|---|
-| Editor/AlphaRunFrameBuilder.cs | nilly-ctrl (5), Jason_Kimoto (2) | canvas scaler set to Expand; result panel gets Back to map and the hex-claim listener |
+| AGENTS.md | nilly-ctrl (2), Jason_Kimoto (1) | one line of section 3: scenes and prefabs are hand-edited, the builders are frozen (it said to rerun the builder) |
+| Editor/AlphaAudioSetupBuilder.cs | Jason_Kimoto (3) | freeze guard only: it asks `BuilderFreeze.Allow` first and stops when refused |
+| Editor/AlphaRunFrameBuilder.cs | nilly-ctrl (5), Jason_Kimoto (2) | canvas scaler set to Expand; result panel gets Back to map and the hex-claim listener; freeze guard |
 | Features/Enemies/Data/L00_TutorialHill_Waves.asset | nilly-ctrl (4), Jason_Kimoto (1) | First Dig is 3 shorter waves; the wave descriptions are empty (the lessons say them) |
 | Features/Enemies/Data/L01_Meadow_Waves.asset | nilly-ctrl (4), Jason_Kimoto (1) | wave descriptions reworded |
 | Features/Enemies/Scripts/Basic Enemy/BasicEnemy.cs | Jason_Kimoto (5), nilly-ctrl (1) | status tick walks a copy of the effects (safe against listeners); dead NotifyEnemiesSpawned / OnAnyEnemiesSpawned removed |
@@ -21,14 +23,16 @@ Size of the branch: about 10,180 files added, 169 changed, one removed (the empt
 | Scenes/Levels/Hill01/Hill01_Gameplay.unity | nilly-ctrl (6), Jason_Kimoto (2) | builder reruns (template, not shipped) |
 | Tests/EditMode/AudioManagerTests.cs | Jason_Kimoto (2) | four tests moved to PlayMode (Awake/OnEnable only run there) |
 | Tests/EditMode/EnemySpawnerTests.cs | Jason_Kimoto (2) | tests follow the one tally; the static-event test replaced |
-| Tests/EditMode/HoldTheHill.Tests.EditMode.asmdef | nilly-ctrl (1), Jason_Kimoto (1) | one reference added (UI kit) |
+| Tests/EditMode/HoldTheHill.Tests.EditMode.asmdef | nilly-ctrl (1), Jason_Kimoto (1) | two references added (the UI kit's shared assembly; the Editor assembly, for the freeze tests) |
+| unity/Assets/Resources.meta | Jason_Kimoto (1) | removed with the empty `Resources` folder (git shows it as a rename to `_Game/Core/Settings.meta`) |
 | unity/ProjectSettings/ProjectSettings.asset | nilly-ctrl (1), Jason_Kimoto (1) | resizableWindow on |
 
 ## Adam
 
 | File | Authors on Indev | What changed |
 |---|---|---|
-| Editor/AlphaAlmanacBuilder.cs | 1103-Montgomery-Adam (1) | three enemy entries reworded (Basic Beetle, Wasp, Centipede) |
+| Editor/AlphaAlmanacBuilder.cs | 1103-Montgomery-Adam (1) | three enemy entries reworded (Basic Beetle, Wasp, Centipede); freeze guard |
+| Editor/AlphaHoneydewDropsBuilder.cs | 1103-Montgomery-Adam (1) | freeze guard only |
 | Features/Almanac/Data/AlmanacCatalogue.asset | 1103-Montgomery-Adam (1) | hazard and power-up entries added |
 | Features/Almanac/Scripts/AlmanacCategory.cs | 1103-Montgomery-Adam (1) | two new kinds: Hazard, PowerUp |
 | Features/Almanac/Scripts/AlmanacEntry.cs | 1103-Montgomery-Adam (1) | enemy stats read from the prefab; the copied numbers are a fallback |
@@ -50,19 +54,26 @@ Size of the branch: about 10,180 files added, 169 changed, one removed (the empt
 | docs/AI_DEVLOG.md | nilly-ctrl (57), Jason_Kimoto (32), 1103-Montgomery-Adam (8) | new rows only, one per AI session |
 | Features/Enemies/Scripts/EnemySpawner/EnemySpawner.cs | Jason_Kimoto (5), nilly-ctrl (2), 1103-Montgomery-Adam (1) | one tally of living enemies (a set fed by EnemyRegistry); SetActiveMap for battlefields; map fight health scaling reads a FightRequest |
 | Features/GameFlow/Scripts/LevelAudioDirector.cs | Jason_Kimoto (4), 1103-Montgomery-Adam (1) | boss music listens to BossBars.Appeared (every boss), not only the Mantis |
-| Scenes/Bootstrap.unity | nilly-ctrl (3), Jason_Kimoto (3), 1103-Montgomery-Adam (3) | gains SkillTreeBootstrap, Settings and SFX Director objects (builders) |
-| Scenes/Levels/L00_TutorialHill/L00_TutorialHill_Gameplay.unity | nilly-ctrl (9), Jason_Kimoto (2), 1103-Montgomery-Adam (1) | builder reruns: Boot Camp B1, hills, HUD camera |
-| Scenes/Levels/L01_Meadow/L01_Meadow_Gameplay.unity | nilly-ctrl (10), Jason_Kimoto (4), 1103-Montgomery-Adam (1) | builder reruns: hills, hazards, HUD camera |
-| Scenes/UI.unity | nilly-ctrl (13), 1103-Montgomery-Adam (6), Jason_Kimoto (2) | the whole Beta HUD (HudLayoutBuilder writes it) |
+| Scenes/Bootstrap.unity | nilly-ctrl (3), Jason_Kimoto (3), 1103-Montgomery-Adam (3) | gains SkillTreeBootstrap, Settings and SFX Director objects (written by builders before the freeze) |
+| Scenes/Levels/L00_TutorialHill/L00_TutorialHill_Gameplay.unity | nilly-ctrl (9), Jason_Kimoto (2), 1103-Montgomery-Adam (1) | builder reruns before the freeze: Boot Camp B1, hills, HUD camera |
+| Scenes/Levels/L01_Meadow/L01_Meadow_Gameplay.unity | nilly-ctrl (10), Jason_Kimoto (4), 1103-Montgomery-Adam (1) | builder reruns before the freeze: hills, hazards, HUD camera |
+| Scenes/UI.unity | nilly-ctrl (13), 1103-Montgomery-Adam (6), Jason_Kimoto (2) | the whole Beta HUD (written by HudLayoutBuilder and the other builders until the freeze; hand-edited since: the siege Charge button's key tag, 12-09) |
 | Tests/EditMode/LevelAudioDirectorTests.cs | Jason_Kimoto (3), 1103-Montgomery-Adam (1) | two tests moved to PlayMode; the rest count plays |
 
-Paths are under `unity/Assets/_Game/` unless they start with `docs/` or `unity/`.
+Paths are under `unity/Assets/_Game/` unless they start with `docs/` or `unity/`, or are `AGENTS.md` at the repo root.
 
 ## Not changed, for Nilly to raise
 
 - `unity/Assets/_Recovery/` holds three scenes (`0.unity`, `0 (1).unity`, `0 (2).unity`) from Indev. Nothing on this branch uses them.
 - `unity/Assets/_Sandbox/1103-Montgomery-Adam/` and `_Sandbox/MetalBear4-2243/` are teammates' folders and are untouched. `Scenes/UI.unity` still uses one image from Adam's sandbox, so that image ships.
 
-## Rerun order
+## The five-kingdom cut and the work after it (2026-12-08 and 12-09)
 
-`Tools > Hold the Hill > Beta > Build All` runs every builder in the order that works (see `Editor/BetaBuildAll.cs`). It leaves out Kingdom Select, Skill Tree and Settings Menu on purpose; rerun those by hand only when their own output must change.
+- **The cut** (Fire, Carpenter, Winter, Army, Sugar stay; 6 x 4 map) changed no teammate code by hand. Builder reruns rewrote `Scenes/UI.unity`, the level gameplay scenes and the 8 tower prefabs (the pads of the 14 kingdoms that left were removed). The tower prefabs are Nilly's alone on Indev, so they are not in the tables.
+- **Review fixes, balance and the freeze** touched: `Editor/AlphaRunFrameBuilder.cs`, `Editor/AlphaAudioSetupBuilder.cs` and the EditMode test asmdef (Jason); `Editor/AlphaAlmanacBuilder.cs` and `Editor/AlphaHoneydewDropsBuilder.cs` (Adam); `Scenes/UI.unity` (both); `AGENTS.md` (one line). All are in the tables above.
+- **Last fixes (12-09)** touched `Scenes/UI.unity` by hand (one position: the Charge key tag). Nothing else of a teammate's.
+- Changed in the same work but new on this branch, so no teammate wrote them: `Scenes/Home.unity` (kingdom page rows and buttons; three labels ask for the heavy font) and `Scenes/Levels/L10_Field/L10_Field_Gameplay.unity` (three siege numbers, by hand).
+
+## The builders are frozen
+
+Since `65986ee83` (2026-12-08) scenes and prefabs are hand-edited assets. `Tools > Hold the Hill > Beta > Build All` and every other builder that writes a scene or a prefab refuse to run. Do not rerun one to change a file in these tables: edit the scene or prefab in the Editor and commit it. The list, the data-only builders that still run and the override are in `unity/Assets/_Game/Editor/BUILDERS_FROZEN.md`.
