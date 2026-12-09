@@ -46,7 +46,13 @@ namespace HoldTheHill.EditorTools
         private static readonly Color AmberTextColor = new Color(0.12f, 0.08f, 0.03f, 1f);
         private static readonly Color ButtonColor = new Color(0.3f, 0.38f, 0.32f, 1f);
         private static readonly Color ButtonTextColor = new Color(0.95f, 0.95f, 0.92f, 1f);
-        private static readonly Vector2 AmberButtonSize = new Vector2(240f, 56f);
+        // A kit button's frame is 11 kit px top and bottom and up to 14 at the sides (33 and 42 units): at 96 tall
+        // its face is 30 high, and each width leaves a face wider than the label (KC, 12-08: at 72 and 56 tall the
+        // Army kit's frame ran through "Chosen", "Back" and the amber count). Same rule as the map's buttons.
+        private const float KitButtonHeight = 96f;
+        private const float KitButtonLabelSize = 28f;
+        private static readonly Vector2 DetailButtonSize = new Vector2(320f, KitButtonHeight);
+        private static readonly Vector2 AmberButtonSize = new Vector2(300f, KitButtonHeight);
 
         private const float LeftColumnX = -330f;
         private static readonly Vector2 StarterTileSize = new Vector2(220f, 230f);
@@ -184,10 +190,10 @@ namespace HoldTheHill.EditorTools
             trait.textWrappingMode = TextWrappingModes.Normal;
             trait.color = HintColor;
             Button choose = B.MakeButton(p, "Choose", UiStrings.Choose, layer);
-            B.Anchor((RectTransform)choose.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -250f), B.MenuButtonSize);
+            B.Anchor((RectTransform)choose.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -236f), DetailButtonSize);
             Flat(choose, ButtonColor, ButtonTextColor);
             Button back = B.MakeButton(p, "Back", UiStrings.Back, layer);
-            B.Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -350f), B.MenuButtonSize);
+            B.Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -346f), DetailButtonSize);
             Flat(back, ButtonColor, ButtonTextColor);
 
             // Above the detail panel: the amber to spend, which opens Amber Sky. In a kit it wears the kit's button
@@ -205,6 +211,9 @@ namespace HoldTheHill.EditorTools
             KitDressing.Text(trait, KitText.Role.Body, KitSlot.Panel);
             KitDressing.Button(choose);
             KitDressing.Button(back);
+            FaceLabel(choose);
+            FaceLabel(back);
+            FaceLabel(amber);
 
             KingdomSelectPage component = pageRoot.gameObject.AddComponent<KingdomSelectPage>();
             var so = new SerializedObject(component);
@@ -405,6 +414,27 @@ namespace HoldTheHill.EditorTools
 
         // A flat plate in its own colour (never Unity's default button sprite), lighter under the pointer and with
         // focus. A kit dressing added after it swaps in the kit's pieces.
+        // The label inside the kit button's face: clear of the widest frame (42 units a side, 33 top and bottom),
+        // on one line, shrinking to the smallest readable size before it would touch the frame.
+        private static void FaceLabel(Button button)
+        {
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+            RectTransform rect = label.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(KitFrameSide, KitFrameTop);
+            rect.offsetMax = new Vector2(-KitFrameSide, -KitFrameTop);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = HudLayoutBuilder.MinReadable;
+            label.fontSizeMax = KitButtonLabelSize;
+            label.fontSize = KitButtonLabelSize;
+        }
+
+        internal const float KitFrameSide = 42f;
+        internal const float KitFrameTop = 33f;
+
         private static void Flat(Button button, Color fill, Color textColour)
         {
             var graphic = (Image)button.targetGraphic;

@@ -13,7 +13,8 @@ namespace HoldTheHill.Tests
 {
     /// <summary>
     /// The kingdom page's rows (owner, 2026-12-08): a freed kingdom sits under "Ready to lead", and the
-    /// "Waiting to be freed" heading hides when no kingdom is locked.
+    /// "Waiting to be freed" heading hides when no kingdom is locked. And its three kit buttons: tall enough
+    /// for a kit frame, with the label inside the face.
     /// </summary>
     public class KingdomPageLayoutTests
     {
@@ -124,6 +125,32 @@ namespace HoldTheHill.Tests
 
             Assert.GreaterOrEqual(left, -960f);
             Assert.LessOrEqual(right, 340f);
+        }
+
+        // Rule (KC, 12-08): a kit button is 96 units tall and its label's box sits inside the widest kit frame
+        // (42 units a side, 33 top and bottom), on one line, never under the smallest readable size (21).
+        [TestCase("Choose")]
+        [TestCase("Back")]
+        [TestCase("Amber")]
+        public void KitButtons_AreTallEnoughForAKitFrame_AndKeepTheLabelInsideTheFace(string name)
+        {
+            Button button = null;
+            foreach (Button b in _page.GetComponentsInChildren<Button>(true))
+            {
+                if (b.name == name) button = b;
+            }
+
+            Assert.IsNotNull(button, name);
+            var rect = (RectTransform)button.transform;
+            Assert.AreEqual(96f, rect.sizeDelta.y, name + " height");
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+            Assert.GreaterOrEqual(label.rectTransform.offsetMin.x, 42f);
+            Assert.LessOrEqual(label.rectTransform.offsetMax.x, -42f);
+            Assert.GreaterOrEqual(label.rectTransform.offsetMin.y, 33f);
+            Assert.LessOrEqual(label.rectTransform.offsetMax.y, -33f);
+            Assert.IsTrue(label.enableAutoSizing);
+            Assert.GreaterOrEqual(label.fontSizeMin, 21f);
+            Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode);
         }
     }
 }
