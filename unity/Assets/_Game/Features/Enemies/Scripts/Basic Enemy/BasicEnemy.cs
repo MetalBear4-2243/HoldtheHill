@@ -51,6 +51,11 @@ namespace HoldTheHill.Features.Enemies
 
         protected readonly Dictionary<string, ActiveStatusEffect> _activeStatusEffects = new Dictionary<string, ActiveStatusEffect>();
 
+        // The effects as they were when a tick began. UpdateStatusEffects walks this copy, so a listener
+        // of the tick's damage may add an effect or clear them all (a pool switching the enemy off)
+        // without breaking the walk. Reused every tick: no allocation after the first.
+        private readonly List<KeyValuePair<string, ActiveStatusEffect>> _tickingEffects = new List<KeyValuePair<string, ActiveStatusEffect>>();
+
         // The details of the hit being applied, while TakeDamage(DamageInfo) runs. TakeDamage(double)
         // raises OnDamaged with these, or with plain details for a hit that came in as a number.
         private DamageInfo? _pendingHit;
@@ -186,11 +191,24 @@ namespace HoldTheHill.Features.Enemies
                 return;
             }
 
-            List<string> expiredKeys = null;
-
+            bool anyExpired = false;
+            _tickingEffects.Clear();
             foreach (var kvp in _activeStatusEffects)
             {
+                _tickingEffects.Add(kvp);
+            }
+
+            for (int i = 0; i < _tickingEffects.Count; i++)
+            {
+                var kvp = _tickingEffects[i];
                 ActiveStatusEffect effect = kvp.Value;
+
+                // Gone since the tick began: cleared, or replaced under the same name.
+                if (!_activeStatusEffects.TryGetValue(kvp.Key, out ActiveStatusEffect current) || current != effect)
+                {
+                    continue;
+                }
+
                 effect.RemainingDuration -= deltaTime;
 
                 if (effect.Data.DamagePerTick > 0f)
@@ -213,22 +231,18 @@ namespace HoldTheHill.Features.Enemies
                     }
                 }
 
-                if (effect.RemainingDuration <= 0f)
+                // Still this effect and still run out (a listener of the tick may have refreshed it).
+                if (effect.RemainingDuration <= 0f
+                    && _activeStatusEffects.TryGetValue(kvp.Key, out current) && current == effect)
                 {
-                    if (expiredKeys == null)
-                    {
-                        expiredKeys = new List<string>();
-                    }
-                    expiredKeys.Add(kvp.Key);
+                    _activeStatusEffects.Remove(kvp.Key);
+                    anyExpired = true;
                 }
             }
 
-            if (expiredKeys != null)
+            _tickingEffects.Clear();
+            if (anyExpired)
             {
-                for (int i = 0; i < expiredKeys.Count; i++)
-                {
-                    _activeStatusEffects.Remove(expiredKeys[i]);
-                }
                 RecalculateSpeedMultiplier();
             }
         }
