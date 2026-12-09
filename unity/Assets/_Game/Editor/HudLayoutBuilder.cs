@@ -657,7 +657,13 @@ namespace HoldTheHill.EditorTools
             }
         }
 
-        // The small key name under a button's label ("Space", "B").
+        /// <summary>
+        /// A rail button's label and its key ("Space", "B", for Next Wave, Burrow All and Charge).
+        /// KC (12-08): the key is a tag at the button's corner, white on its own dark plate like every other key
+        /// in the frame, and the label has the button's face to itself. The key used to be a second line under the
+        /// label, in the kit's text colour: a rail button's face is 38 to 54 units high in the kits (the pieces are
+        /// fixed 66 x 36 and 66 x 40 px pictures), so the key sat on the bottom frame, white on Sugar's stripes.
+        /// </summary>
         internal static void KeyHint(Button button, string key, int layer, KitSlot colourFrom = KitSlot.ButtonNormal)
         {
             Transform old = button.transform.Find("Key Hint");
@@ -670,21 +676,28 @@ namespace HoldTheHill.EditorTools
             if (label != null)
             {
                 B.Stretch(label.rectTransform, Vector2.zero);
-                label.rectTransform.offsetMin = new Vector2(RailButtonInset, 38f);
-                label.rectTransform.offsetMax = new Vector2(-RailButtonInset, -10f);
+                label.rectTransform.offsetMin = new Vector2(RailFaceInsetX, RailFaceInsetY);
+                label.rectTransform.offsetMax = new Vector2(-RailFaceInsetX, -RailFaceInsetY);
+                label.alignment = TextAlignmentOptions.Center;
                 label.textWrappingMode = TextWrappingModes.NoWrap;
-                Shrinks(label, 14f, 26f);
+                label.overflowMode = TextOverflowModes.Overflow;
+                // 22: "Burrow all" and "Next wave" are 100 units wide at it, inside the narrowest face (116).
+                Shrinks(label, MinReadable, RailButtonLabelSize);
             }
 
-            TextMeshProUGUI hint = B.MakeText(button.transform, "Key Hint", key, (int)MinReadable, TextAlignmentOptions.Center, layer);
-            hint.rectTransform.anchorMin = Vector2.zero;
-            hint.rectTransform.anchorMax = new Vector2(1f, 0f);
-            hint.rectTransform.pivot = new Vector2(0.5f, 0f);
-            hint.rectTransform.anchoredPosition = new Vector2(0f, 14f);
-            hint.rectTransform.sizeDelta = new Vector2(0f, 24f);
-            hint.color = label != null ? label.color : PlateTextColor;
-            KitDressing.Text(hint, KitText.Role.Small, colourFrom);
+            KeyTag(button.transform, key, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
         }
+
+        /// <summary>
+        /// The widest frame of a rail button's piece, in units, on a 184-wide button: 12 kit px of 66 at the sides
+        /// (33.5) and 11 of 36 at the top and bottom of the shortest one (29.3 at 96 high). Measured from the six
+        /// kits' next_wave, burrow_all and charge pictures.
+        /// </summary>
+        internal const float RailButtonLabelSize = 22f;
+        internal const float RailFaceInsetX = 34f;
+        internal const float RailFaceInsetY = 30f;
+        /// <summary>The objective line's side margin on its block.</summary>
+        internal const float ObjectiveInsetX = 12f;
 
         // AX 8 (12-08): the keys named on the controls they press. Key names are not words to translate, so they
         // live here, not in a strings file.
@@ -760,10 +773,14 @@ namespace HoldTheHill.EditorTools
 
             // Objective plate: one line.
             Image objective = Block(rail, ObjectiveBlockName, top, ObjectiveHeight, layer);
-            KitDressing.Image(objective, KitSlot.RailPlaque);
+            // KC (12-08): the objective sits on the rail's plain block, like the blocks under it. It wore the
+            // kit's plaque (KitSlot.RailPlaque, a fixed 66 x 40 px picture), whose face at this size is 118 x 38
+            // units in the Army and Sugar kits: "Hold 3 waves" needs 127 at the smallest readable size, so the
+            // words ran through the frame in every kit and off the rail in Sugar.
             TextMeshProUGUI objectiveLine = RailText(objective.transform, "Line", FrameStrings.ObjectiveDefend, 26f, TextAlignmentOptions.Center, layer);
-            B.Stretch(objectiveLine.rectTransform, new Vector2(12f, 8f));
-            Shrinks(objectiveLine, 16f, 26f);
+            B.Stretch(objectiveLine.rectTransform, new Vector2(ObjectiveInsetX, 8f));
+            objectiveLine.overflowMode = TextOverflowModes.Overflow;
+            Shrinks(objectiveLine, MinReadable, 26f);
             var objectiveSo = new SerializedObject(hud.gameObject.AddComponent<RailObjective>());
             objectiveSo.FindProperty("_line").objectReferenceValue = objectiveLine;
             objectiveSo.ApplyModifiedPropertiesWithoutUndo();

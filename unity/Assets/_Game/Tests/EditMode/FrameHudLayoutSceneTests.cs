@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HoldTheHill.Core;
 using HoldTheHill.Features.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -80,6 +81,64 @@ namespace HoldTheHill.Tests
             {
                 EditorSceneManager.CloseScene(SceneManager.GetSceneByPath(UiScenePath), true);
             }
+        }
+
+        // KC (12-08), rule changed: a rail button's key ("Space", "B") is a tag at its corner on its own dark
+        // plate, and the label's box sits inside the face of the kit's picture (34 units a side, 30 top and
+        // bottom), on one line, never under the smallest readable size. The key used to be a second line.
+        [Test]
+        public void RailButtons_KeepTheLabelInsideTheFace_AndCarryTheirKeyAsATag()
+        {
+            var next = _canvas.GetComponentInChildren<NextWaveButton>(true);
+            Assert.IsNotNull(next);
+            Transform burrow = null;
+            foreach (Transform t in _canvas.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Burrow All Button") burrow = t;
+            }
+
+            Assert.IsNotNull(burrow, "Burrow All Button");
+            foreach (Transform button in new[] { next.transform, burrow })
+            {
+                Assert.IsNull(button.Find("Key Hint"), button.name + ": the key is no longer a line under the label");
+                Transform tag = button.Find(ShopPlacerBinding.KeyTagName);
+                Assert.IsNotNull(tag, button.name + " has a key tag");
+                Assert.IsNotNull(tag.GetComponent<Image>(), "the tag has its own plate");
+                Assert.IsFalse(string.IsNullOrEmpty(tag.GetComponentInChildren<TMP_Text>(true).text));
+
+                TMP_Text label = null;
+                foreach (TMP_Text text in button.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    if (text.transform.parent == button) label = text;
+                }
+
+                Assert.IsNotNull(label, button.name + " label");
+                Assert.GreaterOrEqual(label.rectTransform.offsetMin.x, 34f, button.name);
+                Assert.LessOrEqual(label.rectTransform.offsetMax.x, -34f, button.name);
+                Assert.GreaterOrEqual(label.rectTransform.offsetMin.y, 30f, button.name);
+                Assert.LessOrEqual(label.rectTransform.offsetMax.y, -30f, button.name);
+                Assert.IsTrue(label.enableAutoSizing, button.name);
+                Assert.GreaterOrEqual(label.fontSizeMin, 21f, button.name);
+                Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode, button.name);
+            }
+        }
+
+        // KC (12-08): the objective line shrinks to fit its block and is never cut off with dots.
+        [Test]
+        public void ObjectiveLine_ShrinksToFit_AndIsNeverCutOff()
+        {
+            Transform block = _canvas.transform.Find("HUD/Left Rail/Objective Block");
+            Assert.IsNotNull(block, "Objective Block");
+            TMP_Text line = block.GetComponentInChildren<TMP_Text>(true);
+            Assert.IsTrue(line.enableAutoSizing);
+            Assert.GreaterOrEqual(line.fontSizeMin, 21f);
+            Assert.AreNotEqual(TextOverflowModes.Ellipsis, line.overflowMode);
+            Assert.AreNotEqual(TextOverflowModes.Truncate, line.overflowMode);
+            // "Break their hill" is the longest objective's longest line: it fits the block at the smallest size.
+            line.enableAutoSizing = false;
+            line.fontSize = line.fontSizeMin;
+            float width = line.GetPreferredValues("Break their hill").x;
+            Assert.LessOrEqual(width, ((RectTransform)block).rect.width - 2f * 12f, "the longest objective line fits");
         }
 
         [Test]
