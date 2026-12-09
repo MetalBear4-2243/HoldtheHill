@@ -40,7 +40,10 @@ namespace HoldTheHill.EditorTools
                 source = canvas.gameObject.AddComponent<KingdomThemeSource>();
             }
 
-            source.SetRosterForBuilder(roster);
+            // FX3 (12-08), coordinator call for Nilly to overturn: with no kingdom chosen, every battle (the tutorial
+            // too) wears the plain kit, as the World Map does, not the team's art.
+            source.SetRosterForBuilder(roster, plainWhenNone: true);
+            EditorUtility.SetDirty(source);
 
             foreach (string name in HudButtons)
             {

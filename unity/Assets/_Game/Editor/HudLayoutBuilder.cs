@@ -391,6 +391,19 @@ namespace HoldTheHill.EditorTools
 
             int layer = LayerMask.NameToLayer("UI");
 
+            // FX3 (12-08), coordinator call for Nilly to overturn: with no kingdom chosen, every battle wears the plain
+            // kit, as the World Map does (KingdomThemeBuilder sets the same on a Kingdom Select rerun).
+            if (canvas.TryGetComponent(out KingdomThemeSource themeSource))
+            {
+                var themeSo = new SerializedObject(themeSource);
+                themeSo.FindProperty("_plainWhenNone").boolValue = true;
+                themeSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else
+            {
+                Debug.LogError("The UI canvas has no KingdomThemeSource; run Build Kingdom Select.");
+            }
+
             // The bars are laid out in 1920 canvas units; on a screen narrower than 16:9 a width-and-height
             // match left the eight cards about 79 units wide (unreadable at 5:4). Expand keeps the width.
             if (canvas.TryGetComponent(out CanvasScaler scaler))
