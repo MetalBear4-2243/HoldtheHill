@@ -37,6 +37,13 @@ namespace HoldTheHill.EditorTools
         }
         internal const string KitFolder = KingdomDataBuilder.DataFolder + "/UiKits";
         private const string FontFolder = KitFolder + "/Fonts";
+
+        /// <summary>
+        /// SM (12-09): the kits whose button labels take the title font where a label asks for the heavy one
+        /// (<see cref="KingdomUiKit.HeavyLabelFont"/>). Army's body font is one font pixel thick and its label
+        /// colour is already black on mid green (4.7:1), so "Chosen" and "Back" were thin at 1280 x 720.
+        /// </summary>
+        internal static readonly HashSet<string> HeavyLabelKits = new HashSet<string> { "army" };
         private const int FontSamplingSize = 10;
         private const int FontAtlasSize = 256;
         private const string FontCharacters =
@@ -202,7 +209,7 @@ namespace HoldTheHill.EditorTools
                 AssetDatabase.CreateAsset(kit, kitPath);
             }
 
-            kit.SetForBuilder(id, pieces, title, body);
+            kit.SetForBuilder(id, pieces, title, body, HeavyLabelKits.Contains(id) ? title : null);
             EditorUtility.SetDirty(kit);
             return kit;
         }

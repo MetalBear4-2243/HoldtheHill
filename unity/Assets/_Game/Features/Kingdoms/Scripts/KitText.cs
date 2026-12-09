@@ -28,11 +28,17 @@ namespace HoldTheHill.Features.Kingdoms
 
         [SerializeField] private KitSlot _colourFrom = KitSlot.ButtonNormal;
 
+        [Tooltip("A Body text that takes the kit's heavy label font when the kit has one (Army's body font is too thin for a button label).")]
+        [SerializeField] private bool _heavyLabel;
+
         private TMP_Text _text;
         private bool _captured;
 
         /// <summary>Title and Body texts take the kit's pixel fonts; Small keeps its own font.</summary>
         public Role TextRole => _role;
+
+        /// <summary>True for a Body label that takes the kit's heavy label font (<see cref="KingdomUiKit.HeavyLabelFont"/>).</summary>
+        public bool HeavyLabel => _heavyLabel;
         private bool _themed;
         private TMP_FontAsset _originalFont;
         private Material _originalMaterial;
@@ -58,7 +64,7 @@ namespace HoldTheHill.Features.Kingdoms
                 return;
             }
 
-            TMP_FontAsset font = kit == null ? null : _role == Role.Title ? kit.TitleFont : kit.BodyFont;
+            TMP_FontAsset font = kit == null ? null : _role == Role.Title ? kit.TitleFont : _heavyLabel ? kit.HeavyLabelFont : kit.BodyFont;
             if (font == null)
             {
                 Restore();
@@ -131,6 +137,11 @@ namespace HoldTheHill.Features.Kingdoms
             _role = role;
             _useKitColour = useKitColour;
             _colourFrom = colourFrom;
+        }
+
+        public void SetHeavyLabelForBuilder(bool heavy)
+        {
+            _heavyLabel = heavy;
         }
 #endif
     }

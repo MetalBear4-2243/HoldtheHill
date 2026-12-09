@@ -161,6 +161,45 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(Color.green, text.color);
         }
 
+        // SM (12-09): Army's body font is one font pixel thick and its label colour is already black on mid green
+        // (4.7:1), so a label that asks for the heavy font gets Army's title font. Every other kit has no heavy
+        // font, and such a label keeps the body font there.
+        [Test]
+        public void HeavyLabel_TakesArmysTitleFont_AndTheBodyFontInEveryOtherKit()
+        {
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>(RosterPath);
+            Assert.IsNotNull(roster);
+            Assert.AreEqual(roster.PlainKit.BodyFont, roster.PlainKit.HeavyLabelFont, "plain");
+            foreach (KingdomData kingdom in roster.Kingdoms)
+            {
+                KingdomUiKit kit = kingdom.UiKit;
+                TMP_FontAsset expected = kingdom.Id == "army" ? kit.TitleFont : kit.BodyFont;
+                Assert.AreEqual(expected, kit.HeavyLabelFont, kingdom.Id);
+            }
+
+            KingdomUiKit army = roster.Find("army").UiKit;
+            Assert.AreNotEqual(army.BodyFont, army.HeavyLabelFont);
+            _go = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var text = _go.GetComponent<TextMeshProUGUI>();
+            text.fontSize = 28f;
+            var part = _go.AddComponent<KitText>();
+            part.SetForBuilder(KitText.Role.Body, useKitColour: true, KitSlot.ButtonNormal);
+
+            KingdomTheme.Set(army);
+            part.Apply();
+            Assert.AreEqual(army.BodyFont, text.font, "a plain Body label keeps the body font");
+
+            part.SetHeavyLabelForBuilder(true);
+            part.Apply();
+            Assert.AreEqual(army.TitleFont, text.font);
+            Assert.AreEqual(30f, text.fontSize);
+            Assert.AreEqual(army.Piece(KitSlot.ButtonNormal).Text, text.color);
+
+            KingdomTheme.Set(FireKit());
+            part.Apply();
+            Assert.AreEqual(FireKit().BodyFont, text.font);
+        }
+
         [TestCase(36f, 40f)]
         [TestCase(24f, 20f)]
         [TestCase(64f, 60f)]

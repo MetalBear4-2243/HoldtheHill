@@ -440,6 +440,12 @@ namespace HoldTheHill.EditorTools
             label.fontSizeMin = HudLayoutBuilder.MinReadable;
             label.fontSizeMax = KitButtonLabelSize;
             label.fontSize = KitButtonLabelSize;
+            // SM (12-09): a kit with a heavy label font (Army) draws these three labels in it.
+            if (label.TryGetComponent(out KitText kitText))
+            {
+                kitText.SetHeavyLabelForBuilder(true);
+                EditorUtility.SetDirty(kitText);
+            }
         }
 
         internal const float KitFrameSide = 42f;

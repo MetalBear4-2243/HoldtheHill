@@ -151,6 +151,8 @@ namespace HoldTheHill.Tests
             Assert.IsTrue(label.enableAutoSizing);
             Assert.GreaterOrEqual(label.fontSizeMin, 21f);
             Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode);
+            // SM (12-09): these labels take a kit's heavy label font when it has one (Army's title font).
+            Assert.IsTrue(label.GetComponent<KitText>().HeavyLabel, name + " asks for the heavy label font");
         }
     }
 }

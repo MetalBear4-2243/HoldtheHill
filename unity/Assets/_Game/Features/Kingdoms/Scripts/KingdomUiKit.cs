@@ -23,9 +23,19 @@ namespace HoldTheHill.Features.Kingdoms
         [SerializeField] private TMP_FontAsset _titleFont;
         [SerializeField] private TMP_FontAsset _bodyFont;
 
+        [Tooltip("A heavier font for button labels that ask for one, when the body font is too thin for them. Empty in most kits.")]
+        [SerializeField] private TMP_FontAsset _heavyLabelFont;
+
         public string Id => _id;
         public TMP_FontAsset TitleFont => _titleFont;
         public TMP_FontAsset BodyFont => _bodyFont;
+
+        /// <summary>
+        /// The font for a label that asks for the kit's heavy one (<see cref="KitText"/>): the kit's own heavy label
+        /// font, or the body font when it has none. SM (12-09): Army's body font has one-pixel strokes, black on
+        /// mid green (4.7:1, and no colour does better on that green), so its kingdom page buttons take its title font.
+        /// </summary>
+        public TMP_FontAsset HeavyLabelFont => _heavyLabelFont != null ? _heavyLabelFont : _bodyFont;
 
         /// <summary>The piece in this slot, or null if the kit has none.</summary>
         public KitPiece Piece(KitSlot slot)
@@ -47,8 +57,9 @@ namespace HoldTheHill.Features.Kingdoms
         }
 
 #if UNITY_EDITOR
-        public void SetForBuilder(string id, List<KitPiece> pieces, TMP_FontAsset titleFont, TMP_FontAsset bodyFont)
+        public void SetForBuilder(string id, List<KitPiece> pieces, TMP_FontAsset titleFont, TMP_FontAsset bodyFont, TMP_FontAsset heavyLabelFont = null)
         {
+            _heavyLabelFont = heavyLabelFont;
             _id = id;
             _pieces = pieces;
             _titleFont = titleFont;
