@@ -107,7 +107,7 @@ namespace HoldTheHill.Features.WorldMap
         {
             if (plan != null && plan.IsSiege)
             {
-                plan.HillShare *= (tuning ?? new FightTuning()).MoonQueenHealthShare(threadsCut);
+                plan.HillStrength *= (tuning ?? new FightTuning()).MoonQueenHealthShare(threadsCut);
                 return;
             }
 

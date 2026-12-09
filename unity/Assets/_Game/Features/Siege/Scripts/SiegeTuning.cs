@@ -81,13 +81,13 @@ namespace HoldTheHill.Features.Siege
         }
 
         /// <summary>
-        /// The hill's health with <paramref name="share"/> of it left before the fight (the Moon Hill
+        /// The hill's health at <paramref name="strength"/> of the step's own before the fight (the Moon Hill
         /// loses a share for every thread cut past the ones that open it). 0 or less reads as the whole hill.
         /// </summary>
-        public int HillHealth(int step, bool moon, float share)
+        public int HillHealth(int step, bool moon, float strength)
         {
             int health = HillHealth(step, moon);
-            return share > 0f && share < 1f ? Math.Max(1, (int)Math.Round(health * share)) : health;
+            return strength > 0f && strength < 1f ? Math.Max(1, (int)Math.Round(health * strength)) : health;
         }
 
         /// <summary>How many towers defend a hill <paramref name="step"/> steps from home.</summary>

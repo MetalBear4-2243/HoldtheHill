@@ -40,7 +40,7 @@ namespace HoldTheHill.Features.Siege
             public int Seed;
             public int BroodBonus;
             /// <summary>The hill's health against the step's own; 0 (not set) and 1 are the whole hill.</summary>
-            public float HillShare;
+            public float HillStrength;
             /// <summary>Other numbers than the scene's, or null. For the balance runs.</summary>
             public SiegeTuning Tuning;
         }
@@ -276,7 +276,7 @@ namespace HoldTheHill.Features.Siege
                     Step = MapBattle.Step,
                     Seed = MapBattle.Seed,
                     BroodBonus = MapBattle.Buffs.SiegeBrood,
-                    HillShare = MapBattle.HillShare,
+                    HillStrength = MapBattle.HillStrength,
                 };
                 _isSiege = true;
                 fromMap = true;
@@ -365,7 +365,7 @@ namespace HoldTheHill.Features.Siege
         private void Start()
         {
             _hill.SecondChanceArmed = false;
-            _hill.SetMaxHealth(_tuning.HillHealth(_request.Step, _request.Moon, _request.HillShare), true);
+            _hill.SetMaxHealth(_tuning.HillHealth(_request.Step, _request.Moon, _request.HillStrength), true);
 
             Vector3 hillAt = _hill.transform.position;
             Vector3 campAt = _camp != null ? _camp.transform.position : hillAt;

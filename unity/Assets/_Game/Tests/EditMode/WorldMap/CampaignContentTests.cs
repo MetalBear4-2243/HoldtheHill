@@ -110,11 +110,11 @@ namespace HoldTheHill.Tests.WorldMap
                 FightPlan siege = CampaignSession.PlanFor(layout, state, moon, FightTuning.SiegeFight);
                 Assert.AreEqual(6, sixth.Step, $"start {start.Coord}: the Moon is never an easy step");
                 Assert.AreEqual(6, siege.Step);
-                Assert.AreEqual(1f, siege.HillShare);
+                Assert.AreEqual(1f, siege.HillStrength);
 
                 foreach (string id in new[] { "fire", "carpenter", "winter", "army" }) state.Sever(id);
                 FightPlan weakened = CampaignSession.PlanFor(layout, state, moon, FightTuning.SiegeFight);
-                Assert.AreEqual(0.85f, weakened.HillShare, 1e-4f, "four threads: one past the three that open her");
+                Assert.AreEqual(0.85f, weakened.HillStrength, 1e-4f, "four threads: one past the three that open her");
                 FightPlan queen = CampaignSession.PlanFor(layout, state, moon, 6);
                 Assert.AreEqual(sixth.ChampionOverFightHealth * 0.85f, queen.ChampionOverFightHealth, 1e-3f);
             }

@@ -123,7 +123,7 @@ namespace HoldTheHill.Features.WorldMap
         public bool IsSiege;
 
         /// <summary>A siege's hill health against the step's own: 1, or less on the Moon for every thread cut past the ones that open it.</summary>
-        public float HillShare = 1f;
+        public float HillStrength = 1f;
         public List<PlannedWave> Waves = new List<PlannedWave>();
         public List<PlannedHazard> Hazards = new List<PlannedHazard>();
 

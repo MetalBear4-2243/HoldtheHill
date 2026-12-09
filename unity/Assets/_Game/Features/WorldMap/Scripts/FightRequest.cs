@@ -39,7 +39,7 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>The hex's distance from the start hex in steps; the siege's hill and defence grow with it.</summary>
         public int Step { get; private set; }
         /// <summary>A siege's hill health against the step's own (1, or less on the Moon for threads cut past the ones that open it).</summary>
-        public float HillShare { get; private set; } = 1f;
+        public float HillStrength { get; private set; } = 1f;
         /// <summary>The fight's seed; the same hex always gets the same siege defence.</summary>
         public int Seed { get; private set; }
         /// <summary>The kingdom this hex frees, or empty. Set for every fight on a kingdom tile.</summary>
@@ -94,7 +94,7 @@ namespace HoldTheHill.Features.WorldMap
                 IsBossHex = context.BossHex,
                 IsSiege = plan.IsSiege,
                 Step = plan.Step,
-                HillShare = plan.HillShare,
+                HillStrength = plan.HillStrength,
                 Seed = plan.Seed,
                 IsBoss = !plan.IsSiege && context.Fight == FightTuning.WedgesPerHex && (context.BossHex || context.IsMoon),
                 ClaimAmber = claimAmber,

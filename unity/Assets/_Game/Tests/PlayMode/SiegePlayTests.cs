@@ -322,7 +322,7 @@ namespace HoldTheHill.Tests
             Debug.Log($"[SiegeBalance] moon threads={threads} share={campaign.MoonQueenHealthShare(threads):0.00}");
             yield return Balance(new SiegeDirector.Request
             {
-                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillShare = campaign.MoonQueenHealthShare(threads),
+                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillStrength = campaign.MoonQueenHealthShare(threads),
             }, strategy);
         }
 
@@ -333,7 +333,7 @@ namespace HoldTheHill.Tests
             var campaign = new FightTuning();
             yield return Balance(new SiegeDirector.Request
             {
-                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillShare = campaign.MoonQueenHealthShare(4),
+                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillStrength = campaign.MoonQueenHealthShare(4),
             }, SiegeBot.Strategy.Balanced);
         }
 
@@ -367,7 +367,7 @@ namespace HoldTheHill.Tests
             Debug.Log($"[SiegeBalance] step={step} seed={seed} strategy={strategy} outcome={run.Outcome} " +
                       $"secondsLeft={Mathf.Max(0f, siege.SecondsLeft):0} hill={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} " +
                       $"broodLeft={siege.BroodLeft} antsSent={siege.Muster.AntsSent} charges={bot.Charges} " +
-                      $"towers={towers} startUpgrades={levels}" + (request.Moon ? $" moon=True hillShare={(request.HillShare > 0f ? request.HillShare : 1f):0.00}" : string.Empty));
+                      $"towers={towers} startUpgrades={levels}" + (request.Moon ? $" moon=True hillStrength={(request.HillStrength > 0f ? request.HillStrength : 1f):0.00}" : string.Empty));
         }
 
         // ---- Helpers --------------------------------------------------------------------------
