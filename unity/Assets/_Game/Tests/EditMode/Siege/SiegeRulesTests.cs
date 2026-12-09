@@ -12,6 +12,16 @@ namespace HoldTheHill.Tests.Siege
     /// <summary>The siege's plain rules: the muster, the win and lose rule, the amber, the numbers.</summary>
     public class SiegeRulesTests
     {
+        // Five kingdoms (12-08): every kingdom has a tile, so a colony can besiege its own kingdom's hill.
+        [Test]
+        public void HillName_SaysRival_WhenTheHillIsOfThePlayersOwnKingdom()
+        {
+            Assert.AreEqual("Fire Ants hill", SiegeStrings.HillName("Fire Ants", false, false));
+            Assert.AreEqual("Rival Fire Ants hill", SiegeStrings.HillName("Fire Ants", false, true));
+            Assert.AreEqual(SiegeStrings.MoonHill, SiegeStrings.HillName("Fire Ants", true, true));
+            Assert.AreEqual(SiegeStrings.EnemyHill, SiegeStrings.HillName("", false, false));
+        }
+
         // Worker 20/1, Crazy Swarm 30/4, Fire Sapper 60/1.
         private static SiegeMuster Muster(int brood = 50, int cap = 12) => new SiegeMuster(
             new[] { new SiegeMuster.Card(20, 1), new SiegeMuster.Card(30, 4), new SiegeMuster.Card(60, 1) }, brood, cap);

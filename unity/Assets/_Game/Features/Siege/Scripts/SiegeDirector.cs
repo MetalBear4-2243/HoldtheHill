@@ -391,9 +391,9 @@ namespace HoldTheHill.Features.Siege
                 _thread.Show(SiegeThreadView.ThreadState.Intact);
             }
 
-            string hillName = _request.Moon ? SiegeStrings.MoonHill
-                : string.IsNullOrEmpty(KingdomName) ? SiegeStrings.EnemyHill
-                : string.Format(SiegeStrings.EnemyHillFormat, KingdomName);
+            bool ownKingdom = !_request.Moon && !string.IsNullOrEmpty(_request.KingdomId)
+                && _request.KingdomId == ColonyGrowth.Chosen;
+            string hillName = SiegeStrings.HillName(KingdomName, _request.Moon, ownKingdom);
             MakeLabel(hillName, hillAt + new Vector3(0f, -1.25f, 0f), new Color(1f, 0.82f, 0.78f));
             MakeLabel(SiegeStrings.YourCamp, campAt + new Vector3(0f, -1.25f, 0f), new Color(0.8f, 1f, 0.82f));
 

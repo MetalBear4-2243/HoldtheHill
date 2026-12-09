@@ -14,6 +14,19 @@ namespace HoldTheHill.Features.Siege
         public const string MoonHill = "Moon Hill";
         /// <summary>{0} = kingdom name.</summary>
         public const string EnemyHillFormat = "{0} hill";
+        /// <summary>
+        /// {0} = kingdom name. The besieged hill is of the player's own kingdom (every kingdom has a tile since
+        /// the five-kingdom board, so Fire can besiege Fire): the two hills look the same, so the words tell them apart.
+        /// </summary>
+        public const string RivalHillFormat = "Rival {0} hill";
+
+        /// <summary>The words under the besieged hill.</summary>
+        public static string HillName(string kingdomName, bool moon, bool playersOwnKingdom)
+        {
+            if (moon) return MoonHill;
+            if (string.IsNullOrEmpty(kingdomName)) return EnemyHill;
+            return string.Format(playersOwnKingdom ? RivalHillFormat : EnemyHillFormat, kingdomName);
+        }
         public const string YourCamp = "Your swarm";
         public const string TopBarTag = "Siege";
         /// <summary>{0} = time left.</summary>
