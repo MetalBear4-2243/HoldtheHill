@@ -697,10 +697,7 @@ namespace HoldTheHill.Features.WorldMap
         {
             string name = region != null ? region.DisplayName : "";
             if (choosing || !_state.HasStart) return name;
-            int step = MapRules.StepOf(_state, e.Coord);
-            if (step == 0) return name;
-            string steps = step == 1 ? CampaignStrings.StepsOne : string.Format(CampaignStrings.StepsFormat, step);
-            return string.Format(CampaignStrings.RegionLineFormat, name, steps);
+            return CampaignStrings.RegionLine(name, MapRules.StepOf(_state, e.Coord), e.Kind == HexKind.Moon);
         }
 
         string RewardFor(HexEntry e, HexStatus status)

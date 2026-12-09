@@ -53,6 +53,18 @@ namespace HoldTheHill.Features.WorldMap
         public const string RewardMoon = "The Moon Queen";
         public const string RewardMoonDone = "The last thread is cut";
         public const string RegionLineFormat = "{0}, {1} from home";
+        // The Moon's fight is planned at a fixed far step (FightTuning.MoonMinStep) from every start, so its
+        // distance from home would mislead: the Dunes start is 3 steps away and the fight is as hard as step 6.
+        public const string MoonRegionLineFormat = "{0}, always a far fight";
+
+        /// <summary>The line under a hex's title: its region and how far from home it is.</summary>
+        public static string RegionLine(string regionName, int step, bool moon)
+        {
+            if (moon) return string.Format(MoonRegionLineFormat, regionName);
+            if (step <= 0) return regionName;
+            return string.Format(RegionLineFormat, regionName, step == 1 ? StepsOne : string.Format(StepsFormat, step));
+        }
+
         public const string StepsOne = "1 step";
         public const string StepsFormat = "{0} steps";
         public const string ThreadsFormat = "Threads cut {0} / {1}";

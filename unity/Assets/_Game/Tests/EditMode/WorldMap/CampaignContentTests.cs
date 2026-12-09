@@ -42,6 +42,18 @@ namespace HoldTheHill.Tests.WorldMap
         private static readonly HexCoord GardenStart = At(0, 3);
         private static readonly HexCoord CarpenterTile = At(1, 2);
 
+        // KC (12-08): the Moon's fight is planned at a fixed far step from every start, so its panel line never
+        // gives a distance from home (it read "3 steps from home" from the Dunes for a step-6 fight).
+        [Test]
+        public void RegionLine_GivesStepsFromHome_ButNeverForTheMoon()
+        {
+            Assert.AreEqual("Garden", CampaignStrings.RegionLine("Garden", 0, false));
+            Assert.AreEqual("Garden, 1 step from home", CampaignStrings.RegionLine("Garden", 1, false));
+            Assert.AreEqual("Dunes, 4 steps from home", CampaignStrings.RegionLine("Dunes", 4, false));
+            Assert.AreEqual("Moon, always a far fight", CampaignStrings.RegionLine("Moon", 3, true));
+            StringAssert.DoesNotContain("from home", CampaignStrings.RegionLine("Moon", 6, true));
+        }
+
         [Test]
         public void TheBoard_IsSixByFour_WithThreeStartsThreeBossesTheMoonFiveKingdomsAndTwelveBonuses()
         {
