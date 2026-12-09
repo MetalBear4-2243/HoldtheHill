@@ -12,6 +12,19 @@ namespace HoldTheHill.Tests.Siege
     /// <summary>The siege's plain rules: the muster, the win and lose rule, the amber, the numbers.</summary>
     public class SiegeRulesTests
     {
+        // KC part 2 (12-08, owner: tighten the far siege): the far hills grew, the near hill and the Moon Hill did not.
+        [Test]
+        public void HillHealth_NearStays_FarGrew_AndTheMoonHillKeepsItsTable()
+        {
+            var tuning = new SiegeTuning();
+            Assert.AreEqual(170, tuning.HillHealth(1, false), "near (step 1): unchanged");
+            Assert.AreEqual(196, tuning.HillHealth(3, false), "middle (step 3): was 182");
+            Assert.AreEqual(222, tuning.HillHealth(5, false), "far (step 5): was 194");
+            Assert.AreEqual(240, tuning.HillHealth(6, true, 1f), "the Moon Hill, three threads cut");
+            Assert.AreEqual(204, tuning.HillHealth(6, true, 0.85f), "four threads");
+            Assert.AreEqual(168, tuning.HillHealth(6, true, 0.7f), "all five");
+        }
+
         // Owner (12-08): the besieged hill never relies on its label or on colour alone.
         [Test]
         public void RivalFlag_IsAShape_BlackClothWhiteCrossOnAPole()

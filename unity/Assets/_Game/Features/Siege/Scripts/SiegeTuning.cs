@@ -33,16 +33,22 @@ namespace HoldTheHill.Features.Siege
         /// <summary>Seconds of "the hill wakes" before the clock and the drip start: the defence goes up.</summary>
         public float WakeSeconds = 3f;
 
-        /// <summary>The enemy hill's health at distance 0, and what each step of distance adds.</summary>
-        public int HillHealthBase = 164;
-        public int HillHealthPerStep = 6;
+        /// <summary>
+        /// The enemy hill's health at distance 0, and what each step of distance adds: 170 at step 1, 196 at
+        /// step 3, 222 at step 5. 157 + 13 a step since KC part 2 (12-08, owner: "tighten the far siege"); it
+        /// was 164 + 6 (170, 182, 194), and the Balanced bot broke the far hill with 33 s to spare. The lever is
+        /// coarse: every hill from 206 to 224 leaves it 23 to 33 s, and 225 and more leave 12 s or less.
+        /// </summary>
+        public int HillHealthBase = 157;
+        public int HillHealthPerStep = 13;
 
         /// <summary>
-        /// The Moon Hill has this many times a kingdom hill's health. 1.20 since the five-kingdom board (KC,
-        /// 12-08): the Moon is fought at step 6 there (hill 240 with three threads cut, 204 with four, 168 with
-        /// all five; see FightTuning.MoonQueenWeakenPerThread). It was 1.10 at step 9 on the 8 x 6 board (SG).
+        /// The Moon Hill has this many times a kingdom hill's health. The Moon is fought at step 6 (KC, 12-08),
+        /// where a kingdom hill has 235; 1.0213 keeps the Moon Hill at 240 with three threads cut, 204 with
+        /// four and 168 with all five (see FightTuning.MoonQueenWeakenPerThread), as it was at 1.20 before the
+        /// far hills grew. It was 1.10 at step 9 on the 8 x 6 board (SG).
         /// </summary>
-        public float MoonHillFactor = 1.2f;
+        public float MoonHillFactor = 1.0213f;
 
         /// <summary>
         /// The defence is counted in towers and levels, never in Honeydew, so a change to the shop's
