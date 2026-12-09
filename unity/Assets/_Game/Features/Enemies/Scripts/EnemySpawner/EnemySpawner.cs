@@ -321,10 +321,10 @@ public class EnemySpawner : MonoBehaviour
 
         // World Map hook: a battle started from the campaign map brings its own (scaled) waves.
         // With no map battle pending this is skipped and the spawner behaves exactly as before.
-        if (MapBattle.TryConsume(out IReadOnlyList<Wave> mapWaves, out float mapHealthFactor))
+        if (MapBattle.TryConsume(out FightRequest fight))
         {
-            activeWaves = new List<Wave>(mapWaves);
-            BeginMapHealthScaling(mapHealthFactor);
+            activeWaves = new List<Wave>(fight.Waves);
+            BeginMapHealthScaling(fight);
         }
         else
         {
@@ -338,13 +338,15 @@ public class EnemySpawner : MonoBehaviour
     }
 
     // ---- World Map battle scaling (only active when Start() consumed a pending map battle) ----
+    private FightRequest mapFight; // the fight this spawner took; never changes while it plays
     private float mapHealthFactor = 1f;
     private int mapSpawnsTotal;
     private int mapSpawnsDone;
 
-    private void BeginMapHealthScaling(float factor)
+    private void BeginMapHealthScaling(FightRequest fight)
     {
-        mapHealthFactor = factor;
+        mapFight = fight;
+        mapHealthFactor = fight.HealthFactor;
         mapSpawnsDone = 0;
         mapSpawnsTotal = 0;
         foreach (Wave wave in activeWaves)
@@ -361,14 +363,14 @@ public class EnemySpawner : MonoBehaviour
     {
         mapSpawnsDone++;
         // The boss is the last enemy spawned from the last wave of a boss list.
-        // Campaign fights end some waves with a champion (a brute or a boss): MapBattle says so.
-        bool isMapBoss = (MapBattle.IsBoss || MapBattle.LastEnemyIsChampion) && mapSpawnsDone == mapSpawnsTotal;
-        ScaleHealth(enemy, mapHealthFactor * (isMapBoss ? MapBattle.BossHealthFactor : 1f));
+        // Campaign fights end some waves with a champion (a brute or a boss): the fight says so.
+        bool isMapBoss = (mapFight.IsBoss || mapFight.LastEnemyIsChampion) && mapSpawnsDone == mapSpawnsTotal;
+        ScaleHealth(enemy, mapHealthFactor * (isMapBoss ? mapFight.BossHealthFactor : 1f));
 
         // A champion brute is drawn bigger (1.4x); bosses keep their own size (scale 1).
-        if (isMapBoss && MapBattle.ChampionScale != 1f)
+        if (isMapBoss && mapFight.ChampionScale != 1f)
         {
-            enemy.transform.localScale *= MapBattle.ChampionScale;
+            enemy.transform.localScale *= mapFight.ChampionScale;
         }
     }
 

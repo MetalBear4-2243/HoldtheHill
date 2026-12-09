@@ -39,6 +39,17 @@ namespace HoldTheHill.Core
         /// </summary>
         public string LastLevelId { get; private set; }
 
+        /// <summary>
+        /// What the open level was started with, or null. A campaign fight comes in here
+        /// (<see cref="LoadLevel(string, object)"/>); a level opened by a level button, from the nest
+        /// or with Play in its own scene has none. <see cref="RestartLevel"/> keeps it, so the same
+        /// fight is played again; leaving for Home, the World Map or another level drops it.
+        /// </summary>
+        public object LevelHandOff { get; private set; }
+
+        /// <summary>How many level loads went through, restarts included. Tells one load of a level from the next.</summary>
+        public int LevelLoads { get; private set; }
+
         /// <summary>The id of the level whose scenes are open, or null on the home screen.</summary>
         public string OpenLevelId
         {
@@ -69,8 +80,17 @@ namespace HoldTheHill.Core
             }
         }
 
-        /// <summary>Leaves whatever is open (home screen or level) and opens the level's scene pair.</summary>
+        /// <summary>Leaves whatever is open (home screen or level) and opens the level's scene pair, with no hand-off.</summary>
         public void LoadLevel(string levelId)
+        {
+            LoadLevel(levelId, null);
+        }
+
+        /// <summary>
+        /// Opens the level's scene pair and gives it <paramref name="handOff"/> (see <see cref="LevelHandOff"/>).
+        /// Core does not know what it is; the feature that passes it reads it back.
+        /// </summary>
+        public void LoadLevel(string levelId, object handOff)
         {
             if (string.IsNullOrEmpty(levelId))
             {
@@ -81,6 +101,8 @@ namespace HoldTheHill.Core
             if (!_busy)
             {
                 LastLevelId = levelId;
+                LevelHandOff = handOff;
+                LevelLoads++;
                 StartCoroutine(SwitchRoutine(levelId));
             }
         }
@@ -95,7 +117,13 @@ namespace HoldTheHill.Core
                 return;
             }
 
-            LoadLevel(levelId);
+            LoadLevel(levelId, LevelHandOff);
+        }
+
+        /// <summary>Forgets the open level's hand-off without leaving the level.</summary>
+        public void DropLevelHandOff()
+        {
+            LevelHandOff = null;
         }
 
         /// <summary>Leaves the level for the home screen.</summary>
@@ -103,6 +131,7 @@ namespace HoldTheHill.Core
         {
             if (!_busy)
             {
+                LevelHandOff = null;
                 StartCoroutine(SwitchRoutine(null));
             }
         }
@@ -112,6 +141,7 @@ namespace HoldTheHill.Core
         {
             if (!_busy)
             {
+                LevelHandOff = null;
                 StartCoroutine(SwitchRoutine(null, _worldMapScene));
             }
         }

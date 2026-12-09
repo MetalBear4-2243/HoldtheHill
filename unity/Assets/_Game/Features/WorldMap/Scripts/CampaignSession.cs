@@ -50,8 +50,8 @@ namespace HoldTheHill.Features.WorldMap
             string bootCamp = IsStartHex(state, entry) ? CampaignRules.BootCampLevelFor(fight) : null;
             if (bootCamp != null)
             {
-                MapBattle.BeginTutorial(coord, fight);
-                loader.LoadLevel(bootCamp);
+                MapBattle.Clear();
+                MapBattle.Load(loader, bootCamp, FightRequest.ForTutorial(coord, fight));
                 return true;
             }
 
@@ -68,37 +68,34 @@ namespace HoldTheHill.Features.WorldMap
             BuffTotals buffs = HexBuffs.Sum(layout, state);
             FightContext context = ContextFor(entry, region, fight);
 
-            if (fight == FightTuning.SiegeFight)
-            {
-                BeginSiege(context, plan, buffs, ClaimText(entry));
-            }
-            else
-            {
-                bool claims = fight == FightTuning.WedgesPerHex && !context.HasSiege;
-                int amber = claims && entry.Buff != null && entry.Buff.Kind == HexBuffKind.AmberCache ? entry.Buff.Amount : 0;
-                MapBattle.Begin(context, plan, waves, buffs, amber, ClaimText(entry));
-            }
+            bool siege = fight == FightTuning.SiegeFight;
+            bool claims = fight == FightTuning.WedgesPerHex && !context.HasSiege;
+            int amber = !siege && claims && entry.Buff != null && entry.Buff.Kind == HexBuffKind.AmberCache ? entry.Buff.Amount : 0;
+            FightRequest request = siege
+                ? SiegeRequest(context, plan, buffs, ClaimText(entry))
+                : FightRequest.ForPlan(context, plan, waves, buffs, amber, ClaimText(entry));
 
             BattlefieldChoice.Set(field, FightPlanBinder.ToHazards(plan, region, field));
             RailFeed.SetExtraBuffs(ExtraBuffRows(layout, buffs));
             if (fight <= FightTuning.WedgesPerHex) RailFeed.SetTriangles(fight - 1, fight);
             else RailFeed.SetTriangles(FightTuning.WedgesPerHex, 0);
 
-            loader.LoadLevel(LevelCatalogue.FieldLevelId);
+            // The fight rides on the scene load: a restart replays it, leaving the level drops it.
+            MapBattle.Load(loader, LevelCatalogue.FieldLevelId, request);
+            if (siege) PowerUpTeaching.FightAllows = _ => false; // no power-up drops in a siege
             return true;
         }
 
         /// <summary>
-        /// The entry point of fight 7 on a kingdom tile and on the Moon: the siege (DESIGN 5). The
-        /// plan has no waves; the Siege feature's director reads <see cref="MapBattle.IsSiege"/>,
-        /// <see cref="MapBattle.Step"/> and <see cref="MapBattle.Seed"/> in the level and runs the
-        /// reversed fight. Everything after the win (<see cref="MapBattleResult"/>: thread cut,
-        /// kingdom freed, hex claimed) keys on the same flag. No power-up drops in a siege.
+        /// Fight 7 on a kingdom tile and on the Moon: the siege (DESIGN 5). The plan has no waves; the
+        /// Siege feature's director reads <see cref="MapBattle.IsSiege"/>, <see cref="MapBattle.Step"/>
+        /// and <see cref="MapBattle.Seed"/> in the level and runs the reversed fight. Everything after
+        /// the win (<see cref="MapBattleResult"/>: thread cut, kingdom freed, hex claimed) keys on the
+        /// same flag. No power-up drops in a siege (<see cref="Launch"/> closes the gate).
         /// </summary>
-        public static void BeginSiege(FightContext context, FightPlan plan, BuffTotals buffs, string claimText)
+        public static FightRequest SiegeRequest(FightContext context, FightPlan plan, BuffTotals buffs, string claimText)
         {
-            MapBattle.Begin(context, plan, new List<Wave>(), buffs, 0, claimText);
-            PowerUpTeaching.FightAllows = _ => false;
+            return FightRequest.ForPlan(context, plan, new List<Wave>(), buffs, 0, claimText);
         }
 
         /// <summary>The generated plan for fight <paramref name="fight"/> (1 to 7) of a hex. Not for the start hex's Boot Camp fights.</summary>
