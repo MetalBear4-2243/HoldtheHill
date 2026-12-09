@@ -24,6 +24,10 @@ namespace HoldTheHill.Features.UI
         [Tooltip("How long the 'already max level' and 'slot full' notices stay, in unscaled seconds.")]
         [SerializeField, Min(0.5f)] private float _noticeSeconds = 2f;
 
+        [Tooltip("The label's left margin while the icon shows, so the words start right of it. With no icon (empty, a " +
+                 "countdown, a used power-up's notice) the words use the whole width inside the kit frame. Set by the HUD builder.")]
+        [SerializeField, Min(0f)] private float _iconRoom;
+
         private readonly TimedNotice _notice = new TimedNotice();
         private LevelPowerUps _powerUps;
         private bool _noticeShown;
@@ -223,6 +227,14 @@ namespace HoldTheHill.Features.UI
             {
                 _icon.sprite = _powerUps.Settings.IconFor(held.Value);
                 _icon.color = _powerUps.Settings.ColorFor(held.Value);
+            }
+
+            // FX3 (12-08): the words keep clear of the icon only while it shows.
+            float left = hasIcon ? _iconRoom : 0f;
+            Vector4 margin = _label.margin;
+            if (!Mathf.Approximately(margin.x, left))
+            {
+                _label.margin = new Vector4(left, margin.y, margin.z, margin.w);
             }
 
             if (held != null)

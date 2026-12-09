@@ -67,16 +67,20 @@ namespace HoldTheHill.Features.PowerUps
             }
         }
 
-        /// <summary>The short line the slot shows right after the power-up was used.</summary>
+        /// <summary>
+        /// The short line the slot shows right after the power-up was used. FX3 (12-08): each fits three lines of the
+        /// rail slot at 21 (92 units wide, inside the widest kit frame and right of the icon); four of the old lines
+        /// ran to four and were cut off ("Flood! Every bug is slowed").
+        /// </summary>
         public static string Used(PowerUpKind kind, PowerUpSettings settings)
         {
             switch (kind)
             {
-                case PowerUpKind.SwarmFrenzy: return "Frenzy! Ants attack faster";
-                case PowerUpKind.RoyalGift: return "Gift given: free upgrade";
+                case PowerUpKind.SwarmFrenzy: return "Frenzy! Ants bite faster";
+                case PowerUpKind.RoyalGift: return "Gift: free upgrade";
                 case PowerUpKind.RoyalJelly: return string.Format("Queen healed +{0:0.#}", settings != null ? settings.JellyHeal : 20f);
-                case PowerUpKind.StickyFlood: return "Flood! Every bug is slowed";
-                case PowerUpKind.AcidRain: return string.Format("Acid Rain! {0:0.#} to every bug", settings != null ? settings.RainDamage : 30f);
+                case PowerUpKind.StickyFlood: return "Flood! Bugs slowed";
+                case PowerUpKind.AcidRain: return string.Format("Acid! {0:0.#} to every bug", settings != null ? settings.RainDamage : 30f);
                 case PowerUpKind.HardShell: return "Shell up! No stuns or misses";
                 default: return string.Empty;
             }

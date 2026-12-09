@@ -917,13 +917,37 @@ namespace HoldTheHill.EditorTools
                     // I-D (12-08): the label ended 8 units in, under the kit button's frame, so "No power-up" ran into
                     // the frame art ("No power-u"). It now ends inside the widest frame of the slot's kit pieces and
                     // wraps a word to the next line when the row is full.
-                    float frame = WidestKitBorder(KitSlot.ButtonNormal, KitSlot.ButtonHover, KitSlot.ButtonPressed, KitSlot.ButtonDisabled);
-                    label.rectTransform.offsetMin = new Vector2(SlotLabelLeft, 8f);
-                    label.rectTransform.offsetMax = new Vector2(-frame, -8f);
+                    // FX3 (12-08): inside the frame at the top and bottom too (a used power-up's notice ran to four
+                    // lines over the frame), and from the frame on the left; PowerUpSlotPanel moves the words right of
+                    // the icon while it shows (_iconRoom).
+                    KitSlot[] pieces = { KitSlot.ButtonNormal, KitSlot.ButtonHover, KitSlot.ButtonPressed, KitSlot.ButtonDisabled };
+                    float frame = WidestKitBorder(pieces);
+                    float frameY = WidestKitBorder(false, pieces);
+                    label.rectTransform.offsetMin = new Vector2(frame, frameY);
+                    label.rectTransform.offsetMax = new Vector2(-frame, -frameY);
+                    label.margin = Vector4.zero;
                     label.alignment = TextAlignmentOptions.MidlineLeft;
                     label.textWrappingMode = TextWrappingModes.Normal;
                     Shrinks(label, 12f, 20f);
-                    CheckSlotLabel(label, RailInner - SlotLabelLeft - frame);
+                    float iconRoom = Mathf.Max(0f, SlotLabelLeft - frame);
+                    slotSo.FindProperty("_iconRoom").floatValue = iconRoom;
+                    slotSo.ApplyModifiedPropertiesWithoutUndo();
+                    CheckSlotLabel(label, RailInner - 2f * frame, SlotHeight - 2f * frameY, iconRoom);
+
+                    // FX3 (12-08): a used power-up's notice shows on the disabled piece (the slot is empty), in the
+                    // normal piece's text colour: black on 72 grey in the Army kit (2:1). The words now take the
+                    // disabled piece's text colour while the slot cannot be clicked: 4.58:1 or better in every kit.
+                    if (slotSo.FindProperty("_button").objectReferenceValue is Button stateButton)
+                    {
+                        RailButtonLabels colours = stateButton.GetComponent<RailButtonLabels>();
+                        if (colours == null)
+                        {
+                            colours = stateButton.gameObject.AddComponent<RailButtonLabels>();
+                        }
+
+                        colours.SetForBuilder(KitSlot.ButtonNormal, KitSlot.ButtonDisabled, new[] { label });
+                        EditorUtility.SetDirty(colours);
+                    }
                 }
             }
         }
@@ -934,7 +958,10 @@ namespace HoldTheHill.EditorTools
 
         // The widest left or right 9-slice border, in canvas units, that any UI kit gives these pieces: a kit draws its
         // borders at KingdomUiKit.PixelScale canvas units per kit pixel (KitImage).
-        private static float WidestKitBorder(params KitSlot[] slots)
+        private static float WidestKitBorder(params KitSlot[] slots) => WidestKitBorder(true, slots);
+
+        // The same for the left and right borders (sides) or the top and bottom ones.
+        private static float WidestKitBorder(bool sides, params KitSlot[] slots)
         {
             float widest = 0f;
             foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(KingdomUiKit)))
@@ -951,7 +978,8 @@ namespace HoldTheHill.EditorTools
                     if (piece != null && piece.HasFrames)
                     {
                         Vector4 border = piece.Frames[0].border;
-                        widest = Mathf.Max(widest, Mathf.Max(border.x, border.z) * KingdomUiKit.PixelScale);
+                        float edge = sides ? Mathf.Max(border.x, border.z) : Mathf.Max(border.y, border.w);
+                        widest = Mathf.Max(widest, edge * KingdomUiKit.PixelScale);
                     }
                 }
             }
@@ -959,32 +987,53 @@ namespace HoldTheHill.EditorTools
             return widest;
         }
 
-        // The slot label's fit check (as the tower card's plates): every word the slot can show, at the label's smallest
-        // size, must fit the label's width on its own line. The label wraps between words; "power-up" never breaks.
-        private static void CheckSlotLabel(TMP_Text label, float room)
+        // The slot label's fit check (as the tower card's plates), for every text the slot can show, at the label's
+        // smallest size: each word fits the row on its own (the label wraps between words; "power-up" never breaks),
+        // and the whole text fits the label's height. FX3 (12-08): it measured words only, so a notice that wrapped to
+        // four lines passed. Texts shown with the icon (a name, "Click a tower", "Slot full", "Already max level") get
+        // the row right of the icon; the empty line and the countdowns get the whole row. A used power-up's notice is
+        // checked on the narrow row too: a drop picked up while it shows brings the icon back.
+        private static void CheckSlotLabel(TMP_Text label, float width, float height, float iconRoom)
         {
-            var texts = new List<string>
+            PowerUpSettings settings = null;
+            foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(PowerUpSettings)))
+            {
+                settings = AssetDatabase.LoadAssetAtPath<PowerUpSettings>(AssetDatabase.GUIDToAssetPath(guid));
+                if (settings != null)
+                {
+                    break;
+                }
+            }
+
+            float frenzy = settings != null ? settings.FrenzyDuration : 6f;
+            float shell = settings != null ? settings.ShellDuration : 10f;
+            var narrow = new List<string> { PowerUpStrings.PickTower, UiStrings.SlotFull, UiStrings.GiftAtMaxLevel };
+            var wide = new List<string>
             {
                 UiStrings.PowerUpEmpty,
-                PowerUpStrings.PickTower,
-                PowerUpStrings.ClickToUse,
-                string.Format(PowerUpStrings.FrenzyRunningFormat, 99),
-                string.Format(PowerUpStrings.ShellRunningFormat, 99),
+                PowerUpSlotPanel.RunningLabel(frenzy, 0f),
+                PowerUpSlotPanel.RunningLabel(0f, shell),
+                PowerUpSlotPanel.RunningLabel(frenzy, shell),
             };
 
             foreach (PowerUpKind kind in System.Enum.GetValues(typeof(PowerUpKind)))
             {
-                texts.Add(PowerUpStrings.Name(kind));
-                texts.Add(PowerUpStrings.Used(kind, null));
+                narrow.Add(PowerUpSlotPanel.NameLabel(kind));
+                narrow.Add(PowerUpStrings.Used(kind, settings));
             }
 
             float saved = label.fontSize;
             bool auto = label.enableAutoSizing;
+            Vector4 margin = label.margin;
             label.enableAutoSizing = false;
             label.fontSize = auto ? label.fontSizeMin : label.fontSize;
-            float worst = float.MaxValue;
+            label.margin = Vector4.zero;
+            float worstWidth = float.MaxValue;
+            float worstHeight = float.MaxValue;
             string worstWord = string.Empty;
-            foreach (string text in texts)
+            string worstText = string.Empty;
+
+            void Measure(string text, float room)
             {
                 string plain = System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", string.Empty);
                 foreach (string word in plain.Split(' ', '\n'))
@@ -995,18 +1044,37 @@ namespace HoldTheHill.EditorTools
                     }
 
                     float spare = room - label.GetPreferredValues(word, 9999f, 9999f).x;
-                    if (spare < worst)
+                    if (spare < worstWidth)
                     {
-                        worst = spare;
+                        worstWidth = spare;
                         worstWord = word;
                     }
                 }
+
+                float spareHeight = height - label.GetPreferredValues(text, room, 9999f).y;
+                if (spareHeight < worstHeight)
+                {
+                    worstHeight = spareHeight;
+                    worstText = text.Replace("\n", " / ");
+                }
+            }
+
+            foreach (string text in narrow)
+            {
+                Measure(text, width - iconRoom);
+            }
+
+            foreach (string text in wide)
+            {
+                Measure(text, width);
             }
 
             label.fontSize = saved;
             label.enableAutoSizing = auto;
-            string line = $"[HudLayoutBuilder] power-up slot label: {room:0} units wide, smallest spare width {worst:0} units (\"{worstWord}\").";
-            if (worst < 0f)
+            label.margin = margin;
+            string line = $"[HudLayoutBuilder] power-up slot label: {width - iconRoom:0} units wide with the icon, {width:0} without, "
+                + $"{height:0} tall; smallest spare width {worstWidth:0} units (\"{worstWord}\"), smallest spare height {worstHeight:0} units (\"{worstText}\").";
+            if (worstWidth < 0f || worstHeight < 0f)
             {
                 Debug.LogWarning(line);
             }
