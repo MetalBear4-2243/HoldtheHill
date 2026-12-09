@@ -674,7 +674,7 @@ namespace HoldTheHill.EditorTools
         /// label, in the kit's text colour: a rail button's face is 38 to 54 units high in the kits (the pieces are
         /// fixed 66 x 36 and 66 x 40 px pictures), so the key sat on the bottom frame, white on Sugar's stripes.
         /// </summary>
-        internal static void KeyHint(Button button, string key, int layer, KitSlot colourFrom = KitSlot.ButtonNormal)
+        internal static void KeyHint(Button button, string key, int layer, KitSlot colourFrom = KitSlot.ButtonNormal, Vector2? tagOffset = null)
         {
             Transform old = button.transform.Find("Key Hint");
             if (old != null)
@@ -695,8 +695,17 @@ namespace HoldTheHill.EditorTools
                 Shrinks(label, MinReadable, RailButtonLabelSize);
             }
 
-            KeyTag(button.transform, key, new Vector2(1f, 0f), new Vector2(-2f, 2f), layer);
+            KeyTag(button.transform, key, new Vector2(1f, 0f), tagOffset ?? new Vector2(-2f, 2f), layer);
         }
+
+        /// <summary>
+        /// SM (12-09): where Charge's key tag sits, from the button's bottom right corner. The kit pieces are
+        /// 66 x 40 px pictures drawn at their own shape on the 184 x 120 button, and the drawn part stops up to
+        /// 4 px short of the picture's right side and foot (Fire's and plain's disabled piece), which is 11.2 and
+        /// 15.4 units on the button. At (-2, 2) the tag hung in that empty strip, outside the drawn box. Here it
+        /// lies on the frame's bottom right corner in all six kits, 7 units under the label's lowest letter.
+        /// </summary>
+        internal static readonly Vector2 KeyTagInsidePiece = new Vector2(-14f, 18f);
 
         /// <summary>
         /// The widest frame of a rail button's piece, in units, on a 184-wide button: 12 kit px of 66 at the sides

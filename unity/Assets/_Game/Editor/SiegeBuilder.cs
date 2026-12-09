@@ -777,7 +777,8 @@ namespace HoldTheHill.EditorTools
             TextMeshProUGUI chargeLabel = B.MakeText(chargeImage.transform, "Label", SiegeStrings.Charge, 26, TextAlignmentOptions.Center, layer);
             chargeLabel.color = HudLayoutBuilder.PlateTextColor;
             KitDressing.Text(chargeLabel, KitText.Role.Small, KitSlot.ChargeNormal);
-            HudLayoutBuilder.KeyHint(charge, SiegeStrings.ChargeKey, layer, KitSlot.ChargeNormal);
+            // SM (12-09): the key tag inside the drawn piece, not in the empty strip under it.
+            HudLayoutBuilder.KeyHint(charge, SiegeStrings.ChargeKey, layer, KitSlot.ChargeNormal, HudLayoutBuilder.KeyTagInsidePiece);
             HudLayoutBuilder.RailLabels(charge, KitSlot.ChargeNormal, KitSlot.ChargeDisabled);
 
             // -- Top bar: "Siege 2:41" where the wave count is.

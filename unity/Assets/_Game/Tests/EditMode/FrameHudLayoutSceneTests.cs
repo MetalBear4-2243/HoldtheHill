@@ -123,6 +123,28 @@ namespace HoldTheHill.Tests
             }
         }
 
+        // SM (12-09): Charge's key tag lies inside the kit piece's drawn box. The drawn part stops up to 11.2 units
+        // short of the button's right side and 15.4 short of its foot (4 kit px of a 66 x 40 picture on 184 x 120),
+        // and the tag used to hang in that empty strip. It also stays under the label's letters (lowest at 51).
+        [Test]
+        public void ChargeKeyTag_LiesInsideTheDrawnPiece_UnderTheLabel()
+        {
+            Transform charge = null;
+            foreach (Transform t in _canvas.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Siege Charge Button") charge = t;
+            }
+
+            Assert.IsNotNull(charge, "Siege Charge Button");
+            var tag = charge.Find(ShopPlacerBinding.KeyTagName) as RectTransform;
+            Assert.IsNotNull(tag, "Charge has a key tag");
+            Assert.AreEqual(new Vector2(1f, 0f), tag.pivot);
+            Assert.AreEqual(new Vector2(1f, 0f), tag.anchorMin);
+            Assert.LessOrEqual(tag.anchoredPosition.x, -12f, "inside the piece's right side");
+            Assert.GreaterOrEqual(tag.anchoredPosition.y, 16f, "inside the piece's foot");
+            Assert.LessOrEqual(tag.anchoredPosition.y + tag.sizeDelta.y, 48f, "under the label's letters");
+        }
+
         // KC (12-08): the objective line shrinks to fit its block and is never cut off with dots.
         [Test]
         public void ObjectiveLine_ShrinksToFit_AndIsNeverCutOff()
