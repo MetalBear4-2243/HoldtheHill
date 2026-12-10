@@ -329,6 +329,62 @@ namespace HoldTheHill.Tests
 
         // Kingdoms with a roster of their own. Winter and Sugar have none on this branch (they leave the
         // game, 12-09) and sell the level's list, so the roster rule does not apply to them.
+        // ---- Shared lists ---------------------------------------------------------------------
+
+        [Test]
+        public void TheShopInTheUiScene_HasACard_ForEveryRosterTower()
+        {
+            // The shop makes one card per tower in its list; a roster tower with no card could not be bought.
+            // The list is an override on Adam's TowerList prefab in UI.unity (the prefab keeps its eight).
+            string scene = System.IO.File.ReadAllText("Assets/_Game/Scenes/UI.unity");
+            foreach (KingdomData kingdom in WithRosters())
+            {
+                foreach (KingdomData.TowerRow row in kingdom.TowerRoster)
+                {
+                    string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(row.Data));
+                    bool inPrefab = false;
+                    var prefabShop = AssetDatabase.LoadAssetAtPath<TowerShopManager>("Assets/_Game/Features/UI/TowerListPrefab/TowerList.prefab");
+                    foreach (TowerData listed in prefabShop.availableTowers)
+                    {
+                        inPrefab |= listed == row.Data;
+                    }
+
+                    Assert.That(inPrefab || scene.Contains("objectReference: {fileID: 11400000, guid: " + guid + ", type: 2}"), Is.True,
+                        $"{kingdom.Id}: {row.Data.name} has no shop card in UI.unity.");
+                }
+            }
+        }
+
+        [Test]
+        public void TheAlmanac_HasAnEntry_ForEveryRosterTower_AndNamesTheKingdomOfTheNewOnes()
+        {
+            var catalogue = AssetDatabase.LoadAssetAtPath<HoldTheHill.Features.Almanac.AlmanacCatalogue>(
+                "Assets/_Game/Features/Almanac/Data/AlmanacCatalogue.asset");
+            Assert.That(catalogue, Is.Not.Null);
+            foreach (KingdomData kingdom in WithRosters())
+            {
+                foreach (KingdomData.TowerRow row in kingdom.TowerRoster)
+                {
+                    var entry = AssetDatabase.LoadAssetAtPath<HoldTheHill.Features.Almanac.AlmanacEntry>(
+                        "Assets/_Game/Features/Almanac/Data/Entries/Tower_" + row.Data.name + ".asset");
+                    Assert.That(entry, Is.Not.Null, $"{row.Data.name} has no Almanac entry.");
+                    CollectionAssert.Contains(catalogue.Entries, entry, $"{row.Data.name}'s entry is not in the catalogue.");
+                    Assert.That(entry.Icon, Is.Not.Null, row.Data.name);
+                    Assert.That(entry.Description, Does.StartWith(row.Data.towerDescription), row.Data.name);
+                    if (System.Array.IndexOf(OldEight, row.Data.name) < 0)
+                    {
+                        Assert.That(entry.Description.ToLowerInvariant(), Does.Contain(kingdom.Id + " kingdom"),
+                            $"{row.Data.name}'s entry should say whose tower it is.");
+                    }
+                }
+            }
+        }
+
+        private static readonly string[] OldEight =
+        {
+            "Ant", "BulletAnt", "CrazyAnt", "FireAnt", "SapAnt", "CarpenterAnt", "TrapJawAnt", "MatabeleAnt",
+        };
+
         private static List<KingdomData> WithRosters()
         {
             var kingdoms = new List<KingdomData>();
