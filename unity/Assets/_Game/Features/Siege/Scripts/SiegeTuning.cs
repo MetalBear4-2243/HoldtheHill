@@ -44,9 +44,8 @@ namespace HoldTheHill.Features.Siege
 
         /// <summary>
         /// The Moon Hill has this many times a kingdom hill's health. The Moon is fought at step 6 (KC, 12-08),
-        /// where a kingdom hill has 235; 1.0213 keeps the Moon Hill at 240 with three threads cut, 204 with
-        /// four and 168 with all five (see FightTuning.MoonQueenWeakenPerThread), as it was at 1.20 before the
-        /// far hills grew. It was 1.10 at step 9 on the 8 x 6 board (SG).
+        /// where a kingdom hill has 235; 1.0213 keeps the Moon Hill at 240, as it was at 1.20 before the far hills grew
+        /// (all three threads must be cut to reach it; nothing weakens it since 12-10). It was 1.10 at step 9 on the 8 x 6 board (SG).
         /// </summary>
         public float MoonHillFactor = 1.0213f;
 

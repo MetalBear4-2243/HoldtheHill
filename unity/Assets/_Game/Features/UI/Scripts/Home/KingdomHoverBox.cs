@@ -47,6 +47,39 @@ namespace HoldTheHill.Features.UI
         public Color FillColour => _fill != null ? _fill.color : Color.clear;
 
         /// <summary>Shows the box for a kingdom, in its strip, under the tile's column.</summary>
+        private bool _fontsSet;
+
+        // The box's words take the page's own font (the kit's, as every other label on the page does through
+        // KitText); they were in the default font (CUT3, 12-09). The tint stays the kingdom's: Show sets it.
+        private void UsePageFont()
+        {
+            if (_fontsSet)
+            {
+                return;
+            }
+
+            _fontsSet = true;
+            UsePageFont(_name, KitText.Role.Title);
+            UsePageFont(_blurb, KitText.Role.Body, BlurbFontScale);
+            UsePageFont(_price, KitText.Role.Body);
+            UsePageFont(_soon, KitText.Role.Body);
+        }
+
+        private const float BlurbFontScale = 1.25f;
+
+        private static void UsePageFont(TMP_Text text, KitText.Role role, float scale = 1f)
+        {
+            if (text != null && text.GetComponent<KitText>() == null)
+            {
+                // The kit's pixel body font reads smaller than the default font at the same size (the blurb only:
+                // the price and its line have no room to grow).
+                text.fontSize *= scale;
+                text.fontSizeMax *= scale;
+
+                text.gameObject.AddComponent<KitText>().Configure(role, useKitColour: false);
+            }
+        }
+
         public void Show(LockedKingdom kingdom, string priceLabel, string comingSoon, RectTransform tile)
         {
             if (kingdom == null || _box == null)
@@ -54,6 +87,8 @@ namespace HoldTheHill.Features.UI
                 Hide();
                 return;
             }
+
+            UsePageFont();
 
             Showing = kingdom;
             _frame.color = kingdom.Accent;
@@ -66,13 +101,14 @@ namespace HoldTheHill.Features.UI
             _blurb.text = kingdom.Blurb;
             _price.text = priceLabel;
             _soon.text = comingSoon;
+            _box.gameObject.SetActive(true);
+            _box.SetAsLastSibling();
+
+            // After the box is on: a kit text sets its own colour as it turns on, and the kingdom's ink goes over it.
             _name.color = kingdom.Ink;
             _blurb.color = kingdom.Ink;
             _price.color = kingdom.Ink;
             _soon.color = kingdom.Ink;
-
-            _box.gameObject.SetActive(true);
-            _box.SetAsLastSibling();
             if (tile != null) Place(tile);
         }
 

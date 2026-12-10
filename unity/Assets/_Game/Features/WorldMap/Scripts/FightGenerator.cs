@@ -99,24 +99,6 @@ namespace HoldTheHill.Features.WorldMap
             };
         }
 
-        /// <summary>
-        /// Takes the cut threads' share off a Moon Queen champion (DESIGN 3.7), or off the Moon Hill when
-        /// the plan is its siege. No-op for any other plan.
-        /// </summary>
-        public static void WeakenMoonQueen(FightPlan plan, FightTuning tuning, int threadsCut)
-        {
-            if (plan != null && plan.IsSiege)
-            {
-                plan.HillStrength *= (tuning ?? new FightTuning()).MoonQueenHealthShare(threadsCut);
-                return;
-            }
-
-            if (plan != null && plan.ChampionIsBoss && plan.Champion != null)
-            {
-                plan.ChampionHealthFactor *= (tuning ?? new FightTuning()).MoonQueenHealthShare(threadsCut);
-            }
-        }
-
         // ---- Roster --------------------------------------------------------------------------
 
         // Wedge 1 fields the two commonest kinds open at wedge 1; later wedges field everything open by then.

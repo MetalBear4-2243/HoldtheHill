@@ -34,6 +34,20 @@ namespace HoldTheHill.Features.Kingdoms
         private TMP_Text _text;
         private bool _captured;
 
+        /// <summary>
+        /// Sets up a KitText added in code: its role, and whether it takes the kit's text colour (false keeps
+        /// the colour its owner gives it, which the owner must set again after the kit is applied).
+        /// </summary>
+        public void Configure(Role role, bool useKitColour)
+        {
+            _role = role;
+            _useKitColour = useKitColour;
+            if (isActiveAndEnabled)
+            {
+                Apply();
+            }
+        }
+
         /// <summary>Title and Body texts take the kit's pixel fonts; Small keeps its own font.</summary>
         public Role TextRole => _role;
 

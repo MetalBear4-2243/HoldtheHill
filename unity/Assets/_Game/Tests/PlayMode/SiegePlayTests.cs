@@ -345,10 +345,10 @@ namespace HoldTheHill.Tests
             [Values(11, 29, 47, 83)] int seed)
         {
             var campaign = new FightTuning();
-            Debug.Log($"[SiegeBalance] moon threads={threads} share={campaign.MoonQueenHealthShare(threads):0.00}");
+            Debug.Log($"[SiegeBalance] moon threads={threads}");
             yield return Balance(new SiegeDirector.Request
             {
-                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillStrength = campaign.MoonQueenHealthShare(threads),
+                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillStrength = 1f,
             }, strategy);
         }
 

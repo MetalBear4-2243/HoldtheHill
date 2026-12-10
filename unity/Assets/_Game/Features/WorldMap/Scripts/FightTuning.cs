@@ -93,16 +93,6 @@ namespace HoldTheHill.Features.WorldMap
         public int ThreadsToReachMoon = 3;
 
         /// <summary>
-        /// Each thread cut beyond those takes this share off the Moon Queen's health and off the Moon
-        /// Hill's (the siege), up to the cap. 0.15 since KC (12-08, owner): with five threads only two
-        /// are extra, and at 0.05 each they were not worth a siege. It was 0.05. With three kingdoms
-        /// (12-09) no thread is extra, so this never counts: the Moon Queen and her hill are always at
-        /// full strength, the tested 3-thread fight. The rule stays for a board with more threads.
-        /// </summary>
-        public float MoonQueenWeakenPerThread = 0.15f;
-        public float MoonQueenWeakenCap = 0.50f;
-
-        /// <summary>
         /// The Moon's fights and its siege are never easier than a hex this many steps from the start.
         /// On the 6 x 4 board the Moon is 3, 5 or 6 steps from the three starts; this keeps the finale as
         /// hard from the Dunes as from the Garden (KC, 12-08). 0 switches it off.
@@ -155,13 +145,6 @@ namespace HoldTheHill.Features.WorldMap
 
         /// <summary>The step the Moon's fights are planned at: its distance from the start, or <see cref="MoonMinStep"/> when that is more.</summary>
         public int MoonStep(int step) => Math.Max(step, MoonMinStep);
-
-        /// <summary>What is left of the Moon Queen's health, and of the Moon Hill's, with <paramref name="threadsCut"/> threads cut (1 down to 0.5).</summary>
-        public float MoonQueenHealthShare(int threadsCut)
-        {
-            int extra = Math.Max(0, threadsCut - ThreadsToReachMoon);
-            return 1f - Math.Min(MoonQueenWeakenCap, MoonQueenWeakenPerThread * extra);
-        }
 
         private static int Clamp(int wedge) => Math.Max(1, Math.Min(WedgesPerHex, wedge));
 

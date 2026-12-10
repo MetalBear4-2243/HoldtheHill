@@ -119,19 +119,12 @@ namespace HoldTheHill.Features.WorldMap
 
             if (fight >= FightTuning.SiegeFight)
             {
-                FightPlan siege = FightGenerator.BuildSiege(spec, tuning, step, seed);
-                if (moon) FightGenerator.WeakenMoonQueen(siege, tuning, state.ThreadsCut);
-                return siege;
+                return FightGenerator.BuildSiege(spec, tuning, step, seed);
             }
 
             // The start hex's two generated fights (5 and 6) play at the difficulty of wedges 1 and 2.
             int difficulty = IsStartHex(state, entry) ? Mathf.Max(1, fight - CampaignRules.BootCampLevels.Length) : 0;
             FightPlan plan = FightGenerator.Build(spec, tuning, step, fight, bossHex, seed, difficulty);
-            if (entry.Kind == HexKind.Moon && fight == FightTuning.WedgesPerHex)
-            {
-                FightGenerator.WeakenMoonQueen(plan, tuning, state.ThreadsCut);
-            }
-
             return plan;
         }
 
