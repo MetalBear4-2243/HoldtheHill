@@ -15,7 +15,10 @@ namespace HoldTheHill.Features.Towers
             AtMaxLevel,
 
             /// <summary>Not enough Honeydew for the next level.</summary>
-            CannotAfford
+            CannotAfford,
+
+            /// <summary>The next level is not open yet (<see cref="TowerGate"/>: level 3 waits on a map tile).</summary>
+            LevelLocked
         }
 
         /// <summary>
@@ -23,11 +26,17 @@ namespace HoldTheHill.Features.Towers
         /// level costs <paramref name="cost"/>, with <paramref name="honeydew"/> in the wallet.
         /// The level check comes first, so a maxed tower never reports a price.
         /// </summary>
-        public static Verdict Check(int level, int maxLevel, int cost, int honeydew)
+        /// <param name="openLevel">The highest level open to this tower now (<see cref="TowerGate.OpenLevel"/>); a locked level beats the price check too.</param>
+        public static Verdict Check(int level, int maxLevel, int cost, int honeydew, int openLevel = int.MaxValue)
         {
             if (level >= maxLevel)
             {
                 return Verdict.AtMaxLevel;
+            }
+
+            if (level + 1 > openLevel)
+            {
+                return Verdict.LevelLocked;
             }
 
             return honeydew >= cost ? Verdict.Ready : Verdict.CannotAfford;
