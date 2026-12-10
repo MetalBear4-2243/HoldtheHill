@@ -318,5 +318,35 @@ namespace HoldTheHill.Tests
                 SaveStore.UseFolderForTests(previous == Application.persistentDataPath ? null : previous);
             }
         }
+        [Test]
+        public void SaveStore_FolderRule_ABatchRunNeverGetsThePlayersFolder()
+        {
+            Assert.AreEqual("tests", SaveStore.FolderFor("tests", true, "batch", "player"));
+            Assert.AreEqual("tests", SaveStore.FolderFor("tests", false, "batch", "player"));
+            Assert.AreEqual("batch", SaveStore.FolderFor(null, true, "batch", "player"), "fixtures hand back null; a batch run must not fall through to the player's save");
+            Assert.AreEqual("batch", SaveStore.FolderFor("", true, "batch", "player"));
+            Assert.AreEqual("player", SaveStore.FolderFor(null, false, "batch", "player"), "the game and a windowed Editor keep the player's folder");
+        }
+
+        [Test]
+        public void SaveStore_WithNoTestsFolder_ABatchRunStaysOutOfThePlayersSave()
+        {
+            if (!BatchRunFolder.Active)
+            {
+                Assert.Ignore("Only a batch run is redirected.");
+            }
+
+            string previous = SaveStore.Folder;
+            try
+            {
+                SaveStore.UseFolderForTests(null);
+                Assert.AreEqual(Path.GetFullPath(BatchRunFolder.Path), Path.GetFullPath(SaveStore.Folder));
+                Assert.AreNotEqual(Path.GetFullPath(Application.persistentDataPath), Path.GetFullPath(SaveStore.Folder));
+            }
+            finally
+            {
+                SaveStore.UseFolderForTests(previous);
+            }
+        }
     }
 }

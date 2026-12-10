@@ -16,8 +16,28 @@ namespace HoldTheHill.Core.Save
         private static SaveFile s_file;
         private static string s_testFolder;
 
-        /// <summary>The folder the save file lives in: persistentDataPath, or the tests' own folder.</summary>
-        public static string Folder => string.IsNullOrEmpty(s_testFolder) ? Application.persistentDataPath : s_testFolder;
+        /// <summary>
+        /// The folder the save file lives in: persistentDataPath, or the tests' own folder. An Editor batch run
+        /// (command-line tests, offscreen renders, builders) with no tests' folder set uses the throwaway
+        /// <see cref="BatchRunFolder"/> instead, never the player's save.
+        /// </summary>
+        /// <remarks>
+        /// INT3 (12-10): the test fixtures hand the folder back (null) when they finish, and a PlayMode run loads
+        /// Bootstrap before they start; whatever saved in those gaps (a scene going away, a render harness with no
+        /// fixture at all) wrote the player's real save.json. Same cure as the settings file got in FX3.
+        /// </remarks>
+        public static string Folder => FolderFor(s_testFolder, BatchRunFolder.Active, BatchRunFolder.Path, Application.persistentDataPath);
+
+        /// <summary>The rule behind <see cref="Folder"/>: the tests' folder first, then the batch run's, then the player's.</summary>
+        public static string FolderFor(string testFolder, bool batchRun, string batchFolder, string playerFolder)
+        {
+            if (!string.IsNullOrEmpty(testFolder))
+            {
+                return testFolder;
+            }
+
+            return batchRun ? batchFolder : playerFolder;
+        }
 
         /// <summary>The save file, loaded on first use.</summary>
         public static SaveFile File
