@@ -165,7 +165,7 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>
         /// Brings an older state up to <see cref="CurrentVersion"/>. Version 1 knew only claimed hexes:
         /// each becomes six wedges won with its siege won, so an old campaign keeps its land. (The
-        /// kingdoms on owned kingdom tiles are freed by <see cref="CampaignRules.FreeOwnedKingdoms"/>,
+        /// threads of owned kingdom tiles are cut by <see cref="CampaignRules.CutOwnedThreads"/>,
         /// which needs the map.) Returns true when anything changed.
         /// </summary>
         public bool Upgrade()

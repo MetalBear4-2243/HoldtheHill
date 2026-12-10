@@ -11,7 +11,7 @@ namespace HoldTheHill.Features.WorldMap
     /// <summary>
     /// Records a won map fight and saves at once, before any button is pressed: the wedge is filled,
     /// and when it was the hex's last fight the hex is claimed and its reward paid (amber cache,
-    /// kingdom freed, campaign ended). A lost fight is noted so the map can show it.
+    /// thread cut, campaign ended). A lost fight is noted so the map can show it.
     /// Listens to the run's own Finished event (the static Ended fires on unload and has no outcome).
     /// The hand-off is cleared by the result panel's exit buttons, not here, so Restart keeps it.
     /// </summary>
@@ -138,34 +138,27 @@ namespace HoldTheHill.Features.WorldMap
                 SaveStore.Save();
             }
 
-            // A starter kingdom's tile cuts its thread but frees nobody new: it was open already.
-            bool newlyFreed = true;
-            if (!string.IsNullOrEmpty(result.FreedKingdom))
-            {
-                newlyFreed = ColonyGrowth.Unlock(result.FreedKingdom);
-            }
-
+            // A kingdom tile's siege cuts its thread and frees nobody (owner, 2026-12-09): the playable
+            // kingdoms are all open from the end of Boot Camp, so a map win never opens one.
             if (result.Ending)
             {
                 ColonyGrowth.Unlock(MoonKingdomId); // quietly nothing until the Moon Colony is in the catalogue
             }
 
             LastResult = result;
-            LastNotice = NoticeFor(result, amber, newlyFreed);
+            LastNotice = NoticeFor(result, amber);
         }
 
         /// <summary>The 20th kingdom's id, unlocked by the ending once it exists in the catalogue.</summary>
         public const string MoonKingdomId = "moon";
 
         /// <summary>The map's line for what a won fight changed; empty when it only filled a wedge.</summary>
-        /// <param name="newlyFreed">False when the kingdom whose thread was cut was open already (a starter's tile).</param>
-        public static string NoticeFor(FightResult result, int amber, bool newlyFreed = true)
+        public static string NoticeFor(FightResult result, int amber)
         {
             string line = "";
             if (!string.IsNullOrEmpty(result.FreedKingdom))
             {
-                line = string.Format(newlyFreed ? CampaignStrings.NoticeFreedFormat : CampaignStrings.NoticeThreadCutFormat,
-                    KingdomCatalogue.NameOf(result.FreedKingdom));
+                line = string.Format(CampaignStrings.NoticeThreadCutFormat, KingdomCatalogue.NameOf(result.FreedKingdom));
             }
             else if (result.Ending)
             {

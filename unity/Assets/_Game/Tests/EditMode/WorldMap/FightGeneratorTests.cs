@@ -421,8 +421,9 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        // Rule changed 2026-12-08 (owner, five kingdoms): the Moon opens at 3 of 5 threads and each thread
-        // past the third takes 15% off (it was 6 of 16 and 5% each, to half at most).
+        // Rule changed 2026-12-08 (owner, five kingdoms): the Moon opens at 3 threads and each thread past the
+        // third takes 15% off (it was 6 of 16 and 5% each, to half at most). Since 2026-12-09 the board has only
+        // three threads, so the weakening never counts in play; the rule itself is unchanged.
         public void MoonQueen_LosesFifteenPercentPerThreadBeyondThree_ToHalfAtMost()
         {
             Assert.AreEqual(3, Tuning.ThreadsToReachMoon);

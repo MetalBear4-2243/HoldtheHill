@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
 namespace HoldTheHill.Features.WorldMap
 {
     /// <summary>Player-facing text of the six-fights campaign (the older map text stays in <see cref="WorldMapStrings"/>).</summary>
@@ -22,11 +26,71 @@ namespace HoldTheHill.Features.WorldMap
         public const string BootCampDetail = "Boot Camp lesson";
         public const string SiegeDetailFormat = "Break their hill to cut the thread";
         public const string MoonSiegeDetail = "Break the Moon Hill: the last thread";
-        public const string RewardKingdomFormat = "Frees the {0}";
-        public const string RewardKingdomFreedFormat = "The {0} are free";
-        // A starter kingdom is open from the start: its tile's siege cuts a thread and frees nobody new.
+        // A kingdom tile is a rival hill (owner, 2026-12-09): its siege cuts a moon thread and frees nobody.
         public const string RewardThreadFormat = "Cuts the {0}' thread";
         public const string RewardThreadCutFormat = "The {0}' thread is cut";
+
+        // What a hex unlocks (HexEntry.Unlocks), on its own line under the reward.
+        public const string RewardUnlocksFormat = "Unlocks {0}";
+        public const string UnlockLevelFormat = "level {0} for {1}";
+        public const string UnlockJoin = ", ";
+        public const string UnlockGroupJoin = "; ";
+
+        /// <summary>
+        /// The side panel's line for what a hex unlocks: "Unlocks Trap Jaw Ant", "Unlocks level 3 for Ant, Sap Ant",
+        /// or both joined with "; ". Empty when the list is empty, so the panel shows no line.
+        /// </summary>
+        /// <param name="towerName">The tower's name on screen for its id; null spells the id out ("TrapJawAnt" as "Trap Jaw Ant").</param>
+        public static string UnlocksLine(IReadOnlyList<TowerUnlock> unlocks, Func<string, string> towerName = null)
+        {
+            if (unlocks == null || unlocks.Count == 0) return "";
+
+            var groups = new List<string>();
+            var towers = new List<string>();
+            var levels = new SortedDictionary<int, List<string>>();
+            foreach (TowerUnlock unlock in unlocks)
+            {
+                if (unlock == null || string.IsNullOrEmpty(unlock.TowerId)) continue;
+                string name = towerName != null ? towerName(unlock.TowerId) : null;
+                if (string.IsNullOrEmpty(name)) name = SpellOut(unlock.TowerId);
+                if (!unlock.IsLevel)
+                {
+                    towers.Add(name);
+                    continue;
+                }
+
+                if (!levels.TryGetValue(unlock.Level, out List<string> names)) levels[unlock.Level] = names = new List<string>();
+                names.Add(name);
+            }
+
+            if (towers.Count > 0) groups.Add(string.Join(UnlockJoin, towers));
+            foreach (KeyValuePair<int, List<string>> level in levels)
+            {
+                groups.Add(string.Format(UnlockLevelFormat, level.Key, string.Join(UnlockJoin, level.Value)));
+            }
+
+            return groups.Count == 0 ? "" : string.Format(RewardUnlocksFormat, string.Join(UnlockGroupJoin, groups));
+        }
+
+        /// <summary>The reward line with the unlock line under it; the reward alone when the hex unlocks nothing.</summary>
+        public static string RewardWithUnlocks(string reward, string unlocksLine)
+        {
+            if (string.IsNullOrEmpty(unlocksLine)) return reward ?? "";
+            return string.IsNullOrEmpty(reward) ? unlocksLine : reward + "\n" + unlocksLine;
+        }
+
+        // "TrapJawAnt" reads "Trap Jaw Ant".
+        private static string SpellOut(string id)
+        {
+            var text = new StringBuilder(id.Length + 4);
+            for (int i = 0; i < id.Length; i++)
+            {
+                if (i > 0 && char.IsUpper(id[i]) && !char.IsUpper(id[i - 1])) text.Append(' ');
+                text.Append(id[i]);
+            }
+
+            return text.ToString();
+        }
         public const string RewardBuffFormat = "Gives {0}";
         public const string RewardBuffOwnedFormat = "Yours: {0}";
         public const string RewardStart = "Your home hill";
@@ -103,7 +167,6 @@ namespace HoldTheHill.Features.WorldMap
         // After a fight, back on the map
         public const string NoticeClaimedFormat = "The land is yours: {0}.";
         public const string NoticeClaimedPlain = "The land is yours.";
-        public const string NoticeFreedFormat = "The thread is cut. The {0} are free.";
         public const string NoticeThreadCutFormat = "The {0}' thread is cut.";
         public const string NoticeSiegeReady = "All six won. Now break their hill.";
         public const string NoticeAmberFormat = "+{0} amber";
@@ -112,8 +175,5 @@ namespace HoldTheHill.Features.WorldMap
         public const string EndingTitle = "The last thread is cut";
         public const string EndingBody = "Every hill is free. The Moon Queen's spell is broken, and the kingdoms march home.";
         public const string EndingKeepPlaying = "Keep playing";
-
-        // Kingdom page
-        public const string LockedKingdomHint = "Cut their moon thread on the map to free them.";
     }
 }

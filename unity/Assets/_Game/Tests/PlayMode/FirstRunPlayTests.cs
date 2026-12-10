@@ -233,7 +233,7 @@ namespace HoldTheHill.Tests
             foreach (string id in CampaignRules.BootCampLevels) SaveStore.Data.RecordWin(id, 1f);
             ColonyGrowth.Refresh();
             SaveStore.Data.chosenKingdom = SaveStore.Data.unlockedKingdoms[0];
-            var going = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v2" };
+            var going = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v3" };
             going.ChooseStart(Start);
             for (int w = 1; w <= CampaignRules.BootCampLevels.Length; w++) going.RecordWedge(Start, w);
             Assert.IsTrue(CampaignSave.SaveCurrent(going), "the test campaign was not saved");
@@ -308,13 +308,13 @@ namespace HoldTheHill.Tests
             data.chosenKingdom = data.unlockedKingdoms[0];
 
             HexCoord moon = At(5, 0);
-            var state = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v2" };
+            var state = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v3" };
             state.ChooseStart(Start);
             for (int w = 1; w <= FightTuning.WedgesPerHex; w++) state.RecordWedge(Start, w);
             state.Claim(Start);
             state.Claim(HexGrid.Neighbours(moon)[0]);
             List<string> kingdoms = KingdomCatalogue.AllIds();
-            for (int i = 0; i < kingdoms.Count; i++) state.Sever(kingdoms[i]); // all five threads
+            for (int i = 0; i < kingdoms.Count; i++) state.Sever(kingdoms[i]); // all three threads
             for (int w = 1; w <= FightTuning.WedgesPerHex; w++) state.RecordWedge(moon, w);
             state.MoonQueenBeaten = true;   // wedge 6 of the Moon beats her (CampaignRules.ApplyWin); the siege claims it
             Assert.IsTrue(CampaignSave.SaveCurrent(state), "the test campaign was not saved");

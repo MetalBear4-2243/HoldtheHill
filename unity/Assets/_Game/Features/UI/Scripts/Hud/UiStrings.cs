@@ -92,9 +92,9 @@ namespace HoldTheHill.Features.UI
         public const string Chosen = "Chosen";
         public const string Locked = "Locked";
         public const string NewTag = "New";
-        public const string LockedHint = "Cut their moon thread on the map to free them.";
+        public const string LockedHint = "Coming soon.";
         public const string StartersHeading = "Ready to lead";
-        public const string OthersHeading = "Waiting to be freed";
+        public const string OthersHeading = "More kingdoms: coming soon";
         public const string LeadingFormat = "Leading the {0}";
         public const string NewKingdomsFormat = "{0} new kingdoms have joined your colony!";
         public const string NewKingdomOne = "A new kingdom has joined your colony!";

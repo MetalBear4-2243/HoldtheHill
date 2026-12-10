@@ -18,14 +18,17 @@ namespace HoldTheHill.Features.Kingdoms
         /// <summary>What the kingdom page shows, e.g. "Fire Ants".</summary>
         public string DisplayName { get; }
 
-        /// <summary>Pickable as soon as the tutorial phase is done. The rest open as the colony grows.</summary>
+        /// <summary>Pickable as soon as the tutorial phase is done. Every kingdom of the Beta is.</summary>
         public bool IsStarter { get; }
     }
 
     /// <summary>
-    /// The five ant kingdoms of the Beta, in the art source's order (kingdoms.py). The other 14 are kept
-    /// whole on the branch nilly/kingdoms-all-20; a save that names one is read as if it did not (ColonyGrowth). Plain C# so the unlock rule and
-    /// its tests need no assets; the art and trait text are on each kingdom's <see cref="KingdomData"/>.
+    /// The three playable ant kingdoms of the Beta (owner, 2026-12-09): Fire, Carpenter and Army, all open
+    /// from the end of Boot Camp. The other 16 show on the kingdom page as locked "coming soon" icons
+    /// (<see cref="LockedKingdoms"/>: a crest and a description box each, nothing to play); 14 of them are kept
+    /// whole on the branch nilly/kingdoms-all-20. A save that names one is read as if it did not
+    /// (ColonyGrowth). Plain C# so the unlock rule and its tests need no assets; the art and trait text are
+    /// on each kingdom's <see cref="KingdomData"/>.
     /// </summary>
     public static class KingdomCatalogue
     {
@@ -33,9 +36,7 @@ namespace HoldTheHill.Features.Kingdoms
         {
             new KingdomInfo("fire", "Fire Ants", isStarter: true),
             new KingdomInfo("carpenter", "Carpenter Ants", isStarter: true),
-            new KingdomInfo("sugar", "Sugar Ants"),
-            new KingdomInfo("winter", "Winter Ants", isStarter: true),
-            new KingdomInfo("army", "Army Ants"),
+            new KingdomInfo("army", "Army Ants", isStarter: true),
         };
 
         /// <summary>The ids of every kingdom, in catalogue order.</summary>

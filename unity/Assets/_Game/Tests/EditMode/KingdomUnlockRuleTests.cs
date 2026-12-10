@@ -11,8 +11,11 @@ namespace HoldTheHill.Tests
     // shuffle tests run the rule over a longer made-up list, because two ids have only two orders.
     public class KingdomUnlockRuleTests
     {
-        private static readonly List<string> All = KingdomCatalogue.AllIds();
-        private static readonly List<string> Starters = KingdomCatalogue.StarterIds();
+        // Since 2026-12-09 (owner, three kingdoms) every kingdom of the catalogue is a starter, so the live
+        // catalogue has no line to grow through. The growth rule is kept for old saves and the dev console;
+        // these tests run it on the five-kingdom build's lists (three starters, two waiting).
+        private static readonly List<string> All = new List<string> { "fire", "carpenter", "sugar", "winter", "army" };
+        private static readonly List<string> Starters = new List<string> { "fire", "carpenter", "winter" };
 
         private static readonly List<string> Many = new List<string>
         {
@@ -26,11 +29,25 @@ namespace HoldTheHill.Tests
             KingdomUnlockRule.Apply(data, true, Many, Starters, seed);
 
         [Test]
-        public void Catalogue_HasFiveUniqueKingdoms_AndThreeStarters()
+        public void Catalogue_HasThreeUniqueKingdoms_AllStarters()
         {
-            Assert.AreEqual(5, All.Count);
-            Assert.AreEqual(5, new HashSet<string>(All).Count, "Ids are unique.");
-            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter" }, Starters);
+            List<string> live = KingdomCatalogue.AllIds();
+            Assert.AreEqual(3, live.Count);
+            Assert.AreEqual(3, new HashSet<string>(live).Count, "Ids are unique.");
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "army" }, KingdomCatalogue.StarterIds());
+        }
+
+        [Test]
+        public void WithTheLiveCatalogue_TheTutorialOpensAllThree_AndNobodyWaitsInTheLine()
+        {
+            SaveData data = SaveData.CreateNew();
+            data.colonyGrowth = 7;
+
+            List<string> opened = KingdomUnlockRule.Apply(data, true, KingdomCatalogue.AllIds(), KingdomCatalogue.StarterIds(), 1234);
+
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "army" }, opened);
+            CollectionAssert.IsEmpty(data.kingdomOrder, "every kingdom is a starter: no line");
+            CollectionAssert.IsEmpty(KingdomUnlockRule.StillLocked(data));
         }
 
         [Test]

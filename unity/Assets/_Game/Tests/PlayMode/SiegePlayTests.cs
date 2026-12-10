@@ -286,8 +286,9 @@ namespace HoldTheHill.Tests
 
         // ---- Balance runs (run by name; they print "[SiegeBalance] ..." lines) -------------------
 
-        // The five-kingdom board (KC, 12-08): the kingdom tiles are 1 to 5 steps from a start, so near is
-        // step 1 (Carpenter beside the Garden start) and far is step 5 (Army from the Swamp or Garden start).
+        // The 6 x 4 board (KC, 12-08; three kingdoms since 12-09): the kingdom tiles are 1 to 5 steps from a start,
+        // so near is step 1 (Carpenter beside the Garden start) and far is step 5 (Fire from the Swamp start).
+        // The far run keeps Army's defenders, as tested on 12-08; the middle run (step 3) moved from Sugar to Army.
         // It was step 1 (Leafcutter) and step 8 (Army) on the 8 x 6 board. Tables: reports\KC-five-kingdoms.md.
         [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
         public IEnumerator Balance_ThreeStrategies_NearAndFar(
@@ -304,7 +305,7 @@ namespace HoldTheHill.Tests
             [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
             [Values(11, 29)] int seed)
         {
-            yield return Balance(new SiegeDirector.Request { KingdomId = "sugar", Step = 3, Seed = seed }, strategy);
+            yield return Balance(new SiegeDirector.Request { KingdomId = "army", Step = 3, Seed = seed }, strategy);
         }
 
         /// <summary>

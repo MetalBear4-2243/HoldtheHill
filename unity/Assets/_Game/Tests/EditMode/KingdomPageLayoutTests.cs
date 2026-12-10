@@ -12,9 +12,9 @@ using UnityEngine.UI;
 namespace HoldTheHill.Tests
 {
     /// <summary>
-    /// The kingdom page's rows (owner, 2026-12-08): a freed kingdom sits under "Ready to lead", and the
-    /// "Waiting to be freed" heading hides when no kingdom is locked. And its three kit buttons: tall enough
-    /// for a kit frame, with the label inside the face.
+    /// The kingdom page's rows: an open kingdom sits under "Ready to lead", and since the three-kingdom cut
+    /// (owner, 2026-12-09) all three playable kingdoms do. The lower heading stays for the coming-soon icons
+    /// (LockedKingdomsTests). And its three kit buttons: tall enough for a kit frame, with the label inside the face.
     /// </summary>
     public class KingdomPageLayoutTests
     {
@@ -75,46 +75,38 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(-330f + 2f * 236f, KingdomSelectPage.SlotX(4, 5, -330f, 236f));
         }
 
+        // Rule changed 2026-12-09 (owner, three kingdoms): three playable tiles, all starters; Winter and Sugar
+        // have no tile. It was five tiles with Army and Sugar waiting below until freed.
         [Test]
-        public void StartersOpen_ArmyAndSugarWaitBelow_UnderTheHeading()
+        public void AnOldSaveWithoutArmy_ShowsArmyInTheLowerRow_UntilTheRefreshOpensIt()
         {
+            // A five-kingdom save before the page's refresh: Army is not open yet.
             SaveStore.Data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter" };
             _page.Arrange();
             Dictionary<string, Vector2> at = Places();
-            Assert.AreEqual(5, at.Count);
-            Assert.AreEqual(at["fire"].y, at["winter"].y);
+            Assert.AreEqual(3, at.Count, "three playable tiles: Winter and Sugar have none");
+            Assert.AreEqual(at["fire"].y, at["carpenter"].y);
             Assert.Less(at["army"].y, at["fire"].y, "a locked kingdom sits in the lower row");
-            Assert.AreEqual(at["army"].y, at["sugar"].y);
             Assert.IsTrue(LockedHeading().activeSelf);
         }
 
         [Test]
-        public void AFreedKingdom_MovesUpToReadyToLead()
+        public void AllThreeOpen_OneRow_ClearOfTheDetailPanel()
         {
-            SaveStore.Data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter", "army" };
+            SaveStore.Data.unlockedKingdoms = new List<string> { "fire", "carpenter", "army" };
             _page.Arrange();
             Dictionary<string, Vector2> at = Places();
-            Assert.AreEqual(at["fire"].y, at["army"].y, "Army is freed: it is ready to lead");
-            Assert.Less(at["sugar"].y, at["fire"].y);
-            Assert.IsTrue(LockedHeading().activeSelf, "Sugar still waits");
-            var xs = new HashSet<float> { at["fire"].x, at["carpenter"].x, at["winter"].x, at["army"].x };
-            Assert.AreEqual(4, xs.Count, "no two tiles of the row share a place");
-        }
-
-        [Test]
-        public void AllFiveFreed_OneRow_AndNoWaitingHeading()
-        {
-            SaveStore.Data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter", "army", "sugar" };
-            _page.Arrange();
-            Dictionary<string, Vector2> at = Places();
+            Assert.AreEqual(3, at.Count);
             foreach (Vector2 place in at.Values)
             {
                 Assert.AreEqual(at["fire"].y, place.y);
             }
 
-            Assert.IsFalse(LockedHeading().activeSelf, "nothing waits: the heading is hidden");
+            var xs = new HashSet<float> { at["fire"].x, at["carpenter"].x, at["army"].x };
+            Assert.AreEqual(3, xs.Count, "no two tiles of the row share a place");
+            Assert.IsTrue(LockedHeading().activeSelf, "the coming-soon icons sit under the heading");
 
-            // The row of five stays on the page's left side, clear of the detail panel (its left edge is at 340).
+            // The row stays on the page's left side, clear of the detail panel (its left edge is at 340).
             float width = ((RectTransform)_page.GetComponentInChildren<KingdomTile>(true).transform).rect.width;
             float left = float.MaxValue, right = float.MinValue;
             foreach (Vector2 place in at.Values)

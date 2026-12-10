@@ -30,12 +30,18 @@ namespace HoldTheHill.Tests.WorldMap
         // Odd-r offset (column, row) to axial, as the builder does it.
         private static HexCoord At(int col, int row) => new HexCoord(col - (row - (row & 1)) / 2, row);
 
-        // Rule changed 2026-12-08 (owner, five kingdoms): the board is 6 x 4 = 24 hexes with one tile for each
-        // of the five kingdoms, the three starters too (it was 8 x 6 with 16 tiles and none for a starter).
-        // Where each kingdom's tile is (column, row).
+        // Rule changed 2026-12-09 (owner, three kingdoms): the board is still 6 x 4 = 24 hexes, with one rival
+        // hill for each of the three kingdoms, one per region (it was five tiles; Winter's hex and Army's old hex
+        // are tower hexes now, and Army took Sugar's hex). Where each kingdom's tile is (column, row).
         private static readonly (string kingdom, int col, int row)[] KingdomTiles =
         {
-            ("winter", 2, 0), ("sugar", 2, 1), ("army", 4, 1), ("carpenter", 1, 2), ("fire", 3, 3),
+            ("army", 2, 1), ("carpenter", 1, 2), ("fire", 3, 3),
+        };
+
+        // The two tower hexes: plain six-fight hexes with a placeholder bonus until the tower gate fills Unlocks.
+        private static readonly (int col, int row, HexBuffKind placeholder)[] TowerHexes =
+        {
+            (2, 0, HexBuffKind.AttackSpeedPercent), (4, 1, HexBuffKind.WaveReward),
         };
 
         // The Garden start, and the Carpenters' tile beside it.
@@ -55,11 +61,11 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void TheBoard_IsSixByFour_WithThreeStartsThreeBossesTheMoonFiveKingdomsAndTwelveBonuses()
+        public void TheBoard_IsSixByFour_WithThreeStartsThreeBossesTheMoonThreeKingdomsAndFourteenBonuses()
         {
             MapLayout layout = Layout();
 
-            Assert.AreEqual("handmade-v2", layout.LayoutId, "a new board: old campaigns start again");
+            Assert.AreEqual("handmade-v3", layout.LayoutId, "a new board: old campaigns start again");
             Assert.AreEqual(24, layout.Hexes.Count);
             for (int row = 0; row < 4; row++)
             {
@@ -72,24 +78,92 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.AreEqual(3, layout.Hexes.Count(e => e.Kind == HexKind.Start));
             Assert.AreEqual(3, layout.Hexes.Count(e => e.Kind == HexKind.Boss));
             Assert.AreEqual(1, layout.Hexes.Count(e => e.Kind == HexKind.Moon));
-            Assert.AreEqual(5, layout.Hexes.Count(e => e.IsKingdomTile));
-            Assert.AreEqual(12, layout.Hexes.Count(e => e.Kind == HexKind.Normal && !e.IsKingdomTile && e.Buff != null));
+            Assert.AreEqual(3, layout.Hexes.Count(e => e.IsKingdomTile));
+            Assert.AreEqual(14, layout.Hexes.Count(e => e.Kind == HexKind.Normal && !e.IsKingdomTile && e.Buff != null),
+                "the 12 bonus hexes and the two tower hexes (a placeholder bonus each)");
             Assert.AreEqual(At(5, 0), layout.MoonHex().Coord);
             Assert.AreEqual(9, layout.Hexes.Where(e => e.Kind == HexKind.Normal && e.Buff != null).Select(e => e.Buff.Kind).Distinct().Count(),
                 "every bonus kind is on the board");
         }
 
         [Test]
-        public void TheMoonCanAlwaysOpen_AndEveryExtraThreadIsWorthCutting()
+        // Rule changed 2026-12-09 (owner, three kingdoms): the Moon opens only when all 3 threads are cut. No
+        // thread is optional, so she and her hill are never weakened (it was "3 of 5, 15% off per extra thread").
+        public void TheMoonOpensOnlyWhenAllThreeThreadsAreCut_AndIsNeverWeakened()
         {
             MapLayout layout = Layout();
 
             Assert.AreEqual(3, layout.Tuning.ThreadsToReachMoon);
-            Assert.That(layout.KingdomTileCount, Is.GreaterThanOrEqualTo(layout.Tuning.ThreadsToReachMoon),
-                "fewer tiles than threads needed would leave the Moon closed for ever");
-            Assert.AreEqual(0.15f, layout.Tuning.MoonQueenWeakenPerThread, 1e-5f);
-            Assert.AreEqual(1f, layout.Tuning.MoonQueenHealthShare(3));
-            Assert.AreEqual(0.7f, layout.Tuning.MoonQueenHealthShare(layout.KingdomTileCount), 1e-4f, "all five cut: she and her hill are at 70%");
+            Assert.AreEqual(layout.Tuning.ThreadsToReachMoon, layout.KingdomTileCount, "every rival hill must fall: no thread is optional");
+            Assert.AreEqual(1f, layout.Tuning.MoonQueenHealthShare(layout.KingdomTileCount), "all three cut: she and her hill are at full strength");
+
+            HexEntry moon = layout.MoonHex();
+            foreach (HexEntry start in MapRules.StartHexes(layout))
+            {
+                var state = new CampaignState { Version = CampaignState.CurrentVersion };
+                state.ChooseStart(start.Coord);
+                foreach (HexCoord n in HexGrid.Neighbours(moon.Coord)) state.Claim(n);
+                string[] ids = layout.Hexes.Where(e => e.IsKingdomTile).Select(e => e.KingdomId).ToArray();
+                for (int cut = 0; cut < ids.Length; cut++)
+                {
+                    Assert.AreEqual(HexStatus.Locked, MapRules.StatusOf(layout, state, moon.Coord), $"{cut} threads cut: the Moon is closed");
+                    state.Sever(ids[cut]);
+                }
+
+                Assert.AreEqual(HexStatus.Attackable, MapRules.StatusOf(layout, state, moon.Coord), "all three cut and next to owned land: open");
+            }
+        }
+
+        [Test]
+        public void TheTwoTowerHexes_ArePlainSixFightHexes_WithAPlaceholderBonus_AndNoUnlocksYet()
+        {
+            MapLayout layout = Layout();
+            foreach (var hex in TowerHexes)
+            {
+                HexEntry e = layout.Find(At(hex.col, hex.row));
+                Assert.That(e, Is.Not.Null);
+                Assert.AreEqual(HexKind.Normal, e.Kind);
+                Assert.IsFalse(e.IsKingdomTile, $"column {hex.col}, row {hex.row}: no rival hill here any more");
+                Assert.IsFalse(MapLayout.HasSiege(e), "six fights, no siege");
+                Assert.That(e.Buff, Is.Not.Null);
+                Assert.AreEqual(hex.placeholder, e.Buff.Kind);
+                Assert.AreSame(e.Buff.Icon, e.Emblem, "the emblem is the bonus's own");
+                Assert.That(e.Rim, Is.Null, "a rim is for kingdom land");
+                Assert.That(e.Ground, Is.Not.Null);
+            }
+        }
+
+        [Test]
+        public void NoHexUnlocksAnythingYet_TheSlotIsThereForTheTowerGate()
+        {
+            foreach (HexEntry e in Layout().Hexes)
+            {
+                Assert.That(e.Unlocks, Is.Not.Null, e.Coord.ToString());
+                Assert.That(e.Unlocks, Is.Empty, e.Coord + ": the lists are filled by the tower gate, a later piece of work");
+            }
+        }
+
+        [Test]
+        public void UnlocksLine_IsEmptyForNoUnlocks_AndNamesTowersAndLevels()
+        {
+            Assert.AreEqual("", CampaignStrings.UnlocksLine(null));
+            Assert.AreEqual("", CampaignStrings.UnlocksLine(new List<TowerUnlock>()));
+            Assert.AreEqual("Unlocks Trap Jaw Ant", CampaignStrings.UnlocksLine(new List<TowerUnlock> { new TowerUnlock { TowerId = "TrapJawAnt" } }));
+            Assert.AreEqual("Unlocks level 3 for Ant, Sap Ant", CampaignStrings.UnlocksLine(new List<TowerUnlock>
+            {
+                new TowerUnlock { TowerId = "Ant", Level = 3 }, new TowerUnlock { TowerId = "SapAnt", Level = 3 },
+            }));
+            Assert.AreEqual("Unlocks Matabele Ant; level 3 for Ant", CampaignStrings.UnlocksLine(new List<TowerUnlock>
+            {
+                new TowerUnlock { TowerId = "Ant", Level = 3 }, new TowerUnlock { TowerId = "MatabeleAnt", Level = 1 },
+            }));
+            Assert.AreEqual("Unlocks Cinder Snap", CampaignStrings.UnlocksLine(
+                new List<TowerUnlock> { new TowerUnlock { TowerId = "TrapJawAnt" } }, id => id == "TrapJawAnt" ? "Cinder Snap" : null),
+                "the caller can give the chosen kingdom's own tower name");
+
+            Assert.AreEqual("Gives +5% attack speed", CampaignStrings.RewardWithUnlocks("Gives +5% attack speed", ""));
+            Assert.AreEqual("Gives +5% attack speed\nUnlocks Sap Ant", CampaignStrings.RewardWithUnlocks("Gives +5% attack speed", "Unlocks Sap Ant"));
+            Assert.AreEqual("Unlocks Sap Ant", CampaignStrings.RewardWithUnlocks("", "Unlocks Sap Ant"));
         }
 
         [Test]
@@ -114,11 +188,12 @@ namespace HoldTheHill.Tests.WorldMap
                 Assert.That(sixth.HealthFactor, Is.EqualTo((1f + 0.08f * 6 + 0.04f * 5) * 1.6f).Within(1e-3f), "the Moon's bugs: step 6, wedge 6, no late growth");
                 Assert.AreEqual(1f, siege.HillStrength);
 
-                foreach (string id in new[] { "fire", "carpenter", "winter", "army" }) state.Sever(id);
-                FightPlan weakened = CampaignSession.PlanFor(layout, state, moon, FightTuning.SiegeFight);
-                Assert.AreEqual(0.85f, weakened.HillStrength, 1e-4f, "four threads: one past the three that open her");
+                // All three threads cut (the only way in): the hill and the Queen are at the tested full strength.
+                foreach (string id in new[] { "fire", "carpenter", "army" }) state.Sever(id);
+                FightPlan open = CampaignSession.PlanFor(layout, state, moon, FightTuning.SiegeFight);
+                Assert.AreEqual(1f, open.HillStrength, 1e-4f, "three threads: none past the three that open her");
                 FightPlan queen = CampaignSession.PlanFor(layout, state, moon, 6);
-                Assert.AreEqual(sixth.ChampionOverFightHealth * 0.85f, queen.ChampionOverFightHealth, 1e-3f);
+                Assert.AreEqual(sixth.ChampionOverFightHealth, queen.ChampionOverFightHealth, 1e-3f);
             }
         }
 
@@ -149,11 +224,12 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void FiveKingdomTiles_SitWhereTheBoardPutsThem_OnePerKingdom_StartersToo()
+        public void ThreeKingdomTiles_SitWhereTheBoardPutsThem_OnePerKingdom_OnePerRegion()
         {
             MapLayout layout = Layout();
 
-            Assert.AreEqual(5, layout.KingdomTileCount);
+            Assert.AreEqual(3, layout.KingdomTileCount);
+            Assert.AreEqual(3, layout.Hexes.Where(e => e.IsKingdomTile).Select(e => e.Region).Distinct().Count(), "one rival hill in each region");
             foreach (var tile in KingdomTiles)
             {
                 HexEntry e = layout.Find(At(tile.col, tile.row));
@@ -239,7 +315,7 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.That(layout.MoonRegion, Is.Not.Null);
             Assert.AreEqual("moon", layout.MoonRegion.Id);
             Assert.AreEqual(150, layout.Tuning.StartingHoneydew);
-            Assert.AreEqual(3, layout.Tuning.ThreadsToReachMoon, "3 of 5 threads (owner, 2026-12-08; it was 6 of 16)");
+            Assert.AreEqual(3, layout.Tuning.ThreadsToReachMoon, "all 3 threads (owner, 2026-12-09; it was 3 of 5, and 6 of 16)");
             Assert.AreEqual(25, layout.Tuning.EndingAmber);
             Assert.AreEqual(0.1f, layout.Tuning.FarHealthPerStep, 1e-5f, "far fights: +10% health per step (BAL2)");
             Assert.AreEqual(0, layout.Tuning.FarFromStep);

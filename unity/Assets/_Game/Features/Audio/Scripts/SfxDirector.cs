@@ -62,6 +62,7 @@ namespace HoldTheHill.Features.Audio
             HazardAnnouncer.HazardWarning += HandleHazardWarning;
             HazardAnnouncer.HazardStarted += HandleHazardStarted;
             TowerCardUI.AnyRefused += HandleRefused;
+            LockedKingdomTile.AnyRefused += HandleRefused;
             _enemies.Enable();
             _bosses.Enable();
             _siege.Enable();
@@ -78,6 +79,7 @@ namespace HoldTheHill.Features.Audio
             HazardAnnouncer.HazardWarning -= HandleHazardWarning;
             HazardAnnouncer.HazardStarted -= HandleHazardStarted;
             TowerCardUI.AnyRefused -= HandleRefused;
+            LockedKingdomTile.AnyRefused -= HandleRefused;
             _map.Disable();
             _siege.Disable();
             _bosses.Disable();

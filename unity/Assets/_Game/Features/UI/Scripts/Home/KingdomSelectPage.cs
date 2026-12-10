@@ -10,9 +10,10 @@ using UnityEngine.UI;
 namespace HoldTheHill.Features.UI
 {
     /// <summary>
-    /// The kingdom page on the home screen. Every kingdom has a tile: the three starters on top, the
-    /// rest below, locked ones as silhouettes. The detail panel shows the clicked kingdom: its
-    /// wordmark, crest and trait line with Choose, or the locked hint. Opens after the tutorial phase
+    /// The kingdom page on the home screen. Every playable kingdom has a tile in the top row (all three are
+    /// open from the end of Boot Camp); the detail panel shows the clicked one: its wordmark, crest and trait
+    /// line with Choose. Under them the <see cref="LockedKingdomShelf"/> shows the kingdoms that are not in
+    /// this build as small locked icons with a "coming soon" box. Opens after the tutorial phase
     /// (see <see cref="ColonyGrowth"/>); <see cref="HomeScreen"/> shows and hides it.
     /// </summary>
     public class KingdomSelectPage : MonoBehaviour
@@ -39,8 +40,10 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private KingdomRoster _roster;
 
         [Header("Rows")]
-        [Tooltip("The 'Waiting to be freed' heading: hidden while no kingdom is locked.")]
+        [Tooltip("The lower heading: shown while a kingdom waits in the lower row or the coming-soon shelf has icons.")]
         [SerializeField] private GameObject _lockedHeading;
+        [Tooltip("The coming-soon icons under the playable kingdoms. Optional.")]
+        [SerializeField] private LockedKingdomShelf _shelf;
         [Tooltip("Where the two rows of tiles sit: the centre x, the open row's y, the locked row's y, and the step between tiles.")]
         [SerializeField] private float _rowCentreX = -330f;
         [SerializeField] private float _openRowY = 205f;
@@ -120,9 +123,8 @@ namespace HoldTheHill.Features.UI
         }
 
         /// <summary>
-        /// Puts every open kingdom's tile in the "Ready to lead" row and every locked one under "Waiting to be
-        /// freed", in the roster's order. A freed kingdom moves up; the lower heading hides when nothing is locked
-        /// (owner, 2026-12-08: Army and Sugar sat under "Waiting to be freed" after they were freed).
+        /// Puts every open kingdom's tile in the "Ready to lead" row and every locked one in the lower row, in
+        /// the roster's order. The lower heading hides when nothing is locked and the coming-soon shelf is empty.
         /// </summary>
         public void Arrange()
         {
@@ -148,7 +150,8 @@ namespace HoldTheHill.Features.UI
 
             if (_lockedHeading != null)
             {
-                _lockedHeading.SetActive(locked > 0);
+                bool shelf = _shelf != null && _shelf.Data != null && _shelf.Data.Kingdoms.Count > 0;
+                _lockedHeading.SetActive(locked > 0 || shelf);
             }
         }
 

@@ -5,6 +5,24 @@ using UnityEngine;
 
 namespace HoldTheHill.Features.WorldMap
 {
+    /// <summary>
+    /// One thing a hex opens for the player once it is owned: a tower (<see cref="Level"/> 0 or 1), or an
+    /// upgrade level of a tower (<see cref="Level"/> 2 or 3). Data only for now: the side panel shows it, and
+    /// the gate that reads it in battle is another piece of work.
+    /// </summary>
+    [Serializable]
+    public class TowerUnlock
+    {
+        [Tooltip("The tower data asset's name, e.g. \"TrapJawAnt\".")]
+        public string TowerId;
+
+        [Tooltip("0 or 1: the tower itself. 2 or 3: that upgrade level of the tower.")]
+        public int Level;
+
+        /// <summary>True when this opens an upgrade level, false when it opens the tower itself.</summary>
+        public bool IsLevel => Level > 1;
+    }
+
     [Serializable]
     public class HexEntry
     {
@@ -13,8 +31,11 @@ namespace HoldTheHill.Features.WorldMap
         public HexKind Kind;
         public HexBuffData Buff; // null for start hexes, kingdom tiles and the Moon
 
-        [Tooltip("Kingdom tile: the id of the kingdom this hex frees (e.g. \"sugar\"). Empty on every other hex.")]
+        [Tooltip("Kingdom tile: the id of the rival kingdom whose hill stands here (e.g. \"army\"); its siege cuts that kingdom's moon thread. Empty on every other hex.")]
         public string KingdomId;
+
+        [Tooltip("What owning this hex unlocks (towers, upgrade levels). Empty means nothing. The side panel shows it when it is not empty.")]
+        public List<TowerUnlock> Unlocks = new List<TowerUnlock>();
 
         [Tooltip("Art: the hex's ground (region ground, kingdom land, boss ground, Moon Hill). Null falls back to the flat region colour.")]
         public Sprite Ground;

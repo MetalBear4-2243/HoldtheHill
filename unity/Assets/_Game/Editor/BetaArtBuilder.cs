@@ -96,7 +96,7 @@ namespace HoldTheHill.EditorTools
         /// The kingdoms with a hill in the build: the Beta's five (KingdomCatalogue). The export folder
         /// still holds all 19 hills; only these are copied in.
         /// </summary>
-        internal static readonly string[] HillKingdoms = { "fire", "carpenter", "sugar", "winter", "army" };
+        internal static readonly string[] HillKingdoms = { "fire", "carpenter", "army" };
 
         // ---- What is copied and how it is imported ----------------------------------------------
 

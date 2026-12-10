@@ -87,15 +87,17 @@ namespace HoldTheHill.Features.WorldMap
         public float SecondHazardDelay = 6f;
 
         /// <summary>
-        /// Threads that must be cut before the Moon hex can be attacked. 3 of the Beta's 5 since KC
-        /// (12-08, owner); it was 6 of 16.
+        /// Threads that must be cut before the Moon hex can be attacked. All 3 of the Beta's 3 since the
+        /// three-kingdom cut (12-09, owner): every rival hill must fall. It was 3 of 5, and 6 of 16.
         /// </summary>
         public int ThreadsToReachMoon = 3;
 
         /// <summary>
         /// Each thread cut beyond those takes this share off the Moon Queen's health and off the Moon
         /// Hill's (the siege), up to the cap. 0.15 since KC (12-08, owner): with five threads only two
-        /// are extra, and at 0.05 each they were not worth a siege. It was 0.05.
+        /// are extra, and at 0.05 each they were not worth a siege. It was 0.05. With three kingdoms
+        /// (12-09) no thread is extra, so this never counts: the Moon Queen and her hill are always at
+        /// full strength, the tested 3-thread fight. The rule stays for a board with more threads.
         /// </summary>
         public float MoonQueenWeakenPerThread = 0.15f;
         public float MoonQueenWeakenCap = 0.50f;

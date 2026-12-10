@@ -31,7 +31,10 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>All six wedges are won and the siege is now the next fight.</summary>
         public bool SiegeReady;
 
-        /// <summary>The kingdom whose thread this win cut, or null.</summary>
+        /// <summary>
+        /// The rival kingdom whose moon thread this win cut, or null. (The name is from when a cut thread
+        /// freed the kingdom; since 2026-12-09 it frees nobody.)
+        /// </summary>
         public string FreedKingdom;
         public bool BossBeaten;
         public bool MoonQueenBeaten;
@@ -106,9 +109,9 @@ namespace HoldTheHill.Features.WorldMap
 
         /// <summary>
         /// Old saves: every kingdom tile the player already owns has its thread cut. Returns the kingdom
-        /// ids newly cut, for the caller to unlock.
+        /// ids newly cut.
         /// </summary>
-        public static List<string> FreeOwnedKingdoms(MapLayout layout, CampaignState state)
+        public static List<string> CutOwnedThreads(MapLayout layout, CampaignState state)
         {
             var freed = new List<string>();
             if (layout == null || state == null) return freed;

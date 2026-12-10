@@ -46,7 +46,10 @@ namespace HoldTheHill.EditorTools
         // "handmade-v2" since the five-kingdom board (KC, 12-08, owner): the hexes moved, so a campaign
         // saved on the 8 x 6 board ("handmade-v1") starts again (WorldMapScreen.Reconcile). Unlocks, amber,
         // the skill tree and Boot Camp wins are not part of the campaign and are kept.
-        private const string LayoutId = "handmade-v2";
+        // "handmade-v3" since the three-kingdom board (12-09, owner): two kingdom tiles became tower hexes and
+        // Army moved, so a five-kingdom campaign starts again too. That board was hand-edited into
+        // Map_Handmade.asset (this builder is frozen); the Board below is kept in step as the record.
+        private const string LayoutId = "handmade-v3";
 
         private const string EnemyFolder = "Assets/_Game/Features/Enemies/Prefabs";
         private const string HazardFolder = "Assets/_Game/Features/Hazards/Prefabs";
@@ -212,16 +215,18 @@ namespace HoldTheHill.EditorTools
             },
         };
 
-        // The board, 6 columns x 4 rows (24 hexes: 3 starts, 3 bosses, the Moon, the 5 kingdoms, 12 bonuses),
-        // odd rows pushed half a hex right (odd-r offset). Every kingdom of the catalogue has one tile, the
-        // three starters too: their siege cuts a thread and frees nobody new. Each cell is
+        // The board, 6 columns x 4 rows (24 hexes: 3 starts, 3 bosses, the Moon, the 3 kingdoms, 12 bonuses and
+        // 2 tower hexes), odd rows pushed half a hex right (odd-r offset). Every kingdom of the catalogue has one
+        // tile, a rival hill: its siege cuts a thread and frees nobody. The two tower hexes (row 0 column 2,
+        // row 1 column 4) will unlock towers (HexEntry.Unlocks); until then they carry a placeholder bonus
+        // (S and W). Each cell is
         // region:prize. Regions: S Swamp, G Garden, D Dunes, M Moon. Prizes: ST a start, BOSS the region's
         // boss, MOON the Moon Hill, k-<id> a kingdom tile, or a bonus letter:
         // H Honeydew, D damage, S speed, Q Queen health, C builder, W honeypot, B brood, A amber, P parcel.
         private static readonly string[] Board =
         {
-            "S:ST  S:H            S:k-winter  S:D       S:P       M:MOON",
-            "S:W   S:BOSS         S:k-sugar   D:Q       D:k-army  D:B",
+            "S:ST  S:H            S:S         S:D       S:P       M:MOON",
+            "S:W   S:BOSS         S:k-army    D:Q       D:W       D:B",
             "G:Q   G:k-carpenter  G:S         D:C       D:BOSS    D:H",
             "G:ST  G:A            G:BOSS      D:k-fire  D:D       D:ST",
         };

@@ -117,7 +117,7 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void OldSave_OwnedKingdomTiles_FreeTheirKingdomsOnce()
+        public void OldSave_OwnedKingdomTiles_HaveTheirThreadsCutOnce()
         {
             CampaignState s = JsonUtility.FromJson<CampaignState>(OldJson);
             s.Upgrade();
@@ -132,9 +132,9 @@ namespace HoldTheHill.Tests.WorldMap
                     new HexEntry { Coord = Moon, Kind = HexKind.Normal, KingdomId = "army" },
                 };
 
-                CollectionAssert.AreEqual(new[] { "sugar" }, CampaignRules.FreeOwnedKingdoms(layout, s));
+                CollectionAssert.AreEqual(new[] { "sugar" }, CampaignRules.CutOwnedThreads(layout, s));
                 Assert.AreEqual(1, s.ThreadsCut);
-                Assert.IsEmpty(CampaignRules.FreeOwnedKingdoms(layout, s), "the second pass frees nothing new");
+                Assert.IsEmpty(CampaignRules.CutOwnedThreads(layout, s), "the second pass cuts nothing new");
             }
             finally
             {
@@ -302,30 +302,30 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        // Rule changed 2026-12-08 (owner, five kingdoms): every kingdom has a tile, the starters too. It was
-        // "sixteen tiles, none a starter; the tiles and the starters are every kingdom".
-        public void EveryKingdomTileOfTheDesign_IsInTheCatalogue_AndTheFiveTilesAreEveryKingdom()
+        // Rule changed 2026-12-09 (owner, three kingdoms): three tiles, one for each playable kingdom, all
+        // starters. It was five (12-08), and "sixteen tiles, none a starter" before that.
+        public void EveryKingdomTileOfTheDesign_IsInTheCatalogue_AndTheThreeTilesAreEveryKingdom()
         {
-            string[] tiles = { "winter", "sugar", "army", "carpenter", "fire" };
+            string[] tiles = { "army", "carpenter", "fire" };
 
-            Assert.AreEqual(5, tiles.Length);
+            Assert.AreEqual(3, tiles.Length);
             foreach (string id in tiles)
             {
                 Assert.IsTrue(KingdomCatalogue.TryFind(id, out _), id);
             }
 
-            CollectionAssert.AreEquivalent(KingdomCatalogue.AllIds(), tiles, "five tiles are every kingdom");
+            CollectionAssert.AreEquivalent(KingdomCatalogue.AllIds(), tiles, "three tiles are every kingdom");
             CollectionAssert.IsSubsetOf(KingdomCatalogue.StarterIds(), tiles, "a starter has a tile too: its siege cuts a thread");
         }
 
         [Test]
-        public void AStarterTilesSiege_CutsItsThread_AndOpensNothingNew()
+        public void AKingdomTilesSiege_CutsItsThread_AndOpensNothingNew()
         {
             var state = new CampaignState();
             state.ChooseStart(Home);
             state.RecordWedge(Sugar, 6);
             SaveData data = SaveData.CreateNew();
-            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter" };
+            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "army" };
 
             FightResult siege = CampaignRules.ApplyWin(state, new FightContext
             {
@@ -336,15 +336,14 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.AreEqual(1, state.ThreadsCut);
             Assert.IsTrue(siege.Claimed);
             Assert.IsFalse(KingdomUnlockRule.OpenOne(data, siege.FreedKingdom), "Fire was open already: nothing new opens");
-            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter" }, data.unlockedKingdoms);
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "army" }, data.unlockedKingdoms);
             CollectionAssert.IsEmpty(data.newKingdoms, "and no New tag is raised");
 
-            StringAssert.Contains("thread is cut", MapBattleResult.NoticeFor(siege, 0, newlyFreed: false));
-            StringAssert.DoesNotContain("are free", MapBattleResult.NoticeFor(siege, 0, newlyFreed: false));
-            StringAssert.Contains("are free", MapBattleResult.NoticeFor(siege, 0));
-            Assert.AreEqual("Cuts the Fire Ants' thread", WorldMapScreen.KingdomRewardLine("Fire Ants", owned: false, starter: true));
-            Assert.AreEqual("The Fire Ants' thread is cut", WorldMapScreen.KingdomRewardLine("Fire Ants", owned: true, starter: true));
-            Assert.AreEqual("Frees the Army Ants", WorldMapScreen.KingdomRewardLine("Army Ants", owned: false, starter: false));
+            // Rule changed 2026-12-09 (owner): no kingdom tile frees a kingdom, so no text says one is free.
+            StringAssert.Contains("thread is cut", MapBattleResult.NoticeFor(siege, 0));
+            StringAssert.DoesNotContain("are free", MapBattleResult.NoticeFor(siege, 0));
+            Assert.AreEqual("Cuts the Fire Ants' thread", WorldMapScreen.KingdomRewardLine("Fire Ants", owned: false));
+            Assert.AreEqual("The Fire Ants' thread is cut", WorldMapScreen.KingdomRewardLine("Fire Ants", owned: true));
         }
 
         [Test]

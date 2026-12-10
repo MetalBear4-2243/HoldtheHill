@@ -11,12 +11,13 @@ using UnityEngine;
 namespace HoldTheHill.Tests
 {
     /// <summary>
-    /// The Beta ships five kingdoms (owner, 2026-12-08): Fire, Carpenter, Winter, Army and Sugar. The other
-    /// 14 are kept on nilly/kingdoms-all-20, and a save may still name them. These tests pin how such a save
-    /// is read: a leaving id is filtered at read (never deleted from the save, so it comes back with the
-    /// kingdom), a save that leads a leaving kingdom is asked to choose again, and an old campaign restarts.
+    /// The Beta ships three playable kingdoms (owner, 2026-12-09): Fire, Carpenter and Army, all starters.
+    /// Winter and Sugar left with this cut; 14 more left on 12-08 and are kept on nilly/kingdoms-all-20. A save
+    /// may still name any of the 16. These tests pin how such a save is read: a leaving id is filtered at read
+    /// (never deleted from the save, so it comes back with the kingdom), a save that leads a leaving kingdom is
+    /// asked to choose again, and an old campaign restarts. A map win never opens a kingdom any more.
     /// </summary>
-    public class FiveKingdomsTests
+    public class ThreeKingdomsTests
     {
         private const string RosterPath = "Assets/_Game/Features/Kingdoms/Data/KingdomRoster.asset";
         private const string TowerDataFolder = "Assets/_Game/Features/Towers/Data";
@@ -24,7 +25,7 @@ namespace HoldTheHill.Tests
         private static readonly string[] Leaving =
         {
             "acrobat", "argentine", "bighead", "bull", "crazy", "field", "goo", "grease", "leafcutter", "odorous",
-            "pharaoh", "redwood", "trapjaw", "turtle",
+            "pharaoh", "redwood", "trapjaw", "turtle", "winter", "sugar",
         };
 
         private string _savedJson;
@@ -35,7 +36,7 @@ namespace HoldTheHill.Tests
         public void SetUp()
         {
             _savedJson = JsonUtility.ToJson(SaveStore.Data);
-            _f = new SaveFixtures("five-kingdoms");
+            _f = new SaveFixtures("three-kingdoms");
         }
 
         [TearDown]
@@ -58,10 +59,10 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void TheCatalogue_IsTheFiveBetaKingdoms_WithTheSameThreeStarters()
+        public void TheCatalogue_IsFireCarpenterAndArmy_AndAllThreeAreStarters()
         {
-            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "sugar", "winter", "army" }, KingdomCatalogue.AllIds());
-            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter" }, KingdomCatalogue.StarterIds());
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "army" }, KingdomCatalogue.AllIds());
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "army" }, KingdomCatalogue.StarterIds());
             foreach (string id in Leaving)
             {
                 Assert.IsFalse(KingdomCatalogue.TryFind(id, out _), id + " has left the Beta");
@@ -70,23 +71,44 @@ namespace HoldTheHill.Tests
 
         // ---- (a) A save that leads a leaving kingdom ----
 
-        [Test]
-        public void ASaveLeadingALeavingKingdom_IsAskedToChooseAgain_AndKeepsItsFields()
+        [TestCase("bull")]
+        [TestCase("winter")]
+        [TestCase("sugar")]
+        public void ASaveLeadingALeavingKingdom_IsAskedToChooseAgain_AndKeepsItsFields(string leader)
         {
             SaveData data = BootCampWon();
-            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter", "bull" };
-            data.chosenKingdom = "bull";
+            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter", "sugar", "bull" };
+            data.chosenKingdom = leader;
+            data.ownedNodes = new List<string> { "winter.1", "winter.2" };
             Into(data);
 
-            Assert.AreEqual("bull", ColonyGrowth.Chosen, "the save still says what it said");
+            Assert.AreEqual(leader, ColonyGrowth.Chosen, "the save still says what it said");
             Assert.IsFalse(ColonyGrowth.HasChosen, "a kingdom that is not in the game is not a choice");
-            Assert.IsFalse(ColonyGrowth.IsUnlocked("bull"));
+            Assert.IsFalse(ColonyGrowth.IsUnlocked(leader));
             Assert.IsTrue(FirstRun.KingdomChoiceDue, "the throne asks again");
             Assert.AreEqual("", SkillTreeStats.ActiveKingdom(SaveStore.Data), "no crown for a kingdom that is not here");
 
-            // Nothing was deleted: the all-20 branch reads the same file.
-            Assert.AreEqual("bull", SaveStore.Data.chosenKingdom);
-            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter", "bull" }, SaveStore.Data.unlockedKingdoms);
+            // Nothing was deleted: the all-20 branch reads the same file. (Army, a starter now, is added.)
+            Assert.AreEqual(leader, SaveStore.Data.chosenKingdom);
+            CollectionAssert.IsSubsetOf(new[] { "fire", "carpenter", "winter", "sugar", "bull" }, SaveStore.Data.unlockedKingdoms);
+            CollectionAssert.AreEqual(new[] { "winter.1", "winter.2" }, SaveStore.Data.ownedNodes, "owned Winter crown nodes stay in the file");
+        }
+
+        [Test]
+        public void ArmyOpensForAnOldSave_ThatOnlyHadTheOldStarters()
+        {
+            // A five-kingdom save: Fire, Carpenter and Winter open, Army still waiting behind its thread.
+            SaveData data = BootCampWon();
+            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter" };
+            data.chosenKingdom = "winter";
+            Into(data);
+
+            Assert.IsFalse(ColonyGrowth.IsUnlocked("army"));
+            CollectionAssert.AreEqual(new[] { "army" }, ColonyGrowth.Refresh(), "Army is a starter now");
+            Assert.IsTrue(ColonyGrowth.IsUnlocked("army"));
+            Assert.AreEqual(3, ColonyGrowth.OpenCount, "Fire, Carpenter and Army; Winter is not counted");
+            Assert.IsTrue(ColonyGrowth.Choose("army"));
+            Assert.IsTrue(ColonyGrowth.HasChosen);
         }
 
         [Test]
@@ -114,7 +136,8 @@ namespace HoldTheHill.Tests
             Into(data);
 
             Assert.IsFalse(ColonyGrowth.Choose("bull"));
-            Assert.IsTrue(ColonyGrowth.Choose("winter"));
+            Assert.IsFalse(ColonyGrowth.Choose("winter"), "Winter is open in the file but not in the game");
+            Assert.IsTrue(ColonyGrowth.Choose("carpenter"));
             Assert.IsTrue(ColonyGrowth.HasChosen);
             Assert.IsFalse(FirstRun.KingdomChoiceDue);
         }
@@ -125,20 +148,23 @@ namespace HoldTheHill.Tests
         public void LeavingKingdomsInTheSave_AreNotCountedOpenOrNew_AndStayInTheFile()
         {
             SaveData data = BootCampWon();
-            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter", "bighead", "sugar", "goo" };
-            data.newKingdoms = new List<string> { "bighead", "sugar", "goo" };
+            data.unlockedKingdoms = new List<string> { "fire", "carpenter", "winter", "bighead", "sugar", "army", "goo" };
+            data.newKingdoms = new List<string> { "bighead", "sugar", "army", "goo" };
             data.chosenKingdom = "fire";
             Into(data);
 
-            Assert.IsTrue(ColonyGrowth.IsUnlocked("sugar"));
+            Assert.IsTrue(ColonyGrowth.IsUnlocked("army"));
+            Assert.IsFalse(ColonyGrowth.IsUnlocked("sugar"));
+            Assert.IsFalse(ColonyGrowth.IsUnlocked("winter"));
             Assert.IsFalse(ColonyGrowth.IsUnlocked("bighead"));
-            Assert.IsTrue(ColonyGrowth.IsNew("sugar"));
+            Assert.IsTrue(ColonyGrowth.IsNew("army"));
+            Assert.IsFalse(ColonyGrowth.IsNew("sugar"));
             Assert.IsFalse(ColonyGrowth.IsNew("goo"));
-            Assert.AreEqual(1, ColonyGrowth.NewCount, "only Sugar has a tile to show as new");
-            Assert.AreEqual(4, ColonyGrowth.OpenCount, "Fire, Carpenter, Winter and Sugar");
+            Assert.AreEqual(1, ColonyGrowth.NewCount, "only Army has a tile to show as new");
+            Assert.AreEqual(3, ColonyGrowth.OpenCount, "Fire, Carpenter and Army");
 
-            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter", "bighead", "sugar", "goo" }, SaveStore.Data.unlockedKingdoms);
-            CollectionAssert.AreEqual(new[] { "bighead", "sugar", "goo" }, SaveStore.Data.newKingdoms);
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter", "bighead", "sugar", "army", "goo" }, SaveStore.Data.unlockedKingdoms);
+            CollectionAssert.AreEqual(new[] { "bighead", "sugar", "army", "goo" }, SaveStore.Data.newKingdoms);
         }
 
         [Test]
@@ -157,8 +183,8 @@ namespace HoldTheHill.Tests
 
             List<string> opened = KingdomUnlockRule.Apply(data, true, KingdomCatalogue.AllIds(), KingdomCatalogue.StarterIds(), 1);
 
-            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "winter", "sugar", "army" }, opened);
-            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "winter", "sugar", "army" }, data.unlockedKingdoms);
+            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "army" }, opened);
+            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "army" }, data.unlockedKingdoms);
             CollectionAssert.AreEqual(line, data.kingdomOrder, "the saved line is not rewritten");
         }
 
@@ -169,8 +195,42 @@ namespace HoldTheHill.Tests
             ColonyGrowth.Refresh();
 
             Assert.IsFalse(ColonyGrowth.Unlock("leafcutter"));
+            Assert.IsFalse(ColonyGrowth.Unlock("winter"));
+            Assert.IsFalse(ColonyGrowth.Unlock("sugar"));
             CollectionAssert.DoesNotContain(SaveStore.Data.unlockedKingdoms, "leafcutter");
-            Assert.IsTrue(ColonyGrowth.Unlock("army"));
+            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "army" }, SaveStore.Data.unlockedKingdoms, "the three starters, opened by Boot Camp");
+        }
+
+        // ---- A map win opens no kingdom ----
+
+        [Test]
+        public void ASiegeWin_CutsTheThread_AndItsNoticeFreesNobody()
+        {
+            var state = new CampaignState { Version = CampaignState.CurrentVersion };
+            var tile = new HexCoord(1, 0);
+            state.ChooseStart(new HexCoord(0, 0));
+            state.RecordWedge(tile, 6);
+            var siege = new FightContext { Target = tile, Fight = FightTuning.SiegeFight, HasSiege = true, KingdomId = "army" };
+
+            FightResult result = CampaignRules.ApplyWin(state, siege);
+
+            Assert.AreEqual("army", result.FreedKingdom, "the field names the kingdom whose thread was cut");
+            CollectionAssert.AreEqual(new[] { "army" }, state.SeveredLinks);
+            Assert.AreEqual("The Army Ants' thread is cut.", MapBattleResult.NoticeFor(result, 0));
+            Assert.AreEqual("Cuts the Army Ants' thread", WorldMapScreen.KingdomRewardLine("Army Ants", owned: false));
+            Assert.AreEqual("The Army Ants' thread is cut", WorldMapScreen.KingdomRewardLine("Army Ants", owned: true));
+        }
+
+        [Test]
+        public void NoMapText_PromisesToFreeAKingdom()
+        {
+            foreach (System.Reflection.FieldInfo field in typeof(CampaignStrings).GetFields())
+            {
+                if (field.FieldType != typeof(string)) continue;
+                string text = (string)field.GetValue(null);
+                StringAssert.DoesNotContain("Frees the", text, field.Name);
+                StringAssert.DoesNotContain("are free", text, field.Name);
+            }
         }
 
         // ---- (c) An old campaign ----
@@ -179,7 +239,7 @@ namespace HoldTheHill.Tests
         public void AnOldBoardsCampaign_Restarts_AndItsCutThreadsAreNotCounted()
         {
             MapLayout map = SaveFixtures.Map;
-            Assert.AreEqual("handmade-v2", map.LayoutId);
+            Assert.AreEqual("handmade-v3", map.LayoutId);
 
             var old = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v1" };
             old.ChooseStart(new HexCoord(-2, 5));
@@ -202,6 +262,20 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void AFiveKingdomBoardsCampaign_Restarts()
+        {
+            var old = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v2" };
+            old.ChooseStart(new HexCoord(-1, 3));
+            old.Claim(new HexCoord(-1, 3));
+            foreach (string id in new[] { "winter", "sugar", "army" }) old.Sever(id);
+
+            CampaignState now = WorldMapScreen.Reconcile(old, SaveFixtures.Map.LayoutId);
+
+            Assert.IsFalse(now.HasStart, "the board changed again: the campaign starts over");
+            Assert.AreEqual(0, now.ThreadsCut, "Winter's and Sugar's threads do not open the Moon");
+        }
+
+        [Test]
         public void ACampaignWithNoLayoutId_ButAStart_AlsoRestarts()
         {
             // A campaign from before layout ids was made on the old board.
@@ -209,7 +283,7 @@ namespace HoldTheHill.Tests
             old.ChooseStart(new HexCoord(-2, 5));
             old.Claim(new HexCoord(-2, 5));
 
-            Assert.IsFalse(WorldMapScreen.Reconcile(old, "handmade-v2").HasStart);
+            Assert.IsFalse(WorldMapScreen.Reconcile(old, "handmade-v3").HasStart);
         }
 
         // ---- (d) The real fixtures ----
@@ -251,7 +325,7 @@ namespace HoldTheHill.Tests
 
             Assert.IsTrue(ColonyGrowth.HasChosen);
             Assert.AreEqual("carpenter", ColonyGrowth.Chosen);
-            Assert.AreEqual(3, ColonyGrowth.OpenCount);
+            Assert.AreEqual(2, ColonyGrowth.OpenCount, "Fire and Carpenter; her Winter is not counted, and Army opens at the next refresh");
             Assert.AreEqual(5, SaveStore.Data.amber);
             Assert.AreEqual(16, SaveStore.Data.kingdomOrder.Count, "her old line stays in the file");
 
@@ -271,9 +345,9 @@ namespace HoldTheHill.Tests
             Assert.IsFalse(ColonyGrowth.IsUnlocked("bighead"));
             Assert.AreEqual(0, ColonyGrowth.NewCount);
 
-            // Its growth of 1 opened Big-Head on the old build; a refresh on this one opens nothing in its place.
-            CollectionAssert.IsEmpty(ColonyGrowth.Refresh());
-            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter", "bighead" }, SaveStore.Data.unlockedKingdoms);
+            // Its growth of 1 opened Big-Head on the old build; a refresh on this one opens only Army, the new starter.
+            CollectionAssert.AreEqual(new[] { "army" }, ColonyGrowth.Refresh());
+            CollectionAssert.AreEqual(new[] { "fire", "carpenter", "winter", "bighead", "army" }, SaveStore.Data.unlockedKingdoms);
         }
     }
 }

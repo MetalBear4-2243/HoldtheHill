@@ -113,15 +113,12 @@ namespace HoldTheHill.Features.WorldMap
         }
 
         /// <summary>
-        /// What a kingdom tile gives, for the side panel. A starter kingdom is open from the end of Boot
-        /// Camp, so its tile promises a cut thread, not a freed kingdom.
+        /// What a kingdom tile gives, for the side panel: a cut moon thread. A kingdom tile is a rival hill;
+        /// it frees no kingdom (owner, 2026-12-09: every playable kingdom is open from the end of Boot Camp).
         /// </summary>
-        public static string KingdomRewardLine(string kingdomName, bool owned, bool starter)
+        public static string KingdomRewardLine(string kingdomName, bool owned)
         {
-            string format = starter
-                ? (owned ? CampaignStrings.RewardThreadCutFormat : CampaignStrings.RewardThreadFormat)
-                : (owned ? CampaignStrings.RewardKingdomFreedFormat : CampaignStrings.RewardKingdomFormat);
-            return string.Format(format, kingdomName);
+            return string.Format(owned ? CampaignStrings.RewardThreadCutFormat : CampaignStrings.RewardThreadFormat, kingdomName);
         }
 
         /// <summary>
@@ -338,18 +335,12 @@ namespace HoldTheHill.Features.WorldMap
             if (select.HasValue) Select(select.Value);
         }
 
-        // Old saves and wins made outside the map: free the kingdoms of tiles already owned, and
+        // Old saves and wins made outside the map: cut the thread of every kingdom tile already owned, and
         // count Boot Camp levels already won as the start hex's first fights.
         void Repair()
         {
             if (_layout == null) return;
-            bool changed = false;
-            foreach (string id in CampaignRules.FreeOwnedKingdoms(_layout, _state))
-            {
-                ColonyGrowth.Unlock(id);
-                changed = true;
-            }
-
+            bool changed = CampaignRules.CutOwnedThreads(_layout, _state).Count > 0;
             changed |= SyncBootCamp();
             if (changed) WriteSave(CampaignSave.SaveCurrent(_state), "save");
         }
@@ -667,7 +658,7 @@ namespace HoldTheHill.Features.WorldMap
                 Title = TitleFor(e, region),
                 RegionLine = RegionLineFor(e, region, choosing),
                 Emblem = e.Emblem,
-                Reward = RewardFor(e, status),
+                Reward = CampaignStrings.RewardWithUnlocks(RewardFor(e, status), CampaignStrings.UnlocksLine(e.Unlocks)),
                 Rows = RowsFor(_layout, _state, e, status),
                 Threads = choosing ? "" : threads,
                 ActionLabel = action.label,
@@ -706,10 +697,7 @@ namespace HoldTheHill.Features.WorldMap
             if (e.Kind == HexKind.Moon) return owned ? CampaignStrings.RewardMoonDone : CampaignStrings.RewardMoon;
             if (e.IsKingdomTile)
             {
-                bool starter = KingdomCatalogue.TryFind(e.KingdomId, out KingdomInfo info) && info.IsStarter;
-                // An old save can hold a non-starter open already: its tile cuts a thread too.
-                bool openAlready = starter || (!owned && ColonyGrowth.IsUnlocked(e.KingdomId));
-                return KingdomRewardLine(KingdomCatalogue.NameOf(e.KingdomId), owned, openAlready);
+                return KingdomRewardLine(KingdomCatalogue.NameOf(e.KingdomId), owned);
             }
 
             if (e.Buff != null)

@@ -44,8 +44,8 @@ namespace HoldTheHill.Tests
         private static readonly HexCoord Neighbour = At(0, 2);     // a bonus hex beside it
         private static readonly HexCoord FarAway = At(4, 1);
         private static readonly HexCoord DunesStart = At(5, 3);
-        private static readonly HexCoord DunesHoneydew = At(5, 2); // a bonus hex between the Dunes start and the Army tile
-        private static readonly HexCoord Army = At(4, 1);          // a locked kingdom's tile
+        private static readonly HexCoord DunesDamage = At(4, 3);   // a bonus hex between the Dunes start and the Fire tile
+        private static readonly HexCoord Fire = At(3, 3);          // the Dunes' rival hill
 
         private sealed class EverythingSeen : ILessonStore
         {
@@ -184,11 +184,12 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(HexStatus.Attackable, map.StatusAt(Carpenter));
             Assert.AreEqual(HexStatus.Unreachable, map.StatusAt(FarAway));
             Assert.AreEqual(Home, map.Selected.Coord, "the hex just fought stays selected");
-            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "winter" }, SaveStore.Data.unlockedKingdoms, "Boot Camp opened the three starters");
+            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "army" }, SaveStore.Data.unlockedKingdoms, "Boot Camp opened the three starters");
 
-            // ---- A starter kingdom's tile: six wedges, then the siege, cuts its thread and opens nothing new ----
+            // ---- A kingdom tile: six wedges, then the siege, cuts its thread and opens nothing new ----
             Assert.IsTrue(map.Select(Carpenter));
-            StringAssert.Contains("Cuts the Carpenter Ants' thread", PanelText(map), "a starter's tile promises a cut thread, not a freed kingdom");
+            StringAssert.Contains("Cuts the Carpenter Ants' thread", PanelText(map), "a kingdom tile promises a cut thread, not a freed kingdom");
+            StringAssert.DoesNotContain("Frees", PanelText(map));
             Assert.AreEqual(CampaignStrings.Fight, map.Panel.ActionText);
             Assert.IsTrue(map.Panel.ActionEnabled);
             before = LevelRun.Current;
@@ -232,7 +233,7 @@ namespace HoldTheHill.Tests
                     Assert.IsTrue(saved.Owns(Carpenter));
                     Assert.IsTrue(saved.SiegeWonOn(Carpenter));
                     CollectionAssert.Contains(saved.SeveredLinks, "carpenter");
-                    CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "winter" }, SaveStore.Data.unlockedKingdoms, "a starter's siege opens nothing new");
+                    CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "army" }, SaveStore.Data.unlockedKingdoms, "a siege opens no kingdom");
                     Assert.IsFalse(result.NextFightShown);
                     Press(result, "_backToMap");
                 }
@@ -252,54 +253,60 @@ namespace HoldTheHill.Tests
             Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
         }
 
-        // The other half of the kingdom rule: a locked kingdom's tile (Army, two steps from the Dunes start)
-        // is freed by its siege. The six wedges are already won in the save; only the siege is played.
+        // Rule changed 2026-12-09 (owner, three kingdoms): no siege frees a kingdom. A rival hill two steps
+        // from the Dunes start (Fire, attacked by Army Ants) has its thread cut and nothing else opens; it was
+        // "a locked kingdom's tile (Army) is freed by its siege". The six wedges are already won in the save;
+        // only the siege is played.
         [UnityTest]
-        public IEnumerator ALockedKingdomsSiege_FreesItByName()
+        public IEnumerator ARivalHillsSiege_CutsItsThread_AndOpensNoKingdom()
         {
             foreach (string id in CampaignRules.BootCampLevels) SaveStore.Data.RecordWin(id, 1f);
             ColonyGrowth.Refresh();
-            SaveStore.Data.chosenKingdom = "fire";
-            CollectionAssert.DoesNotContain(SaveStore.Data.unlockedKingdoms, "army");
+            SaveStore.Data.chosenKingdom = "army";
+            SaveStore.Data.newKingdoms.Clear();
+            var opened = new List<string>(SaveStore.Data.unlockedKingdoms);
+            CollectionAssert.AreEquivalent(new[] { "fire", "carpenter", "army" }, opened);
             SaveStore.Save();
 
             yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
             yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
             yield return NestSceneTestKit.WaitForIdle(FrameCap);
-            var state = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v2" };
+            var state = new CampaignState { Version = CampaignState.CurrentVersion, LayoutId = "handmade-v3" };
             state.ChooseStart(DunesStart);
-            foreach (HexCoord owned in new[] { DunesStart, DunesHoneydew })
+            foreach (HexCoord owned in new[] { DunesStart, DunesDamage })
             {
                 state.RecordWedge(owned, FightTuning.WedgesPerHex);
                 state.Claim(owned);
             }
 
-            state.RecordWedge(Army, FightTuning.WedgesPerHex);
+            state.RecordWedge(Fire, FightTuning.WedgesPerHex);
             Assert.IsTrue(CampaignSave.SaveCurrent(state), "the test campaign was not saved");
             yield return OpenMap();
 
             WorldMapScreen map = Map();
-            Assert.AreEqual(HexStatus.Contested, map.StatusAt(Army));
-            Assert.IsTrue(map.Select(Army));
-            StringAssert.Contains("Frees the Army Ants", PanelText(map));
+            Assert.AreEqual(HexStatus.Contested, map.StatusAt(Fire));
+            Assert.IsTrue(map.Select(Fire));
+            StringAssert.Contains("Cuts the Fire Ants' thread", PanelText(map));
+            StringAssert.DoesNotContain("Frees", PanelText(map));
             Assert.IsTrue(map.Panel.ActionEnabled);
             LevelRun before = LevelRun.Current;
             map.PressAction();
-            yield return WaitForFight(before, "the Army tile's siege");
+            yield return WaitForFight(before, "the Fire tile's siege");
             Assert.IsTrue(MapBattle.IsSiege);
-            yield return BreakTheHill(LevelRun.Current, "army", 2, 175); // the owned Honeydew hex gives +25 at the start
+            yield return BreakTheHill(LevelRun.Current, "fire", 2);
 
             CampaignState saved = CampaignSave.LoadCurrent();
-            Assert.IsTrue(saved.Owns(Army));
-            CollectionAssert.Contains(saved.SeveredLinks, "army");
-            CollectionAssert.Contains(SaveStore.Data.unlockedKingdoms, "army", "the siege frees the kingdom");
-            CollectionAssert.Contains(SaveStore.Data.newKingdoms, "army");
+            Assert.IsTrue(saved.Owns(Fire));
+            CollectionAssert.Contains(saved.SeveredLinks, "fire");
+            CollectionAssert.AreEqual(opened, SaveStore.Data.unlockedKingdoms, "the siege opens no kingdom");
+            CollectionAssert.IsEmpty(SaveStore.Data.newKingdoms, "and raises no New tag");
             Press(Result(), "_backToMap");
 
             yield return WaitForMap();
             map = Map();
             Assert.AreEqual(1, map.State.ThreadsCut);
-            StringAssert.Contains("The Army Ants are free", PanelText(map));
+            StringAssert.Contains("The Fire Ants' thread is cut", PanelText(map));
+            StringAssert.DoesNotContain("are free", PanelText(map));
             Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
         }
 
