@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7f15289de4bf5c4fac962d4e7b2b631, type: 3}
   m_Name: Map_Handmade
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.MapLayout
-  LayoutId: handmade-v2
+  LayoutId: handmade-v3
   Hexes:
   - Coord:
       Q: 0
@@ -21,6 +21,7 @@ MonoBehaviour:
     Kind: 1
     Buff: {fileID: 0}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 359f3597dd41b634bb12681c52f61da0, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 774b7ab70cae6a64d8116ce4e1a98b9d, type: 3}
@@ -31,6 +32,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: ece2eebf61ac3c04c9aefbc936053fed, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: a9ac98c6cb0dd1e489f7ff30589a8105, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: b475b02068077a047b7bc0567476c35c, type: 3}
@@ -39,11 +41,12 @@ MonoBehaviour:
       R: 0
     Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
     Kind: 0
-    Buff: {fileID: 0}
-    KingdomId: winter
-    Ground: {fileID: 21300000, guid: 939b7faba73a7844cb4c3d199c8d5b19, type: 3}
-    Rim: {fileID: 21300000, guid: 8c98f0c2deef81345b4ea0558db9c96f, type: 3}
-    Emblem: {fileID: 21300000, guid: b736d98e62f154d46a9cbcafb1133a7f, type: 3}
+    Buff: {fileID: 11400000, guid: 6a4a9faeb8547434bbfc465ae01dd160, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 862ecad83c6970a448246117468b4ebb, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 453e2b272563d1942b10e48f4c8fd7fb, type: 3}
   - Coord:
       Q: 3
       R: 0
@@ -51,6 +54,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: a4a226fefe612224f9acba5e199a7a4f, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 359f3597dd41b634bb12681c52f61da0, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: e8079cba26180de42b09dbc68baad146, type: 3}
@@ -61,6 +65,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 3b922340d726ebe42a8563a9d8d6ee9c, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: a9ac98c6cb0dd1e489f7ff30589a8105, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: eb0529081dfe698489c04b90072bf4ca, type: 3}
@@ -71,6 +76,7 @@ MonoBehaviour:
     Kind: 3
     Buff: {fileID: 0}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: de94a1a28de647d43bd1f8c5910163c9, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 24bdaad16ccd17f4981969b71a5fdde5, type: 3}
@@ -81,6 +87,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 835b6703bbd27e84fa6aa70d96cbc4e4, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 862ecad83c6970a448246117468b4ebb, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: da85fcdc67e8a5e43be7ac04078511d3, type: 3}
@@ -91,6 +98,7 @@ MonoBehaviour:
     Kind: 2
     Buff: {fileID: 11400000, guid: 1d5bc54336998ba46ae54970c3bd35c6, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 3cd097b5c7b128a45abc9e91a5f00139, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
@@ -100,10 +108,11 @@ MonoBehaviour:
     Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
     Kind: 0
     Buff: {fileID: 0}
-    KingdomId: sugar
-    Ground: {fileID: 21300000, guid: dcee007fcf198654a8173aa636ab4ff3, type: 3}
+    KingdomId: army
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 5a33d03e52050d0458611b85292bef0c, type: 3}
     Rim: {fileID: 21300000, guid: bb064f28349cbd4429f0827ffbeccffc, type: 3}
-    Emblem: {fileID: 21300000, guid: 044413bdefe5e2c4d9bd20e05529c371, type: 3}
+    Emblem: {fileID: 21300000, guid: fd4bd33eabfa7a64d93d380af5fb48c8, type: 3}
   - Coord:
       Q: 3
       R: 1
@@ -111,6 +120,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 62859b23b5717b64581bcda5699f201a, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: fc0af2088f135394a89ef93ed6b9bfe8, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 20d7749412fb6f146977894099a24b85, type: 3}
@@ -119,11 +129,12 @@ MonoBehaviour:
       R: 1
     Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
     Kind: 0
-    Buff: {fileID: 0}
-    KingdomId: army
-    Ground: {fileID: 21300000, guid: 5a33d03e52050d0458611b85292bef0c, type: 3}
-    Rim: {fileID: 21300000, guid: b76398a9d4252e54799520daa16ea3ae, type: 3}
-    Emblem: {fileID: 21300000, guid: fd4bd33eabfa7a64d93d380af5fb48c8, type: 3}
+    Buff: {fileID: 11400000, guid: 835b6703bbd27e84fa6aa70d96cbc4e4, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 1f44f19b8fce7fb498fa85162d6e236a, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: da85fcdc67e8a5e43be7ac04078511d3, type: 3}
   - Coord:
       Q: 5
       R: 1
@@ -131,6 +142,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 8f81cbcba2eaf2241ae3d7899c4a1d4f, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 4faa19cb95964d64cb236fdc882640a2, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: fcd855ac1fc13e748b983fa7b753d7b6, type: 3}
@@ -141,6 +153,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 62859b23b5717b64581bcda5699f201a, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: ea5abeeb03b08cb43a9d6da172ed93e1, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 20d7749412fb6f146977894099a24b85, type: 3}
@@ -151,6 +164,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 0}
     KingdomId: carpenter
+    Unlocks: []
     Ground: {fileID: 21300000, guid: beb3b849338f7c14383c575c19a20f04, type: 3}
     Rim: {fileID: 21300000, guid: fe6158b99be442e4f8ee1c0385cdfe74, type: 3}
     Emblem: {fileID: 21300000, guid: c537d41cccad2af4dbb88267e9ed8120, type: 3}
@@ -161,6 +175,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 6a4a9faeb8547434bbfc465ae01dd160, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: c2bfacaaac024ba469e84829a600380f, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 453e2b272563d1942b10e48f4c8fd7fb, type: 3}
@@ -171,6 +186,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 8c77d3187d1ab2b4a80b396adf0f3183, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 1f44f19b8fce7fb498fa85162d6e236a, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: bcf895f4186671a4aadd581de5d52f32, type: 3}
@@ -181,6 +197,7 @@ MonoBehaviour:
     Kind: 2
     Buff: {fileID: 11400000, guid: 2147a3e3173d4a94b903491775c521b5, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: f971178274c5a4c47bb6cfcf960d4323, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
@@ -191,6 +208,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: ece2eebf61ac3c04c9aefbc936053fed, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: fc0af2088f135394a89ef93ed6b9bfe8, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: b475b02068077a047b7bc0567476c35c, type: 3}
@@ -201,6 +219,7 @@ MonoBehaviour:
     Kind: 1
     Buff: {fileID: 0}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: c2bfacaaac024ba469e84829a600380f, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 774b7ab70cae6a64d8116ce4e1a98b9d, type: 3}
@@ -211,6 +230,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: 9026579897c4d08429a4d3eb177d458f, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: ea5abeeb03b08cb43a9d6da172ed93e1, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: ebba920feeb81ab47927b4cdad609a41, type: 3}
@@ -221,6 +241,7 @@ MonoBehaviour:
     Kind: 2
     Buff: {fileID: 11400000, guid: 436303c75dfac87498031e907b62d1e5, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 8e82475820a82e446b9cf1f89a55c85a, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
@@ -231,6 +252,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 0}
     KingdomId: fire
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 18f71c702c574fb40aca81c990055d39, type: 3}
     Rim: {fileID: 21300000, guid: 4727ce1bb5bd1164299125864c77470d, type: 3}
     Emblem: {fileID: 21300000, guid: 945e5cb7565e98c4584231ed34b8968d, type: 3}
@@ -241,6 +263,7 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 11400000, guid: a4a226fefe612224f9acba5e199a7a4f, type: 2}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 1f44f19b8fce7fb498fa85162d6e236a, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: e8079cba26180de42b09dbc68baad146, type: 3}
@@ -251,6 +274,7 @@ MonoBehaviour:
     Kind: 1
     Buff: {fileID: 0}
     KingdomId: 
+    Unlocks: []
     Ground: {fileID: 21300000, guid: 4faa19cb95964d64cb236fdc882640a2, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 774b7ab70cae6a64d8116ce4e1a98b9d, type: 3}

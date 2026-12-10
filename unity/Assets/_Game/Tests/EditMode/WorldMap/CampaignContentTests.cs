@@ -270,8 +270,8 @@ namespace HoldTheHill.Tests.WorldMap
         {
             MapLayout layout = Layout();
             List<Sprite> kingdoms = layout.Hexes.Where(e => e.IsKingdomTile).Select(e => e.Emblem).ToList();
-            Assert.AreEqual(5, kingdoms.Distinct().Count(), "every kingdom tile has its own emblem");
-            Assert.AreEqual(5, layout.Hexes.Where(e => e.IsKingdomTile).Select(e => e.Ground).Distinct().Count(), "and its own land");
+            Assert.AreEqual(3, kingdoms.Distinct().Count(), "every kingdom tile has its own emblem");
+            Assert.AreEqual(3, layout.Hexes.Where(e => e.IsKingdomTile).Select(e => e.Ground).Distinct().Count(), "and its own land");
 
             var byKind = new Dictionary<HexBuffKind, Sprite>();
             foreach (HexEntry e in layout.Hexes.Where(h => h.Buff != null && h.Kind == HexKind.Normal))
@@ -489,8 +489,8 @@ namespace HoldTheHill.Tests.WorldMap
                 }
             }
 
-            // 3 starts x (23 hexes x 6 + 2 on the start hex + 5 kingdom sieges + the Moon's) = 3 x 146.
-            Assert.AreEqual(3 * 146, fights);
+            // 3 starts x (23 hexes x 6 + 2 on the start hex + 3 kingdom sieges + the Moon's) = 3 x 144.
+            Assert.AreEqual(3 * 144, fights);
         }
 
         [Test]
