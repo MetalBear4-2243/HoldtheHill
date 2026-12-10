@@ -142,9 +142,9 @@ namespace HoldTheHill.Tests
             Build("NailLancer", new Vector2(2.2f, 0f));
 
             yield return BetaEnemiesTestKit.WaitUntil(() => first.CurrentHealth < first.MaxHealth, 4f);
-            Assert.That(first.MaxHealth - first.CurrentHealth, Is.EqualTo(10.0).Within(0.01), "The target, at the far end of the line.");
-            Assert.That(third.MaxHealth - third.CurrentHealth, Is.EqualTo(10.0).Within(0.01), "The nail went through the first bug in its way.");
-            Assert.That(second.MaxHealth - second.CurrentHealth, Is.EqualTo(10.0).Within(0.01), "And through the flyer.");
+            Assert.That(first.MaxHealth - first.CurrentHealth, Is.EqualTo(13.0).Within(0.01), "The target, at the far end of the line.");
+            Assert.That(third.MaxHealth - third.CurrentHealth, Is.EqualTo(13.0).Within(0.01), "The nail went through the first bug in its way.");
+            Assert.That(second.MaxHealth - second.CurrentHealth, Is.EqualTo(13.0).Within(0.01), "And through the flyer.");
             Assert.That(beside.CurrentHealth, Is.EqualTo(beside.MaxHealth), "A bug off the line was hit.");
         }
 

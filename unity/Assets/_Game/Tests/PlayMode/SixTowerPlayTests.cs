@@ -258,7 +258,7 @@ namespace HoldTheHill.Tests
             Assert.That(Mathf.Abs(soldier.transform.position.y), Is.LessThan(0.01f));
 
             yield return BetaEnemiesTestKit.WaitUntil(() => bug.CurrentHealth < bug.MaxHealth, 4f);
-            Assert.That(bug.MaxHealth - bug.CurrentHealth, Is.EqualTo(28.0).Within(1e-4), "The soldier bites with the tower's damage.");
+            Assert.That(bug.MaxHealth - bug.CurrentHealth, Is.EqualTo(50.0).Within(1e-4), "The soldier bites with the tower's damage.");
             Assert.That(wasp.CurrentHealth, Is.EqualTo(wasp.MaxHealth), "The soldier bit a flyer.");
             yield return null;
             Assert.That(soldier == null, Is.True, "A soldier is spent with its bite.");
@@ -279,7 +279,7 @@ namespace HoldTheHill.Tests
             yield return BetaEnemiesTestKit.WaitUntil(() => mark.Marked != null, 1.5f);
             Assert.That(mark.Marked, Is.SameAs(tough), "The sapper marked the wrong bug.");
             Assert.That(tough.IsMarked, Is.True);
-            Assert.That(tough.MarkFactor, Is.EqualTo(1.25f).Within(1e-5f));
+            Assert.That(tough.MarkFactor, Is.EqualTo(1.4f).Within(1e-5f));
             Assert.That(Overlay(tough, GasMark.OverlayKind), Is.True, "The marked bug shows it.");
             Assert.That(weak.IsMarked, Is.False);
 
@@ -297,7 +297,7 @@ namespace HoldTheHill.Tests
             Assert.That(TowerBadge.IsShown(rifle, GasMark.BadgeKind), Is.True, "The tower following the mark shows it.");
             Assert.That(weak.CurrentHealth, Is.EqualTo(weakBefore), "The rifle kept to its own order.");
             double lost = tough.MaxHealth - tough.CurrentHealth;
-            Assert.That(lost, Is.GreaterThanOrEqualTo(rifle.Damage * 1.25 - 1e-4), "A hit on the marked bug does a quarter more.");
+            Assert.That(lost, Is.GreaterThanOrEqualTo(rifle.Damage * 1.4 - 1e-4), "A hit on the marked bug does two fifths more.");
 
             // The sapper goes: the mark and the order run out.
             Object.Destroy(sapper.gameObject);
