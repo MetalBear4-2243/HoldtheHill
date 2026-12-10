@@ -23,6 +23,10 @@ namespace HoldTheHill.Features.SkillTree
         private readonly HashSet<RunPerk> _active = new HashSet<RunPerk>();
         private TowerPlacer _placer;
         private Queen _queen;
+        private int _built;
+
+        /// <summary>Towers built in this run while Marching Orders counts them.</summary>
+        public int TowersBuilt => _built;
 
         /// <summary>The perks applied to the current run.</summary>
         public IReadOnlyCollection<RunPerk> Active => _active;
@@ -114,6 +118,23 @@ namespace HoldTheHill.Features.SkillTree
             {
                 Mine.AnyExploded += HandleMineExploded;
             }
+
+            if (_active.Contains(RunPerk.MarchingOrders) && _placer != null)
+            {
+                _built = 0;
+                _placer.NextBuildFree = MarchingOrders.NextIsFree(_built);
+                _placer.TowerPlaced += CountBuild;
+            }
+        }
+
+        // Marching Orders: every fifth tower built in the run is free.
+        private void CountBuild(Tower tower)
+        {
+            _built++;
+            if (_placer != null)
+            {
+                _placer.NextBuildFree = MarchingOrders.NextIsFree(_built);
+            }
         }
 
         /// <summary>Takes every perk off: tokens, Second Chance, tower hooks and the mine hook.</summary>
@@ -122,6 +143,11 @@ namespace HoldTheHill.Features.SkillTree
             if (_placer != null)
             {
                 _placer.TowerPlaced -= Hook;
+                _placer.TowerPlaced -= CountBuild;
+                if (_active.Contains(RunPerk.MarchingOrders))
+                {
+                    _placer.NextBuildFree = false;
+                }
                 if (_active.Contains(RunPerk.FoundingSwarm))
                 {
                     _placer.FreeBuildTokens = 0;

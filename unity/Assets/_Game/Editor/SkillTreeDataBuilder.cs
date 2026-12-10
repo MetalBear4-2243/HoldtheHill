@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 namespace HoldTheHill.EditorTools
 {
     /// <summary>
-    /// Writes the skill tree content (trunk, Fire, Carpenter and Winter crowns) as ScriptableObject assets,
+    /// Writes the skill tree content (trunk, Fire, Carpenter and Army crowns) as ScriptableObject assets,
     /// the catalogue asset, and adds a SkillTreeBootstrap holding the catalogue to Bootstrap.unity.
     /// Safe to run repeatedly: existing assets are updated in place so their GUIDs stay stable, and the
     /// Bootstrap object is found before it is created. Rerun it after any Alpha builder rerun of Bootstrap.
@@ -36,7 +36,7 @@ namespace HoldTheHill.EditorTools
         private static readonly Color TrunkColour = new Color(0.95f, 0.65f, 0.15f);
         private static readonly Color FireColour = new Color(1.00f, 0.40f, 0.10f);
         private static readonly Color CarpenterColour = new Color(0.65f, 0.45f, 0.25f);
-        private static readonly Color WinterColour = new Color(0.55f, 0.80f, 1.00f);
+        private static readonly Color ArmyColour = new Color(0.62f, 0.74f, 0.22f);
 
         private struct NodeDef
         {
@@ -61,7 +61,7 @@ namespace HoldTheHill.EditorTools
             }
 
             EnsureFolder(TrunkFolder);
-            foreach (string crown in new[] { "fire", "carpenter", "winter" })
+            foreach (string crown in new[] { "fire", "carpenter", "army" })
             {
                 EnsureFolder(CrownsFolder + "/" + crown);
             }
@@ -86,7 +86,7 @@ namespace HoldTheHill.EditorTools
             {
                 WriteCrown("fire", "Fire", FireColour, Fire(), root),
                 WriteCrown("carpenter", "Carpenter", CarpenterColour, Carpenter(), root),
-                WriteCrown("winter", "Winter", WinterColour, Winter(), root),
+                WriteCrown("army", "Army", ArmyColour, Army(), root),
             };
 
             SkillTreeCatalogue catalogue = LoadOrCreate<SkillTreeCatalogue>(CataloguePath);
@@ -196,15 +196,16 @@ namespace HoldTheHill.EditorTools
             };
         }
 
-        private static NodeDef[] Winter()
+        // The Army crown took the Winter crown's place on 2026-12-10 (three kingdoms; design TD, section D).
+        private static NodeDef[] Army()
         {
             return new[]
             {
-                Stat("Biting Cold", 3, "Slow strength +{value}%", StatId.SlowStrength, ModOp.Percent, 10f),
-                Stat("Lingering Frost", 3, "Slow duration +{value}%", StatId.SlowDuration, ModOp.Percent, 10f),
-                Stat("Sap Reach", 3, "Sap Ant range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "SapAnt"),
-                Stat("Cold Fangs", 4, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 3f),
-                Capstone("Deep Frost", 5, "Each hit slows a bug 2% more, up to 5 times. At 5 it freezes for 1 s. Bosses only slow.", RunPerk.DeepFrost),
+                Stat("Forced March", 3, "Bivouac build cost {value}%", StatId.TowerBuildCost, ModOp.Percent, -10f, "Ant"),
+                Stat("Venom Ration", 3, "Poison damage +{value}%", StatId.PoisonDamage, ModOp.Percent, 10f),
+                Stat("Lingering Venom", 3, "Poison lasts +{value}% longer", StatId.PoisonDuration, ModOp.Percent, 15f),
+                Stat("War Drum", 4, "Raid Bugler rally +{value}%", StatId.TowerDamage, ModOp.Percent, 10f, "MatabeleAnt"),
+                Capstone("Marching Orders", 5, "Every fifth tower you build in a fight is free.", RunPerk.MarchingOrders),
             };
         }
 

@@ -173,13 +173,16 @@ namespace HoldTheHill.Features.Towers
         /// </summary>
         public int FreeBuildTokens { get; set; }
 
+        /// <summary>While true the next tower built costs nothing, whichever it is (Marching Orders sets and clears it).</summary>
+        public bool NextBuildFree { get; set; }
+
         /// <summary>One grid cell's size in world units; Chain Reaction measures "1 cell" with it.</summary>
         public float CellSize => _cellSize;
 
         /// <summary>What <paramref name="data"/> costs this player now, free build token included. The card label reads it.</summary>
         public int CostNow(TowerData data)
         {
-            return PlacementCost(data, FreeBuildTokens);
+            return NextBuildFree ? 0 : PlacementCost(data, FreeBuildTokens);
         }
 
         /// <summary>The wallet towers and upgrades are paid from.</summary>
@@ -330,10 +333,11 @@ namespace HoldTheHill.Features.Towers
 
             int honeydew = _wallet != null ? _wallet.Honeydew.Amount : int.MaxValue;
             TowerUpgradeRule.Verdict verdict = TowerUpgradeRule.Check(
-                _selectedTower.Level, _selectedTower.MaxLevel, _selectedTower.NextUpgradeCost, honeydew);
+                _selectedTower.Level, _selectedTower.MaxLevel, _selectedTower.NextUpgradeCost, honeydew,
+                TowerGate.OpenLevel(_selectedTower.ShopData != null ? _selectedTower.ShopData.Id : null));
             if (verdict != TowerUpgradeRule.Verdict.Ready)
             {
-                if (verdict == TowerUpgradeRule.Verdict.CannotAfford)
+                if (verdict == TowerUpgradeRule.Verdict.CannotAfford || verdict == TowerUpgradeRule.Verdict.LevelLocked)
                 {
                     Refused?.Invoke();
                 }

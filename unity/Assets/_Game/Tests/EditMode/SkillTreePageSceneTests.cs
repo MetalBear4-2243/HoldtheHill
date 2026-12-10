@@ -793,7 +793,7 @@ namespace HoldTheHill.Tests
 
         [TestCase("Fire", "Fire Ants", "Fire Crown")]
         [TestCase(null, "Carpenter Ants", "Carpenter Crown")]
-        [TestCase("", "Winter Ants", "Winter Crown")]
+        [TestCase("", "Army Ants", "Army Crown")]
         public void CrownLabelUsesTheCrownFormat(string crownName, string kingdomName, string expected)
         {
             Assert.AreEqual("{0} Crown", UiStrings.CrownNameFormat);
@@ -806,7 +806,7 @@ namespace HoldTheHill.Tests
             var catalogue = AssetDatabase.LoadAssetAtPath<SkillTreeCatalogue>(CataloguePath);
             var labels = catalogue.Crowns.Where(c => c != null)
                 .Select(c => SkillTreePage.CrownTitle(c.DisplayName, KingdomCatalogueName(c.Id))).OrderBy(x => x).ToArray();
-            CollectionAssert.AreEqual(new[] { "Carpenter Crown", "Fire Crown", "Winter Crown" }, labels);
+            CollectionAssert.AreEqual(new[] { "Army Crown", "Carpenter Crown", "Fire Crown" }, labels);
         }
 
         private static string KingdomCatalogueName(string id)

@@ -9,5 +9,6 @@ namespace HoldTheHill.Features.SkillTree
         Wildfire,
         ChainReaction,
         DeepFrost,
+        MarchingOrders,
     }
 }

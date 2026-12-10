@@ -74,7 +74,7 @@ namespace HoldTheHill.Tests
                 }
             }
 
-            foreach (string id in new[] { "ballistics.1", "control.1", "economy.1", "fire.1", "carpenter.1", "winter.1" })
+            foreach (string id in new[] { "ballistics.1", "control.1", "economy.1", "fire.1", "carpenter.1", "army.1" })
             {
                 CollectionAssert.AreEqual(new[] { root }, _catalogue.FindNode(id).Requires, id);
             }
@@ -89,7 +89,7 @@ namespace HoldTheHill.Tests
 
             for (int n = 2; n <= 5; n++)
             {
-                foreach (string crown in new[] { "fire", "carpenter", "winter" })
+                foreach (string crown in new[] { "fire", "carpenter", "army" })
                 {
                     CollectionAssert.AreEqual(new[] { _catalogue.FindNode($"{crown}.{n - 1}") }, _catalogue.FindNode($"{crown}.{n}").Requires);
                 }
@@ -106,7 +106,7 @@ namespace HoldTheHill.Tests
         [Test]
         public void EachStarterHasACrownOf5()
         {
-            foreach (string id in new[] { "fire", "carpenter", "winter" })
+            foreach (string id in new[] { "fire", "carpenter", "army" })
             {
                 SkillTreeData crown = _catalogue.CrownFor(id);
                 Assert.IsNotNull(crown, id);
@@ -122,7 +122,8 @@ namespace HoldTheHill.Tests
             Assert.AreEqual(RunPerk.SecondChance, _catalogue.FindNode("control.8").Perk);
             Assert.AreEqual(RunPerk.Wildfire, _catalogue.FindNode("fire.5").Perk);
             Assert.AreEqual(RunPerk.ChainReaction, _catalogue.FindNode("carpenter.5").Perk);
-            Assert.AreEqual(RunPerk.DeepFrost, _catalogue.FindNode("winter.5").Perk);
+            // Rule changed 2026-12-10 (owner, three kingdoms): the Army crown took the Winter crown's place.
+            Assert.AreEqual(RunPerk.MarchingOrders, _catalogue.FindNode("army.5").Perk);
 
             SkillNodeData royal = _catalogue.FindNode("economy.8");
             Assert.AreEqual(RunPerk.None, royal.Perk);
@@ -135,7 +136,7 @@ namespace HoldTheHill.Tests
         [Test]
         public void NoCrownForNonStarters()
         {
-            Assert.IsNull(_catalogue.CrownFor("army"));
+            Assert.IsNull(_catalogue.CrownFor("winter"));
             Assert.IsNull(_catalogue.CrownFor("sugar"));
         }
 
@@ -144,7 +145,7 @@ namespace HoldTheHill.Tests
         {
             Assert.AreEqual("FireAnt", _catalogue.FindNode("fire.1").Effects[0].TowerId);
             Assert.AreEqual("CarpenterAnt", _catalogue.FindNode("carpenter.3").Effects[0].TowerId);
-            Assert.AreEqual("SapAnt", _catalogue.FindNode("winter.3").Effects[0].TowerId);
+            Assert.AreEqual("MatabeleAnt", _catalogue.FindNode("army.4").Effects[0].TowerId);
         }
 
         [Test]
