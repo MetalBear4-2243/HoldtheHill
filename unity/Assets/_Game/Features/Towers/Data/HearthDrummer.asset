@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d7d87ffd3d324c4188af7248f9e3da8, type: 3}
+  m_Name: HearthDrummer
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.TowerData
+  towerName: Hearth Drummer
+  honeydewCost: 160
+  towerIcon: {fileID: -2081912335, guid: 764351d9100146c4b98bf7f204477d46, type: 3}
+  towerDescription: Does not attack. Fire towers in its ring set bugs burning with every hit.

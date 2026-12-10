@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Tower_AshRaider
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 0
+  _isBoss: 0
+  _displayName: 
+  _icon: {fileID: 0}
+  _description: Bites fast. A burning bug it has bitten bursts into flame when it dies, burning the bugs around it. Fire kingdom only.
+  _personality: 
+  _tower: {fileID: 11400000, guid: fc53674dc07514047a92943240d1e2fe, type: 2}
+  _enemyPrefab: {fileID: 0}
+  _health: 0
+  _damage: 0
+  _speed: 0

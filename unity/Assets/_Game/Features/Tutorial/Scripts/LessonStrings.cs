@@ -332,6 +332,13 @@ namespace HoldTheHill.Features.Tutorial
             ["FlareStinger"] = ("Flare", HitsFlyersYes),
             ["MagmaMajor"] = ("Mortar", HitsFlyersNo),
             ["NailLancer"] = ("Piercer", HitsFlyersYes),
+            // The six that fill the rosters (12-10).
+            ["AshRaider"] = ("Igniter", HitsFlyersNo),
+            ["HearthDrummer"] = ("Kindler", HitsFlyersNo),
+            ["OakDoorkeeper"] = ("Blocker", HitsFlyersNo),
+            ["MalletDrummer"] = ("Scaffolder", HitsFlyersNo),
+            ["SabreSoldier"] = ("Marcher", HitsFlyersNo),
+            ["GasSapper"] = ("Marker", HitsFlyersNo),
         };
 
         /// <summary>Every lesson, in table order.</summary>
