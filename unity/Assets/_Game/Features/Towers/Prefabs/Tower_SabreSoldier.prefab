@@ -66,11 +66,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
       propertyPath: _damage
-      value: 28
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
       propertyPath: _fireInterval
-      value: 3.5
+      value: 2.6
       objectReference: {fileID: 0}
     - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
       propertyPath: _upgrades.Array.data[0].Cost
@@ -90,19 +90,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
       propertyPath: _upgrades.Array.data[0].Damage
-      value: 42
+      value: 72
       objectReference: {fileID: 0}
     - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
       propertyPath: _upgrades.Array.data[1].Damage
-      value: 60
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
       propertyPath: _upgrades.Array.data[0].FireInterval
-      value: 3.2
+      value: 2.4
       objectReference: {fileID: 0}
     - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
       propertyPath: _upgrades.Array.data[1].FireInterval
-      value: 2.9
+      value: 2.2
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 8445289066091199059, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}

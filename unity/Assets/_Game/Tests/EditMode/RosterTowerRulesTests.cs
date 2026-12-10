@@ -115,14 +115,14 @@ namespace HoldTheHill.Tests
             new object[] { "EmberGuard", "Tower_Ant", 85, 1.5f, 9f, 0.9f, 50, 80, false },
             new object[] { "FlareStinger", "Tower_BulletAnt", 120, 2.8f, 9f, 1.3f, 70, 100, true },
             new object[] { "MagmaMajor", "Tower_SapAnt", 185, 2.6f, 34f, 3.2f, 115, 170, false },
-            new object[] { "NailLancer", "Tower_BulletAnt", 115, 3f, 10f, 1.4f, 65, 95, true },
+            new object[] { "NailLancer", "Tower_BulletAnt", 115, 3f, 13f, 1.4f, 65, 95, true },
             // The six that fill the rosters (12-10).
             new object[] { "AshRaider", "Tower_Ant", 135, 1.5f, 6f, 0.4f, 80, 120, false },
-            new object[] { "HearthDrummer", "Tower_MatabeleAnt", 160, 2.4f, 30f, 2f, 110, 160, false },
+            new object[] { "HearthDrummer", "Tower_MatabeleAnt", 160, 2.4f, 90f, 2f, 110, 160, false },
             new object[] { "OakDoorkeeper", "Tower_CarpenterAnt", 140, 2.2f, 8f, 5f, 85, 125, false },
             new object[] { "MalletDrummer", "Tower_MatabeleAnt", 165, 2.4f, 15f, 2f, 115, 165, false },
-            new object[] { "SabreSoldier", "Tower_CarpenterAnt", 160, 2f, 28f, 3.5f, 100, 150, false },
-            new object[] { "GasSapper", "Tower_MatabeleAnt", 170, 2.6f, 25f, 1f, 115, 165, false },
+            new object[] { "SabreSoldier", "Tower_CarpenterAnt", 160, 2f, 50f, 2.6f, 100, 150, false },
+            new object[] { "GasSapper", "Tower_MatabeleAnt", 170, 2.6f, 40f, 1f, 115, 165, false },
         };
 
         [TestCaseSource(nameof(NewTowers))]

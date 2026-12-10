@@ -115,20 +115,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.Tower
   _range: 1.5
-  _damage: 10
+  _damage: 12
   _fireInterval: 1.4
   _projectilePrefab: {fileID: 0}
   _muzzle: {fileID: 0}
   _coneDegrees: 60
   _priority: 0
   _upgrades:
-  - Cost: 90
+  - Cost: 55
     Range: 1.6
-    Damage: 15
+    Damage: 18
     FireInterval: 1.3
-  - Cost: 135
+  - Cost: 85
     Range: 1.7
-    Damage: 22
+    Damage: 26
     FireInterval: 1.2
   _scalePerLevel: 1.12
   _burrowedTint: {r: 0.5, g: 0.45, b: 0.4, a: 0.6}

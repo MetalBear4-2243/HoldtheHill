@@ -65,10 +65,10 @@ namespace HoldTheHill.Features.Siege
         /// <summary>
         /// How hard the spellbound towers hit, against their own numbers. They are towers built to
         /// stop a whole wave of bugs; a swarm bought with dripping Honeydew needs them weaker.
-        /// 0.75 since SG (12-08): BAL2 made the Fire, Sap and Matabele Ants stronger for defence fights,
+        /// 0.65 since INT3 (12-10, was 0.75 since SG 12-08): the six-tower rosters put stronger defenders on a far hill. Before that: BAL2 made the Fire, Sap and Matabele Ants stronger for defence fights,
         /// and at full strength no strategy broke a far hill.
         /// </summary>
-        public float DefenderDamageFactor = 0.75f;
+        public float DefenderDamageFactor = 0.65f;
 
         /// <summary>
         /// Scales every ant's health when it leaves the camp, over the unit table's numbers. The towers

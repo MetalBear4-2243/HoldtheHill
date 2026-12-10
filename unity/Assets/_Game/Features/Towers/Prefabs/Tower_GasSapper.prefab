@@ -65,6 +65,14 @@ PrefabInstance:
       value: 2.6
       objectReference: {fileID: 0}
     - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _upgrades.Array.data[0].Damage
+      value: 55
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _damage
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
       propertyPath: _fireInterval
       value: 1
       objectReference: {fileID: 0}
@@ -86,7 +94,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
       propertyPath: _upgrades.Array.data[1].Damage
-      value: 45
+      value: 70
       objectReference: {fileID: 0}
     - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
       propertyPath: _upgrades.Array.data[0].FireInterval
