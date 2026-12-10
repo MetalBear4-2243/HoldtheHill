@@ -528,6 +528,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1314489951636225618, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4822061}
+    - targetCorrespondingSourceObject: {fileID: 1314489951636225618, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4822064}
     - targetCorrespondingSourceObject: {fileID: 8855291012221253689, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4822063}
@@ -554,6 +557,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24a445a18fb74818a9e047c42d83c357, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.UI.ShopPlacerBinding
+--- !u!114 &4822064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4822060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5a7936d06d34a59b0f355398daeccc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.UI.KingdomOffers
+  _roster: {fileID: 11400000, guid: e7dfbce8b1cc7504482654dd3ddfabbc, type: 2}
 --- !u!1 &4822062 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8855291012221253689, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}

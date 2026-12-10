@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using HoldTheHill.Features.Towers;
 
 namespace HoldTheHill.Features.Kingdoms
 {
     /// <summary>
-    /// The one rule for which art a tower wears: the chosen kingdom's, when one is chosen and it has
-    /// art for that tower; otherwise the plain brown set (Nilly 12-06: "plain brown ants ... nothing
+    /// The one rule for which art a tower wears: its owner kingdom's (the kingdom whose roster fields it),
+    /// once any kingdom leads; otherwise the plain brown set (Nilly 12-06: "plain brown ants ... nothing
     /// flashy"). The old prefab art is used only if even the plain set is missing.
     /// </summary>
     public static class KingdomTowerLook
@@ -37,7 +38,13 @@ namespace HoldTheHill.Features.Kingdoms
             return chosen ?? Usable(roster.PlainTowerArt, tower);
         }
 
-        /// <summary>The chosen kingdom's art for <paramref name="tower"/>, else the plain art, or null.</summary>
+        /// <summary>
+        /// The art <paramref name="tower"/> wears on the map and on its card. A tower belongs to one kingdom
+        /// (<see cref="OwnerOf"/>) and wears that kingdom's art, whoever leads: the player's own towers, a
+        /// rival's siege defenders, a teaser tower of another kingdom. A tower no kingdom fields wears the
+        /// leading kingdom's art for it. With no kingdom leading (Boot Camp, the Moon's siege) every tower
+        /// wears the plain set.
+        /// </summary>
         public static KingdomTowerArt.Entry ForChosen(KingdomRoster roster, TowerData tower)
         {
             if (roster == null || tower == null)
@@ -45,13 +52,77 @@ namespace HoldTheHill.Features.Kingdoms
                 return null;
             }
 
-            if (DefenderOverrideOn)
+            string leadId = DefenderOverrideOn ? DefenderOverrideId : ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : null;
+            KingdomData lead = string.IsNullOrEmpty(leadId) ? null : roster.Find(leadId);
+            if (lead == null)
             {
-                return For(roster.Find(DefenderOverrideId), tower) ?? Usable(roster.PlainTowerArt, tower);
+                return ForPlain(roster, tower);
             }
 
-            KingdomTowerArt.Entry chosen = ColonyGrowth.HasChosen ? For(roster.Find(ColonyGrowth.Chosen), tower) : null;
-            return chosen ?? Usable(roster.PlainTowerArt, tower);
+            return ForOwner(roster, tower) ?? For(lead, tower) ?? ForPlain(roster, tower);
+        }
+
+        /// <summary>The kingdom whose roster fields <paramref name="tower"/>, or null when none does.</summary>
+        public static KingdomData OwnerOf(KingdomRoster roster, TowerData tower)
+        {
+            return TryFindOwner(roster, tower, out KingdomData owner, out _) ? owner : null;
+        }
+
+        /// <summary>The kingdom that fields <paramref name="tower"/> and its roster row there.</summary>
+        public static bool TryFindOwner(KingdomRoster roster, TowerData tower, out KingdomData owner, out KingdomData.TowerRow row)
+        {
+            if (roster != null && tower != null)
+            {
+                IReadOnlyList<KingdomData> kingdoms = roster.Kingdoms;
+                for (int i = 0; i < kingdoms.Count; i++)
+                {
+                    if (kingdoms[i] != null && kingdoms[i].TryFindRow(tower, out row))
+                    {
+                        owner = kingdoms[i];
+                        return true;
+                    }
+                }
+            }
+
+            owner = null;
+            row = default;
+            return false;
+        }
+
+        /// <summary>
+        /// <paramref name="tower"/> in its owner kingdom's art: the owner's art of the roster row's class.
+        /// Null when no kingdom fields the tower or the owner has no art of that class.
+        /// </summary>
+        public static KingdomTowerArt.Entry ForOwner(KingdomRoster roster, TowerData tower)
+        {
+            if (!TryFindOwner(roster, tower, out KingdomData owner, out KingdomData.TowerRow row) || owner.TowerArt == null)
+            {
+                return null;
+            }
+
+            return Usable(owner.TowerArt.FindClass(row.ArtClass));
+        }
+
+        /// <summary>
+        /// The plain brown art for <paramref name="tower"/>: its own entry, or for a tower the plain set
+        /// does not list (a kingdom's new tower) the plain art of its roster row's class.
+        /// </summary>
+        public static KingdomTowerArt.Entry ForPlain(KingdomRoster roster, TowerData tower)
+        {
+            if (roster == null || tower == null || roster.PlainTowerArt == null)
+            {
+                return null;
+            }
+
+            KingdomTowerArt.Entry own = Usable(roster.PlainTowerArt, tower);
+            if (own != null)
+            {
+                return own;
+            }
+
+            return TryFindOwner(roster, tower, out _, out KingdomData.TowerRow row)
+                ? Usable(roster.PlainTowerArt.FindClass(row.ArtClass))
+                : null;
         }
 
         /// <summary>The tower art set in use: the chosen kingdom's, else the plain set (may be null).</summary>
@@ -109,7 +180,11 @@ namespace HoldTheHill.Features.Kingdoms
                 return null;
             }
 
-            KingdomTowerArt.Entry entry = art.Find(tower);
+            return Usable(art.Find(tower));
+        }
+
+        private static KingdomTowerArt.Entry Usable(KingdomTowerArt.Entry entry)
+        {
             return entry != null && entry.Idle != null && entry.Idle.Length > 0 ? entry : null;
         }
     }

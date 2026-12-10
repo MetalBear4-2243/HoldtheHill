@@ -174,6 +174,25 @@ namespace HoldTheHill.Features.Kingdoms
             return null;
         }
 
+        /// <summary>The art of class <paramref name="artClass"/> (tank, sniper, ...), or null when this set has none.</summary>
+        public Entry FindClass(string artClass)
+        {
+            if (string.IsNullOrEmpty(artClass))
+            {
+                return null;
+            }
+
+            foreach (Entry entry in _towers)
+            {
+                if (entry != null && entry.ArtClass == artClass)
+                {
+                    return entry;
+                }
+            }
+
+            return null;
+        }
+
 #if UNITY_EDITOR
         /// <summary>Builder only: the kingdom id and every tower's art.</summary>
         public void SetForBuilder(string kingdomId, List<Entry> towers)
