@@ -76,20 +76,64 @@ namespace HoldTheHill.Features.UI
             _text.text = text;
             _box.gameObject.SetActive(true);
 
-            // On a screen-space overlay canvas world positions are screen pixels.
+            OnTop();
+
+            // Worked out in the root canvas's own space, so it is the same on an overlay canvas and on a camera canvas.
+            Canvas canvas = _box.GetComponentInParent<Canvas>();
+            var root = canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+            if (root == null)
+            {
+                return;
+            }
+
             Vector3[] corners = s_corners;
             anchor.GetWorldCorners(corners);
-            float scale = _box.lossyScale.y;
-            float halfHigh = _box.rect.height * 0.5f * scale;
-            float halfWide = _box.rect.width * 0.5f * scale;
-            float centreX = (corners[0].x + corners[2].x) * 0.5f;
-            float centreY = (corners[0].y + corners[2].y) * 0.5f;
-            float y = centreY > Screen.height * 0.5f
-                ? corners[0].y - _gap * scale - halfHigh
-                : corners[2].y + _gap * scale + halfHigh;
-            float x = Mathf.Clamp(centreX, halfWide + 4f, Mathf.Max(halfWide + 4f, Screen.width - halfWide - 4f));
-            _box.position = new Vector2(x, y);
+            Vector2 low = root.InverseTransformPoint(corners[0]);
+            Vector2 high = root.InverseTransformPoint(corners[2]);
+            float scale = root.lossyScale.x != 0f ? _box.lossyScale.x / root.lossyScale.x : 1f;
+            Vector2 at = Place(low, high, _box.rect.size * scale, root.rect, _gap * scale);
+            _box.position = root.TransformPoint(at);
         }
+
+        /// <summary>
+        /// Where the box's middle goes, in the canvas's own units: above a piece in the lower half of the screen and
+        /// below one in the upper half, centred on it, and pushed sideways to stay on the screen.
+        /// </summary>
+        public static Vector2 Place(Vector2 anchorLow, Vector2 anchorHigh, Vector2 boxSize, Rect screen, float gap)
+        {
+            float centreX = (anchorLow.x + anchorHigh.x) * 0.5f;
+            float centreY = (anchorLow.y + anchorHigh.y) * 0.5f;
+            float halfWide = boxSize.x * 0.5f;
+            float halfHigh = boxSize.y * 0.5f;
+            float y = centreY > screen.center.y ? anchorLow.y - gap - halfHigh : anchorHigh.y + gap + halfHigh;
+            float min = screen.xMin + halfWide + 4f;
+            float max = Mathf.Max(min, screen.xMax - halfWide - 4f);
+            return new Vector2(Mathf.Clamp(centreX, min, max), y);
+        }
+
+        // The box draws over every other piece of the HUD (the Next wave button beside the last tower card too).
+        // It has no raycaster, so it still takes no clicks.
+        private void OnTop()
+        {
+            if (_onTop != null)
+            {
+                return;
+            }
+
+            _onTop = _box.GetComponent<Canvas>();
+            if (_onTop == null)
+            {
+                _onTop = _box.gameObject.AddComponent<Canvas>();
+            }
+
+            _onTop.overrideSorting = true;
+            _onTop.sortingOrder = TopSortingOrder;
+        }
+
+        /// <summary>Above every HUD canvas (the highest of them is the pause menu's).</summary>
+        public const int TopSortingOrder = 900;
+
+        private Canvas _onTop;
 
         /// <summary>Hides the box if <paramref name="owner"/> is the one that showed it.</summary>
         public void Hide(Object owner)

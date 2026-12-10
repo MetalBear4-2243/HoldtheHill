@@ -84,7 +84,7 @@ namespace HoldTheHill.Features.UI
                 var rect = (RectTransform)made.transform;
                 rect.SetParent(transform, false);
                 rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
-                rect.anchoredPosition = new Vector2(4f, -4f);
+                rect.anchoredPosition = new Vector2(2f, -2f);
                 rect.sizeDelta = new Vector2(CrestSize, CrestSize);
                 _crest = made.AddComponent<Image>();
                 _crest.raycastTarget = false;
@@ -96,6 +96,7 @@ namespace HoldTheHill.Features.UI
             _crest.transform.SetAsLastSibling();
         }
 
-        private const float CrestSize = 32f;
+        // 44 units is about 29 px at 1280 x 720 (32 was 21 px: too small to tell the three crests apart).
+        private const float CrestSize = 44f;
     }
 }

@@ -109,7 +109,7 @@ namespace HoldTheHill.Features.Towers
                     _kindled.Add(other, onHit);
                 }
 
-                TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(-0.34f, 0.4f), _tower.FireInterval * 1.25f);
+                TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(-0.38f, 0.42f), _tower.FireInterval * 1.25f, TowerBadge.Shape.Diamond);
             }
 
             // Towers that left the ring (sold, taken by a hazard) are let go.

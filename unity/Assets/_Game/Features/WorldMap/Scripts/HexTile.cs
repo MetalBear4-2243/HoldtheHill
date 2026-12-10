@@ -88,6 +88,17 @@ namespace HoldTheHill.Features.WorldMap
         [SerializeField] SpriteRenderer[] _wedgeWonChecks = new SpriteRenderer[0];
         [SerializeField] SpriteRenderer _outline;
         [SerializeField] SpriteRenderer _reward;
+
+        /// <summary>The size every hex emblem is drawn at, in the sprite's own world units (a 64 px emblem at 128 pixels per unit).</summary>
+        public const float EmblemSize = 0.5f;
+
+        private Vector3 _rewardBaseScale;
+
+        /// <summary>The scale that brings an emblem <paramref name="spriteSize"/> units across down to <see cref="EmblemSize"/>; 1 for one that fits.</summary>
+        public static float EmblemScale(float spriteSize)
+        {
+            return spriteSize > EmblemSize + 0.001f ? EmblemSize / spriteSize : 1f;
+        }
         [SerializeField] SpriteRenderer _buffIcon;
         [SerializeField] SpriteRenderer _marker;
         [SerializeField] SpriteRenderer _crack;
@@ -193,6 +204,14 @@ namespace HoldTheHill.Features.WorldMap
             {
                 _reward.sprite = e.Emblem;
                 _reward.enabled = e.Emblem != null;
+                // Every emblem is drawn the same size: the tower lands' mound is a 64 px tower sprite, twice the others.
+                float scale = EmblemScale(e.Emblem != null ? Mathf.Max(e.Emblem.bounds.size.x, e.Emblem.bounds.size.y) : 0f);
+                if (_rewardBaseScale == Vector3.zero)
+                {
+                    _rewardBaseScale = _reward.transform.localScale;
+                }
+
+                _reward.transform.localScale = _rewardBaseScale * scale;
                 _reward.color = owned || fightable || look.Unshaded ? Color.white : new Color(0.82f, 0.82f, 0.82f, 1f);
             }
 

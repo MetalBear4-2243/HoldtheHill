@@ -156,7 +156,7 @@ namespace HoldTheHill.Features.Towers
                 }
 
                 other.Focus(Marked, seconds);
-                TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(0f, -0.52f), seconds);
+                TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(0f, -0.56f), seconds, TowerBadge.Shape.Cross);
             }
 
             _tower.ReportAbilityUsed();

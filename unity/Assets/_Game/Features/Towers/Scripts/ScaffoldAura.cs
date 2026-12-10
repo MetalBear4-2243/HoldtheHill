@@ -73,7 +73,7 @@ namespace HoldTheHill.Features.Towers
                 }
 
                 other.Scaffold(factor, seconds);
-                TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(0.34f, 0.4f), seconds);
+                TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(0.38f, 0.42f), seconds, TowerBadge.Shape.Plank);
                 reachedAny = true;
             }
 
