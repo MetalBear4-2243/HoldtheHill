@@ -133,6 +133,16 @@ namespace HoldTheHill.Features.WorldMap
         public const string StepsFormat = "{0} steps";
         public const string ThreadsFormat = "Threads cut {0} / {1}";
         public const string MoonHeldFormat = "{0} threads hold the Moon Queen. Cut {1} more to reach her.";
+        public const string MoonHeldAllFormat = "{0} threads hold the Moon Queen. Cut them all to reach her.";
+        public const string MoonHeldOne = "1 thread holds the Moon Queen. Cut it to reach her.";
+
+        /// <summary>The Moon's locked line: how many threads still hold her and how many more must be cut.</summary>
+        public static string MoonHeld(int threadsLeft, int threadsToCut)
+        {
+            if (threadsLeft == 1 && threadsToCut == 1) return MoonHeldOne;
+            if (threadsLeft == threadsToCut) return string.Format(MoonHeldAllFormat, threadsLeft);
+            return string.Format(MoonHeldFormat, threadsLeft, threadsToCut);
+        }
         public const string MoonNeedsLand = "Win land next to the Moon to reach her.";
         public const string NotReachable = "Win a land next to this one first.";
         public const string ContestedFormat = "{0} of 6 won";

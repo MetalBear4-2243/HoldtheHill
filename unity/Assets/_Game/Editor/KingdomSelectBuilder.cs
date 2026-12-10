@@ -148,6 +148,9 @@ namespace HoldTheHill.EditorTools
             Debug.Log($"Home kingdom page: {roster.Kingdoms.Count} tiles, wired to the pages over the nest.");
         }
 
+        // Frozen (12-08). Since the three-kingdom cut (12-09) Home.unity also holds pieces this method does not
+        // make: the "Locked Shelf" (LockedKingdomShelf, one hidden LockedKingdomTile template), the "Hover Strip"
+        // (KingdomHoverBox) and the page's _shelf reference, all added to the scene by hand. A rerun would lose them.
         private static KingdomSelectPage BuildPage(Transform root, KingdomRoster roster, Sprite padlock, int layer)
         {
             RectTransform pageRoot = B.EnsureStretchedChild(root, PageName, layer);

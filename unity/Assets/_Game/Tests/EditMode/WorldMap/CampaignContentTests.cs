@@ -115,6 +115,15 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
+        public void TheMoonsLockedLine_CountsThreadsInGoodEnglish()
+        {
+            Assert.AreEqual("3 threads hold the Moon Queen. Cut them all to reach her.", CampaignStrings.MoonHeld(3, 3));
+            Assert.AreEqual("2 threads hold the Moon Queen. Cut them all to reach her.", CampaignStrings.MoonHeld(2, 2));
+            Assert.AreEqual("1 thread holds the Moon Queen. Cut it to reach her.", CampaignStrings.MoonHeld(1, 1));
+            Assert.AreEqual("4 threads hold the Moon Queen. Cut 2 more to reach her.", CampaignStrings.MoonHeld(4, 2));
+        }
+
+        [Test]
         public void TheTwoTowerHexes_ArePlainSixFightHexes_WithAPlaceholderBonus_AndNoUnlocksYet()
         {
             MapLayout layout = Layout();

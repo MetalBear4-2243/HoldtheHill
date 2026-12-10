@@ -98,7 +98,7 @@ namespace HoldTheHill.Features.WorldMap
             if (kind == HexKind.Moon)
             {
                 string held = threadsToCut > 0
-                    ? string.Format(CampaignStrings.MoonHeldFormat, threadsLeft, threadsToCut)
+                    ? CampaignStrings.MoonHeld(threadsLeft, threadsToCut)
                     : CampaignStrings.MoonNeedsLand;
                 return (WorldMapStrings.Locked, false, held);
             }

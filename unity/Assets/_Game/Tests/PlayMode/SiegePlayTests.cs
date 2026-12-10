@@ -310,12 +310,13 @@ namespace HoldTheHill.Tests
 
         /// <summary>
         /// The campaign's last fight: the Moon Hill, planned at the Moon's floor step (FightTuning.MoonMinStep,
-        /// 6) with 3, 4 or 5 threads cut. Target: with 3 threads Balanced wins about half the seeds, narrowly;
-        /// with all 5 it is clearly easier. It was step 9 on the 8 x 6 board, with no thread effect on the hill.
+        /// 6) with all 3 threads cut, the only way in since the three-kingdom board (12-09): the hill and the
+        /// Queen at full strength. Target: Balanced wins about half the seeds, narrowly. The 4 and 5 thread
+        /// runs of the five-kingdom board went with their threads (tables: reports\KC-five-kingdoms.md).
         /// </summary>
         [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
         public IEnumerator Balance_MoonHill_ThreeStrategies(
-            [Values(3, 5)] int threads,
+            [Values(3)] int threads,
             [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy,
             [Values(11, 29, 47, 83)] int seed)
         {
@@ -325,17 +326,6 @@ namespace HoldTheHill.Tests
             {
                 KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillStrength = campaign.MoonQueenHealthShare(threads),
             }, strategy);
-        }
-
-        /// <summary>The Moon Hill with four threads cut, Balanced only: the step between the two tables.</summary>
-        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log.")]
-        public IEnumerator Balance_MoonHill_FourThreads_Balanced([Values(11, 29, 47, 83)] int seed)
-        {
-            var campaign = new FightTuning();
-            yield return Balance(new SiegeDirector.Request
-            {
-                KingdomId = "moon", Moon = true, Step = campaign.MoonStep(0), Seed = seed, HillStrength = campaign.MoonQueenHealthShare(4),
-            }, SiegeBot.Strategy.Balanced);
         }
 
         private static IEnumerator Balance(SiegeDirector.Request request, SiegeBot.Strategy strategy)
