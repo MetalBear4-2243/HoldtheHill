@@ -460,7 +460,8 @@ namespace HoldTheHill.Features.Siege
                     Cost = offer.Data.honeydewCost,
                     Range = offer.Prefab.BaseRange,
                     UpgradeCosts = upgrades,
-                    NeedsNeighbours = offer.Prefab.BaseRange <= 0f,
+                    // A tower that only helps others (a drummer, a bugler, a sapper) stands where it has neighbours.
+                    NeedsNeighbours = offer.Prefab.BaseRange <= 0f || offer.Prefab.GetComponent<ITowerSupport>() != null,
                 });
             }
 

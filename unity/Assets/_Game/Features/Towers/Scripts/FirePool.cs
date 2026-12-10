@@ -21,7 +21,40 @@ namespace HoldTheHill.Features.Towers
         [Tooltip("Seconds an enemy keeps burning after its last tick in the pool.")]
         [SerializeField, Min(0.5f)] private float _burnSeconds = 1.5f;
 
+        [Header("Flames")]
+        [Tooltip("Optional: a child that shows small flames licking over the pool.")]
+        [SerializeField] private SpriteRenderer _flames;
+
+        [Tooltip("The flames' loop (FxStatusOverlay Burn).")]
+        [SerializeField] private Sprite[] _flameFrames = System.Array.Empty<Sprite>();
+
+        [Tooltip("Seconds each flame frame shows.")]
+        [SerializeField, Min(0.01f)] private float _flameFrameSeconds = 0.12f;
+
+        private SpriteRenderer _pool;
+        private float _flameClock;
+
         public float BurnShare => _burnShare;
+
+        // The puddle's own Update fades the pool; the flames follow it here, after it.
+        private void LateUpdate()
+        {
+            if (_flames == null || _flameFrames.Length == 0)
+            {
+                return;
+            }
+
+            if (_pool == null)
+            {
+                _pool = GetComponent<SpriteRenderer>();
+            }
+
+            _flameClock += Time.deltaTime;
+            _flames.sprite = _flameFrames[(int)(_flameClock / _flameFrameSeconds) % _flameFrames.Length];
+            Color colour = _flames.color;
+            colour.a = _pool.color.a;
+            _flames.color = colour;
+        }
 
         /// <summary>Burn damage per second now.</summary>
         public float BurnPerSecond => PerSecondFor(Source != null, Source != null ? Source.Damage : 0f, _burnShare, _burnPerSecond);
