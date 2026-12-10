@@ -94,6 +94,30 @@ namespace HoldTheHill.Tests
             }
         }
 
+        // ---- The rival's own towers -----------------------------------------------------------
+
+        [UnityTest]
+        public IEnumerator Siege_TheRivalDefends_WithItsOwnRoster_AntiAirFirst([Values("fire", "carpenter", "army")] string rival)
+        {
+            // The player leads another kingdom: the defence is still the besieged kingdom's.
+            KingdomRosterPlayTests.Lead(rival == "army" ? "fire" : "army");
+            yield return LoadSiege(new SiegeDirector.Request { KingdomId = rival, Step = 3, Seed = 11 });
+            SiegeDirector siege = SiegeDirector.Active;
+            KingdomData kingdom = KingdomRosterPlayTests.Kingdoms().Find(rival);
+
+            Assert.GreaterOrEqual(siege.Defenders.Count, 4);
+            var seen = new HashSet<TowerData>();
+            foreach (Tower defender in siege.Defenders)
+            {
+                Assert.IsTrue(kingdom.TryFindRow(defender.ShopData, out _), $"{defender.ShopData.name} is not one of {rival}'s towers");
+                seen.Add(defender.ShopData);
+            }
+
+            Assert.AreSame(kingdom.TowerRoster[1].Data, siege.Defenders[0].ShopData, "the defence opens with the roster's anti-air tower");
+            Assert.AreSame(kingdom.TowerRoster[0].Data, siege.Defenders[1].ShopData, "then its starter");
+            Assert.AreEqual(Mathf.Min(kingdom.TowerRoster.Count, siege.Defenders.Count), seen.Count, "every tower of the roster stands on the field");
+        }
+
         // ---- Start to win ----------------------------------------------------------------------
 
         [UnityTest]

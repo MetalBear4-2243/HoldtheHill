@@ -494,7 +494,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       propertyPath: availableTowers.Array.size
-      value: 8
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       propertyPath: 'availableTowers.Array.data[0]'
@@ -520,6 +520,22 @@ PrefabInstance:
       propertyPath: 'availableTowers.Array.data[5]'
       value: 
       objectReference: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[8]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d5508e7a7dc737847b3d324e2330b4d5, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[9]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 2f1031c52054c1c4b8240819ac732484, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[10]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 016d10fe7f86b6b4d8154709cfadc8eb, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[11]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 99d56ae45d4ae5043bbd84d170c1f41a, type: 2}
     m_RemovedComponents:
     - {fileID: 6310276290275938803, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
     m_RemovedGameObjects: []
@@ -528,6 +544,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1314489951636225618, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4822061}
+    - targetCorrespondingSourceObject: {fileID: 1314489951636225618, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4822064}
     - targetCorrespondingSourceObject: {fileID: 8855291012221253689, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4822063}
@@ -554,6 +573,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24a445a18fb74818a9e047c42d83c357, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.UI.ShopPlacerBinding
+--- !u!114 &4822064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4822060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5a7936d06d34a59b0f355398daeccc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.UI.KingdomOffers
+  _roster: {fileID: 11400000, guid: e7dfbce8b1cc7504482654dd3ddfabbc, type: 2}
 --- !u!1 &4822062 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8855291012221253689, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}

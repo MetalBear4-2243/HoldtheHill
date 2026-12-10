@@ -112,6 +112,33 @@ namespace HoldTheHill.Features.Towers
         /// </summary>
         public event Action Refused;
 
+        /// <summary>Raised when the towers for sale change (<see cref="SetOffers"/>). The shop re-reads its cards.</summary>
+        public event Action OffersChanged;
+
+        /// <summary>
+        /// Replaces the towers for sale, in number-key order: the leading kingdom's roster in a fight, the
+        /// rival's in a siege. Puts any ghost away (its index may now mean another tower). Standing towers stay.
+        /// </summary>
+        public void SetOffers(IReadOnlyList<Offer> offers)
+        {
+            _offers.Clear();
+            if (offers != null)
+            {
+                for (int i = 0; i < offers.Count; i++)
+                {
+                    _offers.Add(offers[i]);
+                }
+            }
+
+            _selected = -1;
+            if (_preview != null)
+            {
+                _preview.enabled = false;
+            }
+
+            OffersChanged?.Invoke();
+        }
+
         /// <summary>The offer the ghost shows, or null when nothing is selected.</summary>
         public Offer? Selected => _selected >= 0 ? _offers[_selected] : (Offer?)null;
 

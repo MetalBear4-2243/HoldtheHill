@@ -7,6 +7,8 @@ namespace HoldTheHill.Tests
     /// <summary>
     /// Checks Adam's TowerList prefab, not code: its shop cards are the game's eight towers, in the
     /// same order as the number keys, and none of the sandbox test towers that arm nothing.
+    /// The kingdoms' own towers (rosters, 12-09) are added to the list in UI.unity, not here:
+    /// KingdomRosterTests checks that every roster tower has a card.
     /// </summary>
     public class TowerListDataTests
     {

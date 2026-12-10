@@ -21,14 +21,15 @@ namespace HoldTheHill.Tests.Siege
         // Shop prices before BAL2; `priceFactor` scales every build and upgrade price.
         private static List<SiegeDefencePlan.TowerSpec> Towers(float priceFactor = 1f) => new List<SiegeDefencePlan.TowerSpec>
         {
+            // In number-key order, like the level's list: the pattern is indexes into it.
             Spec(priceFactor, "Ant", 75, 1.5f, 45, 70),
             Spec(priceFactor, "BulletAnt", 100, 3f, 60, 90),
-            Spec(priceFactor, "CarpenterAnt", 250, 2.5f, 150, 225),
             Spec(priceFactor, "CrazyAnt", 125, 1.5f, 75, 110),
             Spec(priceFactor, "FireAnt", 200, 2f, 120, 180),
-            Spec(priceFactor, "MatabeleAnt", 275, 2f, 165, 250),
             Spec(priceFactor, "SapAnt", 225, 2f, 135, 200),
+            Spec(priceFactor, "CarpenterAnt", 250, 2.5f, 150, 225),
             Spec(priceFactor, "TrapJawAnt", 150, 1.5f, 90, 135),
+            Spec(priceFactor, "MatabeleAnt", 275, 2f, 165, 250),
         };
 
         private static SiegeDefencePlan.TowerSpec Spec(float priceFactor, string id, int cost, float range, params int[] upgrades)
@@ -95,10 +96,68 @@ namespace HoldTheHill.Tests.Siege
             List<SiegeDefencePlan.Placement> plan = Plan(7, 3, 2);
 
             Assert.AreEqual(3, plan.Count);
-            Assert.AreEqual("BulletAnt", towers[plan[0].Tower].Id, "the pattern opens with a Bullet Ant");
-            Assert.AreEqual("Ant", towers[plan[1].Tower].Id);
-            Assert.AreEqual("FireAnt", towers[plan[2].Tower].Id);
+            Assert.AreEqual(1, plan[0].Tower, "the pattern opens with the roster's second tower, its anti-air one");
+            Assert.AreEqual("BulletAnt", towers[plan[0].Tower].Id);
+            Assert.AreEqual(0, plan[1].Tower, "then the starter");
+            Assert.AreEqual(2, plan[2].Tower);
             Assert.AreEqual(2, LevelsOf(plan));
+        }
+
+        [Test]
+        public void ARosterOfFour_DefendsWithItsOwnFour_InPatternOrder()
+        {
+            // A rival kingdom's roster in key order: starter, anti-air, third, fourth.
+            var roster = new List<SiegeDefencePlan.TowerSpec>
+            {
+                Spec(1f, "EmberGuard", 85, 1.5f, 50, 80),
+                Spec(1f, "FlareStinger", 120, 2.8f, 70, 100),
+                Spec(1f, "FireAnt", 150, 2f, 90, 135),
+                Spec(1f, "MagmaMajor", 185, 2.6f, 115, 170),
+            };
+            List<SiegeDefencePlan.Placement> plan = SiegeDefencePlan.Build(7, Road, Area, OffRoad, roster, 7, 0);
+
+            Assert.AreEqual(7, plan.Count);
+            var order = new List<int>();
+            foreach (SiegeDefencePlan.Placement p in plan)
+            {
+                order.Add(p.Tower);
+            }
+
+            // 1, 0, 2, 3, 0 and round again; the indexes a roster of four does not have are skipped.
+            CollectionAssert.AreEqual(new[] { 1, 0, 2, 3, 0, 1, 0 }, order);
+        }
+
+        [Test]
+        public void ThePattern_UsesEveryTowerOfARosterOfSix_AndOfTheMoonsEight()
+        {
+            foreach (int count in new[] { 4, 6, 8 })
+            {
+                for (int index = 0; index < count; index++)
+                {
+                    CollectionAssert.Contains(SiegeDefencePlan.Pattern, index, $"a roster of {count}: tower {index} is never placed");
+                }
+            }
+
+            Assert.AreEqual(1, SiegeDefencePlan.Pattern[0], "The anti-air tower first.");
+            Assert.AreEqual(0, SiegeDefencePlan.Pattern[1]);
+        }
+
+        [Test]
+        public void ARosterSlotWithNoTower_IsSkipped()
+        {
+            var roster = new List<SiegeDefencePlan.TowerSpec>
+            {
+                Spec(1f, "A", 75, 1.5f, 45, 70),
+                new SiegeDefencePlan.TowerSpec { Id = string.Empty, Cost = int.MaxValue },
+                Spec(1f, "C", 150, 2f, 90, 135),
+            };
+            List<SiegeDefencePlan.Placement> plan = SiegeDefencePlan.Build(7, Road, Area, OffRoad, roster, 4, 0);
+
+            Assert.AreEqual(4, plan.Count);
+            foreach (SiegeDefencePlan.Placement p in plan)
+            {
+                Assert.AreNotEqual(1, p.Tower);
+            }
         }
 
         [Test]

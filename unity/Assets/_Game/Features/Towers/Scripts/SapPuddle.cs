@@ -119,6 +119,15 @@ namespace HoldTheHill.Features.Towers
             };
         }
 
+        /// <summary>The tower that fired the shot, or null.</summary>
+        protected Tower Source => _source;
+
+        /// <summary>What every ground enemy in the puddle gets on a tick: the slow. A burning pool gives its burn (<see cref="FirePool"/>).</summary>
+        protected virtual StatusEffectData TickEffect() => SlowEffect();
+
+        /// <summary>The overlay an enemy in the puddle wears.</summary>
+        protected virtual string OverlayName => OverlayKind;
+
         private void Awake()
         {
             _renderer = GetComponent<SpriteRenderer>();
@@ -190,7 +199,7 @@ namespace HoldTheHill.Features.Towers
 
         private void SlowEnemiesInside()
         {
-            StatusEffectData effect = SlowEffect();
+            StatusEffectData effect = TickEffect();
             bool counting = _source != null;
             _tickNumber++;
 
@@ -213,7 +222,7 @@ namespace HoldTheHill.Features.Towers
                 }
 
                 enemy.ApplyStatusEffect(effect);
-                StatusOverlay.Show(enemy, OverlayKind, _overlayFrames, _overlayFrameSeconds, effect.Duration);
+                StatusOverlay.Show(enemy, OverlayName, _overlayFrames, _overlayFrameSeconds, effect.Duration);
 
                 if (counting)
                 {

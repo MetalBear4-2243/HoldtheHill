@@ -238,7 +238,10 @@ namespace HoldTheHill.Tests
             TowerShopManager shop = _canvas.GetComponentInChildren<TowerShopManager>(true);
             Assert.IsNotNull(shop);
             Assert.IsNotNull(shop.towerCardPrefab);
-            Assert.AreEqual(8, shop.availableTowers.Count, "the shop sells eight towers");
+            // The list holds a card for every tower of every roster (12-09); a level shows only the towers it
+            // sells, never more than the eight number keys: eight cards are the most on screen at once.
+            const int MostShown = 8;
+            Assert.GreaterOrEqual(shop.availableTowers.Count, MostShown, "the shop lists at least the eight old towers");
             Assert.IsNull(shop.shopScrollRect, "the shop has no scroll view");
             Assert.IsNull(shop.shopContainer.GetComponentInParent<ScrollRect>(true), "nothing above the cards scrolls");
 
@@ -249,7 +252,7 @@ namespace HoldTheHill.Tests
             }
 
             var cards = new List<RectTransform>();
-            for (int i = 0; i < shop.availableTowers.Count; i++)
+            for (int i = 0; i < MostShown; i++)
             {
                 GameObject card = Object.Instantiate(shop.towerCardPrefab, container);
                 cards.Add((RectTransform)card.transform);

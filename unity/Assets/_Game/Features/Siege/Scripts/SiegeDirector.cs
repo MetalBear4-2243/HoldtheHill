@@ -429,6 +429,14 @@ namespace HoldTheHill.Features.Siege
 
         private void BuildDefence(Vector3 hillAt, Vector3 campAt)
         {
+            // The besieged kingdom defends with its own roster, not the level's list (rosters, 12-09).
+            // The Moon, and a kingdom with no roster, keep the level's list.
+            KingdomData rival = _kingdoms != null && !_request.Moon ? _kingdoms.Find(_request.KingdomId) : null;
+            if (rival != null && rival.TowerRoster.Count > 0)
+            {
+                _placer.SetOffers(rival.RosterOffers());
+            }
+
             IReadOnlyList<TowerPlacer.Offer> offers = _placer.OfferList;
             var specs = new List<SiegeDefencePlan.TowerSpec>();
             for (int i = 0; i < offers.Count; i++)

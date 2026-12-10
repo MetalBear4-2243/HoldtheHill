@@ -316,7 +316,7 @@ namespace HoldTheHill.Features.Tutorial
 
         // Role tag and flyer rule per tower, by its TowerData asset name. The roles are plain jobs (the
         // approved TUTORIAL_PLAN tags, plus Snapper and Rallier for the two towers it did not have), not the
-        // art's class words. Only the Bullet Ant hits flyers: Carpenter mines skip them (12-08).
+        // art's class words. Of the old eight only the Bullet Ant hits flyers: Carpenter mines skip them (12-08).
         private static readonly Dictionary<string, (string role, string flyers)> Towers = new Dictionary<string, (string, string)>
         {
             ["Ant"] = ("Brawler", HitsFlyersNo),
@@ -327,6 +327,11 @@ namespace HoldTheHill.Features.Tutorial
             ["CarpenterAnt"] = ("Trapper", HitsFlyersNo),
             ["TrapJawAnt"] = ("Snapper", HitsFlyersNo),
             ["MatabeleAnt"] = ("Rallier", HitsFlyersNo),
+            // The kingdoms' own towers (rosters, 12-09).
+            ["EmberGuard"] = ("Burner", HitsFlyersNo),
+            ["FlareStinger"] = ("Flare", HitsFlyersYes),
+            ["MagmaMajor"] = ("Mortar", HitsFlyersNo),
+            ["NailLancer"] = ("Piercer", HitsFlyersYes),
         };
 
         /// <summary>Every lesson, in table order.</summary>

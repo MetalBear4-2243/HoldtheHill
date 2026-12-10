@@ -18,6 +18,7 @@ namespace HoldTheHill.Features.UI
     /// that is applied again at the end of the frame, after the shop has made its cards.
     /// AX 8 (12-08): it also writes each card's key (1-8) on the card's key tag, from the card's place in the
     /// placer's offers, which is what the number keys pick; a card with no key hides its tag.
+    /// Rosters (12-09): the cards are also put in offer order, and follow <see cref="TowerPlacer.OffersChanged"/>.
     /// </remarks>
     [DisallowMultipleComponent]
     public class ShopPlacerBinding : LevelRunListener
@@ -34,14 +35,31 @@ namespace HoldTheHill.Features.UI
         protected override void Bind(LevelRun run)
         {
             _placer = run.Placer;
+            if (_placer != null)
+            {
+                _placer.OffersChanged += HandleOffersChanged;
+            }
+
             GiveCards(_placer);
             _pending = true;
         }
 
         protected override void Unbind(LevelRun run)
         {
+            // The run's scene objects may already be destroyed.
+            if (_placer != null)
+            {
+                _placer.OffersChanged -= HandleOffersChanged;
+            }
+
             _placer = null;
             GiveCards(null);
+        }
+
+        // The leading kingdom's roster replaced the level's list: other cards show, in another order.
+        private void HandleOffersChanged()
+        {
+            GiveCards(_placer);
         }
 
         // The shop makes its cards in its own Start, which may come after Bind when a level is
@@ -64,6 +82,28 @@ namespace HoldTheHill.Features.UI
                 // Between levels every card shows; in a level, only the towers it sells.
                 card.gameObject.SetActive(placer == null || placer.Offers(card.towerData));
                 ShowKey(card, placer);
+            }
+
+            if (placer != null)
+            {
+                SortByOffer(placer.OfferList);
+            }
+        }
+
+        // The cards stand in the order the number keys pick them: offer 1 first. Cards the level does not
+        // sell are hidden and keep their place after them.
+        private void SortByOffer(IReadOnlyList<TowerPlacer.Offer> offers)
+        {
+            for (int i = 0; i < offers.Count; i++)
+            {
+                foreach (TowerCardUI card in GetComponentsInChildren<TowerCardUI>(true))
+                {
+                    if (card.towerData != null && card.towerData == offers[i].Data)
+                    {
+                        card.transform.SetSiblingIndex(Mathf.Min(i, card.transform.parent.childCount - 1));
+                        break;
+                    }
+                }
             }
         }
 

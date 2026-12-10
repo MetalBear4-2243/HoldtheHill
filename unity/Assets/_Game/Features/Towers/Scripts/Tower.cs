@@ -70,6 +70,7 @@ namespace HoldTheHill.Features.Towers
         private Color _baseColor = Color.white;
         private float _cooldown;
         private bool _hasAbility;
+        private float _traitTempo = 1f;
 
         /// <summary>Raised after an upgrade, with the new level. The card and visuals listen.</summary>
         public event Action<int> Upgraded;
@@ -159,9 +160,19 @@ namespace HoldTheHill.Features.Towers
 
         /// <summary>
         /// How fast this tower fires now, as one factor: the game's tempo (Swarm Frenzy, the skill tree)
-        /// times a Matabele Ant's rally. 1 is normal, 2 is twice as fast.
+        /// times a Matabele Ant's rally, times the tower's own trait (the Bivouac's pack). 1 is normal, 2 is twice as fast.
         /// </summary>
-        public float FireRateFactor => TowerTempo.FireRateFactor * _rally.Factor;
+        public float FireRateFactor => TowerTempo.FireRateFactor * _rally.Factor * _traitTempo;
+
+        /// <summary>
+        /// A fire-rate factor from the tower's own trait (<see cref="PackTempo"/>: a Bivouac beside other
+        /// Bivouacs). It multiplies with a rally, which is another tower's gift. Never below 1.
+        /// </summary>
+        public float TraitTempo
+        {
+            get => _traitTempo;
+            set => _traitTempo = Mathf.Max(1f, value);
+        }
 
         /// <summary>True while a Matabele Ant's ring speeds this tower up.</summary>
         public bool IsRallied => _rally.Active;
