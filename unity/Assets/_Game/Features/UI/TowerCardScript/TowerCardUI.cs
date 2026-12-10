@@ -207,8 +207,66 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
                 : TooltipFor(ShownName, towerData.towerDescription, towerData.name);
             tooltipPanel.SetActive(true);
             FitTooltip();
+            TooltipOnTop();
         }
     }
+
+    // The last card's box reaches over the right rail: it draws above the whole HUD (its own sorting
+    // canvas, no raycaster), so the Next wave button never covers it.
+    void TooltipOnTop()
+    {
+        if (_tooltipCanvas == null)
+        {
+            _tooltipCanvas = tooltipPanel.GetComponent<Canvas>();
+            if (_tooltipCanvas == null)
+            {
+                _tooltipCanvas = tooltipPanel.AddComponent<Canvas>();
+            }
+        }
+
+        _tooltipCanvas.overrideSorting = true;
+        _tooltipCanvas.sortingOrder = HoldTheHill.Features.UI.HoverTipBox.TopSortingOrder;
+
+        // And it stays on the screen: pushed left by whatever hangs over the right edge.
+        if (!(tooltipPanel.transform is RectTransform box) || !(_tooltipCanvas.rootCanvas.transform is RectTransform root))
+        {
+            return;
+        }
+
+        if (!_tooltipHomeKnown)
+        {
+            _tooltipHome = box.anchoredPosition;
+            _tooltipHomeKnown = true;
+        }
+
+        box.anchoredPosition = _tooltipHome;
+        box.GetWorldCorners(s_corners);
+        float right = root.InverseTransformPoint(s_corners[2]).x;
+        float left = root.InverseTransformPoint(s_corners[0]).x;
+        float shift = TooltipShift(left, right, root.rect.xMin, root.rect.xMax);
+        if (shift != 0f)
+        {
+            float perUnit = box.lossyScale.x != 0f ? root.lossyScale.x / box.lossyScale.x : 1f;
+            box.anchoredPosition = _tooltipHome + new Vector2(shift * perUnit, 0f);
+        }
+    }
+
+    /// <summary>How far to slide a box (left negative) so it lies between the screen's edges, with a 4 unit margin.</summary>
+    public static float TooltipShift(float left, float right, float screenLeft, float screenRight)
+    {
+        if (right > screenRight - 4f)
+        {
+            return screenRight - 4f - right;
+        }
+
+        return left < screenLeft + 4f ? screenLeft + 4f - left : 0f;
+    }
+
+    static readonly Vector3[] s_corners = new Vector3[4];
+    Vector2 _tooltipHome;
+    bool _tooltipHomeKnown;
+
+    Canvas _tooltipCanvas;
 
     // A kingdom's name with the plain one after it, "Swarm Raider (Crazy Ant)", can need a line more than
     // the box holds in a kit's pixel font, which never shrinks under 20 px: the box grows up to fit the text.

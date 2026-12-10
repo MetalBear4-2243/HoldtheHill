@@ -39,5 +39,13 @@ namespace HoldTheHill.Tests
             Vector2 high = HoverTipBox.Place(new Vector2(-100f, 440f), new Vector2(100f, 520f), box, screen, 8f);
             Assert.That(high.y, Is.EqualTo(440f - 8f - 40f), "Below a piece of the top bar.");
         }
+
+        [Test]
+        public void TheLastCardsHoverBox_IsPushedBackOntoTheScreen()
+        {
+            Assert.That(TowerCardUI.TooltipShift(700f, 1010f, -960f, 960f), Is.EqualTo(-54f), "54 units over the right edge and its margin.");
+            Assert.That(TowerCardUI.TooltipShift(-100f, 200f, -960f, 960f), Is.EqualTo(0f));
+            Assert.That(TowerCardUI.TooltipShift(-970f, -700f, -960f, 960f), Is.EqualTo(14f));
+        }
     }
 }
