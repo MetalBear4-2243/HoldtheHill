@@ -20,6 +20,7 @@ namespace HoldTheHill.Tests
     {
         private const string HomeScene = "Assets/_Game/Scenes/Home.unity";
         private string _folder;
+        private string _folderBefore;
         private KingdomSelectPage _page;
 
         [SetUp]
@@ -27,6 +28,8 @@ namespace HoldTheHill.Tests
         {
             _folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hth-kingdom-page-" + System.Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(_folder);
+            // Back to the folder the run was in (the fixture's temp folder), never the player's own (12-10).
+            _folderBefore = SaveStore.Folder;
             SaveStore.UseFolderForTests(_folder);
             Scene scene = EditorSceneManager.OpenScene(HomeScene, OpenSceneMode.Single);
             foreach (GameObject root in scene.GetRootGameObjects())
@@ -40,7 +43,7 @@ namespace HoldTheHill.Tests
         [TearDown]
         public void TearDown()
         {
-            SaveStore.UseFolderForTests(null);
+            SaveStore.UseFolderForTests(_folderBefore == UnityEngine.Application.persistentDataPath ? null : _folderBefore);
             try { System.IO.Directory.Delete(_folder, true); } catch (System.Exception) { }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
