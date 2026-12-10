@@ -20,10 +20,22 @@ MonoBehaviour:
   _uiKit: {fileID: 11400000, guid: 0a2f148bc5f2eec43a6cd3422af74b03, type: 2}
   _towerArt: {fileID: 11400000, guid: c8ac146cfbf9a3641ba482e05720aa21, type: 2}
   _towerRoster:
+  - Data: {fileID: 11400000, guid: d5508e7a7dc737847b3d324e2330b4d5, type: 2}
+    Prefab: {fileID: 3405002864628781260, guid: 2a730d5f0be02fc4fa5dc72770ed0ffa, type: 3}
+    ArtClass: tank
+    DisplayName: Ember Guard
+  - Data: {fileID: 11400000, guid: 2f1031c52054c1c4b8240819ac732484, type: 2}
+    Prefab: {fileID: 5032895015405361773, guid: aca1b210a7beb934e8a25d926038b150, type: 3}
+    ArtClass: sniper
+    DisplayName: Flare Stinger
   - Data: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
     Prefab: {fileID: 7333962735893383698, guid: b720628080511c64fbda8a9fab28e93a, type: 3}
     ArtClass: alchemist
     DisplayName: Kiln Brewer
+  - Data: {fileID: 11400000, guid: 016d10fe7f86b6b4d8154709cfadc8eb, type: 2}
+    Prefab: {fileID: 144213194891254600, guid: 4e2349ba7a26c5941a2466777c57e2a2, type: 3}
+    ArtClass: knight
+    DisplayName: Magma Major
   _queenIdle:
     _frames:
     - {fileID: 9123120139411274422, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}

@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 6238850193538362667}
   - component: {fileID: 7345361840085568732}
   - component: {fileID: 842890118385429483}
+  - component: {fileID: 3004789511020175922}
   m_Layer: 0
   m_Name: Tower_Ant
   m_TagString: Untagged
@@ -248,6 +249,23 @@ MonoBehaviour:
     Sprite: {fileID: 1394787645, guid: 9b45f5fa4bc31314399de6df515a5c08, type: 3}
   - KingdomId: army
     Sprite: {fileID: 1946235062, guid: 9b45f5fa4bc31314399de6df515a5c08, type: 3}
+--- !u!114 &3004789511020175922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2358994638204754421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e25c4f83bac46e8bc85270f605c2f84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.PackTempo
+  _reach: 1.5
+  _perNeighbour: 0.12
+  _maxNeighbours: 3
+  _checkSeconds: 0.25
+  _pipColour: {r: 1, g: 0.78, b: 0.25, a: 1}
 --- !u!1 &2700479837674387533
 GameObject:
   m_ObjectHideFlags: 0
