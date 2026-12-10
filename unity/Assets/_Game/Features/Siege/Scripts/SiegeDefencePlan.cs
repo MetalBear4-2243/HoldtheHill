@@ -10,7 +10,8 @@ namespace HoldTheHill.Features.Siege
     /// <list type="number">
     /// <item>A cell is a candidate when it is free and its middle is within <see cref="MaxRoadDistance"/> of the road.</item>
     /// <item>A tower's score on a cell is the length of road inside its range from there, a quarter more in the road's last third.</item>
-    /// <item>The given number of towers is placed in the pattern's order, each tower on its best free cell at
+    /// <item>The given number of towers is placed in the pattern's order (roster indexes: the rival defends with
+    /// its own roster), each tower on its best free cell at
     /// least <see cref="MinSpacing"/> cells from every other.</item>
     /// <item>The given number of upgrade levels goes on them, nearest the hill first, one level a round.</item>
     /// </list>
@@ -46,11 +47,14 @@ namespace HoldTheHill.Features.Siege
             public float DistanceToHill;
         }
 
-        /// <summary>The order towers are placed in; it repeats until the count is reached.</summary>
-        public static readonly string[] Pattern =
-        {
-            "BulletAnt", "Ant", "FireAnt", "SapAnt", "Ant", "CrazyAnt", "CarpenterAnt", "TrapJawAnt", "MatabeleAnt",
-        };
+        /// <summary>
+        /// The order towers are placed in, as indexes into the defending kingdom's roster (the tower specs
+        /// given to <see cref="Build"/>, in number-key order); it repeats until the count is reached. A roster
+        /// opens with its starter (0) and its anti-air tower (1): the defence opens with the anti-air tower,
+        /// then the starter, then the rest of the roster with the starter once more between. An index the
+        /// roster does not have is skipped, so a roster of four and the Moon's list of eight both work.
+        /// </summary>
+        public static readonly int[] Pattern = { 1, 0, 2, 3, 0, 4, 5, 6, 7 };
 
         public const float MaxRoadDistance = 1.6f;
         public const int MinSpacing = 2;
@@ -117,10 +121,9 @@ namespace HoldTheHill.Features.Siege
             while (boughtThisPass && plan.Count < defenders)
             {
                 boughtThisPass = false;
-                foreach (string id in Pattern)
+                foreach (int spec in Pattern)
                 {
-                    int spec = IndexOf(towers, id);
-                    if (spec < 0 || plan.Count >= defenders)
+                    if (spec >= towers.Count || string.IsNullOrEmpty(towers[spec].Id) || plan.Count >= defenders)
                     {
                         continue;
                     }
@@ -357,19 +360,6 @@ namespace HoldTheHill.Features.Siege
 
             distance = Mathf.Sqrt(best);
             return nearest;
-        }
-
-        private static int IndexOf(IReadOnlyList<TowerSpec> towers, string id)
-        {
-            for (int i = 0; i < towers.Count; i++)
-            {
-                if (towers[i].Id == id)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
     }
 }
