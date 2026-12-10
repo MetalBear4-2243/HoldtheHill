@@ -62,6 +62,36 @@ Size of the branch at the five-kingdom cut plus the last fixes (2026-12-09): 360
 
 Paths are under `unity/Assets/_Game/` unless they start with `docs/` or `unity/`, or are `AGENTS.md` at the repo root.
 
+## The three-kingdom build (nilly/three-kingdoms, 2026-12-09 and 12-10)
+
+On top of the rows above. Every change is additive unless it says otherwise. Paths are under `unity/Assets/_Game/`.
+
+### Adam
+
+| File | What changed |
+|---|---|
+| Features/Towers/Scripts/Tower.cs | `Scaffold` / `IsScaffolded` (a range factor from the Mallet Drummer), `Focus` / `FocusTarget` (the Gas Sapper's order), `TraitTempo` (the Bivouac pack) |
+| Features/Towers/Scripts/TargetPicker.cs | `PickWithFocus`: a focused bug in range is picked first |
+| Features/Towers/Scripts/TowerPlacer.cs | `SetOffers` (a kingdom's roster), `FreeTokenTowerId` (the free first build is the kingdom's tower 1), `NextBuildFree` (Marching Orders), an upgrade asks the tower gate and raises Refused on a locked level |
+| Features/Towers/Scripts/RallyAura.cs | implements `ITowerSupport` (one line) |
+| Features/UI/TowerCardScript/TowerCardUI.cs | a card locks on the tower gate and on banking and its hover box says why; the box draws above the HUD and stays on the screen |
+| Features/UI/Scripts/Hud/TowerCardPanel.cs | "Level 3: locked" on the upgrade button, with a hover line |
+| Scenes/UI.unity | KingdomOffers on the TowerList object; the shop list holds 18 towers (text edit by hand) |
+| Features/Almanac/Data/AlmanacCatalogue.asset | 10 tower entries added (18 in all) |
+| Features/Almanac/Data/Entries/Tower_*.asset (the 8 old towers) | kingdom name as the title and "<Kingdom> kingdom only." after the description; his flavour text is untouched |
+| Features/Towers/Data/TrapJawAnt.asset, Features/Towers/Prefabs/Tower_TrapJawAnt.prefab | Chisel Bite: cost 150 to 80, bite 10 to 12, cheaper upgrades (balance pass) |
+| Features/Towers/Prefabs/Tower_FireAnt.prefab | Kiln Brewer: damage 5 to 4 (5.5 and 7 at levels 2 and 3) |
+
+### Jason
+
+| File | What changed |
+|---|---|
+| Features/Enemies/Scripts/Basic Enemy/BasicEnemy.cs | `OnAnyDying` event (before statuses clear), `Mark` / `IsMarked` / `MarkFactor` (extra damage taken), `TryGetStatusEffect` |
+| Scenes/Levels/L00_TutorialHill, B2_KnowYourAnts, B3_WeatherTheHill, B4_RoyalDecree (the four `_Gameplay` scenes) | the placer sells the six teaser towers instead of eight (hand edit) |
+| Features/Tutorial/Data/B1 to B4 `_Tutorial.asset` | lesson steps follow the teaser towers; no wave data changed |
+| Features/Tutorial/Scripts/LessonStrings.cs | role rows for the 10 new towers; lesson lines name the teaser towers |
+| Tests/PlayMode/SiegePlayTests.cs | defenders come from the rival's roster; the Moon share is 1 |
+
 ## Not changed, for Nilly to raise
 
 - `unity/Assets/_Recovery/` holds three scenes (`0.unity`, `0 (1).unity`, `0 (2).unity`) from Indev. Nothing on this branch uses them.
