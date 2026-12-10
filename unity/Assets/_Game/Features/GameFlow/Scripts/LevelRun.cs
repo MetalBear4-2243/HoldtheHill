@@ -118,8 +118,9 @@ namespace HoldTheHill.Features.GameFlow
 
         private void Update()
         {
-            // A run is won when the last enemy dies after the last wave; neither the registry nor the
-            // spawner announces that moment, so it is checked each frame. Two reads, no allocation.
+            // A run is won when the last enemy dies and its death animation finishes after the last
+            // wave; neither the registry, the spawner, nor death effects announce that moment, so it
+            // is checked each frame. Three reads, no allocation.
             if (Outcome == RunOutcome.Playing)
             {
                 Decide();
@@ -280,7 +281,7 @@ namespace HoldTheHill.Features.GameFlow
             }
 
             bool allWavesSent = _spawner != null && _spawner.CurrentState == EnemySpawner.SpawnerState.Completed;
-            RunOutcome outcome = RunOutcomeRule.Decide(_queenDefeated, allWavesSent, EnemyRegistry.All.Count);
+            RunOutcome outcome = RunOutcomeRule.Decide(_queenDefeated, allWavesSent, EnemyRegistry.All.Count, EnemyDeathEffect.ActiveCount);
             if (outcome == RunOutcome.Playing)
             {
                 return;
