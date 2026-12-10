@@ -86,10 +86,10 @@ namespace HoldTheHill.Features.Tutorial
         {
             // ---- Boot Camp B1, First Dig ----
             Line("objective", "They want me. Keep every bug off this hill."),
-            Line("place", "Enemies are marching on our hill. Build an Ant: press 1 or click its card."),
+            Line("place", "Enemies are marching on our hill. Build a Bivouac: press 1 or click its card."),
             Line("place-square", "Click a bright square beside the road. Red means you can't build there."),
-            Line("upgrade", "One Ant is weak. Click your Ant, then press U to make it stronger."),
-            Line("second-ant", "Honeydew left over? Build a second Ant near the bend."),
+            Line("upgrade", "One Bivouac is weak. Click it, then press U to make it stronger."),
+            Line("second-ant", "Build a second Bivouac beside the first. Side by side, both bite faster."),
             Line("next-wave", "Ready? Press Space to send the wave."),
             Line("honeydew", "Each kill pays Honeydew. Spend it on more ants."),
             Line("queen-bar", "That bar is me. If it empties, the hill falls."),
@@ -98,24 +98,24 @@ namespace HoldTheHill.Features.Tutorial
             Line("scarabs", "Scarabs! Fast, weak, and many. More ants help more than bigger ones."),
             Line("sell", "Ants in the wrong place? Select one and press Sell for 75% back."),
             Line("speed", "Press T to double the speed. Press it again to slow down."),
-            Line("class-tank", "The Ant is your tank: cheap and steady. It bites whatever walks past."),
-            Line("class-sniper", "The Bullet Ant shoots from far away. Try one on a long straight."),
+            Line("class-tank", "The Bivouac is your tank: cheap and steady. It bites whatever walks past."),
+            Line("class-sniper", "The Flare Stinger shoots from far away. Try one on a long straight."),
             Line("too-dear", "Not enough Honeydew yet. The cost turns red when you're short."),
 
             // ---- Boot Camp B2, Know Your Ants ----
             Line("roles", "Every ant has a job. Point at a card to read it."),
-            Line("class-assassin", "Rhino shields grow back. Crazy Ant poison bites through them."),
-            Line("class-alchemist", "A swarm! The Fire Ant's cone burns a whole crowd at once."),
+            Line("class-assassin", "Rhino shields grow back. Swarm Raider poison bites through them."),
+            Line("class-alchemist", "A swarm! The Kiln Brewer's cone burns a whole crowd at once."),
             Line("target-order", "Click a tower and change its order: First, Last, or Closest."),
-            Line("class-artificer", "Rolly Pollies race when hit. Slow them with Sap, catch them with mines."),
-            Line("class-knight", "The Carpenter Ant plants mines on the road. They catch what rolls past."),
+            Line("class-artificer", "A boss is coming. Gallery Wright puddles slow it down. Build one now."),
+            Line("class-knight", "The Timber Major plants mines on the road. Build one before the bugs come."),
             Line("class-monk", "The Trap-Jaw snaps bugs back down the road. Put it by a bend."),
 
             // ---- Boot Camp B3, Weather the Hill ----
             Line("burrow", "Pesticide! Press B to burrow. Burrowed ants are safe but stop fighting."),
             Line("unburrow", "Press B again to come back up."),
             Line("forecast", "The left rail warns you before each hazard. Watch it."),
-            Line("flyers", "Wasps fly over the road. Only Bullet Ants can hit them."),
+            Line("flyers", "Wasps fly over the road. The Flare Stinger's flare bursts in the air."),
             Line("squash", "Silverfish! Click them to squash them."),
 
             // ---- Boot Camp B4, Royal Decree ----
@@ -149,8 +149,8 @@ namespace HoldTheHill.Features.Tutorial
                 "Rhino shields grow back. Poison bites through them."),
             Card("enemy-rolly", "Rolly Polly", "Curls up when hit: takes less damage and rolls fast.", "Sap slows it; mines catch it.",
                 "Rolly Pollies race when hit. Sap slows them; mines catch them."),
-            Card("enemy-wasp", "Wasp", "Flies over everything and drops stingers.", "Only Bullet Ants hit flyers.",
-                "Wasps fly over the road. Only Bullet Ants can hit them."),
+            Card("enemy-wasp", "Wasp", "Flies over everything and drops stingers.", "Only ants that hit flyers can reach it.",
+                "Wasps fly over the road. Only some ants can hit them."),
             Card("enemy-silverfish", "Silverfish", "Quick and slippery.", "Click it to squash it.",
                 "Silverfish! Click them to squash them."),
             Card("enemy-mantis-spawn", "Mantis Spawn", "Small, cheap, many.", "Splash and poison clear them.",
@@ -291,7 +291,7 @@ namespace HoldTheHill.Features.Tutorial
         // The hint after a loss, by the kind of enemy that hurt the Queen most.
         private static readonly Dictionary<string, string> LossHints = new Dictionary<string, string>
         {
-            ["Enemy_Wasp"] = "Wasps got through. Only Bullet Ants hit flyers.",
+            ["Enemy_Wasp"] = "Wasps got through. Check which of your ants hit flyers.",
             ["Enemy_RhinoBeetle"] = "Rhinos shrugged you off. Crazy Ant poison ignores shields.",
             ["Enemy_Scarab"] = "The swarm got through. Fire Ants burn crowds.",
             ["Enemy_MantisSpawn"] = "The swarm got through. Fire Ants burn crowds.",

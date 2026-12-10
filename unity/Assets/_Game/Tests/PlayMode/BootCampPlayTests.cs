@@ -104,8 +104,11 @@ namespace HoldTheHill.Tests
             TutorialRunner runner = TutorialRunner.Current;
             TowerPlacer placer = run.Placer;
 
-            Assert.AreEqual(8, Offers(placer).Count, "the shop bar always has eight cards");
-            Assert.AreEqual(6, runner.Script.Locked.Count);
+            // Rule changed 2026-12-09 (owner): six teaser towers, two per kingdom; First Dig sells the first two.
+            Assert.AreEqual(6, Offers(placer).Count, "the shop bar has the six teaser towers");
+            Assert.AreEqual(4, runner.Script.Locked.Count);
+            Assert.IsFalse(runner.IsLocked(Offer(placer, BootCampPlan.FlareStinger).Data, out _));
+            Assert.IsTrue(HoldTheHill.Features.Kingdoms.KingdomTowerLook.TeaserOn, "teaser towers wear their own kingdom's art in Boot Camp");
             Assert.IsTrue(runner.IsLocked(Offer(placer, BootCampPlan.CrazyAnt).Data, out string taughtIn));
             Assert.AreEqual("Know Your Ants", taughtIn);
             Assert.IsFalse(runner.IsLocked(Offer(placer, BootCampPlan.Ant).Data, out _));
@@ -218,11 +221,14 @@ namespace HoldTheHill.Tests
             TutorialRunner runner = TutorialRunner.Current;
             TowerPlacer placer = run.Placer;
 
-            Assert.AreEqual(8, Offers(placer).Count);
+            Assert.AreEqual(6, Offers(placer).Count);
             Assert.AreEqual(300, run.Wallet.Honeydew.Amount);
             Assert.AreEqual(4, run.Spawner.TotalWaves);
-            Assert.IsTrue(runner.IsLocked(Offer(placer, BootCampPlan.MatabeleAnt).Data, out string taughtIn));
+            Assert.IsTrue(runner.IsLocked(Offer(placer, BootCampPlan.SapAnt).Data, out string taughtIn));
             Assert.AreEqual("Royal Decree", taughtIn);
+            Assert.IsTrue(runner.IsLocked(Offer(placer, BootCampPlan.CarpenterAnt).Data, out taughtIn));
+            Assert.AreEqual("Weather the Hill", taughtIn);
+            Assert.IsFalse(runner.IsLocked(Offer(placer, BootCampPlan.FireAnt).Data, out _));
             Assert.IsFalse(runner.IsLocked(Offer(placer, BootCampPlan.CrazyAnt).Data, out _));
 
             yield return Until(() => Showing("roles"), 5f, "the roles line never showed");
@@ -257,10 +263,6 @@ namespace HoldTheHill.Tests
                     Assert.IsNotNull(runner.AimingTower, "no tower that aims");
                     runner.AimingTower.Priority = TargetingPriority.Last;
                 }
-                else if (id == "class-artificer" && built.Add(id))
-                {
-                    Build(run, BootCampPlan.SapAnt, BootCampPlan.FirstBuildCell + new Vector2(-4f, 0f), free: true);
-                }
                 else if (QuietFor(id == null && run.CanSendNextWave, 0.5f))
                 {
                     run.StartNextWave();
@@ -271,11 +273,11 @@ namespace HoldTheHill.Tests
 
             Assert.AreEqual(RunOutcome.Won, run.Outcome);
             CollectionAssert.AreEqual(
-                new[] { "roles", "class-assassin", "class-alchemist", "target-order", "class-artificer", "class-knight", "class-monk" },
+                new[] { "roles", "class-assassin", "class-alchemist", "target-order" },
                 _shown, "lessons shown: " + string.Join(", ", _shown));
             CollectionAssert.Contains(_cards, "Rhino Beetle");
             CollectionAssert.Contains(_cards, "Rolly Polly");
-            foreach (string lesson in new[] { "roles", "class-assassin", "class-alchemist", "target-order", "class-artificer", "class-knight" })
+            foreach (string lesson in new[] { "roles", "class-assassin", "class-alchemist", "target-order" })
             {
                 CollectionAssert.Contains(SaveStore.Data.seenLessons, lesson);
             }

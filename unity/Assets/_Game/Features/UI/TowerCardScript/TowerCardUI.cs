@@ -52,6 +52,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private bool _locked;
     private bool _tooDear;
     private string _taughtIn;
+    private string _lockedLine;
     private float _shakeUntil;
     private Vector3 _iconHome;
 
@@ -202,7 +203,7 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         {
             // The card shows only the tower and its cost (12-06), so the hover box names it first.
             tooltipText.text = _locked
-                ? LockedTooltipFor(ShownName, _taughtIn)
+                ? (string.IsNullOrEmpty(_lockedLine) ? LockedTooltipFor(ShownName, _taughtIn) : LockedTooltipWithLine(ShownName, _lockedLine))
                 : TooltipFor(ShownName, towerData.towerDescription, towerData.name);
             tooltipPanel.SetActive(true);
             FitTooltip();
@@ -272,6 +273,13 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         return string.IsNullOrEmpty(taughtIn) ? name : name + "\n" + string.Format(LessonStrings.LockedFormat, taughtIn);
     }
 
+    /// <summary>The hover box text for a card the run keeps closed, with the line that says how to open it.</summary>
+    public static string LockedTooltipWithLine(string towerName, string line)
+    {
+        string name = $"<size=120%><b>{towerName}</b></size>  <i>{LessonStrings.LockedTag}</i>";
+        return string.IsNullOrEmpty(line) ? name : name + "\n" + line;
+    }
+
     // Reads whether the card is locked or too dear and redraws it when that changes: a list walk of
     // a few entries and a wallet read per card per frame, nothing allocated.
     void RefreshState()
@@ -284,6 +292,15 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         TutorialRunner runner = TutorialRunner.Current;
         string taughtIn = null;
         bool locked = runner != null && runner.IsLocked(towerData, out taughtIn);
+
+        // The run's gate: a kingdom tower no Boot Camp win has banked yet (its line says which lesson to win).
+        string lockedLine = null;
+        if (!locked && TowerGate.IsTowerLocked(towerData.Id, out lockedLine))
+        {
+            locked = true;
+        }
+
+        _lockedLine = lockedLine;
         bool tooDear = !locked && towerPlacer != null && towerPlacer.Wallet != null && towerPlacer.Wallet.Honeydew != null
             && towerPlacer.CostNow(towerData) > towerPlacer.Wallet.Honeydew.Amount;
 

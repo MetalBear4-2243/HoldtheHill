@@ -87,14 +87,82 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void LockedTowers_LeaveEightCards_AndOpenAsTheyAreTaught()
+        // Rule changed 2026-12-09 (owner, the Boot Camp teaser): six teaser towers, two per kingdom, in place of
+        // the old eight. A lesson sells the ones it teaches with; the rest show locked and say where they are taught.
+        public void TheSixTeaserTowers_OpenAsTheyAreTaught()
         {
-            Assert.AreEqual(6, BootCampPlan.Find(BootCampPlan.B1).Locked.Length, "First Dig sells the Ant and the Bullet Ant.");
-            Assert.AreEqual(1, BootCampPlan.Find(BootCampPlan.B2).Locked.Length);
-            Assert.AreEqual(BootCampPlan.MatabeleAnt, BootCampPlan.Find(BootCampPlan.B2).Locked[0].Tower);
-            Assert.AreEqual("Royal Decree", BootCampPlan.Find(BootCampPlan.B2).Locked[0].TaughtIn);
-            Assert.AreEqual(1, BootCampPlan.Find(BootCampPlan.B3).Locked.Length);
-            Assert.AreEqual(0, BootCampPlan.Find(BootCampPlan.B4).Locked.Length, "Royal Decree teaches the last tower.");
+            CollectionAssert.AreEqual(
+                new[] { BootCampPlan.Ant, BootCampPlan.FlareStinger, BootCampPlan.CrazyAnt, BootCampPlan.FireAnt, BootCampPlan.CarpenterAnt, BootCampPlan.SapAnt },
+                BootCampPlan.Teaser);
+            CollectionAssert.AreEqual(new[] { BootCampPlan.Ant, BootCampPlan.FlareStinger }, BootCampPlan.OpenIn(BootCampPlan.B1),
+                "First Dig sells the Bivouac and the Flare Stinger.");
+            CollectionAssert.AreEqual(
+                new[] { BootCampPlan.Ant, BootCampPlan.FlareStinger, BootCampPlan.CrazyAnt, BootCampPlan.FireAnt },
+                BootCampPlan.OpenIn(BootCampPlan.B2), "Know Your Ants adds poison and the cone.");
+            Assert.AreEqual(5, BootCampPlan.OpenIn(BootCampPlan.B3).Count);
+            CollectionAssert.Contains(BootCampPlan.OpenIn(BootCampPlan.B3), BootCampPlan.CarpenterAnt, "Weather the Hill adds mines.");
+            CollectionAssert.AreEqual(BootCampPlan.Teaser, BootCampPlan.OpenIn(BootCampPlan.B4), "Royal Decree teaches the last tower.");
+
+            BootCampPlan.Lock[] b2 = BootCampPlan.Find(BootCampPlan.B2).Locked;
+            Assert.AreEqual(2, b2.Length);
+            Assert.AreEqual(BootCampPlan.CarpenterAnt, b2[0].Tower);
+            Assert.AreEqual("Weather the Hill", b2[0].TaughtIn);
+            Assert.AreEqual(BootCampPlan.SapAnt, b2[1].Tower);
+            Assert.AreEqual("Royal Decree", b2[1].TaughtIn);
+
+            foreach (BootCampPlan.Level level in BootCampPlan.Levels)
+            {
+                foreach (BootCampPlan.Lock locked in level.Locked)
+                {
+                    CollectionAssert.Contains(BootCampPlan.Teaser, locked.Tower, level.Short + " locks only teaser towers");
+                }
+            }
+        }
+
+        [Test]
+        public void EveryLessonThatAsksForATower_AsksForOneThatIsOpenInIt()
+        {
+            foreach (BootCampPlan.Level level in BootCampPlan.Levels)
+            {
+                List<string> open = BootCampPlan.OpenIn(level.Id);
+                foreach (TutorialStep step in BootCampPlan.Steps(level.Id, Tower))
+                {
+                    if (step.Tower != null)
+                    {
+                        CollectionAssert.Contains(open, step.Tower.name, $"{level.Short} '{step.Id}' points at a tower the lesson does not sell");
+                    }
+
+                    if (!string.IsNullOrEmpty(step.DoneKey) && step.Done == TutorialDone.TowerBuilt)
+                    {
+                        foreach (string asked in step.DoneKey.Split('|'))
+                        {
+                            CollectionAssert.Contains(open, asked, $"{level.Short} '{step.Id}' waits for a tower the lesson does not sell");
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void AWin_OpensTheNextLessonsTowers_AndTheResultLineNamesThem()
+        {
+            CollectionAssert.AreEqual(new[] { BootCampPlan.CrazyAnt, BootCampPlan.FireAnt }, BootCampPlan.OpenedByWinning(BootCampPlan.B1));
+            CollectionAssert.AreEqual(new[] { BootCampPlan.CarpenterAnt }, BootCampPlan.OpenedByWinning(BootCampPlan.B2));
+            CollectionAssert.AreEqual(new[] { BootCampPlan.SapAnt }, BootCampPlan.OpenedByWinning(BootCampPlan.B3));
+            Assert.IsEmpty(BootCampPlan.OpenedByWinning(BootCampPlan.B4), "all six are open by the last lesson");
+            Assert.IsEmpty(BootCampPlan.OpenedByWinning("L01_Meadow"));
+
+            string Name(string id) => id == BootCampPlan.CrazyAnt ? "Swarm Raider" : id == BootCampPlan.FireAnt ? "Kiln Brewer"
+                : id == BootCampPlan.CarpenterAnt ? "Timber Major" : id == BootCampPlan.SapAnt ? "Gallery Wright" : null;
+            Assert.AreEqual("New towers: Swarm Raider and Kiln Brewer. One more tower for your kingdom.",
+                BootCampPlan.WinLine(BootCampPlan.B1, Name, banksATower: true));
+            Assert.AreEqual("New tower: Timber Major. One more tower for your kingdom.", BootCampPlan.WinLine(BootCampPlan.B2, Name, true));
+            Assert.AreEqual("New tower: Gallery Wright.", BootCampPlan.WinLine(BootCampPlan.B3, Name, banksATower: false),
+                "a lesson won before banks nothing more");
+            Assert.AreEqual("One more tower for your kingdom.", BootCampPlan.WinLine(BootCampPlan.B4, Name, true));
+            Assert.AreEqual("", BootCampPlan.WinLine(BootCampPlan.B4, Name, false));
+            Assert.AreEqual("", BootCampPlan.WinLine("L01_Meadow", Name, true), "only Boot Camp banks towers");
+            Assert.AreEqual("New tower: CarpenterAnt.", BootCampPlan.WinLine(BootCampPlan.B2, null, false), "with no names known the ids");
         }
 
         [Test]
@@ -132,7 +200,8 @@ namespace HoldTheHill.Tests
                      {
                          "place", "upgrade", "sell", "target-order", "speed", "next-wave", "burrow", "unburrow",
                          "haz-dust", "haz-bird", "flyers", "squash", "powerup", "pu-frenzy", "pu-gift", "boss",
-                         "class-sniper", "class-assassin", "class-alchemist", "class-artificer", "class-knight", "class-monk", "class-cleric",
+                         // Rule changed 2026-12-09 (owner): the Trap-Jaw and the Matabele are not teaser towers, so no lesson teaches them.
+                         "class-sniper", "class-assassin", "class-alchemist", "class-artificer", "class-knight",
                      })
             {
                 Assert.IsTrue(taught.Contains(key), $"No Boot Camp level teaches '{key}'.");
@@ -232,7 +301,7 @@ namespace HoldTheHill.Tests
             Assert.AreEqual("speed", Id(sequence));
             c.SpeedToggles = 1;
             sequence.Tick(c, t += 1f);
-            Assert.AreEqual("class-sniper", Id(sequence), "the player holds enough Honeydew for a Bullet Ant");
+            Assert.AreEqual("class-sniper", Id(sequence), "the player holds enough Honeydew for a Flare Stinger");
             sequence.Tick(c, t += 5f);
 
             Assert.IsTrue(sequence.Finished);
@@ -344,7 +413,9 @@ namespace HoldTheHill.Tests
         // ---- B2, Know Your Ants ---------------------------------------------------------------
 
         [Test]
-        public void KnowYourAnts_TeachesEachClass_AndTheTargetOrder()
+        // Rule changed 2026-12-09 (owner): this lesson is shields and poison, swarms and the cone; mines moved to
+        // Weather the Hill and puddles to Royal Decree, where their towers open.
+        public void KnowYourAnts_TeachesPoisonAndTheCone_AndTheTargetOrder()
         {
             TutorialSequence sequence = Play(BootCampPlan.B2);
             TutorialCounters c = Counters(300);
@@ -382,25 +453,7 @@ namespace HoldTheHill.Tests
             Assert.IsTrue(sequence.Holding);
             c.OrderChanges = 1;
             sequence.Tick(c, t += 1f);
-
-            c.WavesStarted = 3;
-            sequence.Tick(c, t += 1f);
-            Assert.AreEqual("class-artificer", Id(sequence));
-            _flags.Add("built:" + BootCampPlan.CarpenterAnt);
-            sequence.Tick(c, t += 1f);
-            Assert.IsNull(sequence.Current, "a Carpenter Ant answers the Rolly Pollies as well as a Sap Ant");
-
-            c.WavesCleared = 3;
-            sequence.Tick(c, t += 1f);
-            Assert.AreEqual("class-knight", Id(sequence));
-            sequence.Tick(c, t += 5f);
-
-            c.WavesStarted = 4;
-            sequence.Tick(c, t += 1f);
-            Assert.AreEqual("class-monk", Id(sequence));
-            Assert.IsFalse(sequence.Holding);
-            sequence.Tick(c, t += 5f);
-            Assert.IsTrue(sequence.Finished);
+            Assert.IsTrue(sequence.Finished, "waves 3 and 4 are the player's own");
         }
 
         [Test]
@@ -450,7 +503,11 @@ namespace HoldTheHill.Tests
             float t = 0f;
 
             sequence.Tick(c, t);
-            Assert.IsNull(sequence.Current, "nothing until the dust falls");
+            Assert.AreEqual("class-knight", Id(sequence), "the Timber Major's mines go down before the first bug walks");
+            Assert.IsTrue(sequence.Holding);
+            _flags.Add("built:" + BootCampPlan.CarpenterAnt);
+            sequence.Tick(c, t += 1f);
+            Assert.IsNull(sequence.Current, "then nothing until the dust falls");
 
             c.WavesStarted = 1;
             _flags.Add("hazard:" + BootCampPlan.Dust);
@@ -492,7 +549,7 @@ namespace HoldTheHill.Tests
             sequence.Tick(c, t += 1f);
             Assert.AreEqual("flyers", Id(sequence));
             Assert.IsTrue(sequence.Holding);
-            _flags.Add("built:" + BootCampPlan.BulletAnt);
+            _flags.Add("built:" + BootCampPlan.FlareStinger);
             sequence.Tick(c, t += 1f);
 
             c.WavesStarted = 4;
@@ -521,6 +578,8 @@ namespace HoldTheHill.Tests
             TutorialCounters c = Counters(300);
             c.WavesStarted = 2;
             c.WavesCleared = 1;
+            // The mines lesson opens B3 and holds the run until its tower stands (12-10): it is built here.
+            _flags.Add("built:" + BootCampPlan.CarpenterAnt);
             _flags.Add("hazard:" + BootCampPlan.Pesticide);
             float t = 0f;
             for (int i = 0; i < 30 && Id(sequence) != "burrow"; i++)
@@ -544,9 +603,10 @@ namespace HoldTheHill.Tests
             // The dust never came (the schedule changed, say) and wave 3 is under way.
             c.WavesStarted = 3;
             c.WavesCleared = 2;
+            _flags.Add("built:" + BootCampPlan.CarpenterAnt);   // the mines lesson that opens B3 is done (12-10)
             _flags.Add("enemy:" + BootCampPlan.Wasp);
             float t = 0f;
-            for (int i = 0; i < 10 && Id(sequence) != "flyers"; i++)
+            for (int i = 0; i < 20 && Id(sequence) != "flyers"; i++)
             {
                 sequence.Tick(c, t += 1f);
             }
@@ -557,7 +617,7 @@ namespace HoldTheHill.Tests
         // ---- B4, Royal Decree -----------------------------------------------------------------
 
         [Test]
-        public void RoyalDecree_TeachesTheDrop_EachPowerUp_TheClericAndTheBoss()
+        public void RoyalDecree_TeachesTheDrop_EachPowerUp_ThePuddlesAndTheBoss()
         {
             TutorialSequence sequence = Play(BootCampPlan.B4);
             TutorialCounters c = Counters(300);
@@ -596,9 +656,9 @@ namespace HoldTheHill.Tests
             c.WavesCleared = 1;
             c.WavesStarted = 2;
             sequence.Tick(c, t += 1f);
-            Assert.AreEqual("class-cleric", Id(sequence));
+            Assert.AreEqual("class-artificer", Id(sequence), "the Gallery Wright opens here, before the Centipede");
             Assert.IsTrue(sequence.Holding);
-            _flags.Add("built:" + BootCampPlan.MatabeleAnt);
+            _flags.Add("built:" + BootCampPlan.SapAnt);
             sequence.Tick(c, t += 1f);
 
             _flags.Add("enemy:" + BootCampPlan.MantisSpawn);

@@ -19,6 +19,7 @@ namespace HoldTheHill.Features.UI
         [SerializeField] private KingdomRoster _roster;
 
         private TowerCardUI _card;
+        private Image _crest;
 
         private void Awake()
         {
@@ -28,11 +29,13 @@ namespace HoldTheHill.Features.UI
         private void OnEnable()
         {
             ColonyGrowth.KingdomChosen += HandleKingdomChosen;
+            KingdomTowerLook.LookChanged += Refresh;
         }
 
         private void OnDisable()
         {
             ColonyGrowth.KingdomChosen -= HandleKingdomChosen;
+            KingdomTowerLook.LookChanged -= Refresh;
         }
 
         // After the shop's SetupCard, which runs as the card is made.
@@ -58,6 +61,41 @@ namespace HoldTheHill.Features.UI
             Image icon = _card.iconDisplay;
             icon.sprite = entry != null && entry.Card != null ? entry.Card : _card.towerData.towerIcon;
             _card.SetShownName(KingdomTowerLook.CardNameFor(entry, _card.towerData));
+            ShowCrest(KingdomTowerLook.TeaserOn ? KingdomTowerLook.OwnerOf(_roster, _card.towerData) : null);
         }
+
+        // Boot Camp's teaser towers come from three kingdoms: each card carries its kingdom's small crest.
+        private void ShowCrest(KingdomData owner)
+        {
+            Sprite crest = owner != null ? (owner.CrestSmall != null ? owner.CrestSmall : owner.Crest) : null;
+            if (crest == null)
+            {
+                if (_crest != null)
+                {
+                    _crest.gameObject.SetActive(false);
+                }
+
+                return;
+            }
+
+            if (_crest == null)
+            {
+                var made = new GameObject("Kingdom Crest", typeof(RectTransform));
+                var rect = (RectTransform)made.transform;
+                rect.SetParent(transform, false);
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+                rect.anchoredPosition = new Vector2(4f, -4f);
+                rect.sizeDelta = new Vector2(CrestSize, CrestSize);
+                _crest = made.AddComponent<Image>();
+                _crest.raycastTarget = false;
+                _crest.preserveAspect = true;
+            }
+
+            _crest.sprite = crest;
+            _crest.gameObject.SetActive(true);
+            _crest.transform.SetAsLastSibling();
+        }
+
+        private const float CrestSize = 32f;
     }
 }

@@ -170,6 +170,7 @@ namespace HoldTheHill.Features.UI
                 ? run.Siege.ResultTitle(outcome)
                 : outcome == RunOutcome.Won ? UiStrings.Victory : UiStrings.Defeat;
             ShowAmber(LevelProgressRecorder.LastPayout);
+            ShowUnlocks(outcome == RunOutcome.Won && !MapBattle.Active ? KingdomOffers.BootCampWinLine : "");
             _panel.SetActive(true);
             if (_backToMap != null) _backToMap.gameObject.SetActive(MapBattle.Active); // World Map
 
@@ -240,6 +241,43 @@ namespace HoldTheHill.Features.UI
                 EventSystem.current.SetSelectedGameObject(primary.gameObject);
             }
         }
+
+        // After a Boot Camp win: which teaser tower opened, and "one more tower for your kingdom". The line is a
+        // copy of the amber breakdown's label (same kit font and colour), set under it.
+        private void ShowUnlocks(string line)
+        {
+            if (string.IsNullOrEmpty(line))
+            {
+                if (_unlocks != null)
+                {
+                    _unlocks.gameObject.SetActive(false);
+                }
+
+                return;
+            }
+
+            if (_unlocks == null)
+            {
+                TMP_Text source = _amberBreakdown != null ? _amberBreakdown : _amber;
+                if (source == null)
+                {
+                    return;
+                }
+
+                _unlocks = Instantiate(source, source.transform.parent);
+                _unlocks.name = "Unlocks";
+                _unlocks.raycastTarget = false;
+                RectTransform rect = _unlocks.rectTransform;
+                rect.anchoredPosition = UnlocksPosition;
+                rect.sizeDelta = new Vector2(1240f, 40f);
+            }
+
+            _unlocks.text = line;
+            _unlocks.gameObject.SetActive(true);
+        }
+
+        private static readonly Vector2 UnlocksPosition = new Vector2(0f, -167f);
+        private TMP_Text _unlocks;
 
         // The recorder may pay before or after this panel hears the run end, so it also calls this.
         private void ShowAmber(AmberBreakdown payout)

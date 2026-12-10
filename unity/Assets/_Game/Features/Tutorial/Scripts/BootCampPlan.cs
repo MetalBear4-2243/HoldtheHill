@@ -18,6 +18,7 @@ namespace HoldTheHill.Features.Tutorial
         public const string B4 = "B4_RoyalDecree";
 
         public const string Ant = "Ant";
+        public const string FlareStinger = "FlareStinger";
         public const string BulletAnt = "BulletAnt";
         public const string CrazyAnt = "CrazyAnt";
         public const string FireAnt = "FireAnt";
@@ -119,7 +120,101 @@ namespace HoldTheHill.Features.Tutorial
         }
 
         private const string KnowYourAnts = "Know Your Ants";
+        private const string WeatherTheHillTitle = "Weather the Hill";
         private const string RoyalDecree = "Royal Decree";
+
+        /// <summary>
+        /// The six teaser towers, two from each kingdom, in the order their cards stand (owner, 12-09): the Army's
+        /// Bivouac and Fire's Flare Stinger from the start, then the Army's Swarm Raider, Fire's Kiln Brewer and the
+        /// Carpenters' Timber Major and Gallery Wright. A lesson sells the ones it teaches with; the rest show locked.
+        /// </summary>
+        public static readonly IReadOnlyList<string> Teaser = new[] { Ant, FlareStinger, CrazyAnt, FireAnt, CarpenterAnt, SapAnt };
+
+        public const string NewTowerFormat = "New tower: {0}.";
+        public const string NewTowersFormat = "New towers: {0}.";
+        public const string NewTowersJoin = " and ";
+        public const string KingdomTowerLine = "One more tower for your kingdom.";
+
+        /// <summary>The teaser towers a lesson sells, in card order.</summary>
+        public static List<string> OpenIn(string levelId)
+        {
+            var open = new List<string>();
+            Level level = Find(levelId);
+            if (level == null)
+            {
+                return open;
+            }
+
+            foreach (string tower in Teaser)
+            {
+                bool locked = false;
+                foreach (Lock l in level.Locked)
+                {
+                    locked |= l.Tower == tower;
+                }
+
+                if (!locked)
+                {
+                    open.Add(tower);
+                }
+            }
+
+            return open;
+        }
+
+        /// <summary>The teaser towers that winning a lesson opens: the ones the next lesson sells and this one does not.</summary>
+        public static List<string> OpenedByWinning(string levelId)
+        {
+            var opened = new List<string>();
+            for (int i = 0; i < Levels.Count - 1; i++)
+            {
+                if (Levels[i].Id != levelId)
+                {
+                    continue;
+                }
+
+                List<string> now = OpenIn(levelId);
+                foreach (string tower in OpenIn(Levels[i + 1].Id))
+                {
+                    if (!now.Contains(tower))
+                    {
+                        opened.Add(tower);
+                    }
+                }
+            }
+
+            return opened;
+        }
+
+        /// <summary>
+        /// What the result screen says after a lesson is won: the teaser towers that opened, by the name
+        /// <paramref name="nameOf"/> gives each, then the kingdom line when the win banked a tower
+        /// (<see cref="TowerBanking"/>: the first win of that lesson). Empty for any other level.
+        /// </summary>
+        public static string WinLine(string levelId, Func<string, string> nameOf, bool banksATower)
+        {
+            if (Find(levelId) == null)
+            {
+                return "";
+            }
+
+            List<string> opened = OpenedByWinning(levelId);
+            var names = new List<string>();
+            foreach (string tower in opened)
+            {
+                string name = nameOf != null ? nameOf(tower) : null;
+                names.Add(string.IsNullOrEmpty(name) ? tower : name);
+            }
+
+            string line = names.Count == 0 ? ""
+                : string.Format(names.Count == 1 ? NewTowerFormat : NewTowersFormat, string.Join(NewTowersJoin, names));
+            if (banksATower)
+            {
+                line = line.Length == 0 ? KingdomTowerLine : line + " " + KingdomTowerLine;
+            }
+
+            return line;
+        }
 
         /// <summary>The four levels, in order.</summary>
         public static readonly IReadOnlyList<Level> Levels = new[]
@@ -136,8 +231,8 @@ namespace HoldTheHill.Features.Tutorial
                 },
                 Locked = new[]
                 {
-                    new Lock(CrazyAnt, KnowYourAnts), new Lock(FireAnt, KnowYourAnts), new Lock(SapAnt, KnowYourAnts),
-                    new Lock(CarpenterAnt, KnowYourAnts), new Lock(TrapJawAnt, KnowYourAnts), new Lock(MatabeleAnt, RoyalDecree),
+                    new Lock(CrazyAnt, KnowYourAnts), new Lock(FireAnt, KnowYourAnts),
+                    new Lock(CarpenterAnt, WeatherTheHillTitle), new Lock(SapAnt, RoyalDecree),
                 },
             },
             new Level
@@ -150,11 +245,11 @@ namespace HoldTheHill.Features.Tutorial
                     new[] { new Group(Rolly, 4, 1.6f), new Group(Basic, 4, 1.1f) },
                     new[] { new Group(Rhino, 2, 2f), new Group(Scarab, 8, 0.3f), new Group(Rolly, 3, 1.4f), new Group(Basic, 4, 1f) },
                 },
-                Locked = new[] { new Lock(MatabeleAnt, RoyalDecree) },
+                Locked = new[] { new Lock(CarpenterAnt, WeatherTheHillTitle), new Lock(SapAnt, RoyalDecree) },
             },
             new Level
             {
-                Id = B3, Short = "B3", Title = "Weather the Hill", StartHoneydew = 300, DropChance = 0f,
+                Id = B3, Short = "B3", Title = WeatherTheHillTitle, StartHoneydew = 300, DropChance = 0f,
                 Waves = new[]
                 {
                     new[] { new Group(Basic, 6, 1.5f) },
@@ -168,7 +263,7 @@ namespace HoldTheHill.Features.Tutorial
                     new HazardSpec(2, 4f, Pesticide, 0f, 0f),
                     new HazardSpec(4, 2f, Bird, -0.5f, 1.5f),
                 },
-                Locked = new[] { new Lock(MatabeleAnt, RoyalDecree) },
+                Locked = new[] { new Lock(SapAnt, RoyalDecree) },
             },
             new Level
             {
@@ -243,7 +338,7 @@ namespace HoldTheHill.Features.Tutorial
         private static List<TutorialStep> FirstDig(Func<string, TowerData> tower, int wavePay)
         {
             TowerData ant = tower(Ant);
-            TowerData bullet = tower(BulletAnt);
+            TowerData bullet = tower(FlareStinger);
 
             var steps = new List<TutorialStep>();
 
@@ -325,18 +420,7 @@ namespace HoldTheHill.Features.Tutorial
             s.Wave = 2; s.Target = TutorialTarget.TargetOrderButton; s.Gate = true;
             steps.Add(s);
 
-            s = Lesson("class-artificer", TutorialTrigger.WaveStarted, TutorialDone.TowerBuilt);
-            s.Wave = 3; s.Target = TutorialTarget.ShopCard; s.Tower = tower(SapAnt); s.DoneKey = SapAnt + "|" + CarpenterAnt; s.Gate = true;
-            steps.Add(s);
-
-            s = Lesson("class-knight", TutorialTrigger.WaveCleared, TutorialDone.Timer);
-            s.Wave = 3; s.Target = TutorialTarget.ShopCard; s.Tower = tower(CarpenterAnt); s.Seconds = 5f;
-            steps.Add(s);
-
-            s = Lesson("class-monk", TutorialTrigger.WaveStarted, TutorialDone.Timer);
-            s.Wave = 4; s.Target = TutorialTarget.ShopCard; s.Tower = tower(TrapJawAnt); s.Seconds = 5f;
-            steps.Add(s);
-
+            // Mines and puddles wait for their own lessons (12-09): this one is shields and poison, swarms and the cone.
             return steps;
         }
 
@@ -344,8 +428,13 @@ namespace HoldTheHill.Features.Tutorial
         {
             var steps = new List<TutorialStep>();
 
+            // The Timber Major opens here: its mines go down before the first bug walks.
+            TutorialStep s = Lesson("class-knight", TutorialTrigger.Immediately, TutorialDone.TowerBuilt);
+            s.Target = TutorialTarget.ShopCard; s.Tower = tower(CarpenterAnt); s.DoneKey = CarpenterAnt; s.Gate = true; s.SkipAtWave = 2;
+            steps.Add(s);
+
             // The hazard's name card pauses the first time; this line then points at the ring.
-            TutorialStep s = Lesson("haz-dust", TutorialTrigger.HazardWarning, TutorialDone.Timer);
+            s = Lesson("haz-dust", TutorialTrigger.HazardWarning, TutorialDone.Timer);
             s.Key = Dust; s.Target = TutorialTarget.HazardSpot; s.Seconds = 5f; s.SkipAtWave = 2;
             steps.Add(s);
 
@@ -362,7 +451,7 @@ namespace HoldTheHill.Features.Tutorial
             steps.Add(s);
 
             s = Lesson("flyers", TutorialTrigger.EnemyFirstSeen, TutorialDone.TowerBuilt);
-            s.Key = Wasp; s.Target = TutorialTarget.ShopCard; s.Tower = tower(BulletAnt); s.DoneKey = BulletAnt; s.Gate = true; s.SkipAtWave = 4;
+            s.Key = Wasp; s.Target = TutorialTarget.ShopCard; s.Tower = tower(FlareStinger); s.DoneKey = FlareStinger; s.Gate = true; s.SkipAtWave = 4;
             steps.Add(s);
 
             s = Lesson("haz-bird", TutorialTrigger.HazardWarning, TutorialDone.Burrowed);
@@ -393,8 +482,9 @@ namespace HoldTheHill.Features.Tutorial
             s.Key = "RoyalGift"; s.Target = TutorialTarget.PowerUpSlot; s.Gate = true; s.Floating = true;
             steps.Add(s);
 
-            s = Lesson("class-cleric", TutorialTrigger.WaveStarted, TutorialDone.TowerBuilt);
-            s.Wave = 2; s.Target = TutorialTarget.ShopCard; s.Tower = tower(MatabeleAnt); s.DoneKey = MatabeleAnt; s.Gate = true;
+            // The Gallery Wright opens here: its puddles are down before the Centipede comes.
+            s = Lesson("class-artificer", TutorialTrigger.WaveStarted, TutorialDone.TowerBuilt);
+            s.Wave = 2; s.Target = TutorialTarget.ShopCard; s.Tower = tower(SapAnt); s.DoneKey = SapAnt; s.Gate = true;
             steps.Add(s);
 
             s = Lesson("mantis-spawn", TutorialTrigger.EnemyFirstSeen, TutorialDone.Timer);

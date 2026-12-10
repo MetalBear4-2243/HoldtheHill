@@ -20,8 +20,34 @@ namespace HoldTheHill.Features.Kingdoms
         /// <summary>True while towers wear a defender kingdom's art.</summary>
         public static bool DefenderOverrideOn => !string.IsNullOrEmpty(DefenderOverrideId);
 
+        /// <summary>
+        /// Set while a Boot Camp lesson is on: its teaser towers wear their own kingdom's art even though no
+        /// kingdom leads yet (the mound and the UI stay plain). The run's offers listener sets and clears it.
+        /// </summary>
+        public static bool TeaserOn { get; private set; }
+
+        /// <summary>Raised when <see cref="TeaserOn"/> changes, so cards already on screen redraw.</summary>
+        public static event System.Action LookChanged;
+
+        /// <summary>Turns the Boot Camp teaser look on or off.</summary>
+        public static void SetTeaser(bool on)
+        {
+            if (TeaserOn == on)
+            {
+                return;
+            }
+
+            TeaserOn = on;
+            LookChanged?.Invoke();
+        }
+
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => DefenderOverrideId = "";
+        private static void ResetStatics()
+        {
+            DefenderOverrideId = "";
+            TeaserOn = false;
+            LookChanged = null;
+        }
 
         /// <summary>
         /// The player's own art for <paramref name="tower"/>, whatever the map's towers wear: the chosen
@@ -56,7 +82,7 @@ namespace HoldTheHill.Features.Kingdoms
             KingdomData lead = string.IsNullOrEmpty(leadId) ? null : roster.Find(leadId);
             if (lead == null)
             {
-                return ForPlain(roster, tower);
+                return TeaserOn ? ForOwner(roster, tower) ?? ForPlain(roster, tower) : ForPlain(roster, tower);
             }
 
             return ForOwner(roster, tower) ?? For(lead, tower) ?? ForPlain(roster, tower);

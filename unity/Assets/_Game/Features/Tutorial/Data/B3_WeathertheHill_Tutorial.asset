@@ -13,6 +13,23 @@ MonoBehaviour:
   m_Name: B3_WeathertheHill_Tutorial
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Tutorial.TutorialScript
   Steps:
+  - Id: class-knight
+    LessonId: class-knight
+    Floating: 0
+    Trigger: 0
+    Wave: 0
+    Amount: 0
+    Key: 
+    DoneKey: CarpenterAnt
+    Key2: 
+    SkipAtWave: 2
+    Line: The Timber Major plants mines on the road. Build one before the bugs come.
+    Target: 1
+    Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 0
+    Gate: 1
   - Id: haz-dust
     LessonId: haz-dust
     Floating: 0
@@ -88,12 +105,12 @@ MonoBehaviour:
     Wave: 0
     Amount: 0
     Key: Enemy_Wasp
-    DoneKey: BulletAnt
+    DoneKey: FlareStinger
     Key2: 
     SkipAtWave: 4
-    Line: Wasps fly over the road. Only Bullet Ants can hit them.
+    Line: Wasps fly over the road. The Flare Stinger's flare bursts in the air.
     Target: 1
-    Tower: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
+    Tower: {fileID: 11400000, guid: 2f1031c52054c1c4b8240819ac732484, type: 2}
     WorldPoint: {x: 0, y: 0}
     Done: 2
     Seconds: 0
@@ -133,6 +150,6 @@ MonoBehaviour:
     Seconds: 0
     Gate: 1
   Locked:
-  - Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
+  - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     TaughtIn: Royal Decree
   PromisedDrops: []

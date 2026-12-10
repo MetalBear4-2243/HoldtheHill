@@ -64,19 +64,19 @@ MonoBehaviour:
     Done: 11
     Seconds: 0
     Gate: 1
-  - Id: class-cleric
-    LessonId: class-cleric
+  - Id: class-artificer
+    LessonId: class-artificer
     Floating: 0
     Trigger: 1
     Wave: 2
     Amount: 0
     Key: 
-    DoneKey: MatabeleAnt
+    DoneKey: SapAnt
     Key2: 
     SkipAtWave: 0
-    Line: The Matabele rallies ants near it. Build it between your best ones.
+    Line: A boss is coming. Gallery Wright puddles slow it down. Build one now.
     Target: 1
-    Tower: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
+    Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     WorldPoint: {x: 0, y: 0}
     Done: 2
     Seconds: 0
