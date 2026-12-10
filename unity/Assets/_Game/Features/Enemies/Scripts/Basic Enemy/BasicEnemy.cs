@@ -68,6 +68,12 @@ namespace HoldTheHill.Features.Enemies
             add => OnAnyDied += value;
             remove => OnAnyDied -= value;
         }
+        /// <summary>
+        /// Raised as an enemy dies, before its status effects are cleared and before <see cref="OnDied"/>, so a
+        /// listener can still ask what it died with (<see cref="TryGetStatusEffect"/>: the Ash Raider's burst).
+        /// A listener must not damage other enemies inside the call; it notes the death and acts later.
+        /// </summary>
+        public static event Action<BasicEnemy> OnAnyDying;
         public event Action<BasicEnemy> OnDestinationReached;
         public static event Action<BasicEnemy> OnAnyDestinationReached;
         public event Action<double, double> OnHealthChanged;
@@ -135,6 +141,50 @@ namespace HoldTheHill.Features.Enemies
             OnAnyDestinationReached = null;
             OnAnyDamaged = null;
             OnAnyDied = null;
+            OnAnyDying = null;
+        }
+
+        // The Gas Sapper's mark: while it lasts, every hit on this enemy is multiplied.
+        private float _markFactor = 1f;
+        private float _markedUntil;
+
+        /// <summary>True while a mark is on this enemy (<see cref="Mark"/>).</summary>
+        public bool IsMarked => IsActive && Time.time < _markedUntil;
+
+        /// <summary>How much more a hit does now: the mark's factor, or 1 with no mark.</summary>
+        public float MarkFactor => IsMarked ? _markFactor : 1f;
+
+        /// <summary>
+        /// Marks the enemy for <paramref name="seconds"/>: every hit on it does <paramref name="damageFactor"/>
+        /// times as much. Marks do not stack; the stronger one on counts and any one tops up the time.
+        /// </summary>
+        public void Mark(float damageFactor, float seconds)
+        {
+            if (!IsActive || damageFactor <= 1f || seconds <= 0f)
+            {
+                return;
+            }
+
+            _markFactor = IsMarked ? Mathf.Max(_markFactor, damageFactor) : damageFactor;
+            _markedUntil = Mathf.Max(_markedUntil, Time.time + seconds);
+        }
+
+        /// <summary>
+        /// The active status effect called <paramref name="effectName"/> and the seconds it has left, when the
+        /// enemy has one. Read-only: nothing changes.
+        /// </summary>
+        public bool TryGetStatusEffect(string effectName, out StatusEffectData data, out float secondsLeft)
+        {
+            if (effectName != null && _activeStatusEffects.TryGetValue(effectName, out ActiveStatusEffect effect))
+            {
+                data = effect.Data;
+                secondsLeft = effect.RemainingDuration;
+                return true;
+            }
+
+            data = default;
+            secondsLeft = 0f;
+            return false;
         }
 
         protected virtual void Awake()
@@ -347,6 +397,12 @@ namespace HoldTheHill.Features.Enemies
             if (damageAmount <= 0.0 || !IsActive)
             {
                 return;
+            }
+
+            // A marked enemy takes more from every hit (the Gas Sapper).
+            if (_markFactor > 1f && IsMarked)
+            {
+                damageAmount *= _markFactor;
             }
 
             DamageInfo hit = _pendingHit ?? new DamageInfo((float)damageAmount, null, transform.position);
@@ -593,6 +649,7 @@ namespace HoldTheHill.Features.Enemies
             }
 
             IsDead = true;
+            OnAnyDying?.Invoke(this);
             _activeStatusEffects.Clear();
             _speedMultiplier = 1f;
             OnDied?.Invoke(this);

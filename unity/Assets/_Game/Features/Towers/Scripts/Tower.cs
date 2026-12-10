@@ -65,6 +65,11 @@ namespace HoldTheHill.Features.Towers
         private readonly List<BasicEnemy> _inRange = new List<BasicEnemy>();
         private readonly TowerCondition _condition = new TowerCondition();
         private readonly TowerRally _rally = new TowerRally();
+        // A Mallet Drummer's scaffold: the same kind of timed factor as a rally, on the reach.
+        private readonly TowerRally _scaffold = new TowerRally();
+        // A Gas Sapper's order: the marked bug this tower turns on while it can reach it.
+        private BasicEnemy _focus;
+        private float _focusSeconds;
         private SpriteRenderer _sprite;
         private TowerStunRing _stunRing;
         private Color _baseColor = Color.white;
@@ -107,7 +112,13 @@ namespace HoldTheHill.Features.Towers
         public event Action AbilityUsed;
 
         /// <summary>How far this tower can reach, in world units.</summary>
-        public float Range => RangeFor(TowerId);
+        public float Range => RangeFor(TowerId) * _scaffold.Factor;
+
+        /// <summary>True while a Mallet Drummer's scaffold lengthens this tower's reach.</summary>
+        public bool IsScaffolded => _scaffold.Active;
+
+        /// <summary>The marked bug this tower was told to turn on (<see cref="Focus"/>), or null.</summary>
+        public BasicEnemy FocusTarget => _focusSeconds > 0f && _focus != null && !_focus.IsDead ? _focus : null;
 
         /// <summary>
         /// This tower's reach as the tower <paramref name="towerId"/> would have it: the range preview
@@ -328,6 +339,11 @@ namespace HoldTheHill.Features.Towers
             }
 
             _rally.Tick(Time.deltaTime);
+            _scaffold.Tick(Time.deltaTime);
+            if (_focusSeconds > 0f)
+            {
+                _focusSeconds -= Time.deltaTime;
+            }
 
             _cooldown -= Time.deltaTime;
 
@@ -391,6 +407,26 @@ namespace HoldTheHill.Features.Towers
         public void Rally(float factor, float seconds)
         {
             _rally.Apply(factor, seconds);
+        }
+
+        /// <summary>
+        /// A Mallet Drummer's scaffold reaches this tower: its range is <paramref name="factor"/> times as long
+        /// for <paramref name="seconds"/>. Scaffolds do not stack; the strongest one on counts.
+        /// </summary>
+        public void Scaffold(float factor, float seconds)
+        {
+            _scaffold.Apply(factor, seconds);
+        }
+
+        /// <summary>
+        /// A Gas Sapper's order: for <paramref name="seconds"/> this tower attacks <paramref name="enemy"/>
+        /// before anything else, whenever it is in range and the tower can reach it. Its standing order
+        /// (First / Last / Closest) picks again when the bug is gone or out of reach.
+        /// </summary>
+        public void Focus(BasicEnemy enemy, float seconds)
+        {
+            _focus = enemy;
+            _focusSeconds = enemy != null ? Mathf.Max(0f, seconds) : 0f;
         }
 
         /// <summary>A hazard makes the tower miss for <paramref name="seconds"/>: it fires, to no effect.</summary>
@@ -490,8 +526,15 @@ namespace HoldTheHill.Features.Towers
                 });
             }
 
-            int best = TargetPicker.Pick(_candidates, _priority);
+            int best = TargetPicker.PickWithFocus(_candidates, _priority, FocusIndex());
             return best >= 0 ? _inRange[best] : null;
+        }
+
+        // Where the bug this tower was told to turn on stands in this frame's in-range list, or -1.
+        private int FocusIndex()
+        {
+            BasicEnemy focus = FocusTarget;
+            return focus != null ? _inRange.IndexOf(focus) : -1;
         }
 
         private void Attack(BasicEnemy target)

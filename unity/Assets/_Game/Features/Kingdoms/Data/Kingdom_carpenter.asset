@@ -28,14 +28,22 @@ MonoBehaviour:
     Prefab: {fileID: 456619798177549560, guid: 522a4608bac9bf04aada0ea4a9cde6c2, type: 3}
     ArtClass: sniper
     DisplayName: Nail Lancer
-  - Data: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
-    Prefab: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
-    ArtClass: knight
-    DisplayName: Timber Major
+  - Data: {fileID: 11400000, guid: f7853ef6ae234474eb1797e4bbfe0fce, type: 2}
+    Prefab: {fileID: 2815197233016018933, guid: 43e9dcd11b2f40341af5dae20c56b8fe, type: 3}
+    ArtClass: tank
+    DisplayName: Oak Doorkeeper
   - Data: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
     Prefab: {fileID: 4314983547922285816, guid: 1ce2686849838f34592faa43bba26739, type: 3}
     ArtClass: artificer
     DisplayName: Gallery Wright
+  - Data: {fileID: 11400000, guid: 599b6403f6778a84c915afbfac1923aa, type: 2}
+    Prefab: {fileID: 2970995577635299054, guid: 4f68005022b159f4aa138a507fee5f88, type: 3}
+    ArtClass: cleric
+    DisplayName: Mallet Drummer
+  - Data: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
+    Prefab: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+    ArtClass: knight
+    DisplayName: Timber Major
   _queenIdle:
     _frames:
     - {fileID: 6673991032901045085, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}

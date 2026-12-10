@@ -82,7 +82,8 @@ namespace HoldTheHill.Features.Towers
         private const int SelectKeys = 8;
 
         // The TowerData asset a free build token pays for.
-        private const string FreeTokenTower = "Ant";
+        /// <summary>The tower a free build token pays for when no kingdom leads: the old Ant.</summary>
+        public const string FreeTokenTower = "Ant";
 
         // Which grid cell holds which tower.
         private readonly Dictionary<Vector2Int, Tower> _towers = new Dictionary<Vector2Int, Tower>();
@@ -176,13 +177,19 @@ namespace HoldTheHill.Features.Towers
         /// <summary>While true the next tower built costs nothing, whichever it is (Marching Orders sets and clears it).</summary>
         public bool NextBuildFree { get; set; }
 
+        /// <summary>
+        /// The tower (its TowerData name) a free build token pays for: the Ant, or the leading kingdom's first
+        /// roster tower once the run sells a kingdom's roster (Ember Guard, Chisel Bite, Bivouac).
+        /// </summary>
+        public string FreeTokenTowerId { get; set; } = FreeTokenTower;
+
         /// <summary>One grid cell's size in world units; Chain Reaction measures "1 cell" with it.</summary>
         public float CellSize => _cellSize;
 
         /// <summary>What <paramref name="data"/> costs this player now, free build token included. The card label reads it.</summary>
         public int CostNow(TowerData data)
         {
-            return NextBuildFree ? 0 : PlacementCost(data, FreeBuildTokens);
+            return NextBuildFree ? 0 : PlacementCost(data, FreeBuildTokens, FreeTokenTowerId);
         }
 
         /// <summary>The wallet towers and upgrades are paid from.</summary>
@@ -372,9 +379,9 @@ namespace HoldTheHill.Features.Towers
         /// The Honeydew a card costs while <paramref name="freeTokens"/> free builds are held: 0 for the
         /// Ant when a token is held (Founding Swarm), otherwise <see cref="BuildCost"/>.
         /// </summary>
-        public static int PlacementCost(TowerData data, int freeTokens)
+        public static int PlacementCost(TowerData data, int freeTokens, string freeTower = FreeTokenTower)
         {
-            return UsesFreeToken(data, freeTokens) ? 0 : BuildCost(data);
+            return UsesFreeToken(data, freeTokens, freeTower) ? 0 : BuildCost(data);
         }
 
         /// <summary>
@@ -382,9 +389,9 @@ namespace HoldTheHill.Features.Towers
         /// held, and returns the Honeydew to record as spent on the tower (<paramref name="paid"/>, so 0 for a
         /// free build and a sale then refunds 0).
         /// </summary>
-        public static int RecordPlacement(TowerData data, ref int tokens, int paid)
+        public static int RecordPlacement(TowerData data, ref int tokens, int paid, string freeTower = FreeTokenTower)
         {
-            if (UsesFreeToken(data, tokens))
+            if (UsesFreeToken(data, tokens, freeTower))
             {
                 tokens--;
             }
@@ -393,9 +400,9 @@ namespace HoldTheHill.Features.Towers
         }
 
         /// <summary>True when building <paramref name="data"/> would use up a free build token: the Ant, with a token held.</summary>
-        public static bool UsesFreeToken(TowerData data, int freeTokens)
+        public static bool UsesFreeToken(TowerData data, int freeTokens, string freeTower = FreeTokenTower)
         {
-            return freeTokens > 0 && data != null && data.Id == FreeTokenTower;
+            return freeTokens > 0 && data != null && data.Id == freeTower;
         }
 
         /// <summary>The share of Honeydew a sale gives back, from the serialized value through the stat book, kept between 0 and 1.</summary>
@@ -592,7 +599,7 @@ namespace HoldTheHill.Features.Towers
         {
             // A free build uses its token up for good; HoneydewSpent is 0, so selling it refunds 0.
             int tokens = FreeBuildTokens;
-            int spent = RecordPlacement(offer.Data, ref tokens, paid);
+            int spent = RecordPlacement(offer.Data, ref tokens, paid, FreeTokenTowerId);
             FreeBuildTokens = tokens;
 
             Tower tower = Instantiate(offer.Prefab, CellToWorld(cell), Quaternion.identity, transform);

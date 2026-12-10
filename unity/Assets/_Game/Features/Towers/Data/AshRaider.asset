@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d7d87ffd3d324c4188af7248f9e3da8, type: 3}
+  m_Name: AshRaider
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.TowerData
+  towerName: Ash Raider
+  honeydewCost: 135
+  towerIcon: {fileID: 1365160366, guid: 8720573a506021848a9872cf494b7eba, type: 3}
+  towerDescription: Bites fast. A burning bug it has bitten bursts into flame when it dies, burning the bugs around it.

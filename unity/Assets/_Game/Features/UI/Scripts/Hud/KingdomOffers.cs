@@ -64,6 +64,8 @@ namespace HoldTheHill.Features.UI
             }
 
             _placer.SetOffers(lead.RosterOffers());
+            // The Founding Swarm's free build is the kingdom's own starter, not the old Ant.
+            _placer.FreeTokenTowerId = FreeBuildTower(lead.TowerRoster);
             LockUnbanked(lead);
             if (MapBattle.Active && !MapBattle.IsTutorial && !MapBattle.IsSiege)
             {
@@ -176,6 +178,12 @@ namespace HoldTheHill.Features.UI
         public static bool UsesRoster(bool siege, bool bootCamp, bool kingdomLeads, int rosterCount)
         {
             return !siege && !bootCamp && kingdomLeads && rosterCount > 0;
+        }
+
+        /// <summary>The tower a free build pays for under a roster: its first tower. The Ant for an empty roster.</summary>
+        public static string FreeBuildTower(IReadOnlyList<KingdomData.TowerRow> roster)
+        {
+            return roster != null && roster.Count > 0 && roster[0].Data != null ? roster[0].Data.Id : TowerPlacer.FreeTokenTower;
         }
 
         /// <summary>True for a Boot Camp level's scene ("L00_TutorialHill_Gameplay", "B2_KnowYourAnts_Gameplay", ...).</summary>

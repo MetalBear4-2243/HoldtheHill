@@ -11,7 +11,7 @@ namespace HoldTheHill.Features.Towers
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Tower))]
-    public class RallyAura : MonoBehaviour, ITowerAbility
+    public class RallyAura : MonoBehaviour, ITowerSupport
     {
         [Tooltip("How much longer than one pulse a rally lasts, so it never flickers off between two pulses.")]
         [SerializeField, Min(1f)] private float _overlap = 1.25f;

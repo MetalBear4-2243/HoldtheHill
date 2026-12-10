@@ -494,7 +494,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       propertyPath: availableTowers.Array.size
-      value: 12
+      value: 18
       objectReference: {fileID: 0}
     - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
       propertyPath: 'availableTowers.Array.data[0]'
@@ -536,6 +536,30 @@ PrefabInstance:
       propertyPath: 'availableTowers.Array.data[11]'
       value: 
       objectReference: {fileID: 11400000, guid: 99d56ae45d4ae5043bbd84d170c1f41a, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[12]'
+      value: 
+      objectReference: {fileID: 11400000, guid: fc53674dc07514047a92943240d1e2fe, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[13]'
+      value: 
+      objectReference: {fileID: 11400000, guid: a382b407a907efb448bdc8b611c70c01, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[14]'
+      value: 
+      objectReference: {fileID: 11400000, guid: f7853ef6ae234474eb1797e4bbfe0fce, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[15]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 599b6403f6778a84c915afbfac1923aa, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[16]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 297a5f1f791ee5342ad727e96ddabaad, type: 2}
+    - target: {fileID: 8776532642310502077, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
+      propertyPath: 'availableTowers.Array.data[17]'
+      value: 
+      objectReference: {fileID: 11400000, guid: ba251d45847dea34db450f8ba2956b89, type: 2}
     m_RemovedComponents:
     - {fileID: 6310276290275938803, guid: 4f399a5f3b7615a449c4dbfb019145be, type: 3}
     m_RemovedGameObjects: []

@@ -137,20 +137,27 @@ namespace HoldTheHill.Tests
             }
         }
 
-        // The Lean table of the three-kingdoms design (TD, 12-09), in number-key order.
+        // The full table of the three-kingdoms design (TD, 12-09; six each since 12-10), in number-key
+        // order: the starter, the tower that reaches flyers, then by cost.
         private static readonly (string Kingdom, string Data, string ArtClass, string Name)[] Lean =
         {
             ("fire", "EmberGuard", "tank", "Ember Guard"),
             ("fire", "FlareStinger", "sniper", "Flare Stinger"),
+            ("fire", "AshRaider", "assassin", "Ash Raider"),
             ("fire", "FireAnt", "alchemist", "Kiln Brewer"),
+            ("fire", "HearthDrummer", "cleric", "Hearth Drummer"),
             ("fire", "MagmaMajor", "knight", "Magma Major"),
             ("carpenter", "TrapJawAnt", "monk", "Chisel Bite"),
             ("carpenter", "NailLancer", "sniper", "Nail Lancer"),
-            ("carpenter", "CarpenterAnt", "knight", "Timber Major"),
+            ("carpenter", "OakDoorkeeper", "tank", "Oak Doorkeeper"),
             ("carpenter", "SapAnt", "artificer", "Gallery Wright"),
+            ("carpenter", "MalletDrummer", "cleric", "Mallet Drummer"),
+            ("carpenter", "CarpenterAnt", "knight", "Timber Major"),
             ("army", "Ant", "tank", "Bivouac"),
             ("army", "BulletAnt", "sniper", "Column Rifle"),
             ("army", "CrazyAnt", "assassin", "Swarm Raider"),
+            ("army", "SabreSoldier", "knight", "Sabre Soldier"),
+            ("army", "GasSapper", "alchemist", "Gas Sapper"),
             ("army", "MatabeleAnt", "cleric", "Raid Bugler"),
         };
 
@@ -168,8 +175,15 @@ namespace HoldTheHill.Tests
                 }
             }
 
-            // The first rows are the Lean table; a later worker adds two more to each kingdom after them.
-            Assert.That(kingdom.TowerRoster.Count, Is.GreaterThanOrEqualTo(expected.Count), $"{kingdomId} is missing towers of the Lean table.");
+            Assert.That(expected.Count, Is.EqualTo(6));
+            Assert.That(kingdom.TowerRoster.Count, Is.EqualTo(6), $"{kingdomId} fields six towers: the bottom bar shows six cards.");
+            Assert.That(kingdom.TowerRoster[1].Prefab.ReachesFlying, Is.True, $"{kingdomId} key 2 is the tower that reaches flyers.");
+            for (int i = 3; i < 6; i++)
+            {
+                Assert.That(kingdom.TowerRoster[i].Data.honeydewCost, Is.GreaterThanOrEqualTo(kingdom.TowerRoster[i - 1].Data.honeydewCost),
+                    $"{kingdomId} keys 3 to 6 run by cost.");
+            }
+
             for (int i = 0; i < expected.Count; i++)
             {
                 KingdomData.TowerRow row = kingdom.TowerRoster[i];
