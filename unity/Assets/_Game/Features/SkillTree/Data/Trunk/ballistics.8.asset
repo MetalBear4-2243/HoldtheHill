@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: ballistics.8
   DisplayName: Founding Swarm
-  Description: Your first Ant in each fight is free.
+  Description: Your first {starter} in each fight is free.
   Cost: 6
   Requires:
   - {fileID: 11400000, guid: b69a26be30a42f141b6c18228f261b3d, type: 2}

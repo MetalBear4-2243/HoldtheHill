@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using HoldTheHill.Core.Stats;
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.SkillTree;
 using TMPro;
 using UnityEngine;
@@ -16,6 +17,7 @@ namespace HoldTheHill.Features.UI
     public class SkillNodeCard : MonoBehaviour
     {
         private const string ValueToken = "{value}";
+        private const string StarterToken = "{starter}";
 
         // The card keeps one height (CardHeight, the old fixed size) so its bottom edge never moves. The
         // effect line, cost and status stack under the name, with no gap under the effect; any spare room
@@ -152,12 +154,21 @@ namespace HoldTheHill.Features.UI
         /// </summary>
         public static string FormatDescription(SkillNodeData node)
         {
+            return FormatDescription(node, KingdomCatalogue.StarterTowerName(ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : null));
+        }
+
+        /// <summary>
+        /// As above, with <c>{starter}</c> replaced by <paramref name="starterTower"/>: the leading kingdom's first
+        /// roster tower (the Founding Swarm's free build is an Ember Guard, a Chisel Bite or a Bivouac).
+        /// </summary>
+        public static string FormatDescription(SkillNodeData node, string starterTower)
+        {
             if (node == null || string.IsNullOrEmpty(node.Description))
             {
                 return "";
             }
 
-            string text = node.Description;
+            string text = node.Description.Replace(StarterToken, string.IsNullOrEmpty(starterTower) ? KingdomCatalogue.PlainStarterTower : starterTower);
             if (!text.Contains(ValueToken) || node.Effects == null || node.Effects.Count == 0)
             {
                 return text;

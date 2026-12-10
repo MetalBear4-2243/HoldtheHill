@@ -127,6 +127,13 @@ namespace HoldTheHill.Tests
             TutorialRunner runner = TutorialRunner.Current;
 
             Assert.AreEqual(BootCampPlan.Teaser.Count, placer.OfferList.Count, "the six teaser cards");
+            var sold = new List<string>();
+            foreach (TowerPlacer.Offer offer in placer.OfferList)
+            {
+                sold.Add(offer.Data.Id);
+            }
+
+            CollectionAssert.AreEqual(BootCampPlan.Teaser, sold, "the lesson sells the six teaser towers and no other, in card order");
             foreach (TowerPlacer.Offer offer in placer.OfferList)
             {
                 Assert.AreEqual(!open.Contains(offer.Data.Id), runner.IsLocked(offer.Data, out _), offer.Data.Id + " locked");

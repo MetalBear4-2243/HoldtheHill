@@ -165,6 +165,9 @@ namespace HoldTheHill.Tests
             SkillNodeData perk = Node("perk", 6);
             perk.Description = "The first Ant of every run is free.";
             Assert.AreEqual("The first Ant of every run is free.", SkillNodeCard.FormatDescription(perk));
+            perk.Description = "Your first {starter} in each fight is free.";
+            Assert.AreEqual("Your first Chisel Bite in each fight is free.", SkillNodeCard.FormatDescription(perk, "Chisel Bite"));
+            Assert.AreEqual("Your first Ant in each fight is free.", SkillNodeCard.FormatDescription(perk, null));
             Assert.AreEqual("", SkillNodeCard.FormatDescription(null));
         }
 

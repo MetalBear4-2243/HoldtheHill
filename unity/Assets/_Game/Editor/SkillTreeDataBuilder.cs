@@ -135,7 +135,7 @@ namespace HoldTheHill.EditorTools
                 Stat("Long Sight", 4, "Tower range +{value}%", StatId.TowerRange, ModOp.Percent, 5f),
                 Stat("Battle Rhythm", 4, "Tower attack speed +{value}%", StatId.TowerFireRate, ModOp.Percent, 5f),
                 Stat("Veteran Bite", 5, "Tower damage +{value}%", StatId.TowerDamage, ModOp.Percent, 10f),
-                Capstone("Founding Swarm", 6, "Your first Ant in each fight is free.", RunPerk.FoundingSwarm),
+                Capstone("Founding Swarm", 6, "Your first {starter} in each fight is free.", RunPerk.FoundingSwarm),
             };
         }
 
@@ -175,10 +175,10 @@ namespace HoldTheHill.EditorTools
         {
             return new[]
             {
-                Stat("Searing Bite", 3, "Fire Ant damage +{value}%", StatId.TowerDamage, ModOp.Percent, 10f, "FireAnt"),
-                Stat("Wider Flame", 3, "Fire Ant flame cone +{value}%", StatId.FlameCone, ModOp.Percent, 10f, "FireAnt"),
+                Stat("Searing Bite", 3, "Kiln Brewer damage +{value}%", StatId.TowerDamage, ModOp.Percent, 10f, "FireAnt"),
+                Stat("Wider Flame", 3, "Kiln Brewer flame cone +{value}%", StatId.FlameCone, ModOp.Percent, 10f, "FireAnt"),
                 Stat("Kindled Rhythm", 3, "Tower attack speed +{value}%", StatId.TowerFireRate, ModOp.Percent, 3f),
-                Stat("Far Embers", 4, "Fire Ant range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "FireAnt"),
+                Stat("Far Embers", 4, "Kiln Brewer range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "FireAnt"),
                 Capstone("Wildfire", 5, "Each hit has a 15% chance to burn the bug: 4 damage a second for 3 s.", RunPerk.Wildfire),
             };
         }
@@ -190,8 +190,8 @@ namespace HoldTheHill.EditorTools
                 Stat("Heavy Charges", 3, "Mine damage +{value}%", StatId.MineDamage, ModOp.Percent, 10f),
                 // The spec's mine lifetime stat does not exist; mines gain blast radius instead.
                 Stat("Blast Powder", 3, "Mine blast radius +{value}%", StatId.MineBlastRadius, ModOp.Percent, 15f),
-                Stat("Bulk Lumber", 3, "Carpenter Ant build cost {value}%", StatId.TowerBuildCost, ModOp.Percent, -10f, "CarpenterAnt"),
-                Stat("Sawyer's Eye", 4, "Carpenter Ant range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "CarpenterAnt"),
+                Stat("Bulk Lumber", 3, "Timber Major build cost {value}%", StatId.TowerBuildCost, ModOp.Percent, -10f, "CarpenterAnt"),
+                Stat("Sawyer's Eye", 4, "Timber Major range +{value}%", StatId.TowerRange, ModOp.Percent, 10f, "CarpenterAnt"),
                 Capstone("Chain Reaction", 5, "A mine that goes off sets off every mine within 1 cell.", RunPerk.ChainReaction),
             };
         }

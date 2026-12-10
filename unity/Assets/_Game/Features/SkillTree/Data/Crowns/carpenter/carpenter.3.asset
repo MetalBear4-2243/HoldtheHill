@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillNodeData
   Id: carpenter.3
   DisplayName: Bulk Lumber
-  Description: Carpenter Ant build cost {value}%
+  Description: Timber Major build cost {value}%
   Cost: 3
   Requires:
   - {fileID: 11400000, guid: 96b148dbcf7aa8b488fdd369448f5dc2, type: 2}

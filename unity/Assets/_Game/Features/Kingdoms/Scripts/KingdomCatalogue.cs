@@ -39,6 +39,24 @@ namespace HoldTheHill.Features.Kingdoms
             new KingdomInfo("army", "Army Ants", isStarter: true),
         };
 
+        /// <summary>What the first tower of a fight is called when no kingdom leads.</summary>
+        public const string PlainStarterTower = "Ant";
+
+        /// <summary>
+        /// The name of a kingdom's roster tower 1, its starter (the Founding Swarm's free build): text that has no
+        /// kingdom asset at hand reads it here. The roster on the kingdom's data is the truth; a test keeps the two equal.
+        /// </summary>
+        public static string StarterTowerName(string kingdomId)
+        {
+            switch (kingdomId)
+            {
+                case "fire": return "Ember Guard";
+                case "carpenter": return "Chisel Bite";
+                case "army": return "Bivouac";
+                default: return PlainStarterTower;
+            }
+        }
+
         /// <summary>The ids of every kingdom, in catalogue order.</summary>
         public static List<string> AllIds()
         {
