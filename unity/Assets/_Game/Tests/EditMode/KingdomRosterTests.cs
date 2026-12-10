@@ -137,6 +137,69 @@ namespace HoldTheHill.Tests
             }
         }
 
+        // The Lean table of the three-kingdoms design (TD, 12-09), in number-key order.
+        private static readonly (string Kingdom, string Data, string ArtClass, string Name)[] Lean =
+        {
+            ("fire", "EmberGuard", "tank", "Ember Guard"),
+            ("fire", "FlareStinger", "sniper", "Flare Stinger"),
+            ("fire", "FireAnt", "alchemist", "Kiln Brewer"),
+            ("fire", "MagmaMajor", "knight", "Magma Major"),
+            ("carpenter", "TrapJawAnt", "monk", "Chisel Bite"),
+            ("carpenter", "NailLancer", "sniper", "Nail Lancer"),
+            ("carpenter", "CarpenterAnt", "knight", "Timber Major"),
+            ("carpenter", "SapAnt", "artificer", "Gallery Wright"),
+            ("army", "Ant", "tank", "Bivouac"),
+            ("army", "BulletAnt", "sniper", "Column Rifle"),
+            ("army", "CrazyAnt", "assassin", "Swarm Raider"),
+            ("army", "MatabeleAnt", "cleric", "Raid Bugler"),
+        };
+
+        [Test]
+        public void FireCarpenterAndArmy_FieldTheLeanTable_InOrder([Values("fire", "carpenter", "army")] string kingdomId)
+        {
+            KingdomData kingdom = Real().Find(kingdomId);
+            Assert.That(kingdom, Is.Not.Null);
+            var expected = new List<(string Kingdom, string Data, string ArtClass, string Name)>();
+            foreach (var row in Lean)
+            {
+                if (row.Kingdom == kingdomId)
+                {
+                    expected.Add(row);
+                }
+            }
+
+            // The first rows are the Lean table; a later worker adds two more to each kingdom after them.
+            Assert.That(kingdom.TowerRoster.Count, Is.GreaterThanOrEqualTo(expected.Count), $"{kingdomId} is missing towers of the Lean table.");
+            for (int i = 0; i < expected.Count; i++)
+            {
+                KingdomData.TowerRow row = kingdom.TowerRoster[i];
+                Assert.That(row.Data != null ? row.Data.name : null, Is.EqualTo(expected[i].Data), $"{kingdomId} key {i + 1}");
+                Assert.That(row.ArtClass, Is.EqualTo(expected[i].ArtClass), $"{kingdomId} key {i + 1}");
+                Assert.That(row.DisplayName, Is.EqualTo(expected[i].Name), $"{kingdomId} key {i + 1}");
+            }
+        }
+
+        [Test]
+        public void TheEightOldTowers_KeepTheirIdsAndPrefabs_OneKingdomEach()
+        {
+            var owners = new Dictionary<string, string>
+            {
+                ["FireAnt"] = "fire",
+                ["TrapJawAnt"] = "carpenter", ["CarpenterAnt"] = "carpenter", ["SapAnt"] = "carpenter",
+                ["Ant"] = "army", ["BulletAnt"] = "army", ["CrazyAnt"] = "army", ["MatabeleAnt"] = "army",
+            };
+            foreach (KeyValuePair<string, string> pair in owners)
+            {
+                var data = AssetDatabase.LoadAssetAtPath<TowerData>($"Assets/_Game/Features/Towers/Data/{pair.Key}.asset");
+                var prefab = AssetDatabase.LoadAssetAtPath<Tower>($"Assets/_Game/Features/Towers/Prefabs/Tower_{pair.Key}.prefab");
+                Assert.That(data, Is.Not.Null, pair.Key);
+                KingdomData owner = KingdomTowerLook.OwnerOf(Real(), data);
+                Assert.That(owner != null ? owner.Id : null, Is.EqualTo(pair.Value), $"{pair.Key}'s kingdom");
+                Assert.That(owner.TryFindRow(data, out KingdomData.TowerRow row), Is.True);
+                Assert.That(row.Prefab, Is.SameAs(prefab), $"{pair.Key} builds another prefab");
+            }
+        }
+
         // ---- The art rule, on made-up kingdoms ----------------------------------------------------
 
         [Test]
