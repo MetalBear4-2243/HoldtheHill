@@ -97,9 +97,10 @@ namespace HoldTheHill.Features.PowerUps
         /// A Royal Gift is a free upgrade, so it helps any tower that is not at its last level.
         /// Reuses the upgrade rule with nothing to pay.
         /// </summary>
-        public static bool CanGift(int level, int maxLevel)
+        /// <param name="openLevel">The highest level open to the tower (<see cref="TowerGate.OpenLevel"/>): a gift opens no locked level.</param>
+        public static bool CanGift(int level, int maxLevel, int openLevel = int.MaxValue)
         {
-            return TowerUpgradeRule.Check(level, maxLevel, cost: 0, honeydew: 0) == TowerUpgradeRule.Verdict.Ready;
+            return TowerUpgradeRule.Check(level, maxLevel, cost: 0, honeydew: 0, openLevel) == TowerUpgradeRule.Verdict.Ready;
         }
 
         /// <summary>

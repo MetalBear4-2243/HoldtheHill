@@ -109,6 +109,19 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
+        public void TheUpgradeButton_SaysLevelThreeLocked_AndARoyalGiftOpensNoLockedLevel()
+        {
+            Assert.AreEqual("Level 3: locked", HoldTheHill.Features.UI.TowerCardPanel.UpgradeLabelFor(TowerUpgradeRule.Verdict.LevelLocked, 2, 80));
+            Assert.AreEqual("Max level", HoldTheHill.Features.UI.TowerCardPanel.UpgradeLabelFor(TowerUpgradeRule.Verdict.AtMaxLevel, 3, 0));
+            Assert.AreEqual("Upgrade  80", HoldTheHill.Features.UI.TowerCardPanel.UpgradeLabelFor(TowerUpgradeRule.Verdict.Ready, 2, 80));
+            Assert.AreEqual("Upgrade  80", HoldTheHill.Features.UI.TowerCardPanel.UpgradeLabelFor(TowerUpgradeRule.Verdict.CannotAfford, 2, 80));
+
+            Assert.IsTrue(HoldTheHill.Features.PowerUps.PowerUpRule.CanGift(2, 3));
+            Assert.IsFalse(HoldTheHill.Features.PowerUps.PowerUpRule.CanGift(2, 3, openLevel: 2), "a gift opens no locked level");
+            Assert.IsTrue(HoldTheHill.Features.PowerUps.PowerUpRule.CanGift(1, 3, openLevel: 2));
+        }
+
+        [Test]
         public void TheGateFeedsTheVerdict()
         {
             TowerGate.LockLevel("Ant", 3, "tile");

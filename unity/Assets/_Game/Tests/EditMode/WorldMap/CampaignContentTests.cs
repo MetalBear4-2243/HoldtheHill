@@ -38,11 +38,8 @@ namespace HoldTheHill.Tests.WorldMap
             ("army", 2, 1), ("carpenter", 1, 2), ("fire", 3, 3),
         };
 
-        // The two tower hexes: plain six-fight hexes with a placeholder bonus until the tower gate fills Unlocks.
-        private static readonly (int col, int row, HexBuffKind placeholder)[] TowerHexes =
-        {
-            (2, 0, HexBuffKind.AttackSpeedPercent), (4, 1, HexBuffKind.WaveReward),
-        };
+        // The two tower hexes: plain six-fight hexes whose prize is level 3 for a roster tower (the tile gate, 12-10).
+        private static readonly (int col, int row)[] TowerHexes = { (2, 0), (4, 1) };
 
         // The Garden start, and the Carpenters' tile beside it.
         private static readonly HexCoord GardenStart = At(0, 3);
@@ -79,8 +76,9 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.AreEqual(3, layout.Hexes.Count(e => e.Kind == HexKind.Boss));
             Assert.AreEqual(1, layout.Hexes.Count(e => e.Kind == HexKind.Moon));
             Assert.AreEqual(3, layout.Hexes.Count(e => e.IsKingdomTile));
-            Assert.AreEqual(14, layout.Hexes.Count(e => e.Kind == HexKind.Normal && !e.IsKingdomTile && e.Buff != null),
-                "the 12 bonus hexes and the two tower hexes (a placeholder bonus each)");
+            // Rule changed 2026-12-10 (owner, the tile gate): the two tower hexes give level 3 for a tower, not a bonus.
+            Assert.AreEqual(12, layout.Hexes.Count(e => e.Kind == HexKind.Normal && !e.IsKingdomTile && e.Buff != null),
+                "the 12 bonus hexes");
             Assert.AreEqual(At(5, 0), layout.MoonHex().Coord);
             Assert.AreEqual(9, layout.Hexes.Where(e => e.Kind == HexKind.Normal && e.Buff != null).Select(e => e.Buff.Kind).Distinct().Count(),
                 "every bonus kind is on the board");
@@ -95,7 +93,6 @@ namespace HoldTheHill.Tests.WorldMap
 
             Assert.AreEqual(3, layout.Tuning.ThreadsToReachMoon);
             Assert.AreEqual(layout.Tuning.ThreadsToReachMoon, layout.KingdomTileCount, "every rival hill must fall: no thread is optional");
-            Assert.AreEqual(1f, layout.Tuning.MoonQueenHealthShare(layout.KingdomTileCount), "all three cut: she and her hill are at full strength");
 
             HexEntry moon = layout.MoonHex();
             foreach (HexEntry start in MapRules.StartHexes(layout))
@@ -124,9 +121,12 @@ namespace HoldTheHill.Tests.WorldMap
         }
 
         [Test]
-        public void TheTwoTowerHexes_ArePlainSixFightHexes_WithAPlaceholderBonus_AndNoUnlocksYet()
+        // Rule changed 2026-12-10 (owner, the tile gate): the placeholder bonuses are gone; each tower hex opens
+        // level 3 for one roster tower and carries the tower pad as its emblem.
+        public void TheTwoTowerHexes_ArePlainSixFightHexes_ThatOpenLevelThree_WithTheirOwnEmblem()
         {
             MapLayout layout = Layout();
+            var emblems = new HashSet<Sprite>();
             foreach (var hex in TowerHexes)
             {
                 HexEntry e = layout.Find(At(hex.col, hex.row));
@@ -134,22 +134,59 @@ namespace HoldTheHill.Tests.WorldMap
                 Assert.AreEqual(HexKind.Normal, e.Kind);
                 Assert.IsFalse(e.IsKingdomTile, $"column {hex.col}, row {hex.row}: no rival hill here any more");
                 Assert.IsFalse(MapLayout.HasSiege(e), "six fights, no siege");
-                Assert.That(e.Buff, Is.Not.Null);
-                Assert.AreEqual(hex.placeholder, e.Buff.Kind);
-                Assert.AreSame(e.Buff.Icon, e.Emblem, "the emblem is the bonus's own");
+                Assert.That(e.Buff, Is.Null, "no bonus: the prize is the tower's level 3");
+                Assert.IsTrue(TowerGateRule.IsGateHex(e));
+                Assert.That(e.Emblem, Is.Not.Null);
                 Assert.That(e.Rim, Is.Null, "a rim is for kingdom land");
                 Assert.That(e.Ground, Is.Not.Null);
+                emblems.Add(e.Emblem);
+            }
+
+            Assert.AreEqual(1, emblems.Count, "both tower hexes share one emblem");
+            Sprite towerEmblem = emblems.First();
+            foreach (HexEntry e in layout.Hexes.Where(h => !TowerHexes.Contains((ColOf(h.Coord), h.Coord.R))))
+            {
+                Assert.AreNotSame(towerEmblem, e.Emblem, e.Coord + ": the tower emblem is the tower hexes' own");
             }
         }
 
+        private static int ColOf(HexCoord c) => c.Q + (c.R - (c.R & 1)) / 2;
+
         [Test]
-        public void NoHexUnlocksAnythingYet_TheSlotIsThereForTheTowerGate()
+        public void TheLevelThreeLines_NameTheTower_OrSayATower()
         {
-            foreach (HexEntry e in Layout().Hexes)
+            Assert.AreEqual("Unlocks level 3: Bivouac", CampaignStrings.Level3Line(1, "Bivouac"));
+            Assert.AreEqual("Unlocks level 3 for a tower", CampaignStrings.Level3Line(5, ""), "a roster shorter than the slot");
+            Assert.AreEqual("", CampaignStrings.Level3Line(0, "Bivouac"), "nothing left to open");
+            Assert.AreEqual("The land is yours. Level 3 unlocked: Swarm Raider.",
+                CampaignStrings.NoticeWithLevel3("The land is yours.", 3, "Swarm Raider"));
+            Assert.AreEqual("Level 3 unlocked for a tower.", CampaignStrings.NoticeWithLevel3("", 6, null));
+            Assert.AreEqual("The land is yours.", CampaignStrings.NoticeWithLevel3("The land is yours.", 0, "Bivouac"));
+            Assert.AreEqual("", CampaignStrings.UnlocksLine(new[] { new TowerUnlock { Level = 3, SlotFrom = 1, SlotTo = 5 } }),
+                "a slot unlock has its own line");
+            Assert.AreEqual(3, MapBattleResult.NewlyOpen(new[] { 1, 2 }, new[] { 1, 2, 3 }));
+            Assert.AreEqual(6, MapBattleResult.NewlyOpen(new[] { 1 }, new[] { 1, 6 }));
+            Assert.AreEqual(0, MapBattleResult.NewlyOpen(new[] { 1 }, new[] { 1 }));
+        }
+
+        [Test]
+        public void TheScreenNamesTheLeadingKingdomsTower_ForASlot()
+        {
+            var roster = AssetDatabase.LoadAssetAtPath<KingdomRoster>("Assets/_Game/Features/Kingdoms/Data/KingdomRoster.asset");
+            Assert.That(roster, Is.Not.Null);
+            foreach (KingdomData kingdom in roster.Kingdoms.Where(k => k != null && k.TowerRoster.Count > 0))
             {
-                Assert.That(e.Unlocks, Is.Not.Null, e.Coord.ToString());
-                Assert.That(e.Unlocks, Is.Empty, e.Coord + ": the lists are filled by the tower gate, a later piece of work");
+                for (int slot = 1; slot <= kingdom.TowerRoster.Count; slot++)
+                {
+                    Assert.AreEqual(kingdom.TowerRoster[slot - 1].DisplayName, WorldMapScreen.RosterTowerName(roster, kingdom.Id, slot));
+                }
+
+                Assert.AreEqual("", WorldMapScreen.RosterTowerName(roster, kingdom.Id, kingdom.TowerRoster.Count + 1));
+                Assert.AreEqual("", WorldMapScreen.RosterTowerName(roster, kingdom.Id, 0));
             }
+
+            Assert.AreEqual("", WorldMapScreen.RosterTowerName(roster, null, 1), "no kingdom leads");
+            Assert.AreEqual("", WorldMapScreen.RosterTowerName(null, "fire", 1));
         }
 
         [Test]

@@ -32,6 +32,7 @@ namespace HoldTheHill.Features.UI
         public const string TowerLevelFormat = "Level {0} / {1}";
         public const string UpgradeFormat = "Upgrade  {0}";
         public const string MaxLevel = "Max level";
+        public const string LevelLockedFormat = "Level {0}: locked";
         public const string StandingOrder = "Target order";
         public const string OrderFirst = "First";
         public const string OrderLast = "Last";

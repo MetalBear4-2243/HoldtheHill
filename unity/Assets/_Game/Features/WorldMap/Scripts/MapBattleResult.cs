@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using HoldTheHill.Core.Save;
@@ -23,6 +24,9 @@ namespace HoldTheHill.Features.WorldMap
         /// <summary>The line the map shows after the last won fight ("The land is yours: +3% tower damage."), or empty.</summary>
         public static string LastNotice { get; private set; } = "";
 
+        /// <summary>The roster slot (from 1) whose level 3 the last won fight opened (<see cref="TowerGateRule"/>); 0 when none.</summary>
+        public static int LastUnlockSlot { get; private set; }
+
         /// <summary>The hex the last finished map fight was for, so the map can reselect it.</summary>
         public static HexCoord LastTarget { get; private set; }
 
@@ -34,6 +38,7 @@ namespace HoldTheHill.Features.WorldMap
         {
             LastResult = default;
             LastNotice = "";
+            LastUnlockSlot = 0;
             LastTarget = default;
             HasLast = false;
         }
@@ -125,7 +130,9 @@ namespace HoldTheHill.Features.WorldMap
 
             int endingAmber = CampaignSession.Layout != null && CampaignSession.Layout.Tuning != null
                 ? CampaignSession.Layout.Tuning.EndingAmber : new FightTuning().EndingAmber;
+            List<int> openBefore = TowerGateRule.OpenSlots(CampaignSession.Layout, saved);
             FightResult result = Apply(outcome, saved, CampaignSave.SaveCurrent);
+            LastUnlockSlot = 0;
 
             if (outcome != RunOutcome.Won) return;
 
@@ -147,10 +154,28 @@ namespace HoldTheHill.Features.WorldMap
 
             LastResult = result;
             LastNotice = NoticeFor(result, amber);
+            LastUnlockSlot = NewlyOpen(openBefore, TowerGateRule.OpenSlots(CampaignSession.Layout, saved));
         }
 
         /// <summary>The 20th kingdom's id, unlocked by the ending once it exists in the catalogue.</summary>
         public const string MoonKingdomId = "moon";
+
+        /// <summary>The slot in <paramref name="after"/> that <paramref name="before"/> does not hold; 0 when there is none.</summary>
+        public static int NewlyOpen(IReadOnlyList<int> before, IReadOnlyList<int> after)
+        {
+            for (int i = 0; after != null && i < after.Count; i++)
+            {
+                bool had = false;
+                for (int k = 0; before != null && k < before.Count; k++)
+                {
+                    had |= before[k] == after[i];
+                }
+
+                if (!had) return after[i];
+            }
+
+            return 0;
+        }
 
         /// <summary>The map's line for what a won fight changed; empty when it only filled a wedge.</summary>
         public static string NoticeFor(FightResult result, int amber)

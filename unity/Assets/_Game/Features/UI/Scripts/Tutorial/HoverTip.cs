@@ -21,10 +21,13 @@ namespace HoldTheHill.Features.UI
             set => _key = value;
         }
 
+        /// <summary>A line set in code that is shown in place of the key's; null or empty goes back to the key.</summary>
+        public string Text { get; set; }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             HoverTipBox box = HoverTipBox.Current;
-            string text = LessonStrings.Tooltip(_key);
+            string text = string.IsNullOrEmpty(Text) ? LessonStrings.Tooltip(_key) : Text;
             if (box != null && !string.IsNullOrEmpty(text))
             {
                 box.Show(text, transform as RectTransform, this);

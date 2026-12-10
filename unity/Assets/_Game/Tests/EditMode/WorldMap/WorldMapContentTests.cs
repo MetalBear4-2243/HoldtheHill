@@ -193,7 +193,10 @@ namespace HoldTheHill.Tests.WorldMap
                 }
                 else
                 {
-                    Assert.That(e.Buff != null, Is.Not.EqualTo(e.IsKingdomTile), $"Normal hex at {e.Coord}: one prize, a bonus or a kingdom.");
+                    // Rule changed 2026-12-10 (owner, the tile gate): a tower hex's one prize is level 3 for a tower.
+                    bool towerHex = e.Buff == null && !e.IsKingdomTile && TowerGateRule.IsGateHex(e);
+                    int prizes = (e.Buff != null ? 1 : 0) + (e.IsKingdomTile ? 1 : 0) + (towerHex ? 1 : 0);
+                    Assert.AreEqual(1, prizes, $"Normal hex at {e.Coord}: one prize, a bonus, a kingdom or a tower's level 3.");
                 }
             }
         }

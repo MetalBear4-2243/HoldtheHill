@@ -19,8 +19,17 @@ namespace HoldTheHill.Features.WorldMap
         [Tooltip("0 or 1: the tower itself. 2 or 3: that upgrade level of the tower.")]
         public int Level;
 
+        [Tooltip("Tile gate: the first roster slot (from 1) this hex can open the level for; 0 when the unlock names a tower by id.")]
+        public int SlotFrom;
+
+        [Tooltip("Tile gate: the last roster slot this hex can open. The hex opens the lowest slot from SlotFrom to SlotTo that is still closed.")]
+        public int SlotTo;
+
         /// <summary>True when this opens an upgrade level, false when it opens the tower itself.</summary>
         public bool IsLevel => Level > 1;
+
+        /// <summary>True when this names roster slots (the tile gate), not a tower id.</summary>
+        public bool IsSlots => SlotFrom > 0 && SlotTo >= SlotFrom;
     }
 
     [Serializable]

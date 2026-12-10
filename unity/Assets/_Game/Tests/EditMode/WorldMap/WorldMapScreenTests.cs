@@ -45,7 +45,8 @@ namespace HoldTheHill.Tests.WorldMap
         public void BorderClosedHex_IsDisabledWithBossNote()
         {
             var a = WorldMapScreen.ActionFor(HexStatus.BorderClosed, HexKind.Normal, false, 0, _region);
-            Assert.AreEqual("Fight", a.label);
+            // Rule changed 2026-12-10 (owner's brief, BCG): a closed border reads "Locked"; it said "Fight" on a button that could not be pressed.
+            Assert.AreEqual("Locked", a.label);
             Assert.IsFalse(a.enabled);
             Assert.AreEqual("Border closed: beat the Queen Mantis", a.note);
         }

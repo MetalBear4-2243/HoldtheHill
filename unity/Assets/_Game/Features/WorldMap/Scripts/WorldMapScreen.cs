@@ -22,6 +22,8 @@ namespace HoldTheHill.Features.WorldMap
         public enum Mode { ChoosingStart, TutorialPending, Campaign, Complete }
 
         [SerializeField] MapLayout _layout;
+        [Tooltip("Every kingdom's data, to name the leading kingdom's tower a hex opens level 3 for.")]
+        [SerializeField] KingdomRoster _roster;
         [SerializeField] HexMapView _view;
         [SerializeField] MapSidePanel _panel;
         [SerializeField] MapTopBar _topBar;
@@ -106,7 +108,8 @@ namespace HoldTheHill.Features.WorldMap
             if (status == HexStatus.BorderClosed)
             {
                 string boss = borderBoss != null ? borderBoss.BossName : "";
-                return (CampaignStrings.Fight, false, string.Format(WorldMapStrings.BorderClosedFormat, boss));
+                // A closed border is locked, not a fight: the button said "Fight" while it could not be pressed (CUT3, 12-09).
+                return (WorldMapStrings.Locked, false, string.Format(WorldMapStrings.BorderClosedFormat, boss));
             }
 
             return (WorldMapStrings.Locked, false, CampaignStrings.NotReachable);
@@ -300,7 +303,8 @@ namespace HoldTheHill.Features.WorldMap
             CampaignResume.MarkMap();   // a restart comes back here while the campaign goes on
 
             // Back from a fight: its hex stays selected, with what the win changed in the note line.
-            _notice = MapBattleResult.LastNotice;
+            int opened = MapBattleResult.LastUnlockSlot;
+            _notice = CampaignStrings.NoticeWithLevel3(MapBattleResult.LastNotice, opened, RosterTowerName(opened));
             _noticeHex = MapBattleResult.LastTarget;
             bool ending = MapBattleResult.LastResult.Ending;
             bool cameBack = MapBattleResult.HasLast;
@@ -658,7 +662,8 @@ namespace HoldTheHill.Features.WorldMap
                 Title = TitleFor(e, region),
                 RegionLine = RegionLineFor(e, region, choosing),
                 Emblem = e.Emblem,
-                Reward = CampaignStrings.RewardWithUnlocks(RewardFor(e, status), CampaignStrings.UnlocksLine(e.Unlocks)),
+                Reward = CampaignStrings.RewardWithUnlocks(
+                    CampaignStrings.RewardWithUnlocks(RewardFor(e, status), CampaignStrings.UnlocksLine(e.Unlocks)), Level3LineFor(e)),
                 Rows = RowsFor(_layout, _state, e, status),
                 Threads = choosing ? "" : threads,
                 ActionLabel = action.label,
@@ -681,7 +686,31 @@ namespace HoldTheHill.Features.WorldMap
             if (e.Kind == HexKind.Start && (!_state.HasStart || e.Coord == _state.Start)) return CampaignStrings.RewardStart;
             // A bonus hex is named for its bonus; the line under the title says the region and distance.
             if (e.Buff != null) return CampaignStrings.BuffTitle(e.Buff.Kind);
+            if (TowerGateRule.IsGateHex(e)) return CampaignStrings.TowerLandTitle;
             return region != null ? region.DisplayName : "";
+        }
+
+        // "Unlocks level 3: Bivouac" for a tower hex, a boss or a rival hill that still opens a level; else empty.
+        string Level3LineFor(HexEntry e)
+        {
+            int slot = TowerGateRule.NextSlot(_layout, _state, e);
+            return CampaignStrings.Level3Line(slot, RosterTowerName(slot));
+        }
+
+        // The leading kingdom's name for its roster tower in a slot (from 1); empty when no kingdom leads or its roster is shorter.
+        string RosterTowerName(int slot)
+        {
+            string kingdom = _previewKingdom != null ? _previewKingdom : ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : null;
+            return RosterTowerName(_roster, kingdom, slot);
+        }
+
+        /// <summary>A kingdom's name for its roster tower in a slot (from 1); empty when unknown.</summary>
+        public static string RosterTowerName(KingdomRoster roster, string kingdomId, int slot)
+        {
+            KingdomData lead = roster != null && !string.IsNullOrEmpty(kingdomId) ? roster.Find(kingdomId) : null;
+            if (lead == null || slot < 1 || slot > lead.TowerRoster.Count) return "";
+            KingdomData.TowerRow row = lead.TowerRoster[slot - 1];
+            return !string.IsNullOrEmpty(row.DisplayName) ? row.DisplayName : row.Data != null ? row.Data.towerName : "";
         }
 
         string RegionLineFor(HexEntry e, RegionData region, bool choosing)
@@ -704,6 +733,9 @@ namespace HoldTheHill.Features.WorldMap
             {
                 return string.Format(owned ? CampaignStrings.RewardBuffOwnedFormat : CampaignStrings.RewardBuffFormat, e.Buff.DisplayText);
             }
+
+            // A tower hex has no bonus: its prize is the level 3 line under this one.
+            if (e.Kind == HexKind.Normal && TowerGateRule.IsGateHex(e)) return owned ? CampaignStrings.RewardLevel3Owned : "";
 
             return e.Kind == HexKind.Start && (!_state.HasStart || e.Coord == _state.Start)
                 ? CampaignStrings.RewardStartLine : CampaignStrings.RewardNone;

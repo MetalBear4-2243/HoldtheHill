@@ -36,6 +36,34 @@ namespace HoldTheHill.Features.WorldMap
         public const string UnlockJoin = ", ";
         public const string UnlockGroupJoin = "; ";
 
+        // The tile gate (TowerGateRule): a tower hex, a boss or the first rival hill opens level 3 for one roster tower.
+        public const string RewardLevel3Format = "Unlocks level 3: {0}";
+        public const string RewardLevel3Plain = "Unlocks level 3 for a tower";
+        public const string RewardLevel3Owned = "Yours: a tower's level 3";
+        public const string NoticeLevel3Format = "Level 3 unlocked: {0}.";
+        public const string NoticeLevel3Plain = "Level 3 unlocked for a tower.";
+        public const string TowerLandTitle = "Tower land";
+
+        /// <summary>
+        /// The panel line for a hex that opens level 3 for roster slot <paramref name="slot"/> (from 1) when taken:
+        /// "Unlocks level 3: Bivouac", with the tower's name in the leading kingdom. Empty when it opens nothing.
+        /// </summary>
+        public static string Level3Line(int slot, string towerName)
+        {
+            if (slot <= 0) return "";
+            return string.IsNullOrEmpty(towerName) ? RewardLevel3Plain : string.Format(RewardLevel3Format, towerName);
+        }
+
+        /// <summary>The win notice with what the claim opened after it: "The land is yours. Level 3 unlocked: Bivouac."</summary>
+        public static string NoticeWithLevel3(string notice, int slot, string towerName)
+        {
+            if (slot <= 0) return notice ?? "";
+            string line = string.IsNullOrEmpty(towerName) ? NoticeLevel3Plain : string.Format(NoticeLevel3Format, towerName);
+            return string.IsNullOrEmpty(notice) ? line : notice + " " + line;
+        }
+        public const string GateHintLand = "Take a tower land or beat a boss on the map to unlock";
+        public const string GateHintSiege = "Break a rival hill on the map to unlock";
+
         /// <summary>
         /// The side panel's line for what a hex unlocks: "Unlocks Trap Jaw Ant", "Unlocks level 3 for Ant, Sap Ant",
         /// or both joined with "; ". Empty when the list is empty, so the panel shows no line.
@@ -50,7 +78,8 @@ namespace HoldTheHill.Features.WorldMap
             var levels = new SortedDictionary<int, List<string>>();
             foreach (TowerUnlock unlock in unlocks)
             {
-                if (unlock == null || string.IsNullOrEmpty(unlock.TowerId)) continue;
+                // A slot unlock (the tile gate) has its own line, Level3Line: it names a roster slot, not a tower.
+                if (unlock == null || unlock.IsSlots || string.IsNullOrEmpty(unlock.TowerId)) continue;
                 string name = towerName != null ? towerName(unlock.TowerId) : null;
                 if (string.IsNullOrEmpty(name)) name = SpellOut(unlock.TowerId);
                 if (!unlock.IsLevel)

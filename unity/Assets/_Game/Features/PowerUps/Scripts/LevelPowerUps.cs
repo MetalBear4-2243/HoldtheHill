@@ -573,7 +573,7 @@ namespace HoldTheHill.Features.PowerUps
                 return false;
             }
 
-            if (!PowerUpRule.CanGift(tower.Level, tower.MaxLevel))
+            if (!PowerUpRule.CanGift(tower.Level, tower.MaxLevel, TowerGate.OpenLevel(tower.ShopData != null ? tower.ShopData.Id : null)))
             {
                 GiftRefused?.Invoke();
                 return true;

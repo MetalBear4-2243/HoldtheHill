@@ -41,12 +41,16 @@ MonoBehaviour:
       R: 0
     Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
     Kind: 0
-    Buff: {fileID: 11400000, guid: 6a4a9faeb8547434bbfc465ae01dd160, type: 2}
+    Buff: {fileID: 0}
     KingdomId: 
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
     Ground: {fileID: 21300000, guid: 862ecad83c6970a448246117468b4ebb, type: 3}
     Rim: {fileID: 0}
-    Emblem: {fileID: 21300000, guid: 453e2b272563d1942b10e48f4c8fd7fb, type: 3}
+    Emblem: {fileID: 392496546, guid: 86f4ea2d4a5386e4193747e08ab2438e, type: 3}
   - Coord:
       Q: 3
       R: 0
@@ -98,7 +102,11 @@ MonoBehaviour:
     Kind: 2
     Buff: {fileID: 11400000, guid: 1d5bc54336998ba46ae54970c3bd35c6, type: 2}
     KingdomId: 
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
     Ground: {fileID: 21300000, guid: 3cd097b5c7b128a45abc9e91a5f00139, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
@@ -109,7 +117,11 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 0}
     KingdomId: army
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 6
+      SlotTo: 6
     Ground: {fileID: 21300000, guid: 5a33d03e52050d0458611b85292bef0c, type: 3}
     Rim: {fileID: 21300000, guid: bb064f28349cbd4429f0827ffbeccffc, type: 3}
     Emblem: {fileID: 21300000, guid: fd4bd33eabfa7a64d93d380af5fb48c8, type: 3}
@@ -129,12 +141,16 @@ MonoBehaviour:
       R: 1
     Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
     Kind: 0
-    Buff: {fileID: 11400000, guid: 835b6703bbd27e84fa6aa70d96cbc4e4, type: 2}
+    Buff: {fileID: 0}
     KingdomId: 
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
     Ground: {fileID: 21300000, guid: 1f44f19b8fce7fb498fa85162d6e236a, type: 3}
     Rim: {fileID: 0}
-    Emblem: {fileID: 21300000, guid: da85fcdc67e8a5e43be7ac04078511d3, type: 3}
+    Emblem: {fileID: 392496546, guid: 86f4ea2d4a5386e4193747e08ab2438e, type: 3}
   - Coord:
       Q: 5
       R: 1
@@ -164,7 +180,11 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 0}
     KingdomId: carpenter
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 6
+      SlotTo: 6
     Ground: {fileID: 21300000, guid: beb3b849338f7c14383c575c19a20f04, type: 3}
     Rim: {fileID: 21300000, guid: fe6158b99be442e4f8ee1c0385cdfe74, type: 3}
     Emblem: {fileID: 21300000, guid: c537d41cccad2af4dbb88267e9ed8120, type: 3}
@@ -197,7 +217,11 @@ MonoBehaviour:
     Kind: 2
     Buff: {fileID: 11400000, guid: 2147a3e3173d4a94b903491775c521b5, type: 2}
     KingdomId: 
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
     Ground: {fileID: 21300000, guid: f971178274c5a4c47bb6cfcf960d4323, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
@@ -241,7 +265,11 @@ MonoBehaviour:
     Kind: 2
     Buff: {fileID: 11400000, guid: 436303c75dfac87498031e907b62d1e5, type: 2}
     KingdomId: 
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
     Ground: {fileID: 21300000, guid: 8e82475820a82e446b9cf1f89a55c85a, type: 3}
     Rim: {fileID: 0}
     Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
@@ -252,7 +280,11 @@ MonoBehaviour:
     Kind: 0
     Buff: {fileID: 0}
     KingdomId: fire
-    Unlocks: []
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 6
+      SlotTo: 6
     Ground: {fileID: 21300000, guid: 18f71c702c574fb40aca81c990055d39, type: 3}
     Rim: {fileID: 21300000, guid: 4727ce1bb5bd1164299125864c77470d, type: 3}
     Emblem: {fileID: 21300000, guid: 945e5cb7565e98c4584231ed34b8968d, type: 3}
@@ -322,8 +354,6 @@ MonoBehaviour:
     SecondHazardWave: 4
     SecondHazardDelay: 6
     ThreadsToReachMoon: 3
-    MoonQueenWeakenPerThread: 0.15
-    MoonQueenWeakenCap: 0.5
     MoonMinStep: 6
     EndingAmber: 25
   Icons:

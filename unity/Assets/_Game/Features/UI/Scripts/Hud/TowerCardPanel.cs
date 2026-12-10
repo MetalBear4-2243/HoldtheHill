@@ -224,9 +224,8 @@ namespace HoldTheHill.Features.UI
             }
 
             TowerUpgradeRule.Verdict verdict = RefreshUpgradeButton();
-            _upgradeLabel.text = verdict == TowerUpgradeRule.Verdict.AtMaxLevel
-                ? UiStrings.MaxLevel
-                : string.Format(UiStrings.UpgradeFormat, _tower.NextUpgradeCost);
+            _upgradeLabel.text = UpgradeLabelFor(verdict, _tower.Level, _tower.NextUpgradeCost);
+            ShowLockHint(verdict == TowerUpgradeRule.Verdict.LevelLocked);
 
             if (_burrowLabel != null)
             {
@@ -313,11 +312,51 @@ namespace HoldTheHill.Features.UI
             }
         }
 
+        /// <summary>The Upgrade button's words: the price, "Max level", or "Level 3: locked" while a map tile still holds the level.</summary>
+        public static string UpgradeLabelFor(TowerUpgradeRule.Verdict verdict, int level, int nextCost)
+        {
+            switch (verdict)
+            {
+                case TowerUpgradeRule.Verdict.AtMaxLevel: return UiStrings.MaxLevel;
+                case TowerUpgradeRule.Verdict.LevelLocked: return string.Format(UiStrings.LevelLockedFormat, level + 1);
+                default: return string.Format(UiStrings.UpgradeFormat, nextCost);
+            }
+        }
+
+        // The locked button's hover line says how the level opens; otherwise the button's own tip is back.
+        private void ShowLockHint(bool locked)
+        {
+            if (_upgradeTip == null)
+            {
+                _upgradeTip = _upgrade.GetComponent<HoverTip>();
+                if (_upgradeTip == null && locked)
+                {
+                    _upgradeTip = _upgrade.gameObject.AddComponent<HoverTip>();
+                }
+            }
+
+            if (_upgradeTip == null)
+            {
+                return;
+            }
+
+            string hint = null;
+            if (locked && _tower.ShopData != null)
+            {
+                TowerGate.IsLevelLocked(_tower.ShopData.Id, _tower.Level + 1, out hint);
+            }
+
+            _upgradeTip.Text = hint;
+        }
+
+        private HoverTip _upgradeTip;
+
         private TowerUpgradeRule.Verdict RefreshUpgradeButton()
         {
             int honeydew = _honeydew != null ? _honeydew.Amount : int.MaxValue;
             TowerUpgradeRule.Verdict verdict = TowerUpgradeRule.Check(
-                _tower.Level, _tower.MaxLevel, _tower.NextUpgradeCost, honeydew);
+                _tower.Level, _tower.MaxLevel, _tower.NextUpgradeCost, honeydew,
+                TowerGate.OpenLevel(_tower.ShopData != null ? _tower.ShopData.Id : null));
             _upgrade.interactable = verdict == TowerUpgradeRule.Verdict.Ready;
             // The docked card's plate has no disabled piece, only a darker tint: the words dim too (12-08).
             if (_upgradeLabel != null)
