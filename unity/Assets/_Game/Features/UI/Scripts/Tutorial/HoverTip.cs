@@ -21,6 +21,16 @@ namespace HoldTheHill.Features.UI
             set => _key = value;
         }
 
+        [Tooltip("The box opens beside this piece (to its left, else its right), not above or below it: for a piece in a column of buttons, so the box never covers the button under it.")]
+        [SerializeField] private bool _beside;
+
+        /// <summary>True when the box opens beside this piece, not above or below it.</summary>
+        public bool Beside
+        {
+            get => _beside;
+            set => _beside = value;
+        }
+
         /// <summary>A line set in code that is shown in place of the key's; null or empty goes back to the key.</summary>
         public string Text { get; set; }
 
@@ -30,7 +40,7 @@ namespace HoldTheHill.Features.UI
             string text = string.IsNullOrEmpty(Text) ? LessonStrings.Tooltip(_key) : Text;
             if (box != null && !string.IsNullOrEmpty(text))
             {
-                box.Show(text, transform as RectTransform, this);
+                box.Show(text, transform as RectTransform, this, _beside);
             }
         }
 

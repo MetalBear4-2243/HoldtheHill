@@ -68,6 +68,13 @@ namespace HoldTheHill.Features.UI
         {
             _card = (RectTransform)_panel.transform;
 
+            // The panel is a column of buttons: a hover box under one would cover the next (the "Level 3: locked"
+            // line hid the top of Sell), so every box of the panel opens beside its button.
+            foreach (HoverTip tip in _panel.GetComponentsInChildren<HoverTip>(includeInactive: true))
+            {
+                tip.Beside = true;
+            }
+
             _orderLabels = new TMP_Text[_orderButtons.Length];
             for (int i = 0; i < _orderButtons.Length; i++)
             {
@@ -171,7 +178,7 @@ namespace HoldTheHill.Features.UI
             Refresh();
         }
 
-        // The chosen kingdom's name for the tower (12-06) with its own after it, else its own; the skin knows
+        // The kingdom's name for the tower (12-06), else its own; the skin knows
         // which art it wears.
         private static string NameOf(Tower tower)
         {
@@ -332,6 +339,7 @@ namespace HoldTheHill.Features.UI
                 if (_upgradeTip == null && locked)
                 {
                     _upgradeTip = _upgrade.gameObject.AddComponent<HoverTip>();
+                    _upgradeTip.Beside = true;
                 }
             }
 

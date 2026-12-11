@@ -65,7 +65,8 @@ namespace HoldTheHill.Features.UI
         }
 
         /// <summary>Shows <paramref name="text"/> beside <paramref name="anchor"/> for <paramref name="owner"/>.</summary>
-        public void Show(string text, RectTransform anchor, Object owner)
+        /// <param name="beside">The box goes to the piece's left (else its right), never above or below it.</param>
+        public void Show(string text, RectTransform anchor, Object owner, bool beside = false)
         {
             if (_box == null || _text == null || anchor == null)
             {
@@ -75,6 +76,8 @@ namespace HoldTheHill.Features.UI
             _owner = owner;
             _text.text = text;
             _box.gameObject.SetActive(true);
+            // The box sizes itself to its text: lay it out now, so it is placed by the size it will be drawn at.
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(_box);
 
             OnTop();
 
@@ -91,7 +94,9 @@ namespace HoldTheHill.Features.UI
             Vector2 low = root.InverseTransformPoint(corners[0]);
             Vector2 high = root.InverseTransformPoint(corners[2]);
             float scale = root.lossyScale.x != 0f ? _box.lossyScale.x / root.lossyScale.x : 1f;
-            Vector2 at = Place(low, high, _box.rect.size * scale, root.rect, _gap * scale);
+            Vector2 at = beside
+                ? PlaceBeside(low, high, _box.rect.size * scale, root.rect, _gap * scale)
+                : Place(low, high, _box.rect.size * scale, root.rect, _gap * scale);
             _box.position = root.TransformPoint(at);
         }
 
@@ -109,6 +114,22 @@ namespace HoldTheHill.Features.UI
             float min = screen.xMin + halfWide + 4f;
             float max = Mathf.Max(min, screen.xMax - halfWide - 4f);
             return new Vector2(Mathf.Clamp(centreX, min, max), y);
+        }
+
+        /// <summary>
+        /// Where the box's middle goes when it opens beside a piece: to the piece's left, level with it, or to its
+        /// right when the left has no room, and pushed up or down to stay on the screen. A piece in a column of
+        /// buttons (the tower panel's Upgrade over Sell) uses it, so the box covers no button.
+        /// </summary>
+        public static Vector2 PlaceBeside(Vector2 anchorLow, Vector2 anchorHigh, Vector2 boxSize, Rect screen, float gap)
+        {
+            float halfWide = boxSize.x * 0.5f;
+            float halfHigh = boxSize.y * 0.5f;
+            float left = anchorLow.x - gap - halfWide;
+            float x = left - halfWide >= screen.xMin + 4f ? left : anchorHigh.x + gap + halfWide;
+            float min = screen.yMin + halfHigh + 4f;
+            float max = Mathf.Max(min, screen.yMax - halfHigh - 4f);
+            return new Vector2(x, Mathf.Clamp((anchorLow.y + anchorHigh.y) * 0.5f, min, max));
         }
 
         // The box draws over every other piece of the HUD (the Next wave button beside the last tower card too).
