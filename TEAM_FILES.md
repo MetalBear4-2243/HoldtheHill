@@ -98,6 +98,10 @@ On top of the rows above. Every change is additive unless it says otherwise. Pat
 | Features/Tutorial/Scripts/LessonStrings.cs | role rows for the 10 new towers; lesson lines name the teaser towers |
 | Tests/PlayMode/SiegePlayTests.cs | defenders come from the rival's roster; the Moon share is 1 |
 | Features/Tutorial/Scripts/LessonStrings.cs, BootCampPlan.cs, Features/Enemies/Data/L01_Meadow_Waves.asset (FX4, 12-10) | lesson lines, loss hints and the Meadow wasp line use kingdom tower names or say what the tower does (no "Bullet Ants", "Trap-Jaw Ant") |
+| Features/Enemies/Data/L00_TutorialHill_Waves, B2_KnowYourAnts_Waves, B3_WeatherTheHill_Waves, B4_RoyalDecree_Waves, L01_Meadow_Waves (.asset; BAL2, 12-11) | more bugs, closer together: 30 to 35, 48 to 67, 40 to 53, 31 to 43, 137 to 193 (owner, play-test round 3). Same kinds in the same order in every wave; wave names and descriptions untouched; First Dig wave 1 untouched. Written by a script from one table, not by a builder |
+| Features/Tutorial/Scripts/BootCampPlan.cs (BAL2) | `Levels` carries the same new wave numbers (a test holds the assets to it) |
+| Features/Enemies/Prefabs/Enemy_Basic, Enemy_Silverfish, Enemy_Wasp, Enemy_RollyPolly, Enemy_RhinoBeetle, Enemy_Tick, Enemy_Bombardier, Enemy_MedicMite, Enemy_WolfSpider, Enemy_PondSkater (BAL2) | Honeydew per kill: 5 to 4, 6 to 5, 8 to 6, 8 to 6, 12 to 10, 9 to 7, 10 to 8, 12 to 10, 6 to 5, 5 to 4, so more bugs do not flood the purse. Nothing else on the prefabs |
+| Editor/AlphaEnemiesBuilder.cs, BetaEnemiesBuilder.cs, AlphaCoreLoopBuilder.cs, QueenMantisBuilder.cs (BAL2) | the frozen builders' tables say the same waves and bounties, so an override run would not undo them; the Queen Mantis slot in Meadow wave 10 moved 8 to 12 (after the Rolly Pollies and Rhino Beetles, as before) |
 
 ## Not changed, for Nilly to raise
 
