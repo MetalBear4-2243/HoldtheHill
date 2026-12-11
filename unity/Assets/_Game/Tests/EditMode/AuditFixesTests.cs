@@ -142,6 +142,17 @@ namespace HoldTheHill.Tests
             Assert.That(Projectile.PierceReach(4f, 4.5f, 0.2f), Is.EqualTo(4.7f).Within(1e-4f), "a scaffolded level 3 Lancer: past its reach");
         }
 
+        // ---- The player opens full screen ----------------------------------------------------------
+
+        [Test]
+        public void ScreenStart_ForcesFullScreen_OnlyInAPlayerWithNoSizeAsked()
+        {
+            Assert.IsTrue(HoldTheHill.Core.ScreenStart.ShouldForce(false, false, new[] { "HoldTheHill.exe" }), "a plain launch: full screen, native size");
+            Assert.IsFalse(HoldTheHill.Core.ScreenStart.ShouldForce(false, false, new[] { "HoldTheHill.exe", "-screen-fullscreen", "0" }), "a windowed capture run keeps its window");
+            Assert.IsFalse(HoldTheHill.Core.ScreenStart.ShouldForce(true, false, new string[0]), "the Editor is left alone");
+            Assert.IsFalse(HoldTheHill.Core.ScreenStart.ShouldForce(false, true, new string[0]), "batch runs are left alone");
+        }
+
         // ---- 5: Change start ----------------------------------------------------------------------
 
         [Test]
