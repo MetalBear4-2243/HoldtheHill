@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4396653357145161968}
@@ -102,15 +102,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2.6
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.6
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2.6
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1681943968126376482, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -159,18 +159,18 @@ PrefabInstance:
     - target: {fileID: 5595812155856913363, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -860894933, guid: babc4221660210b45a989e7566b02316, type: 3}
+      objectReference: {fileID: 21300000, guid: 7aff9a7d8978cc026d24c6b94dce0e30, type: 3}
     - target: {fileID: 5595812155856913363, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_Color.a
       value: 0.95
       objectReference: {fileID: 0}
     - target: {fileID: 5595812155856913363, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_Color.b
-      value: 0.12
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5595812155856913363, guid: 699125be475c984419257bf858c1f4b1, type: 3}
       propertyPath: m_Color.g
-      value: 0.38
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 3452179475792764068, guid: 699125be475c984419257bf858c1f4b1, type: 3}
@@ -207,11 +207,9 @@ MonoBehaviour:
   _fadeSeconds: 0.8
   _tickInterval: 0.25
   _splatFrames:
-  - {fileID: 719924328, guid: babc4221660210b45a989e7566b02316, type: 3}
-  - {fileID: -2016500857, guid: babc4221660210b45a989e7566b02316, type: 3}
-  - {fileID: 1319433399, guid: babc4221660210b45a989e7566b02316, type: 3}
-  - {fileID: 1803180343, guid: babc4221660210b45a989e7566b02316, type: 3}
-  - {fileID: -860894933, guid: babc4221660210b45a989e7566b02316, type: 3}
+  - {fileID: 21300000, guid: 6b336c13d7c14b8764bd67bb9aa64ba6, type: 3}
+  - {fileID: 21300000, guid: 553c067f07ed6513c6cdebac5951e949, type: 3}
+  - {fileID: 21300000, guid: 7aff9a7d8978cc026d24c6b94dce0e30, type: 3}
   _splatFrameSeconds: 0.055
   _overlayFrames:
   - {fileID: 1203097639, guid: e03e13a824a517349ab4a26420f2dac8, type: 3}
