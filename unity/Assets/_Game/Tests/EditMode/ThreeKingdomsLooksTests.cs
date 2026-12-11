@@ -47,5 +47,60 @@ namespace HoldTheHill.Tests
             Assert.That(TowerCardUI.TooltipShift(-100f, 200f, -960f, 960f), Is.EqualTo(0f));
             Assert.That(TowerCardUI.TooltipShift(-970f, -700f, -960f, 960f), Is.EqualTo(14f));
         }
+
+        // ---- FX4 (12-10) ----
+
+        [Test]
+        public void TheCardsHoverBox_GrowsToItsText_AndNeverShrinks()
+        {
+            Assert.That(TowerCardUI.TooltipHeight(150f, 96.6f, 52f), Is.EqualTo(150f), "A short text keeps the box's own height.");
+            Assert.That(TowerCardUI.TooltipHeight(150f, 148.9f, 52f), Is.EqualTo(201f), "A long text: its height and the space around it, rounded up.");
+        }
+
+        [Test]
+        public void ABoxBesideAButton_OpensToItsLeft_AndCoversNothingInItsColumn()
+        {
+            var screen = new Rect(-960f, -540f, 1920f, 1080f);
+            var box = new Vector2(400f, 60f);
+            // The tower panel's Upgrade button, in the right rail.
+            Vector2 low = new Vector2(780f, 200f), high = new Vector2(940f, 240f);
+            Vector2 at = HoverTipBox.PlaceBeside(low, high, box, screen, 8f);
+            Assert.That(at.x + 200f, Is.EqualTo(low.x - 8f), "Its right edge stops a gap short of the button.");
+            Assert.That(at.y, Is.EqualTo(220f), "Level with the button.");
+            // No room on the left: it opens on the right.
+            Vector2 leftRail = HoverTipBox.PlaceBeside(new Vector2(-950f, 0f), new Vector2(-800f, 40f), box, screen, 8f);
+            Assert.That(leftRail.x - 200f, Is.EqualTo(-800f + 8f));
+            // A button at the very top: the box stays on the screen.
+            Vector2 top = HoverTipBox.PlaceBeside(new Vector2(780f, 520f), new Vector2(940f, 540f), box, screen, 8f);
+            Assert.That(top.y + 30f, Is.LessThanOrEqualTo(540f - 4f));
+        }
+
+        [Test]
+        public void TheWaveBanner_SitsUnderTheBoxesItWouldCover()
+        {
+            // The Queen's line (top 368, bottom 284) and the objective (270, 192); the banner's own top is 340, 48 tall.
+            float[] tops = { 368f, 270f };
+            float[] bottoms = { 284f, 192f };
+            Assert.That(HoldTheHill.Features.GameFeel.WaveBanner.ClearTop(340f, 48f, 8f, tops, bottoms, 0), Is.EqualTo(340f), "No box showing: it stays home.");
+            Assert.That(HoldTheHill.Features.GameFeel.WaveBanner.ClearTop(340f, 48f, 8f, tops, bottoms, 1), Is.EqualTo(276f), "Under the Queen's line.");
+            Assert.That(HoldTheHill.Features.GameFeel.WaveBanner.ClearTop(340f, 48f, 8f, tops, bottoms, 2), Is.EqualTo(184f), "Pushed on under the objective too.");
+            Assert.That(HoldTheHill.Features.GameFeel.WaveBanner.ClearTop(100f, 48f, 8f, tops, bottoms, 2), Is.EqualTo(100f), "Already clear: not moved.");
+        }
+
+        [Test]
+        public void ACardAndThePanel_ShowOnlyTheKingdomsTowerName()
+        {
+            var roster = UnityEditor.AssetDatabase.LoadAssetAtPath<HoldTheHill.Features.Kingdoms.KingdomRoster>("Assets/_Game/Features/Kingdoms/Data/KingdomRoster.asset");
+            Assert.That(roster, Is.Not.Null);
+            foreach (HoldTheHill.Features.Kingdoms.KingdomData kingdom in roster.Kingdoms)
+            {
+                if (kingdom == null) continue;
+                foreach (HoldTheHill.Features.Kingdoms.KingdomData.TowerRow row in kingdom.TowerRoster)
+                {
+                    Assert.That(row.DisplayName, Does.Not.Contain("("), row.Data.name);
+                    Assert.That(TowerCardUI.TooltipFor(row.DisplayName, row.Data.towerDescription), Does.Not.Contain("("), row.Data.name);
+                }
+            }
+        }
     }
 }
