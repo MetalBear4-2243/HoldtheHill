@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HoldTheHill.Core.Animation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,8 @@ namespace HoldTheHill.Features.Enemies
     [DisallowMultipleComponent]
     public class EnemyDeathEffect : MonoBehaviour
     {
+        private static readonly HashSet<EnemyDeathEffect> s_active = new HashSet<EnemyDeathEffect>();
+
         private SpriteRenderer _renderer;
         private Sprite[] _frames;
         private float _frameSeconds;
@@ -20,6 +23,16 @@ namespace HoldTheHill.Features.Enemies
         private Color _color;
         private float _clock;
         private int _shown = -1;
+
+        /// <summary>Death animations currently playing on the map.</summary>
+        public static int ActiveCount => s_active.Count;
+
+        // Domain reload is on, but clearing keeps Play mode safe if that ever changes.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            s_active.Clear();
+        }
 
         /// <summary>
         /// Leaves a death at <paramref name="body"/>'s place, size, turn and colour, playing
@@ -79,8 +92,24 @@ namespace HoldTheHill.Features.Enemies
             return Mathf.Clamp01(1f - (clock - rowSeconds) / fadeSeconds);
         }
 
+        private void OnEnable()
+        {
+            s_active.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            s_active.Remove(this);
+        }
+
         private void Update()
         {
+            if (_frames == null || _frames.Length == 0)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             _clock += Time.deltaTime;
             float row = SpriteRow.Length(_frameSeconds, _frames.Length);
 
