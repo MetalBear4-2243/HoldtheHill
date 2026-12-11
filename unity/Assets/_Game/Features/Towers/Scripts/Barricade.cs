@@ -34,6 +34,9 @@ namespace HoldTheHill.Features.Towers
         [Tooltip("The colour of its timber.")]
         [SerializeField] private Color _wood = new Color(0.47f, 0.3f, 0.14f, 1f);
 
+        [Tooltip("The barricade's picture by how many bugs it holds: 0, 1, 2 ... (three stakes across the road, one goes dark for each bug). Empty: it is drawn from plain timbers.")]
+        [SerializeField] private Sprite[] _stateSprites = System.Array.Empty<Sprite>();
+
         [Tooltip("Played once where the barricade breaks.")]
         [SerializeField] private Sprite[] _breakFrames = System.Array.Empty<Sprite>();
 
@@ -47,6 +50,8 @@ namespace HoldTheHill.Features.Towers
         private float _left;
         private bool _started;
         private bool _broken;
+        private SpriteRenderer _own;
+        private int _shownState = -1;
 
         /// <summary>Raised when the barricade breaks. The layer uses it to count its barricades.</summary>
         public event System.Action<Barricade> Broken;
@@ -74,6 +79,13 @@ namespace HoldTheHill.Features.Towers
         private void Awake()
         {
             SpriteRenderer own = GetComponent<SpriteRenderer>();
+            if (own != null && _stateSprites.Length > 0)
+            {
+                _own = own;
+                ShowState();
+                return;
+            }
+
             int order = own != null ? own.sortingOrder : 4;
             Color dark = new Color(_wood.r * 0.6f, _wood.g * 0.6f, _wood.b * 0.6f, 1f);
             Color light = new Color(Mathf.Min(1f, _wood.r * 1.4f), Mathf.Min(1f, _wood.g * 1.45f), Mathf.Min(1f, _wood.b * 1.6f), 1f);
@@ -100,6 +112,22 @@ namespace HoldTheHill.Features.Towers
             {
                 renderer.sharedMaterial = like.sharedMaterial;
                 renderer.sortingLayerID = like.sortingLayerID;
+            }
+        }
+
+        /// <summary>Which picture shows for a number of held bugs: one per bug, the last one from then on.</summary>
+        public static int StateFor(int held, int pictures)
+        {
+            return pictures <= 0 ? -1 : Mathf.Clamp(held, 0, pictures - 1);
+        }
+
+        private void ShowState()
+        {
+            int state = StateFor(_held.Count, _stateSprites.Length);
+            if (_own != null && state >= 0 && state != _shownState)
+            {
+                _shownState = state;
+                _own.sprite = _stateSprites[state];
             }
         }
 
@@ -171,6 +199,7 @@ namespace HoldTheHill.Features.Towers
                 }
 
                 _held.Add(enemy);
+                ShowState();
             }
 
             if (!_started)
