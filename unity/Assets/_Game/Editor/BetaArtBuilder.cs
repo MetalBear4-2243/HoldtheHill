@@ -490,7 +490,18 @@ namespace HoldTheHill.EditorTools
             return sheet;
         }
 
-        // Pixel art: Point filter, no compression, no mipmaps; one sprite per JSON frame, centre pivot.
+        // Play-test 1 (12-10): a hill's pivot is where the road meets it (its gate), not the frame's centre, so a
+        // hill placed on a road end has the road at its entrance. The heights live in HillArt.RoadPivotPixels;
+        // sheets not listed there keep the centre pivot.
+        private static Vector2 PivotFor(string sheetPath, float frameHeight)
+        {
+            string name = Path.GetFileNameWithoutExtension(sheetPath);
+            return HillArt.RoadPivotPixels.TryGetValue(name, out float pixels) && frameHeight > 0f
+                ? new Vector2(0.5f, pixels / frameHeight)
+                : new Vector2(0.5f, 0.5f);
+        }
+
+        // Pixel art: Point filter, no compression, no mipmaps; one sprite per JSON frame, centre pivot (hills: see above).
         private static void ImportSheet(Sheet spec)
         {
             string path = spec.Path;
@@ -561,8 +572,8 @@ namespace HoldTheHill.EditorTools
                 {
                     name = frame.filename,
                     rect = new Rect(frame.frame.x, height - frame.frame.y - frame.frame.h, frame.frame.w, frame.frame.h),
-                    alignment = SpriteAlignment.Center,
-                    pivot = new Vector2(0.5f, 0.5f),
+                    alignment = PivotFor(path, frame.frame.h) == new Vector2(0.5f, 0.5f) ? SpriteAlignment.Center : SpriteAlignment.Custom,
+                    pivot = PivotFor(path, frame.frame.h),
                     border = border,
                     spriteID = existing.TryGetValue(frame.filename, out GUID id) ? id : StableId(path + "/" + frame.filename),
                 };
@@ -588,7 +599,7 @@ namespace HoldTheHill.EditorTools
             for (int i = 0; i < wanted.Length; i++)
             {
                 SpriteRect match = Array.Find(current, c => c.name == wanted[i].name);
-                if (match == null || match.rect != wanted[i].rect || match.alignment != SpriteAlignment.Center || match.border != wanted[i].border)
+                if (match == null || match.rect != wanted[i].rect || match.alignment != wanted[i].alignment || (Vector2)match.pivot != (Vector2)wanted[i].pivot || match.border != wanted[i].border)
                 {
                     return false;
                 }

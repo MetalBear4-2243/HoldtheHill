@@ -59,6 +59,20 @@ namespace HoldTheHill.Features.Levels
             }
         }
 
+        /// <summary>
+        /// Where the road meets each hill sheet's picture: the height of its gate, in pixels from the frame's
+        /// bottom. The sheet's sprites pivot there (centred across), so a hill put on a road end has the road
+        /// running into its entrance. A sheet not listed pivots on its centre (the Fire hill's gate is there).
+        /// The thread collars share their hill's pivot. Build Beta Art slices the sheets with these.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, float> RoadPivotPixels = new Dictionary<string, float>
+        {
+            { "enemy_hill", 52f }, { "plain_hill", 52f },
+            { "carpenter_hill", 77f }, { "carpenter_hill_thread", 77f },
+            { "army_hill", 74f }, { "army_hill_thread", 74f },
+            { "moon_hill", 77f }, { "moon_hill_thread", 77f },
+        };
+
         [Tooltip("One per kingdom that has a drawn hill.")]
         public List<Hill> Hills = new List<Hill>();
 
