@@ -244,10 +244,13 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         float right = root.InverseTransformPoint(s_corners[2]).x;
         float left = root.InverseTransformPoint(s_corners[0]).x;
         float shift = TooltipShift(left, right, root.rect.xMin, root.rect.xMax);
-        if (shift != 0f)
+        // A tall box (four lines in a wide font) must not leave the top of the screen either.
+        float top = root.InverseTransformPoint(s_corners[2]).y;
+        float drop = top > root.rect.yMax - 4f ? root.rect.yMax - 4f - top : 0f;
+        if (shift != 0f || drop != 0f)
         {
             float perUnit = box.lossyScale.x != 0f ? root.lossyScale.x / box.lossyScale.x : 1f;
-            box.anchoredPosition = _tooltipHome + new Vector2(shift * perUnit, 0f);
+            box.anchoredPosition = _tooltipHome + new Vector2(shift * perUnit, drop * perUnit);
         }
     }
 
@@ -268,8 +271,9 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     Canvas _tooltipCanvas;
 
-    // A kingdom's name with the plain one after it, "Swarm Raider (Crazy Ant)", can need a line more than
-    // the box holds in a kit's pixel font, which never shrinks under 20 px: the box grows up to fit the text.
+    // The box grows up to fit its text, in every look (FX4 12-10). The text had auto-sizing on, and that fought
+    // the fit: a taller box let the text grow a size again, and its last line spilled out under the box (Army's
+    // locked sixth card). So the text keeps one size, its smallest, and the box takes the height that text needs.
     void FitTooltip()
     {
         if (!(tooltipPanel.transform is RectTransform box))
@@ -280,15 +284,27 @@ public class TowerCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (_tooltipHeight <= 0f)
         {
             _tooltipHeight = box.sizeDelta.y;
+            _tooltipFontSize = tooltipText.enableAutoSizing ? tooltipText.fontSizeMin : tooltipText.fontSize;
         }
 
-        box.sizeDelta = new Vector2(box.sizeDelta.x, _tooltipHeight);
+        tooltipText.enableAutoSizing = false;
+        tooltipText.fontSize = _tooltipFontSize;
+        RectTransform textRect = tooltipText.rectTransform;
+        float width = box.sizeDelta.x + textRect.sizeDelta.x;
+        float textHeight = tooltipText.GetPreferredValues(tooltipText.text, width, 0f).y;
+        box.sizeDelta = new Vector2(box.sizeDelta.x, TooltipHeight(_tooltipHeight, textHeight, -textRect.sizeDelta.y));
         tooltipText.ForceMeshUpdate();
-        float over = tooltipText.textBounds.size.y - tooltipText.rectTransform.rect.height;
-        if (over > 0f)
-        {
-            box.sizeDelta = new Vector2(box.sizeDelta.x, _tooltipHeight + over + 4f);
-        }
+    }
+
+    float _tooltipFontSize;
+
+    /// <summary>
+    /// How tall the hover box is: its own height, or the text's height plus the space the box keeps above and
+    /// below the text when that is more. Whole units, rounded up.
+    /// </summary>
+    public static float TooltipHeight(float ownHeight, float textHeight, float padding)
+    {
+        return Mathf.Max(ownHeight, Mathf.Ceil(textHeight + Mathf.Max(0f, padding)));
     }
 
     /// <summary>The hover box text: the tower's name as a bigger bold first line, then its description.</summary>
