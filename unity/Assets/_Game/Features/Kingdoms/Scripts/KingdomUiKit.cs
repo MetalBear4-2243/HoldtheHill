@@ -37,6 +37,9 @@ namespace HoldTheHill.Features.Kingdoms
         /// </summary>
         public TMP_FontAsset HeavyLabelFont => _heavyLabelFont != null ? _heavyLabelFont : _bodyFont;
 
+        /// <summary>True for a kit with a heavy label font of its own (Army): its thin body font and dark label colour need it.</summary>
+        public bool HasOwnHeavyLabelFont => _heavyLabelFont != null;
+
         /// <summary>The piece in this slot, or null if the kit has none.</summary>
         public KitPiece Piece(KitSlot slot)
         {

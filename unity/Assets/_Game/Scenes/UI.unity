@@ -7879,6 +7879,10 @@ MonoBehaviour:
   _text: {fileID: 1498370087}
   _holdSeconds: 1.4
   _fadeSeconds: 0.5
+  _keepClear:
+  - {fileID: 1162418602}
+  - {fileID: 150496296}
+  _clearGap: 8
 --- !u!225 &395600067
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -14985,6 +14989,7 @@ MonoBehaviour:
   _role: 2
   _useKitColour: 1
   _colourFrom: 9
+  _labelPlate: 1
 --- !u!114 &792110138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20314,6 +20319,7 @@ MonoBehaviour:
   _role: 2
   _useKitColour: 1
   _colourFrom: 9
+  _labelPlate: 1
 --- !u!114 &1087933199
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34095,6 +34101,7 @@ MonoBehaviour:
   _role: 2
   _useKitColour: 1
   _colourFrom: 9
+  _labelPlate: 1
 --- !u!114 &1814667048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35866,6 +35873,7 @@ MonoBehaviour:
   _role: 2
   _useKitColour: 1
   _colourFrom: 9
+  _labelPlate: 1
 --- !u!1 &1892267734
 GameObject:
   m_ObjectHideFlags: 0

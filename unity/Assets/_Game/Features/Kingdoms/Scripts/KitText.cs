@@ -31,8 +31,32 @@ namespace HoldTheHill.Features.Kingdoms
         [Tooltip("A Body text that takes the kit's heavy label font when the kit has one (Army's body font is too thin for a button label).")]
         [SerializeField] private bool _heavyLabel;
 
+        [Tooltip("A small button's label (FX4 12-10). In a kit with a heavy label font of its own (Army) the label takes that font, "
+            + "at the largest whole-pixel size that fits, on a plain plate inside the button's frame: Army's frame lines "
+            + "are as dark as its label colour, and its frame leaves a small button almost no face. Other kits: no change.")]
+        [SerializeField] private bool _labelPlate;
+
+        [Tooltip("The plate's colour: Army's parchment tan, 7.8:1 under its black label.")]
+        [SerializeField] private Color _plateColour = new Color32(193, 148, 105, 255);
+
+        [Tooltip("How far inside the button the plate's edge sits, in canvas units (left and right, top and bottom).")]
+        [SerializeField] private Vector2 _plateInset = new Vector2(12f, 12f);
+
+        /// <summary>True for a small button's label that sits on a plate in a kit with a heavy label font.</summary>
+        public bool LabelPlate => _labelPlate;
+
+        /// <summary>True while the label is drawn on its plate.</summary>
+        public bool PlateShown => _plate != null && _plate.enabled;
+
         private TMP_Text _text;
         private bool _captured;
+        private UnityEngine.UI.Image _plate;
+        private bool _plated;
+        private string _platedText;
+        private float _platedTopSize;
+        private bool _originalAutoSize;
+        private TextWrappingModes _originalWrap;
+        private Vector4 _originalMargin;
 
         /// <summary>
         /// Sets up a KitText added in code: its role, and whether it takes the kit's text colour (false keeps
@@ -65,6 +89,13 @@ namespace HoldTheHill.Features.Kingdoms
         protected override void ApplyKit(KingdomUiKit kit)
         {
             Capture();
+            if (kit != null && _labelPlate && kit.HasOwnHeavyLabelFont)
+            {
+                ApplyPlate(kit);
+                return;
+            }
+
+            HidePlate();
             if (kit != null && _role == Role.Small)
             {
                 _themed = true;
@@ -97,6 +128,95 @@ namespace HoldTheHill.Features.Kingdoms
             _text.color = KitColour(kit);
         }
 
+        // The label in the kit's heavy font on a plate. The plate is a plain Image made once, drawn just under the
+        // label, inside the button's frame.
+        private void ApplyPlate(KingdomUiKit kit)
+        {
+            _themed = true;
+            _plated = true;
+            TMP_FontAsset font = kit.HeavyLabelFont;
+            _text.font = font;
+            _text.fontSharedMaterial = font.material;
+            _text.fontStyle = _originalStyle & ~(FontStyles.Bold | FontStyles.Italic);
+            _text.enableAutoSizing = false;
+            _text.textWrappingMode = TextWrappingModes.NoWrap;
+            _text.color = KitColour(kit);
+            _platedTopSize = PixelSize(_originalSize);
+            if (_plate == null && transform.parent is RectTransform button)
+            {
+                var go = new GameObject("Label Plate", typeof(RectTransform));
+                var rect = (RectTransform)go.transform;
+                rect.SetParent(button, false);
+                rect.SetSiblingIndex(transform.GetSiblingIndex());
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = _plateInset;
+                rect.offsetMax = -_plateInset;
+                go.layer = gameObject.layer;
+                _plate = go.AddComponent<UnityEngine.UI.Image>();
+                _plate.raycastTarget = false;
+            }
+
+            if (_plate != null)
+            {
+                _plate.color = _plateColour;
+                _plate.enabled = true;
+            }
+
+            _platedText = null;
+            FitPlate();
+        }
+
+        // The largest whole-pixel size at which the label fits the plate with a little air; never under two
+        // screen pixels per font pixel.
+        private void FitPlate()
+        {
+            _platedText = _text.text;
+            float room = _plate != null ? _plate.rectTransform.rect.width - 8f : _text.rectTransform.rect.width;
+            float high = _plate != null ? _plate.rectTransform.rect.height - 4f : _text.rectTransform.rect.height;
+            float size = _platedTopSize;
+            float step = KingdomUiKit.FontPixelSize;
+            _text.fontSize = size;
+            while (size > step * 2f)
+            {
+                Vector2 needs = _text.GetPreferredValues(_platedText);
+                if (needs.x <= room && needs.y <= high)
+                {
+                    break;
+                }
+
+                size -= step;
+                _text.fontSize = size;
+            }
+        }
+
+        // A label's words change while it shows (1x and 2x, "Set in amber" and "Refund"): it is fitted again.
+        private void LateUpdate()
+        {
+            if (_plated && !ReferenceEquals(_platedText, _text.text))
+            {
+                FitPlate();
+            }
+        }
+
+        private void HidePlate()
+        {
+            if (!_plated)
+            {
+                return;
+            }
+
+            _plated = false;
+            if (_plate != null)
+            {
+                _plate.enabled = false;
+            }
+
+            _text.enableAutoSizing = _originalAutoSize;
+            _text.textWrappingMode = _originalWrap;
+            _text.margin = _originalMargin;
+        }
+
         private Color KitColour(KingdomUiKit kit)
         {
             KitPiece piece = kit.Piece(_colourFrom);
@@ -125,6 +245,9 @@ namespace HoldTheHill.Features.Kingdoms
             _originalSizeMin = _text.fontSizeMin;
             _originalSizeMax = _text.fontSizeMax;
             _originalStyle = _text.fontStyle;
+            _originalAutoSize = _text.enableAutoSizing;
+            _originalWrap = _text.textWrappingMode;
+            _originalMargin = _text.margin;
             _captured = true;
         }
 
