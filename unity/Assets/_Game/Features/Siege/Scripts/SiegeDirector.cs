@@ -90,6 +90,8 @@ namespace HoldTheHill.Features.Siege
         private Request _request;
         private bool _isSiege;
         private float _elapsed;
+        private float _fightTime;
+        private bool _clockRuns;
         private float _drip;
         private float _releaseIn;
         private float _nextDigIn;
@@ -155,7 +157,13 @@ namespace HoldTheHill.Features.Siege
         // ---- ISiegeRun ----
 
         public bool CanCharge => _isSiege && Muster != null && Muster.Queue.Count > 0;
-        public float SecondsLeft => _tuning.TimerSeconds - Mathf.Max(0f, _elapsed - _tuning.WakeSeconds);
+        public float SecondsLeft => _tuning.TimerSeconds - _fightTime;
+
+        /// <summary>
+        /// False while the clock waits for the first charge (<see cref="SiegeTuning.FirstChargeGraceSeconds"/>): the
+        /// Honeydew drips, but the time does not run and the defenders do not dig in.
+        /// </summary>
+        public bool ClockRuns => _clockRuns;
         public int BroodLeft => Muster != null ? Muster.BroodLeft : 0;
         public int LivingAnts => _living + _marching.Count;
         public int Mustered => Muster != null ? Muster.Queue.Count : 0;
@@ -420,7 +428,7 @@ namespace HoldTheHill.Features.Siege
             BuildDefence(hillAt, campAt);
 
             _nextDigIn = _tuning.DigInSeconds;
-            RailFeed.SetObjective(string.Format(SiegeStrings.ObjectiveFormat, SiegeTuning.Clock(_tuning.TimerSeconds)));
+            RailFeed.SetObjective(string.Format(_tuning.FirstChargeGraceSeconds > 0f ? SiegeStrings.ObjectiveWaitingFormat : SiegeStrings.ObjectiveFormat, SiegeTuning.Clock(_tuning.TimerSeconds)));
             Lessons.RaiseFlag("siege");
             if (!Lessons.ShowOnce("siege-1"))
             {
@@ -572,6 +580,19 @@ namespace HoldTheHill.Features.Siege
                 Lessons.ShowOnce("siege-3");
             }
 
+            // The clock waits for the player's first charge, or for the grace to run out (play-test round 3):
+            // a person reads eight cards before the first click; the scripted player never did.
+            if (!_clockRuns && (_charged || _elapsed - _tuning.WakeSeconds >= _tuning.FirstChargeGraceSeconds))
+            {
+                _clockRuns = true;
+                _clockShown = -1; // the objective line changes its words
+            }
+
+            if (_clockRuns)
+            {
+                _fightTime += dt;
+            }
+
             // Honeydew drips in whole drops.
             _drip += dt * _tuning.DripPerSecond;
             if (_drip >= 1f)
@@ -588,7 +609,7 @@ namespace HoldTheHill.Features.Siege
             if (shown != _clockShown)
             {
                 _clockShown = shown;
-                RailFeed.SetObjective(string.Format(SiegeStrings.ObjectiveFormat, SiegeTuning.Clock(shown)));
+                RailFeed.SetObjective(string.Format(_clockRuns ? SiegeStrings.ObjectiveFormat : SiegeStrings.ObjectiveWaitingFormat, SiegeTuning.Clock(shown)));
                 Ticked?.Invoke(shown);
                 if (!_lastMinuteSaid && shown == 60)
                 {
@@ -671,7 +692,7 @@ namespace HoldTheHill.Features.Siege
 
         private void DigIn()
         {
-            float fightTime = _elapsed - _tuning.WakeSeconds;
+            float fightTime = _fightTime;
             if (!_digInWarned && fightTime >= _nextDigIn - _tuning.DigInWarningSeconds)
             {
                 _digInWarned = true;

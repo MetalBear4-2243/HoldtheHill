@@ -34,22 +34,34 @@ namespace HoldTheHill.Features.Siege
         public float WakeSeconds = 3f;
 
         /// <summary>
+        /// After the wake the clock waits for the player's first Charge, this long at most (play-test round 3,
+        /// 12-11, owner: "the siege mode needs to be easier"). The Honeydew drips while it waits; the time does
+        /// not run and the defenders do not dig in. A person reads the cards before the first click; the
+        /// scripted players never did, so their tables hid it. 0: the clock starts with the wake, as before.
+        /// </summary>
+        public float FirstChargeGraceSeconds = 20f;
+
+        /// <summary>
         /// The enemy hill's health at distance 0, and what each step of distance adds: 170 at step 1, 196 at
         /// step 3, 222 at step 5. 157 + 13 a step since KC part 2 (12-08, owner: "tighten the far siege"); it
         /// was 164 + 6 (170, 182, 194), and the Balanced bot broke the far hill with 33 s to spare. The lever is
         /// coarse: every hill from 206 to 224 leaves it 23 to 33 s, and 225 and more leave 12 s or less.
         /// 161 + 11 a step since FX4 (12-10): 172, 194, 216. At 222 the far hill sat on that edge: the Balanced bot
         /// broke it with its fifth charge or needed a sixth (14 s more), by where one defender happened to stand.
+        /// 140 + 13 a step since play-test round 3 (12-11, owner: "the siege mode needs to be easier"): 153, 179, 205.
+        /// The near and middle hills came down the most, so a sloppy cheap army breaks them too (it fell 4 to 13
+        /// short of the 194 middle hill); the far hill came down 5%.
         /// </summary>
-        public int HillHealthBase = 161;
-        public int HillHealthPerStep = 11;
+        public int HillHealthBase = 140;
+        public int HillHealthPerStep = 13;
 
         /// <summary>
         /// The Moon Hill has this many times a kingdom hill's health. The Moon is fought at step 6 (KC, 12-08),
         /// where a kingdom hill has 227 (235 before FX4); 1.0573 (was 1.0213) keeps the Moon Hill at 240, as it was at 1.20 before the far hills grew
         /// (all three threads must be cut to reach it; nothing weakens it since 12-10). It was 1.10 at step 9 on the 8 x 6 board (SG).
+        /// 1.0459 since play-test round 3 (12-11): the step 6 hill is 218 and the Moon Hill 228 (it was 240).
         /// </summary>
-        public float MoonHillFactor = 1.0573f;
+        public float MoonHillFactor = 1.0459f;
 
         /// <summary>
         /// The defence is counted in towers and levels, never in Honeydew, so a change to the shop's

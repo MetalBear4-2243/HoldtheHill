@@ -12,17 +12,21 @@ namespace HoldTheHill.Tests.Siege
     /// <summary>The siege's plain rules: the muster, the win and lose rule, the amber, the numbers.</summary>
     public class SiegeRulesTests
     {
-        // KC part 2 (12-08, owner: tighten the far siege): the far hills grew, the near hill and the Moon Hill did not.
+        // Play-test round 3 (12-11, owner: "the siege mode needs to be easier"): every hill came down, the near and
+        // middle ones the most, and the clock waits for the first charge. Before: 172, 194, 216 and a Moon Hill of 240.
         [Test]
-        public void HillHealth_NearStays_FarGrew_AndTheMoonHillKeepsItsTable()
+        public void HillHealth_IsLowerSincePlayTestRound3()
         {
             var tuning = new SiegeTuning();
-            Assert.AreEqual(172, tuning.HillHealth(1, false), "near (step 1): was 170");
-            Assert.AreEqual(194, tuning.HillHealth(3, false), "middle (step 3): was 196");
-            Assert.AreEqual(216, tuning.HillHealth(5, false), "far (step 5): was 222, off the edge of a sixth charge");
-            Assert.AreEqual(240, tuning.HillHealth(6, true, 1f), "the Moon Hill, three threads cut");
-            Assert.AreEqual(204, tuning.HillHealth(6, true, 0.85f), "four threads");
-            Assert.AreEqual(168, tuning.HillHealth(6, true, 0.7f), "all five");
+            Assert.AreEqual(153, tuning.HillHealth(1, false), "near (step 1): was 172");
+            Assert.AreEqual(179, tuning.HillHealth(3, false), "middle (step 3): was 194");
+            Assert.AreEqual(205, tuning.HillHealth(5, false), "far (step 5): was 216");
+            Assert.AreEqual(228, tuning.HillHealth(6, true, 1f), "the Moon Hill, three threads cut: was 240");
+            Assert.AreEqual(194, tuning.HillHealth(6, true, 0.85f), "a weakened Moon Hill keeps its share");
+            Assert.AreEqual(160, tuning.HillHealth(6, true, 0.7f));
+            Assert.AreEqual(20f, tuning.FirstChargeGraceSeconds, "the clock waits this long for the first charge");
+            Assert.AreEqual(180f, tuning.TimerSeconds, "the timer itself did not change");
+            Assert.AreEqual(0.65f, tuning.DefenderDamageFactor, 1e-5f, "nor did the defenders");
         }
 
         // Owner (12-08): the besieged hill never relies on its label or on colour alone.

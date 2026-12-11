@@ -183,7 +183,9 @@ namespace HoldTheHill.Tests
             Time.timeScale = 4f;
             yield return WaitGameSeconds(tuning.WakeSeconds + 2f);
             Assert.Greater(run.Wallet.Honeydew.Amount, before, "Honeydew drips in");
-            Assert.Less(siege.SecondsLeft, tuning.TimerSeconds, "the clock runs");
+            // Play-test round 3: the clock waits for the first charge (or the grace), so reading the cards costs no time.
+            Assert.IsFalse(siege.ClockRuns, "the clock waits for the first charge");
+            Assert.AreEqual(tuning.TimerSeconds, siege.SecondsLeft, 1e-3f, "no time has run");
 
             // A rich swarm: this test is about the flow, the balance runs are about the numbers.
             run.Wallet.Honeydew.Set(4000);
@@ -198,6 +200,9 @@ namespace HoldTheHill.Tests
                 sawAnts |= siege.LivingAnts > 0;
                 yield return null;
             }
+
+            Assert.IsTrue(siege.ClockRuns, "the first charge started the clock");
+            Assert.Less(siege.SecondsLeft, tuning.TimerSeconds, "the clock runs");
 
             Assert.IsTrue(sawAnts, "ants walked the road");
             Assert.Greater(bot.Charges, 0);
@@ -288,7 +293,7 @@ namespace HoldTheHill.Tests
 
             // Nothing is sent. Twenty times the clock: three minutes in about ten seconds.
             Time.timeScale = 20f;
-            float deadline = Time.time + siege.Tuning.TimerSeconds + siege.Tuning.WakeSeconds + 10f;
+            float deadline = Time.time + siege.Tuning.TimerSeconds + siege.Tuning.WakeSeconds + siege.Tuning.FirstChargeGraceSeconds + 10f;
             float realDeadline = Time.realtimeSinceStartup + 60f;
             while (run.Outcome == RunOutcome.Playing && Time.time < deadline && Time.realtimeSinceStartup < realDeadline)
             {
@@ -297,6 +302,7 @@ namespace HoldTheHill.Tests
 
             Assert.AreEqual(RunOutcome.Lost, run.Outcome);
             Assert.LessOrEqual(siege.SecondsLeft, 0f);
+            Assert.IsTrue(siege.ClockRuns, "with no charge the clock starts when the grace runs out");
             Assert.IsTrue(siege.LostToTime);
             Assert.AreEqual(siege.Tuning.Brood, siege.BroodLeft, "no ant was sent");
             int upgraded = 0;

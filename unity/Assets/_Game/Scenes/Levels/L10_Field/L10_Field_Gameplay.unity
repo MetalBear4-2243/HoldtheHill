@@ -851,9 +851,10 @@ MonoBehaviour:
     QueueCap: 12
     ReleaseGap: 0.4
     WakeSeconds: 3
-    HillHealthBase: 161
-    HillHealthPerStep: 11
-    MoonHillFactor: 1.0573
+    FirstChargeGraceSeconds: 20
+    HillHealthBase: 140
+    HillHealthPerStep: 13
+    MoonHillFactor: 1.0459
     DefendersBase: 3
     StepsPerExtraDefender: 3
     StartLevelsBase: 2

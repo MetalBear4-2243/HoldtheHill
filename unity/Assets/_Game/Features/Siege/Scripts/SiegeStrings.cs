@@ -9,6 +9,8 @@ namespace HoldTheHill.Features.Siege
         public const string Objective = "Break their hill";
         /// <summary>{0} = time left, e.g. "2:41".</summary>
         public const string ObjectiveFormat = "Break their hill\n{0} left";
+        /// <summary>{0} = the whole time. Shown until the first charge starts the clock.</summary>
+        public const string ObjectiveWaitingFormat = "Break their hill\n{0}, from your first charge";
 
         public const string EnemyHill = "Enemy hill";
         public const string MoonHill = "Moon Hill";

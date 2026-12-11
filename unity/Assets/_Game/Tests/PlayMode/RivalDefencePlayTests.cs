@@ -144,6 +144,9 @@ namespace HoldTheHill.Tests
         /// <summary>step:seed. Near and middle on one seed, far on two.</summary>
         public static readonly string[] BalanceRuns = { "1:11", "3:11", "5:11", "5:29" };
 
+        /// <summary>The Moon Hill's seeds for the same table (rival "moon", planned at the Moon's floor step).</summary>
+        public static readonly string[] MoonRuns = { "6:11", "6:29", "6:47", "6:83" };
+
         /// <summary>
         /// The siege table with each rival's own six-tower roster defending: the three strategies of
         /// <see cref="SiegeBot"/> against a near (step 1), a middle (step 3) and a far (step 5) hill.
@@ -152,12 +155,26 @@ namespace HoldTheHill.Tests
         public IEnumerator Balance_EveryRival(
             [Values("fire", "carpenter", "army")] string rival,
             [ValueSource(nameof(BalanceRuns))] string stepAndSeed,
-            [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy)
+            [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.CheapMix, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy)
+        {
+            yield return BalanceRun(rival, stepAndSeed, strategy);
+        }
+
+        /// <summary>The Moon Hill with the same four armies.</summary>
+        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log."), Timeout(900000)]
+        public IEnumerator Balance_MoonHill(
+            [ValueSource(nameof(MoonRuns))] string stepAndSeed,
+            [Values(SiegeBot.Strategy.SpamCheapest, SiegeBot.Strategy.CheapMix, SiegeBot.Strategy.Balanced, SiegeBot.Strategy.TanksThenDamage)] SiegeBot.Strategy strategy)
+        {
+            yield return BalanceRun("moon", stepAndSeed, strategy);
+        }
+
+        private static IEnumerator BalanceRun(string rival, string stepAndSeed, SiegeBot.Strategy strategy)
         {
             int step = int.Parse(stepAndSeed.Split(':')[0]);
             int seed = int.Parse(stepAndSeed.Split(':')[1]);
             KingdomRosterPlayTests.Lead(rival == "army" ? "fire" : "army");
-            yield return LoadSiege(new SiegeDirector.Request { KingdomId = rival, Step = step, Seed = seed });
+            yield return LoadSiege(new SiegeDirector.Request { KingdomId = rival, Moon = rival == "moon", Step = step, Seed = seed, HillStrength = 1f, Tuning = Candidate });
             LevelRun run = LevelRun.Current;
             SiegeDirector siege = SiegeDirector.Active;
             run.Wallet.Honeydew.Set(150);
@@ -172,10 +189,33 @@ namespace HoldTheHill.Tests
             }
 
             Time.captureDeltaTime = 0f;
-            Debug.Log($"[SiegeBalance] rival={rival} step={step} seed={seed} strategy={strategy} outcome={run.Outcome} "
+            Debug.Log($"[SiegeBalance] cand={CandidateName} rival={rival} step={step} seed={seed} strategy={strategy} outcome={run.Outcome} "
                       + $"secondsLeft={Mathf.Max(0f, siege.SecondsLeft):0} hill={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} "
                       + $"broodLeft={siege.BroodLeft} antsSent={siege.Muster.AntsSent} charges={bot.Charges} defenders=[{defenders}]");
         }
+
+        /// <summary>Other siege numbers than the scene's for the next balance runs, or null. Set from HTH_SIEGE_CAND ("hillBase,hillPerStep,moonFactor,defenderFactor,grace,timer").</summary>
+        private static SiegeTuning Candidate
+        {
+            get
+            {
+                string text = System.Environment.GetEnvironmentVariable("HTH_SIEGE_CAND");
+                if (string.IsNullOrEmpty(text))
+                {
+                    return null;
+                }
+
+                string[] p = text.Split(',');
+                var c = System.Globalization.CultureInfo.InvariantCulture;
+                return new SiegeTuning
+                {
+                    HillHealthBase = int.Parse(p[0], c), HillHealthPerStep = int.Parse(p[1], c), MoonHillFactor = float.Parse(p[2], c),
+                    DefenderDamageFactor = float.Parse(p[3], c), FirstChargeGraceSeconds = float.Parse(p[4], c), TimerSeconds = float.Parse(p[5], c),
+                };
+            }
+        }
+
+        private static string CandidateName => System.Environment.GetEnvironmentVariable("HTH_SIEGE_CAND") ?? "scene";
 
         private static string Names(SiegeDirector siege)
         {
