@@ -39,6 +39,9 @@ namespace HoldTheHill.Core.Stats
 
         public static float Get(StatId stat, float baseValue, string towerId = null) => _book.Get(stat, baseValue, towerId);
 
+        /// <summary>A stat with only the effects aimed at one tower: no global effects, no campaign bonus.</summary>
+        public static float GetForTower(StatId stat, float baseValue, string towerId) => _book.GetForTower(stat, baseValue, towerId);
+
         public static int GetInt(StatId stat, int baseValue, string towerId = null) => _book.GetInt(stat, baseValue, towerId);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

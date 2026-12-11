@@ -1,4 +1,5 @@
 using HoldTheHill.Features.Combat;
+using HoldTheHill.Features.Enemies;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Towers
@@ -70,6 +71,16 @@ namespace HoldTheHill.Features.Towers
         protected override StatusEffectData TickEffect()
         {
             return Burn.Effect(BurnPerSecond, _burnSeconds);
+        }
+
+        // Through the burn rule, so standing in the pool never cools a hotter burn from a tower.
+        protected override void ApplyTick(BasicEnemy enemy, StatusEffectData effect)
+        {
+            float burning = Burn.Set(enemy, BurnPerSecond, _burnSeconds);
+            if (burning > 0f)
+            {
+                ShowOverlay(enemy, burning);
+            }
         }
     }
 }

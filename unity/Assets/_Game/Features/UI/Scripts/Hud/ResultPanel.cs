@@ -200,10 +200,20 @@ namespace HoldTheHill.Features.UI
             // World Map: after a won fight with another fight waiting on the same hex, the same button
             // goes straight on to it ("Next fight", or "To the siege" after the sixth).
             _nextIsMapFight = false;
+            // With no kingdom leading and Boot Camp behind, the next fight would sell no kingdom's towers:
+            // the button goes home to the throne instead.
             if (outcome == RunOutcome.Won && CampaignSession.NextFightAvailable)
             {
                 hasNext = true;
-                _nextIsMapFight = true;
+                if (CampaignSession.NextFightNeedsKingdom)
+                {
+                    _nextIsKingdomChoice = true;
+                    _nextLevelId = null;
+                }
+                else
+                {
+                    _nextIsMapFight = true;
+                }
             }
 
             if (_next != null)

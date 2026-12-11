@@ -160,7 +160,21 @@ namespace HoldTheHill.Tests
                 Assert.AreEqual(fight == FightTuning.WedgesPerHex, saved.Owns(Home), $"after fight {fight}");
 
                 ResultPanel result = Result();
-                if (fight < FightTuning.WedgesPerHex)
+                if (fight == bootCamp.Length)
+                {
+                    // Audit 12-11: Boot Camp is won with no kingdom chosen, so the next fight (past Boot Camp)
+                    // waits for the throne; "Next fight" would sell no kingdom's towers.
+                    Assert.IsFalse(result.NextFightShown, "no map fight past Boot Camp without a kingdom");
+                    Assert.IsTrue(result.KingdomChoiceShown, "the throne is offered in its place");
+                    Assert.IsTrue(ColonyGrowth.Choose("fire"), "Boot Camp opened Fire");
+                    Press(result, "_backToMap");
+                    yield return WaitForMap();
+                    WorldMapScreen back = Map();
+                    Assert.IsTrue(back.Select(Home));
+                    before = run;
+                    back.PressAction();
+                }
+                else if (fight < FightTuning.WedgesPerHex)
                 {
                     Assert.IsTrue(result.NextFightShown, $"\"Next fight\" after fight {fight}");
                     Assert.AreEqual(CampaignStrings.NextFight, ButtonLabel(result, "_next"));

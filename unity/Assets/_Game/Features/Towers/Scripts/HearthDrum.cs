@@ -48,7 +48,7 @@ namespace HoldTheHill.Features.Towers
         public int KindledCount => _kindled.Count;
 
         /// <summary>The burn a kindled tower's hit sets, as a share of that hit per second.</summary>
-        public float Share => ShareFor(_tower != null ? _tower.Damage : 0f);
+        public float Share => ShareFor(_tower != null ? _tower.SupportStrength : 0f);
 
         /// <summary>The rule: a strength of 30 burns for 30% of the hit each second.</summary>
         public static float ShareFor(float strengthPercent)

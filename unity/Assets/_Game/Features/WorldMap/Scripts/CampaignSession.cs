@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HoldTheHill.Core;
+using HoldTheHill.Features.Kingdoms;
 using HoldTheHill.Features.Levels;
 using HoldTheHill.Features.PowerUps;
 using HoldTheHill.Features.UI;
@@ -25,6 +26,33 @@ namespace HoldTheHill.Features.WorldMap
 
         /// <summary>True when the next fight on the hex in play is its siege.</summary>
         public static bool NextFightIsSiege => MapBattle.NextFight == FightTuning.SiegeFight;
+
+        /// <summary>
+        /// True when the next fight on the hex in play needs a kingdom first: it is past Boot Camp and no kingdom
+        /// leads. The result panel then offers the throne in place of "Next fight".
+        /// </summary>
+        public static bool NextFightNeedsKingdom =>
+            NeedsKingdom(ColonyGrowth.HasChosen, MapBattle.IsTutorial && CampaignRules.BootCampLevelFor(MapBattle.NextFight) != null);
+
+        /// <summary>
+        /// The rule: every map fight past Boot Camp sells the leading kingdom's towers, so with no kingdom
+        /// chosen (a new player who won B4 on the map, or a save whose kingdom left the game) the throne
+        /// comes first. Boot Camp's lessons need no kingdom.
+        /// </summary>
+        public static bool NeedsKingdom(bool kingdomChosen, bool bootCampFight) => !kingdomChosen && !bootCampFight;
+
+        private static bool s_kingdomAsked;
+
+        /// <summary>
+        /// True once after <see cref="Launch"/> sent the player home to choose a kingdom; the nest then opens
+        /// the throne at once. Reading it clears it.
+        /// </summary>
+        public static bool TakeKingdomAsked()
+        {
+            bool asked = s_kingdomAsked;
+            s_kingdomAsked = false;
+            return asked;
+        }
 
         /// <summary>Starts the next fight of the hex in play. False when there is none or the loader is busy.</summary>
         public static bool LaunchNext()
@@ -52,6 +80,15 @@ namespace HoldTheHill.Features.WorldMap
             {
                 MapBattle.Clear();
                 MapBattle.Load(loader, bootCamp, FightRequest.ForTutorial(coord, fight));
+                return true;
+            }
+
+            // Past Boot Camp with no kingdom leading: the throne first, never the old shop (audit 12-11).
+            if (NeedsKingdom(ColonyGrowth.HasChosen, false))
+            {
+                MapBattle.Clear();
+                s_kingdomAsked = true;
+                loader.GoHome();
                 return true;
             }
 
@@ -172,6 +209,10 @@ namespace HoldTheHill.Features.WorldMap
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Layout = null;
+        private static void ResetStatics()
+        {
+            Layout = null;
+            s_kingdomAsked = false;
+        }
     }
 }

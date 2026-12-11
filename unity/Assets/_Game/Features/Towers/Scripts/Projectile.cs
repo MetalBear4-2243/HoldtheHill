@@ -84,6 +84,7 @@ namespace HoldTheHill.Features.Towers
         private BasicEnemy _target;
         private double _damage;
         private Tower _source;
+        private float _pierceReach;
         private Vector3 _direction;
         private float _age;
 
@@ -104,6 +105,16 @@ namespace HoldTheHill.Features.Towers
 
         public float BurstDamageShare => _burstDamageShare;
         public float PierceLength => _pierceLength;
+
+        /// <summary>
+        /// How far a piercing shot flies: its own length, or past the edge of its tower's reach when that is
+        /// further (a Mallet Drummer's scaffold, the skill tree), so a bug the tower aims at is never out of
+        /// the nail's way.
+        /// </summary>
+        public static float PierceReach(float pierceLength, float towerRange, float hitRadius)
+        {
+            return Mathf.Max(pierceLength, towerRange + hitRadius);
+        }
         public float DazzleSeconds => _dazzleSeconds;
         public float BurnShare => _burnShare;
         public float BurnSeconds => _burnSeconds;
@@ -121,6 +132,7 @@ namespace HoldTheHill.Features.Towers
         public void Launch(BasicEnemy target, double damage, Tower source)
         {
             _source = source;
+            _pierceReach = PierceReach(_pierceLength, source != null ? source.Range : 0f, _hitRadius);
             _target = target;
             _damage = damage;
             _age = 0f;
@@ -299,7 +311,8 @@ namespace HoldTheHill.Features.Towers
         // A piercing shot keeps its first heading and hits every enemy its step passes through, once each.
         private void Pierce(float step)
         {
-            step = Mathf.Min(step, _pierceLength - _flown);
+            float reach = Mathf.Max(_pierceReach, _pierceLength); // never shorter than authored, even if not launched
+            step = Mathf.Min(step, reach - _flown);
             Vector3 from = transform.position;
             Vector3 to = from + _direction * step;
             float reachSqr = _hitRadius * _hitRadius;
@@ -331,7 +344,7 @@ namespace HoldTheHill.Features.Towers
 
             transform.position = to;
             _flown += step;
-            if (_flown >= _pierceLength - 0.0001f)
+            if (_flown >= reach - 0.0001f)
             {
                 Destroy(gameObject);
             }

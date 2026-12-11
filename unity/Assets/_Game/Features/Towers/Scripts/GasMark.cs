@@ -47,7 +47,7 @@ namespace HoldTheHill.Features.Towers
         public BasicEnemy Marked { get; private set; }
 
         /// <summary>How much more a hit on the marked bug does now: 1 + Damage / 100.</summary>
-        public float Factor => FactorFor(_tower != null ? _tower.Damage : 0f);
+        public float Factor => FactorFor(_tower != null ? _tower.SupportStrength : 0f);
 
         /// <summary>The rule: a strength of 25 makes hits on the marked bug do 1.25 times as much. Never below 1.</summary>
         public static float FactorFor(float strengthPercent)

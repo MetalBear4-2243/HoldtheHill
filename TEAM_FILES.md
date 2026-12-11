@@ -118,3 +118,14 @@ On top of the rows above. Every change is additive unless it says otherwise. Pat
 ## The builders are frozen
 
 Since `65986ee83` (2026-12-08) scenes and prefabs are hand-edited assets. `Tools > Hold the Hill > Beta > Build All` and every other builder that writes a scene or a prefab refuse to run. Do not rerun one to change a file in these tables: edit the scene or prefab in the Editor and commit it. The list, the data-only builders that still run and the override are in `unity/Assets/_Game/Editor/BUILDERS_FROZEN.md`.
+
+## The audit fixes (nilly/audit-fixes, 2026-12-11)
+
+On top of the rows above. Paths are under `unity/Assets/_Game/`.
+
+### Adam
+
+| File | What changed |
+|---|---|
+| Features/Towers/Scripts/Tower.cs | new `SupportStrength`: the level's damage number with only effects aimed at this tower, for the four helper towers |
+| Features/Towers/Scripts/RallyAura.cs | the rally reads `SupportStrength`, not `Damage`, so the map's damage bonus no longer speeds it up (War Drum still does) |

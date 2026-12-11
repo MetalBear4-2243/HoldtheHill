@@ -128,6 +128,19 @@ namespace HoldTheHill.Features.Towers
         /// <summary>The overlay an enemy in the puddle wears.</summary>
         protected virtual string OverlayName => OverlayKind;
 
+        /// <summary>Gives one enemy in the puddle this tick's effect and its overlay. A burning pool burns by the burn rule instead (<see cref="FirePool"/>).</summary>
+        protected virtual void ApplyTick(BasicEnemy enemy, StatusEffectData effect)
+        {
+            enemy.ApplyStatusEffect(effect);
+            ShowOverlay(enemy, effect.Duration);
+        }
+
+        /// <summary>Shows the puddle's overlay on <paramref name="enemy"/> for <paramref name="seconds"/>.</summary>
+        protected void ShowOverlay(BasicEnemy enemy, float seconds)
+        {
+            StatusOverlay.Show(enemy, OverlayName, _overlayFrames, _overlayFrameSeconds, seconds);
+        }
+
         private void Awake()
         {
             _renderer = GetComponent<SpriteRenderer>();
@@ -221,8 +234,7 @@ namespace HoldTheHill.Features.Towers
                     continue;
                 }
 
-                enemy.ApplyStatusEffect(effect);
-                StatusOverlay.Show(enemy, OverlayName, _overlayFrames, _overlayFrameSeconds, effect.Duration);
+                ApplyTick(enemy, effect);
 
                 if (counting)
                 {

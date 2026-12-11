@@ -397,7 +397,7 @@ namespace HoldTheHill.Features.WorldMap
             {
                 BuffTotals totals = HexBuffs.Sum(_layout, _state);
                 _panel.ShowColony(HexBuffs.ColonyChips(_layout, totals), WorldMapStrings.ColonyEmpty);
-                _panel.ShowSecondary(WorldMapStrings.ChangeStart, _mode == Mode.TutorialPending);
+                _panel.ShowSecondary(WorldMapStrings.ChangeStart, _mode == Mode.TutorialPending && CampaignRules.CanChangeStart(_state));
             }
 
             ShowTopBar();
@@ -795,7 +795,7 @@ namespace HoldTheHill.Features.WorldMap
 
         void OnSecondaryPressed()
         {
-            if (_mode != Mode.TutorialPending) return;
+            if (_mode != Mode.TutorialPending || !CampaignRules.CanChangeStart(_state)) return;
             _state.ClearStart();
             WriteSave(CampaignSave.SaveCurrent(_state), "save");
             RefreshAll();

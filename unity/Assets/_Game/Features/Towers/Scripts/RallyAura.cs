@@ -20,7 +20,7 @@ namespace HoldTheHill.Features.Towers
         private float _untilNextPulse;
 
         /// <summary>The fire-rate factor a pulse gives now: 1 + Damage / 100.</summary>
-        public float Factor => FactorFor(_tower != null ? _tower.Damage : 0f);
+        public float Factor => FactorFor(_tower != null ? _tower.SupportStrength : 0f);
 
         /// <summary>The rule: a strength of 20 makes towers fire 1.2 times as fast. Never below 1.</summary>
         public static float FactorFor(float strengthPercent)

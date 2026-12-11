@@ -165,10 +165,11 @@ namespace HoldTheHill.Features.Home
         {
             SceneLoader loader = SceneLoader.Current;
             string last = loader != null ? loader.LastLevelId : null;
+            bool kingdomAsked = CampaignSession.TakeKingdomAsked(); // the World Map sent the player here to choose
 
             // A returning player lands where they left off: straight back to the World Map when it was the last
             // screen before the restart and the campaign goes on (CampaignResume). Asked once per launch.
-            if (CampaignResume.TakeLaunchResume() && last == null && loader != null)
+            if (!kingdomAsked && CampaignResume.TakeLaunchResume() && last == null && loader != null)
             {
                 loader.OpenWorldMap();
                 return;
@@ -181,7 +182,7 @@ namespace HoldTheHill.Features.Home
             // First run, step 2: back from Boot Camp, won, with no kingdom chosen yet: straight to the throne.
             QueensChamber throne = chamber != null ? chamber.GetComponent<QueensChamber>() : null;
             bool choiceDue = FirstRun.KingdomChoiceDue;
-            if (last != null && choiceDue && throne != null && _host != null)
+            if ((last != null || kingdomAsked) && choiceDue && throne != null && _host != null)
             {
                 OpenAtOnce(NestRoom.QueensChamber, chamber);
                 throne.OpenKingdoms();

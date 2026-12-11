@@ -5,8 +5,8 @@ using UnityEngine;
 namespace HoldTheHill.Features.Towers
 {
     /// <summary>
-    /// The Fire kingdom's burn: damage over time on an enemy, as one "Burn" status effect (the same name
-    /// the Wildfire perk uses), so a new burn restarts the old one and never stacks. The flames over the
+    /// The Fire kingdom's burn: damage over time on an enemy, as one "Burn" status effect (the Wildfire perk
+    /// and the Magma pool set it through <see cref="Set"/> too), so burns never stack and the hotter one wins. The flames over the
     /// enemy are a <see cref="StatusOverlay"/>.
     /// </summary>
     public static class Burn
@@ -49,12 +49,25 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Sets <paramref name="enemy"/> burning and shows the flames on it. A dead enemy is left alone.</summary>
         public static void Ignite(BasicEnemy enemy, float damagePerSecond, float seconds, Sprite[] overlayFrames, float overlayFrameSeconds)
         {
+            float burning = Set(enemy, damagePerSecond, seconds);
+            if (burning > 0f)
+            {
+                StatusOverlay.Show(enemy, OverlayKind, overlayFrames, overlayFrameSeconds, burning);
+            }
+        }
+
+        /// <summary>
+        /// Sets <paramref name="enemy"/> burning with no flames shown, by the one rule every burn goes through
+        /// (towers, the Magma pool, the Wildfire perk): a cooler burn never puts out a hotter one; the hotter of
+        /// the two goes on, for the longer time. Returns the seconds the burn now runs, or 0 when nothing was set.
+        /// </summary>
+        public static float Set(BasicEnemy enemy, float damagePerSecond, float seconds)
+        {
             if (enemy == null || !enemy.IsActive || damagePerSecond <= 0f || seconds <= 0f)
             {
-                return;
+                return 0f;
             }
 
-            // A cooler burn never puts out a hotter one: the hotter of the two goes on, for the longer time.
             if (enemy.TryGetStatusEffect(EffectName, out StatusEffectData current, out float left) && left > 0f)
             {
                 damagePerSecond = Hotter(damagePerSecond, current.DamagePerTick / current.SafeTickInterval);
@@ -62,7 +75,7 @@ namespace HoldTheHill.Features.Towers
             }
 
             enemy.ApplyStatusEffect(Effect(damagePerSecond, seconds));
-            StatusOverlay.Show(enemy, OverlayKind, overlayFrames, overlayFrameSeconds, seconds);
+            return seconds;
         }
     }
 }

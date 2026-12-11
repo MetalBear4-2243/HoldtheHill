@@ -166,6 +166,13 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Damage dealt per hit, with the skill tree and the campaign bonus.</summary>
         public float Damage => Stats.Get(StatId.TowerDamage, _damage, TowerId);
 
+        /// <summary>
+        /// A support tower's strength (Raid Bugler, Mallet Drummer, Hearth Drummer, Gas Sapper): its level's damage
+        /// number with only the skill tree effects aimed at this tower. Global damage effects and the map's damage
+        /// bonus make attacks hit harder; they do not make a helper help more.
+        /// </summary>
+        public float SupportStrength => Stats.GetForTower(StatId.TowerDamage, _damage, TowerId);
+
         /// <summary>Seconds between attacks.</summary>
         public float FireInterval => _fireInterval;
 

@@ -52,6 +52,14 @@ namespace HoldTheHill.Features.WorldMap
             "L00_TutorialHill", "B2_KnowYourAnts", "B3_WeatherTheHill", "B4_RoyalDecree",
         };
 
+        /// <summary>
+        /// True while the player may pick another start hex: a start is chosen, and no fight past Boot Camp on it
+        /// is won yet. Once a generated fight is won its first-win amber is paid, so changing start and winning
+        /// it again would pay it twice (audit 12-11).
+        /// </summary>
+        public static bool CanChangeStart(CampaignState state) =>
+            state != null && state.HasStart && !state.TutorialWon && state.WinsOn(state.Start) <= BootCampLevels.Length;
+
         /// <summary>The Boot Camp level that is fight <paramref name="fight"/> of the start hex, or null for fights 5 to 7.</summary>
         public static string BootCampLevelFor(int fight) =>
             fight >= 1 && fight <= BootCampLevels.Length ? BootCampLevels[fight - 1] : null;

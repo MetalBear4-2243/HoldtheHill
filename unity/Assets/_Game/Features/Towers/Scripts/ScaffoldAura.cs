@@ -28,7 +28,7 @@ namespace HoldTheHill.Features.Towers
         private float _untilNextBeat;
 
         /// <summary>The range factor a beat gives now: 1 + Damage / 100.</summary>
-        public float Factor => FactorFor(_tower != null ? _tower.Damage : 0f);
+        public float Factor => FactorFor(_tower != null ? _tower.SupportStrength : 0f);
 
         /// <summary>The rule: a strength of 15 makes towers reach 1.15 times as far. Never below 1.</summary>
         public static float FactorFor(float strengthPercent)
