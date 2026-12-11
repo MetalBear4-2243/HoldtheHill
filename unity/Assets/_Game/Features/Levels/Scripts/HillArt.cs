@@ -73,6 +73,27 @@ namespace HoldTheHill.Features.Levels
             { "moon_hill", 77f }, { "moon_hill_thread", 77f },
         };
 
+        /// <summary>
+        /// Every friendly hill (the plain mound too) is drawn with its gate on its left side, so it suits a
+        /// road that reaches it from the left. True when the hill must be mirrored (SpriteRenderer.flipX) for
+        /// its gate to face a road that lies in <paramref name="towardRoad"/> from it; the sprites pivot on
+        /// their middle across, so a mirrored hill's gate is still on the road line. A road straight up or
+        /// down keeps the drawn side.
+        /// </summary>
+        public static bool GateNeedsMirror(Vector2 towardRoad)
+        {
+            return towardRoad.x > 0.01f;
+        }
+
+        /// <summary>
+        /// The enemy ant hill is drawn with its mouth on its right side. True when it must be mirrored for the
+        /// mouth to face a road that lies in <paramref name="towardRoad"/> from it.
+        /// </summary>
+        public static bool MouthNeedsMirror(Vector2 towardRoad)
+        {
+            return towardRoad.x < -0.01f;
+        }
+
         [Tooltip("One per kingdom that has a drawn hill.")]
         public List<Hill> Hills = new List<Hill>();
 

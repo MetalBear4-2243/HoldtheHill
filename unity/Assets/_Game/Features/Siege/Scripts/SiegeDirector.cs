@@ -386,6 +386,21 @@ namespace HoldTheHill.Features.Siege
                     _camp.sprite = own.Idle[0];
                     _camp.color = Color.white;
                 }
+
+                // A hill is drawn with its gate on its left, for the road's end. The camp is at the road's
+                // start, so it is mirrored when the road leaves it to the right: the gate faces the road.
+                _camp.flipX = HillArt.GateNeedsMirror(RoadFrom(campAt, fromStart: true));
+            }
+
+            if (_hillView != null)
+            {
+                SpriteRenderer hill = _hillView.GetComponentInChildren<SpriteRenderer>();
+                if (hill != null && HillArt.GateNeedsMirror(RoadFrom(hillAt, fromStart: false)))
+                {
+                    // No battlefield has a road that reaches the hill from the right today. If one ever does,
+                    // the hill turns its gate to it; its thread collar and flag are not mirrored with it.
+                    hill.flipX = true;
+                }
             }
 
             if (_thread != null)
@@ -414,6 +429,34 @@ namespace HoldTheHill.Features.Siege
 
             Began?.Invoke(this);
             Changed?.Invoke();
+        }
+
+        /// <summary>The picture at the road's start: the player's camp in a siege.</summary>
+        public SpriteRenderer Camp => _camp;
+
+        // The way the road runs from a hill at one of its ends: from its first point to the next one, or from
+        // its last point back to the one before. Zero when there is no road.
+        private Vector2 RoadFrom(Vector3 hill, bool fromStart)
+        {
+            IReadOnlyList<Vector3> points = _path != null ? _path.Waypoints : null;
+            if (points == null || points.Count < 2)
+            {
+                return Vector2.zero;
+            }
+
+            // The first stretch can be shorter than a pixel on a hand-drawn road: take the first point that is
+            // clear of the hill.
+            for (int step = 1; step < points.Count; step++)
+            {
+                Vector3 next = fromStart ? points[step] : points[points.Count - 1 - step];
+                Vector2 toward = next - hill;
+                if (toward.sqrMagnitude > 0.25f)
+                {
+                    return toward;
+                }
+            }
+
+            return Vector2.zero;
         }
 
         private void MakeLabel(string text, Vector3 at, Color colour)
