@@ -68,7 +68,7 @@ namespace HoldTheHill.Features.WorldMap
         const float ChoosingDimShade = 0.6f;
         const float WonFillAlpha = 0.55f;
         const float WaitingWedgeShade = 0.35f;
-        const float PulseSeconds = 1f;
+        // The next wedge breathes on the shared Glimmer (Core/Animation/Glimmer.cs); it keeps no period of its own.
 
         static readonly Vector3 BuffBadgePosition = new Vector3(0.2f, -0.2f, 0f);
         const float BuffBadgeScale = 0.45f;
@@ -332,7 +332,7 @@ namespace HoldTheHill.Features.WorldMap
         const float ArrowPlaceShare = 1.03f;
         const float ArrowNudge = 2f / 128f;
 
-        // The next wedge's outline and glow breathe (1 s loop) and its arrow nudges in on the beat; the siege
+        // The next wedge's outline and glow breathe (the shared Glimmer, 2.8 s) and its arrow nudges in on the beat; the siege
         // badge plays its frames; the collar on an old-art hex breathes. Unscaled time: the map has no game clock.
         void Update()
         {
@@ -340,7 +340,7 @@ namespace HoldTheHill.Features.WorldMap
             // Reduce Motion: everything holds still at full strength (frame 0 of each animation).
             bool still = HoldTheHill.Core.Settings.GameSettingsBridge.ReducedMotion;
             float time = still ? 0f : Time.unscaledTime;
-            float wave = still ? 1f : 0.5f + 0.5f * Mathf.Cos(time * (2f * Mathf.PI / PulseSeconds));
+            float wave = HoldTheHill.Core.Animation.Glimmer.Wave();   // the shared slow swell (play-test 1: 1 s read as flashing)
             if (_pulsingFill != null)
             {
                 _pulsingFill.color = WithAlpha(NextColour, Mathf.Lerp(0.15f, 0.4f, wave));
@@ -349,8 +349,8 @@ namespace HoldTheHill.Features.WorldMap
             if (_pulsing != null)
             {
                 // Sky blue to white and back, so the outline pulses in colour as well as strength.
-                Color c = Color.Lerp(NextColour, Color.white, 1f - wave);
-                c.a = Mathf.Lerp(0.7f, 1f, wave);
+                Color c = Color.Lerp(NextColour, Color.white, 0.6f * (1f - wave));
+                c.a = Mathf.Lerp(0.8f, 1f, wave);
                 _pulsing.color = c;
             }
 
@@ -367,7 +367,7 @@ namespace HoldTheHill.Features.WorldMap
 
             if (_pulsingMarker != null)
             {
-                _pulsingMarker.transform.localScale = Vector3.one * Mathf.Lerp(0.9f, 1.15f, wave);
+                _pulsingMarker.transform.localScale = Vector3.one * Mathf.Lerp(0.96f, 1.04f, wave);
             }
         }
 

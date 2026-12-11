@@ -93,7 +93,7 @@ namespace HoldTheHill.Features.UI
 
             // Unscaled: the wedge keeps breathing under the pause menu.
             Color colour = _current;
-            colour.a = 0.55f + 0.45f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f));
+            colour.a = 0.7f + 0.3f * HoldTheHill.Core.Animation.Glimmer.Wave();   // slow shared swell, not a 1 s blink
             _wedges[_pulsing].color = colour;
         }
     }

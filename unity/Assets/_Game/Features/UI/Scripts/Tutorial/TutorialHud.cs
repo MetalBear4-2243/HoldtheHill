@@ -28,11 +28,10 @@ namespace HoldTheHill.Features.UI
         [Tooltip("The ring that marks the target. Its parent must be a screen-space overlay canvas.")]
         [SerializeField] private RectTransform _pointer;
 
-        [Tooltip("How much the ring grows and shrinks, as a share of its size.")]
-        [SerializeField, Range(0f, 0.5f)] private float _pulse = 0.18f;
+        [Tooltip("How faint the ring gets at the low point of its slow glimmer (1 = no change).")]
+        [SerializeField, Range(0.3f, 1f)] private float _glimmerLow = 0.6f;
 
-        [Tooltip("Pulses per second.")]
-        [SerializeField, Min(0.1f)] private float _pulseRate = 1.6f;
+        private Graphic _pointerGraphic;
 
         [Header("Targets on the HUD")]
         [SerializeField] private RectTransform _nextWaveButton;
@@ -139,8 +138,18 @@ namespace HoldTheHill.Features.UI
             }
 
             _pointer.position = point;
-            float scale = 1f + _pulse * Mathf.Sin(Time.unscaledTime * _pulseRate * Mathf.PI * 2f);
-            _pointer.localScale = new Vector3(scale, scale, 1f);
+            // Play-test 1 (12-10): the ring grew and shrank 1.6 times a second, which read as flashing. It keeps
+            // its size now and glimmers on the shared slow swell (still at full strength with Reduce Motion).
+            _pointer.localScale = Vector3.one;
+            if (_pointerGraphic == null)
+            {
+                _pointerGraphic = _pointer.GetComponent<Graphic>();
+            }
+
+            if (_pointerGraphic != null)
+            {
+                _pointerGraphic.canvasRenderer.SetAlpha(Mathf.Lerp(_glimmerLow, 1f, HoldTheHill.Core.Animation.Glimmer.Wave()));
+            }
         }
 
         private bool TryGetScreenPoint(TutorialStep step, out Vector2 point)

@@ -198,7 +198,7 @@ namespace HoldTheHill.Features.UI
             // The held icon breathes (unscaled, so it keeps going under a pause): "this can be clicked".
             if (_pulsing)
             {
-                float scale = 1f + 0.1f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
+                float scale = 1f + 0.05f * HoldTheHill.Core.Animation.Glimmer.Wave();   // slow shared swell
                 _icon.rectTransform.localScale = new Vector3(scale, scale, 1f);
             }
         }

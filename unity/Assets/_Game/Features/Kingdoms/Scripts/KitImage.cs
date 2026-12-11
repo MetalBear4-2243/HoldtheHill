@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Animation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,15 +6,21 @@ namespace HoldTheHill.Features.Kingdoms
 {
     /// <summary>
     /// Draws one kit piece on this Image: 9-sliced pieces stretch to the rect with their borders at the kit's
-    /// 3x scale, fixed pieces keep their shape. Animated pieces play their frames on unscaled time, so they keep
-    /// moving while the game is paused. With no kit the Image goes back to its own sprite, colour and settings.
+    /// 3x scale, fixed pieces keep their shape. A piece drawn with animation frames holds its first frame and
+    /// glimmers: its brightness swells slowly on the shared <see cref="Glimmer"/> (unscaled time, so it keeps going
+    /// while the game is paused; still with Reduce Motion). With no kit the Image goes back to its own sprite,
+    /// colour and settings.
     /// </summary>
+    /// <remarks>
+    /// Play-test 1 (2026-12-10): the frames used to be swapped every 0.13 to 0.2 s, which read as a flashing
+    /// border (the plain kit's bright edge mark jumped round every panel and button). The frames stay in the kit.
+    /// </remarks>
     [RequireComponent(typeof(Image))]
     public class KitImage : KitElement
     {
         [SerializeField] private KitSlot _slot = KitSlot.Panel;
 
-        [Tooltip("Play the piece's animation frames. Off holds frame 0.")]
+        [Tooltip("Let an animated piece glimmer (a slow swell of brightness). Off keeps it flat.")]
         [SerializeField] private bool _animate = true;
 
         private Image _image;
@@ -29,7 +36,13 @@ namespace HoldTheHill.Features.Kingdoms
 
         private KitPiece _piece;
         private int _frame;
-        private float _timer;
+        private int _glimmerStep = -1;
+
+        /// <summary>How many brightness steps the swell is drawn in (a step redraws the Image; a smooth value would every frame).</summary>
+        public const int GlimmerSteps = 16;
+
+        /// <summary>True while this piece glimmers: an animated piece with the glimmer left on.</summary>
+        public bool Glimmers => _piece != null && _animate && _piece.IsAnimated;
 
         public KitSlot Slot => _slot;
 
@@ -48,7 +61,7 @@ namespace HoldTheHill.Features.Kingdoms
 
             _piece = piece;
             _frame = 0;
-            _timer = 0f;
+            _glimmerStep = -1;
             // F6 (12-08): Tiled, not Sliced. The kit borders are period-aligned, so the edge motifs (flames, snow,
             // studs) repeat whole; Sliced stretched them into smears. The sprites are imported Full Rect for this.
             _image.type = piece.Sliced ? Image.Type.Tiled : Image.Type.Simple;
@@ -87,27 +100,22 @@ namespace HoldTheHill.Features.Kingdoms
 
         private void Update()
         {
-            if (_piece == null || !_animate || !_piece.IsAnimated)
+            if (!Glimmers)
             {
                 return;
             }
 
-            _timer += Time.unscaledDeltaTime;
-            float hold = _piece.Seconds(_frame);
-            if (_timer < hold)
+            // The same swell for every piece on screen, in a few steps so the Image is redrawn a few times a
+            // second, not every frame.
+            int step = Mathf.RoundToInt(Glimmer.Wave() * GlimmerSteps);
+            if (step == _glimmerStep)
             {
                 return;
             }
 
-            int frame = _frame;
-            while (_timer >= hold)
-            {
-                _timer -= hold;
-                frame = (frame + 1) % _piece.Frames.Count;
-                hold = _piece.Seconds(frame);
-            }
-
-            ShowFrame(frame);
+            _glimmerStep = step;
+            float light = Glimmer.Brightness(step / (float)GlimmerSteps);
+            _image.color = new Color(light, light, light, 1f);
         }
 
         private void ShowFrame(int frame)

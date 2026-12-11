@@ -135,7 +135,8 @@ namespace HoldTheHill.Features.UI
             }
 
             // Unscaled, so the pips keep breathing while the game is paused.
-            float size = 1f + _pulse * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f));
+            // Slow and small (play-test 1): the shared swell, a third of the old size change.
+            float size = 1f + _pulse / 3f * HoldTheHill.Core.Animation.Glimmer.Wave();
             for (int i = _cleared; i < _started && i < _pips.Length; i++)
             {
                 _pips[i].rectTransform.localScale = new Vector3(size, size, 1f);

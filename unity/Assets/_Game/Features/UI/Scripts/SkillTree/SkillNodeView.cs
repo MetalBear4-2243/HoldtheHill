@@ -223,7 +223,7 @@ namespace HoldTheHill.Features.UI
                 if (_selected)
                 {
                     // Through the renderer's alpha, so the breathing does not dirty the graphic every frame.
-                    float breathe = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 4f);
+                    float breathe = 0.8f + 0.2f * HoldTheHill.Core.Animation.Glimmer.Wave();   // the shared slow swell
                     _focus.canvasRenderer.SetAlpha(breathe);
                 }
             }
