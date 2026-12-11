@@ -1,0 +1,47 @@
+{
+ "frames": [
+  {
+   "filename": "range_ring_256 ring 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/fixes",
+  "image": "range_ring_256.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 256,
+   "h": 256
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "ring",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "note": "white: tint in code. 4 px dashes with a black keyline (was 2 px)."
+ }
+}

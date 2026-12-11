@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_Antlion
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 1
+  _displayName: Antlion
+  _icon: {fileID: 21300000, guid: 81f6698145b76894b8292749cc5ff7a8, type: 3}
+  _description: 'Stops to dig a sand pit that stuns towers. Its shield is down while it digs.
+
+    Tip: Hit it while it digs.'
+  _personality: The Antlion drops its shield to dig. Hit it then.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 3440181652346664677, guid: 43eae7b07545aad46921586f8edaa5d5, type: 3}
+  _health: 600
+  _damage: 40
+  _speed: 0.7

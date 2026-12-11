@@ -54,7 +54,7 @@ namespace HoldTheHill.Features.Enemies
         {
             if (_body != null && Data != null)
             {
-                _body.sprite = Data.SpriteFor(Boss.Shade);
+                _body.sprite = Data.WalkFrame(Boss.Shade, Time.time);
             }
         }
 
@@ -88,8 +88,8 @@ namespace HoldTheHill.Features.Enemies
                 return;
             }
 
-            // The sprite's head points up, so straight up is 0 degrees.
-            float target = Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg - 90f;
+            // Turned by the way the art faces: 90 for a head-up picture, 0 for a head-right sheet.
+            float target = Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg - Data.ArtFacingDegrees;
             float current = _body.transform.localEulerAngles.z;
             float next = Mathf.MoveTowardsAngle(current, target, Data.TurnDegreesPerSecond * Time.deltaTime);
             _body.transform.localRotation = Quaternion.Euler(0f, 0f, next);

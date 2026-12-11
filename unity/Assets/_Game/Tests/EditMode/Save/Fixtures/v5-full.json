@@ -1,0 +1,63 @@
+{
+    "version": 5,
+    "levels": [
+        {
+            "id": "L00_TutorialHill",
+            "completed": true,
+            "bestHillHealth": 1.0
+        },
+        {
+            "id": "L01_Meadow",
+            "completed": true,
+            "bestHillHealth": 0.5
+        }
+    ],
+    "chosenKingdom": "carpenter",
+    "unlockedKingdoms": [
+        "fire",
+        "carpenter",
+        "winter",
+        "leafcutter"
+    ],
+    "newKingdoms": [
+        "leafcutter"
+    ],
+    "kingdomOrder": [
+        "bighead",
+        "trapjaw",
+        "argentine",
+        "redwood",
+        "field",
+        "bull",
+        "crazy",
+        "sugar",
+        "goo",
+        "leafcutter",
+        "odorous",
+        "grease",
+        "acrobat",
+        "turtle",
+        "pharaoh",
+        "army"
+    ],
+    "kingdomSeed": 1781473376,
+    "colonyGrowth": 0,
+    "amber": 23,
+    "ownedNodes": [
+        "economy",
+        "fire",
+        "control"
+    ],
+    "campaignJson": "{\"Version\":2,\"LayoutId\":\"handmade-v1\",\"HasStart\":true,\"Start\":{\"Q\":-2,\"R\":5},\"Owned\":[{\"Q\":-2,\"R\":5}],\"BeatenBosses\":[],\"Progress\":[{\"Coord\":{\"Q\":-2,\"R\":5},\"Wins\":6,\"SiegeWon\":false,\"Tried\":false},{\"Coord\":{\"Q\":-1,\"R\":4},\"Wins\":3,\"SiegeWon\":false,\"Tried\":true}],\"SeveredLinks\":[\"leafcutter\"],\"MoonQueenBeaten\":false}",
+    "campaignImported": true,
+    "seenCards": [
+        "enemy-basic",
+        "enemy-scarab"
+    ],
+    "seenLessons": [
+        "place",
+        "upgrade",
+        "map",
+        "map-border"
+    ]
+}

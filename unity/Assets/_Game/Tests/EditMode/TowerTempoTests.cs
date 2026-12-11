@@ -7,6 +7,37 @@ namespace HoldTheHill.Tests
     {
         private const float Frame = 1f / 60f;
 
+        [TearDown]
+        public void ResetFactors()
+        {
+            TowerTempo.CampaignFactor = 1f;
+            TowerTempo.FrenzyFactor = 1f;
+        }
+
+        [Test]
+        public void FireRateFactor_IsCampaignTimesFrenzy()
+        {
+            TowerTempo.CampaignFactor = 1.06f;
+            TowerTempo.FrenzyFactor = 2f;
+            Assert.AreEqual(2.12f, TowerTempo.FireRateFactor, 1e-5f);
+        }
+
+        [Test]
+        public void FrenzyEnding_ReturnsToCampaignBase()
+        {
+            TowerTempo.CampaignFactor = 1.06f;
+            TowerTempo.FrenzyFactor = 2f;
+            TowerTempo.FrenzyFactor = 1f;
+            Assert.AreEqual(1.06f, TowerTempo.FireRateFactor, 1e-5f);
+        }
+
+        [Test]
+        public void CampaignFactor_ClampsBelowOne()
+        {
+            TowerTempo.CampaignFactor = 0.5f;
+            Assert.AreEqual(1f, TowerTempo.CampaignFactor);
+        }
+
         [Test]
         public void NextCooldown_KeepsThePartOfTheFrameTheShotWasLateBy()
         {

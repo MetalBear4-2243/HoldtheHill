@@ -27,23 +27,36 @@ namespace HoldTheHill.EditorTools
         private const string CentipedePath = EnemyPrefabFolder + "/Enemy_Centipede.prefab";
         private const string QueenMantisPath = EnemyPrefabFolder + "/Enemy_QueenMantis.prefab";
 
+        /// <summary>
+        /// The Centipede head's health (Beta balance, DESIGN 9.2: 60 became 150; BAL2 pass: 120). Each split halves
+        /// it, so the seven parts are 120 + 2 x 60 + 4 x 30 = 360 in all.
+        /// </summary>
+        internal const double CentipedeHealth = 120.0;
+
         /// <summary>Seconds between the last ordinary enemy of a boss wave and the boss itself.</summary>
         private const float GapBeforeBoss = 3f;
 
         private static readonly (string id, string waves, string boss)[] Levels =
         {
-            ("L00_TutorialHill", $"{WaveDataFolder}/L00_TutorialHill_Waves.asset", CentipedePath),
+            // L00 is Boot Camp B1 First Dig now, with no boss; the Centipede moves to B4 (docs/TUTORIAL_PLAN.md).
             ("L01_Meadow", $"{WaveDataFolder}/L01_Meadow_Waves.asset", QueenMantisPath),
         };
 
         [MenuItem("Tools/Hold the Hill/Alpha/Build Bosses (Centipede, Queen Mantis, last waves)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaBossesBuilder)))
+            {
+                return;
+            }
+
             Sprite circle = AlphaCoreLoopBuilder.EnsureSprite("Circle", circle: true);
             AlphaCoreLoopBuilder.EnsureFolder(EnemyPrefabFolder);
 
             EnsureCentipedePrefab(circle);
+            ApplyCentipedeHealth();
             QueenMantisBuilder.EnsurePrefab();
+            QueenMantisBuilder.ApplyHealth();
             AssetDatabase.SaveAssets();
 
             for (int i = 0; i < Levels.Length; i++)
@@ -59,6 +72,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaBossesBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaBossesBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 
@@ -75,7 +93,7 @@ namespace HoldTheHill.EditorTools
             GameObject go = NewBossObject("Enemy_Centipede", circle, new Color(0.6f, 0.15f, 0.1f), 0.9f);
             var centipede = go.AddComponent<CentipedeEnemy>();
             var so = new SerializedObject(centipede);
-            so.FindProperty("_maxHealth").doubleValue = 60.0;
+            so.FindProperty("_maxHealth").doubleValue = CentipedeHealth;
             so.FindProperty("_damage").intValue = 20;
             so.FindProperty("_moveSpeed").floatValue = 1.1f;
             so.FindProperty("_splitsRemaining").intValue = 2;
@@ -95,6 +113,32 @@ namespace HoldTheHill.EditorTools
             Object.DestroyImmediate(go);
             Debug.Log("Made Enemy_Centipede (CentipedeEnemy + CentipedeSpeedUp; two splits, seven parts in all).");
             return prefab;
+        }
+
+        /// <summary>
+        /// Writes <see cref="CentipedeHealth"/> onto the Centipede prefab that exists. The boss's
+        /// health is a balance number this builder owns, so it is the one field of the kept prefab
+        /// that a rerun does change. Build Beta Enemies calls this too.
+        /// </summary>
+        internal static void ApplyCentipedeHealth()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CentipedePath);
+            CentipedeEnemy centipede = prefab != null ? prefab.GetComponent<CentipedeEnemy>() : null;
+            if (centipede == null)
+            {
+                Debug.LogWarning("Enemy_Centipede is missing; run Build Bosses first. Its health was not set.");
+                return;
+            }
+
+            var so = new SerializedObject(centipede);
+            SerializedProperty health = so.FindProperty("_maxHealth");
+            if (health.doubleValue != CentipedeHealth)
+            {
+                Debug.Log($"Enemy_Centipede: health {health.doubleValue} -> {CentipedeHealth}.");
+                health.doubleValue = CentipedeHealth;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SavePrefabAsset(prefab);
+            }
         }
 
         private static GameObject NewBossObject(string name, Sprite sprite, Color color, float scale)

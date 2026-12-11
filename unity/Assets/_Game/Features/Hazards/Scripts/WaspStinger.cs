@@ -31,6 +31,11 @@ namespace HoldTheHill.Features.Hazards
             _baseScale = transform.localScale;
         }
 
+        private void Start()
+        {
+            HazardAnnouncer.Warn(HazardKind.Stinger, _fuse, transform.position);
+        }
+
         private void Update()
         {
             _age += Time.deltaTime;
@@ -42,6 +47,7 @@ namespace HoldTheHill.Features.Hazards
             }
 
             Burst();
+            HazardAnnouncer.Start(HazardKind.Stinger, transform.position);
             Destroy(gameObject);
         }
 

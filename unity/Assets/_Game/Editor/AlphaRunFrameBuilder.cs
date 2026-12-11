@@ -4,6 +4,7 @@ using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
 using HoldTheHill.Features.Towers;
 using HoldTheHill.Features.UI;
+using HoldTheHill.Features.WorldMap;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -53,6 +54,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Run Frame (HUD, keys, win and lose)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaRunFrameBuilder)))
+            {
+                return;
+            }
+
             Sprite circle = AlphaCoreLoopBuilder.EnsureSprite("Circle", circle: true);
 
             Scene gameplay = EditorSceneManager.OpenScene(GameplayScenePath, OpenSceneMode.Single);
@@ -76,6 +82,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaRunFrameBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaRunFrameBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 
@@ -251,8 +262,9 @@ namespace HoldTheHill.EditorTools
             }
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = ReferenceResolution;
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            // Expand keeps the whole 1920x1080 layout on screen at every aspect: narrower screens (4:3, 5:4)
+            // get a taller canvas instead of a narrower one, so the bottom bar's eight cards keep their width.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             RectTransform hud = EnsureStretchedChild(canvas.transform, "HUD", uiLayer);
             EnsureHoneydewLabel(scene, hud, uiLayer);
@@ -261,6 +273,7 @@ namespace HoldTheHill.EditorTools
             EnsureQueenBar(scene, hud, uiLayer);
             EnsureNextWaveButton(scene, canvas, hud, uiLayer);
             EnsurePauseMenu(scene, canvas.transform, uiLayer);
+            SettingsMenuBuilder.EnsurePauseSettings(scene, uiLayer);
             EnsureResultPanel(scene, canvas.transform, uiLayer);
             EnsureHudPanel(scene, canvas, hud);
         }
@@ -440,6 +453,7 @@ namespace HoldTheHill.EditorTools
             ResultPanel result = FindInScene<ResultPanel>(scene);
             if (result != null)
             {
+                EnsureWorldMapResult(result, layer);
                 return;
             }
 
@@ -461,7 +475,34 @@ namespace HoldTheHill.EditorTools
             so.FindProperty("_home").objectReferenceValue = home;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            EnsureWorldMapResult(result, layer);
             panel.SetActive(false);
+        }
+
+        // World Map: a Back to map button under Home (the panel shows it only after a map battle),
+        // and the listener beside the panel that claims the hex when a map battle is won.
+        private static void EnsureWorldMapResult(ResultPanel result, int layer)
+        {
+            var so = new SerializedObject(result);
+            SerializedProperty backToMap = so.FindProperty("_backToMap");
+            var panel = so.FindProperty("_panel").objectReferenceValue as GameObject;
+            if (backToMap.objectReferenceValue == null && panel != null)
+            {
+                Button back = MakeButton(panel.transform, "Back To Map", WorldMapStrings.BackToMap, layer);
+                Anchor((RectTransform)back.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -200f), MenuButtonSize);
+                backToMap.objectReferenceValue = back;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            if (result.GetComponent<MapBattleResult>() == null)
+            {
+                result.gameObject.AddComponent<MapBattleResult>();
+            }
+
+            if (result.GetComponent<MapBattleBuffs>() == null)
+            {
+                result.gameObject.AddComponent<MapBattleBuffs>();
+            }
         }
 
         // ---- uGUI helpers ---------------------------------------------------------------------
@@ -619,7 +660,8 @@ namespace HoldTheHill.EditorTools
             if (result != null)
             {
                 var so = new SerializedObject(result);
-                Debug.Log($"Result panel: panel = {Name(so, "_panel")}, title = {Name(so, "_title")}, restart = {Name(so, "_restart")}, home = {Name(so, "_home")}");
+                Debug.Log($"Result panel: panel = {Name(so, "_panel")}, title = {Name(so, "_title")}, restart = {Name(so, "_restart")}, home = {Name(so, "_home")}, "
+                          + $"back to map = {Name(so, "_backToMap")}, map battle result {(result.GetComponent<MapBattleResult>() != null ? "present" : "MISSING")}, MapBattleBuffs {(result.GetComponent<MapBattleBuffs>() != null ? "present" : "MISSING")}");
             }
             else
             {

@@ -1,0 +1,22 @@
+{
+    "name": "Nilly.GameUiKit.Editor",
+    "rootNamespace": "Nilly.GameUiKit.EditorTools",
+    "references": [
+        "Nilly.GameUiKit.Shared",
+        "Nilly.GameUiKit.UGui",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

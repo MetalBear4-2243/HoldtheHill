@@ -180,12 +180,22 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Sprites (enemy, tower and shot sheets, looping)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaSpritesBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaSpritesBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaSpritesBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 

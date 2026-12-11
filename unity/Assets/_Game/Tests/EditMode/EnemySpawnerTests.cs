@@ -143,20 +143,29 @@ namespace HoldTheHill.Tests
             spawnedCentipede.SetMaxHealth(20.0, resetCurrentHealth: true);
             spawnedCentipede.SplitsRemaining = 1;
 
+            // The split's children, taken from the split itself and queued for clean-up at once. A scene search
+            // also finds the template above, and a failed assert before clean-up leaked the children into later tests.
+            var livingCentipedes = new List<CentipedeEnemy>();
+            spawnedCentipede.OnSplit += (_, children) =>
+            {
+                foreach (CentipedeEnemy child in children)
+                {
+                    _spawnedObjects.Add(child.gameObject);
+                    livingCentipedes.Add(child);
+                }
+            };
+
             Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(1));
 
             // 2. Fatal hit: centipede splits into 2 children (+2) then parent dies (-1). Net count = 2
             spawnedCentipede.TakeDamage(50.0);
 
             Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(2));
-
-            // Find spawned children in scene
-            CentipedeEnemy[] livingCentipedes = Object.FindObjectsByType<CentipedeEnemy>(FindObjectsSortMode.None);
-            Assert.That(livingCentipedes.Length, Is.EqualTo(2));
-
-            foreach (var child in livingCentipedes)
+            Assert.That(spawnedCentipede == null || spawnedCentipede.IsDead, Is.True, "The parent should be dead after the fatal hit.");
+            Assert.That(livingCentipedes.Count, Is.EqualTo(2));
+            foreach (CentipedeEnemy child in livingCentipedes)
             {
-                _spawnedObjects.Add(child.gameObject);
+                Assert.That(child != null && child.IsActive, Is.True, "Each split child should be alive.");
             }
 
             // 3. Child 1 dies (-1) -> count = 1
@@ -169,15 +178,24 @@ namespace HoldTheHill.Tests
         }
 
         [Test]
-        public void GenericEnemiesSpawned_ViaStaticEvent_IncrementsLivingEnemyCount()
+        public void TrackEnemy_CountsAnEnemyMadeOutsideTheSpawner_Once()
         {
+            // Replaces GenericEnemiesSpawned_ViaStaticEvent_IncrementsLivingEnemyCount: BasicEnemy.NotifyEnemiesSpawned(count)
+            // had no caller in the game and added a bare number with no enemy behind it, so nothing could ever
+            // take it off again. An enemy made outside the spawner is now counted as itself.
             Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(0));
 
-            BasicEnemy.NotifyEnemiesSpawned(3);
-            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(3));
+            var summon = new GameObject("Summon");
+            BasicEnemy enemy = summon.AddComponent<BasicEnemy>();
+            enemy.SetMaxHealth(10.0, resetCurrentHealth: true);
+            _spawnedObjects.Add(summon);
 
-            BasicEnemy.NotifyEnemiesSpawned(2);
-            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(5));
+            _spawner.TrackEnemy(summon);
+            _spawner.TrackEnemy(summon);
+            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(1));
+
+            enemy.TakeDamage(20.0);
+            Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(0));
         }
 
         [Test]
@@ -300,12 +318,23 @@ namespace HoldTheHill.Tests
             _spawnedObjects.Add(centipedePrefab);
 
             var spawnedCentipedes = new List<CentipedeEnemy>();
+            var liveChildren = new List<CentipedeEnemy>();
             _spawner.onEnemySpawned.AddListener(go =>
             {
                 _spawnedObjects.Add(go);
                 CentipedeEnemy c = go.GetComponent<CentipedeEnemy>();
                 c.SetMaxHealth(20.0, resetCurrentHealth: true);
                 c.SplitsRemaining = 1;
+                // The split's children, queued for clean-up as they are made (a scene search also finds
+                // children another test leaked).
+                c.OnSplit += (_, children) =>
+                {
+                    foreach (CentipedeEnemy child in children)
+                    {
+                        _spawnedObjects.Add(child.gameObject);
+                        liveChildren.Add(child);
+                    }
+                };
                 spawnedCentipedes.Add(c);
             });
 
@@ -341,17 +370,11 @@ namespace HoldTheHill.Tests
                 Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(2));
                 Assert.That(clearedCount, Is.EqualTo(0));
 
-                CentipedeEnemy[] children = Object.FindObjectsByType<CentipedeEnemy>(FindObjectsSortMode.None);
-                var liveChildren = new List<CentipedeEnemy>();
-                foreach (var c in children)
-                {
-                    if (c.gameObject != centipedePrefab && c.IsActive)
-                    {
-                        _spawnedObjects.Add(c.gameObject);
-                        liveChildren.Add(c);
-                    }
-                }
                 Assert.That(liveChildren.Count, Is.EqualTo(2));
+                foreach (CentipedeEnemy child in liveChildren)
+                {
+                    Assert.That(child != null && child.IsActive, Is.True, "Each split child should be alive.");
+                }
 
                 liveChildren[0].TakeDamage(50.0);
                 Assert.That(clearedCount, Is.EqualTo(0));
@@ -366,66 +389,7 @@ namespace HoldTheHill.Tests
             }
         }
 
-        [Test]
-        public void WaveCleared_WaitsForExternalRegisteredEnemies()
-        {
-            _enemyPrefab.AddComponent<RegisteredEnemy>();
-
-            var spawnedEnemies = new List<BasicEnemy>();
-            _spawner.onEnemySpawned.AddListener(go =>
-            {
-                _spawnedObjects.Add(go);
-                BasicEnemy enemy = go.GetComponent<BasicEnemy>();
-                enemy.SetMaxHealth(20.0, resetCurrentHealth: true);
-                spawnedEnemies.Add(enemy);
-            });
-
-            int clearedCount = 0;
-            _spawner.onWaveCleared.AddListener(_ => clearedCount++);
-
-            MapWaveDataSO waveData = ScriptableObject.CreateInstance<MapWaveDataSO>();
-            waveData.mapId = "TestRegisteredMap";
-            waveData.waves = new List<Wave>
-            {
-                new Wave
-                {
-                    waveName = "Wave 1",
-                    enemies = new List<EnemySpawnEntry>
-                    {
-                        new EnemySpawnEntry { enemyPrefab = _enemyPrefab, delayBeforeNext = 0f }
-                    }
-                }
-            };
-
-            try
-            {
-                var spawnerSo = new UnityEditor.SerializedObject(_spawner);
-                spawnerSo.FindProperty("activeMapConfigOverride").objectReferenceValue = waveData;
-                spawnerSo.ApplyModifiedPropertiesWithoutUndo();
-                _spawner.SetActiveMap("TestRegisteredMap");
-
-                _spawner.StartNextWave();
-
-                // Simulate an escort/husk spawned directly outside EnemySpawner.
-                GameObject externalObj = Object.Instantiate(_enemyPrefab);
-                _spawnedObjects.Add(externalObj);
-                BasicEnemy externalEnemy = externalObj.GetComponent<BasicEnemy>();
-                externalEnemy.SetMaxHealth(20.0, resetCurrentHealth: true);
-
-                // Killing only the spawner-tracked enemy drops LivingEnemyCount to 0,
-                // but the external registered enemy is still active, so wave is not cleared yet.
-                spawnedEnemies[0].TakeDamage(50.0);
-                Assert.That(_spawner.LivingEnemyCount, Is.EqualTo(0));
-                Assert.That(clearedCount, Is.EqualTo(0));
-
-                // Killing the external registered enemy clears the wave.
-                externalEnemy.TakeDamage(50.0);
-                Assert.That(clearedCount, Is.EqualTo(1));
-            }
-            finally
-            {
-                Object.DestroyImmediate(waveData);
-            }
-        }
+        // WaveCleared_WaitsForExternalRegisteredEnemies moved to PlayMode/EnemySpawnerPlayModeTests: RegisteredEnemy joins
+        // the EnemyRegistry in OnEnable, which Edit mode never calls, so here the wave cleared one kill early.
     }
 }

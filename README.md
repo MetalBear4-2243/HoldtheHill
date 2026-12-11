@@ -106,6 +106,8 @@ Levels are split into scenes that load together, so painting tiles and placing g
 
 `Levels/Hill01` is the old first level. It is no longer in the build; the level builder copies it as a template, so keep the files.
 
+**Scenes and prefabs are edited by hand.** The builders that used to write them are frozen: see [`unity/Assets/_Game/Editor/BUILDERS_FROZEN.md`](unity/Assets/_Game/Editor/BUILDERS_FROZEN.md) before running anything under `Tools > Hold the Hill`.
+
 **To add a level:** make `Scenes/Levels/L02_<Name>/` with `L02_<Name>_Terrain` and `L02_<Name>_Gameplay`, add both to **File > Build Profiles > Scene List**, and list the level in `LevelCatalogue` so the level select shows it.
 
 ## Code

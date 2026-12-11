@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dc9a4b42ba42934d80efd6bb1f67a93, type: 3}
+  m_Name: BattlefieldSet
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Levels.BattlefieldSet
+  Fields:
+  - {fileID: 11400000, guid: c3be0dcc8d4a4bf40b10f0c61a0b4134, type: 2}
+  - {fileID: 11400000, guid: 7c69bcd33b4621044b7a4a4a93b3231f, type: 2}
+  - {fileID: 11400000, guid: 9a730e2d401941f47a88a3cb208c377c, type: 2}
+  - {fileID: 11400000, guid: 3ae14a80aa4ddf147960cecd421fcecc, type: 2}
+  - {fileID: 11400000, guid: cc64f170e89f67345abdf706e1902ffe, type: 2}
+  - {fileID: 11400000, guid: cfc7e954e925c80439853e4d29ee7acb, type: 2}
+  - {fileID: 11400000, guid: 1cd41a7abc30f654ea323cbbe038909e, type: 2}

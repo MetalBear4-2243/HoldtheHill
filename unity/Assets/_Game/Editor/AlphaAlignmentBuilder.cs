@@ -15,7 +15,7 @@ namespace HoldTheHill.EditorTools
     /// off on the Queen bar's images, so it no longer eats build clicks (G1-4); Adam's list scrolling the
     /// right way at a usable speed, as a scene override on his instance (his prefab is untouched); and
     /// the controls help box tall enough for its lines (UI-4). In both level scenes: the camera fit's
-    /// top band raised for the Queen bar and a right band kept for Adam's list (CT-1, G1-4). In Build
+    /// bands that keep the map clear of the HUD (now set by HudLayoutBuilder; CT-1, G1-4). In Build
     /// Settings: the legacy Hill01 pair unticked (CT-4); its files stay, the level builder copies them.
     /// Leaves the Bootstrap scene open, ready for Play.
     /// </summary>
@@ -30,9 +30,6 @@ namespace HoldTheHill.EditorTools
         // The input module scrolls 6 units per wheel notch times this, about one card. Adam's prefab has -1: backwards and slow.
         private const float ListScrollSensitivity = 20f;
 
-        // LevelCameraFit's defaults; the level scenes were saved with the 10-31 values (top 0.07, no right band).
-        private const float CameraTopBand = 0.15f;
-        private const float CameraRightBand = 0.3f;
 
         // The help box (AlphaSellAndHelpBuilder): its first height, and the text's padding inside it.
         private const float HelpBoxMinHeight = 330f;
@@ -48,6 +45,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Apply Alignment Fixes (10-29 items 7-20)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaAlignmentBuilder)))
+            {
+                return;
+            }
+
             // From the menu, the open scenes are about to be replaced: offer to save them first.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
@@ -79,6 +81,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaAlignmentBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaAlignmentBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 
@@ -145,7 +152,7 @@ namespace HoldTheHill.EditorTools
             ScrollRect scroll = FindListScroll(ui);
             if (scroll == null)
             {
-                Debug.LogError("Adam's TowerList (with its scroll view) is missing from the UI scene.");
+                // Since the 12-04 layout the shop shows every card at once, with no scroll view.
                 return;
             }
 
@@ -207,11 +214,9 @@ namespace HoldTheHill.EditorTools
                 return;
             }
 
-            AlphaPlaytestToolsBuilder.EnsureCameraFit(camera);
-            var so = new SerializedObject(camera.GetComponent<LevelCameraFit>());
-            so.FindProperty("_topBand").floatValue = CameraTopBand;
-            so.FindProperty("_rightBand").floatValue = CameraRightBand;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            // The frame HUD owns the camera (12-08): it draws into the map window between the bars and
+            // rails. This builder no longer sets bands of its own; one place sets the window.
+            HudLayoutBuilder.SetCameraWindow(level);
         }
 
         // Nothing opens Hill01 any more, so a player build should not carry it. Its files stay: the
@@ -257,7 +262,7 @@ namespace HoldTheHill.EditorTools
             }
 
             ScrollRect scroll = FindListScroll(ui);
-            string sensitivity = scroll != null ? scroll.scrollSensitivity.ToString("0.##") : "MISSING";
+            string sensitivity = scroll != null ? scroll.scrollSensitivity.ToString("0.##") : "no scroll view";
 
             ControlsOverlay overlay = AlphaRunFrameBuilder.FindInScene<ControlsOverlay>(ui);
             var box = overlay != null ? new SerializedObject(overlay).FindProperty("_panel").objectReferenceValue as GameObject : null;
@@ -278,7 +283,7 @@ namespace HoldTheHill.EditorTools
                 }
 
                 var so = new SerializedObject(fit);
-                report += $", {level.name} bands top {so.FindProperty("_topBand").floatValue:0.##} right {so.FindProperty("_rightBand").floatValue:0.##}";
+                report += $", {level.name} bands top {so.FindProperty("_topBand").floatValue:0.##} bottom {so.FindProperty("_bottomBand").floatValue:0.##} right {so.FindProperty("_rightBand").floatValue:0.##}";
             }
 
             foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)

@@ -20,6 +20,9 @@ namespace HoldTheHill.Core
         [Tooltip("The home screen scene, shown when no level is open.")]
         [SerializeField] private string _homeScene = "Home";
 
+        [Tooltip("The World Map scene, shown between battles of the campaign.")]
+        [SerializeField] private string _worldMapScene = "WorldMap";
+
         private static SceneLoader s_current;
 
         private bool _busy;
@@ -29,6 +32,23 @@ namespace HoldTheHill.Core
 
         /// <summary>True while scenes are being swapped; calls made meanwhile are ignored.</summary>
         public bool Busy => _busy;
+
+        /// <summary>
+        /// The id of the last level opened through <see cref="LoadLevel"/>; kept after <see cref="GoHome"/>.
+        /// Null when no level was opened that way (pressing Play in a level scene does not count).
+        /// </summary>
+        public string LastLevelId { get; private set; }
+
+        /// <summary>
+        /// What the open level was started with, or null. A campaign fight comes in here
+        /// (<see cref="LoadLevel(string, object)"/>); a level opened by a level button, from the nest
+        /// or with Play in its own scene has none. <see cref="RestartLevel"/> keeps it, so the same
+        /// fight is played again; leaving for Home, the World Map or another level drops it.
+        /// </summary>
+        public object LevelHandOff { get; private set; }
+
+        /// <summary>How many level loads went through, restarts included. Tells one load of a level from the next.</summary>
+        public int LevelLoads { get; private set; }
 
         /// <summary>The id of the level whose scenes are open, or null on the home screen.</summary>
         public string OpenLevelId
@@ -60,8 +80,17 @@ namespace HoldTheHill.Core
             }
         }
 
-        /// <summary>Leaves whatever is open (home screen or level) and opens the level's scene pair.</summary>
+        /// <summary>Leaves whatever is open (home screen or level) and opens the level's scene pair, with no hand-off.</summary>
         public void LoadLevel(string levelId)
+        {
+            LoadLevel(levelId, null);
+        }
+
+        /// <summary>
+        /// Opens the level's scene pair and gives it <paramref name="handOff"/> (see <see cref="LevelHandOff"/>).
+        /// Core does not know what it is; the feature that passes it reads it back.
+        /// </summary>
+        public void LoadLevel(string levelId, object handOff)
         {
             if (string.IsNullOrEmpty(levelId))
             {
@@ -71,6 +100,9 @@ namespace HoldTheHill.Core
 
             if (!_busy)
             {
+                LastLevelId = levelId;
+                LevelHandOff = handOff;
+                LevelLoads++;
                 StartCoroutine(SwitchRoutine(levelId));
             }
         }
@@ -85,7 +117,13 @@ namespace HoldTheHill.Core
                 return;
             }
 
-            LoadLevel(levelId);
+            LoadLevel(levelId, LevelHandOff);
+        }
+
+        /// <summary>Forgets the open level's hand-off without leaving the level.</summary>
+        public void DropLevelHandOff()
+        {
+            LevelHandOff = null;
         }
 
         /// <summary>Leaves the level for the home screen.</summary>
@@ -93,13 +131,24 @@ namespace HoldTheHill.Core
         {
             if (!_busy)
             {
+                LevelHandOff = null;
                 StartCoroutine(SwitchRoutine(null));
             }
         }
 
+        /// <summary>Leaves the level (or home screen) for the World Map.</summary>
+        public void OpenWorldMap()
+        {
+            if (!_busy)
+            {
+                LevelHandOff = null;
+                StartCoroutine(SwitchRoutine(null, _worldMapScene));
+            }
+        }
+
         // Unloads every scene that is not Bootstrap or persistent, then loads the level pair, or the
-        // home screen when levelId is null.
-        private IEnumerator SwitchRoutine(string levelId)
+        // screen scene (home by default, or the World Map) when levelId is null.
+        private IEnumerator SwitchRoutine(string levelId, string screenScene = null)
         {
             _busy = true;
 
@@ -112,8 +161,9 @@ namespace HoldTheHill.Core
 
             if (levelId == null)
             {
-                yield return LoadIfMissing(_homeScene);
-                Activate(_homeScene);
+                string screen = screenScene ?? _homeScene;
+                yield return LoadIfMissing(screen);
+                Activate(screen);
             }
             else
             {

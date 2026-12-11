@@ -27,8 +27,26 @@ namespace HoldTheHill.Features.GameFlow
         /// <summary>True while the run plays at the fast speed.</summary>
         public bool Fast { get; private set; }
 
-        /// <summary>Zero while paused, otherwise 1 or <see cref="FastScale"/>.</summary>
-        public float TimeScale => Paused ? 0f : Fast ? FastScale : 1f;
+        /// <summary>
+        /// True while a tutorial step holds the game still. Unlike <see cref="Paused"/> the player can
+        /// still build, upgrade and send a wave, which is how a held step gets done.
+        /// </summary>
+        public bool Held { get; private set; }
+
+        /// <summary>Zero while paused or held, otherwise 1 or <see cref="FastScale"/>.</summary>
+        public float TimeScale => Paused || Held ? 0f : Fast ? FastScale : 1f;
+
+        /// <summary>Holds the game still for a tutorial step, or lets it go.</summary>
+        public void SetHeld(bool held)
+        {
+            if (held == Held)
+            {
+                return;
+            }
+
+            Held = held;
+            Changed?.Invoke();
+        }
 
         /// <summary>Pauses or resumes.</summary>
         public void SetPaused(bool paused)

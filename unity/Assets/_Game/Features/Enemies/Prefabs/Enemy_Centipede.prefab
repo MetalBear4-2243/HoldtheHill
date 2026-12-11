@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7871412728667706916}
   - component: {fileID: 4607000655058337388}
   - component: {fileID: 5927265933580780706}
+  - component: {fileID: 7076161760248102583}
   m_Layer: 0
   m_Name: Enemy_Centipede
   m_TagString: Untagged
@@ -50,7 +51,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f17c92544514a30a95202b7abdfe6d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.CentipedeEnemy
-  _maxHealth: 60
+  _maxHealth: 120
   _damage: 20
   _moveSpeed: 1.1
   _waypointTolerance: 0.05
@@ -60,6 +61,8 @@ MonoBehaviour:
   _splitPrefab: {fileID: 0}
   _sizeMultiplier: 0.8
   _splitForwardDistance: 0.6
+  _childrenPerSplit: 2
+  _childrenKeepPrefabStats: 0
 --- !u!114 &540169511494372411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -129,19 +132,30 @@ MonoBehaviour:
   _body: {fileID: 3060582130396330076}
   _walk: {fileID: 1709665196289134524}
   _hurtFrames:
-  - {fileID: -171476410, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: 680151993, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  _hurtFrameSeconds: 0.06
+  - {fileID: -187754950, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: -886500441, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  _hurtFrameSeconds: 0.08
   _deathFrames:
-  - {fileID: 1563393692, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: 458211963, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: 1649250097, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: -1577217150, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: -1046836317, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: 1363542145, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: 1843238344, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  _deathFrameSeconds: 0.08
+  - {fileID: -1412533943, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: -633926826, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: 922562869, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: -285577159, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: 1979498097, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: -1444635105, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  _deathFrameSeconds: 0.09
   _deathFadeSeconds: 0.35
+--- !u!114 &7076161760248102583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4302541855062827728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93c819721bb8bfa419c251c3bc8dda9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.CentipedeBossBar
 --- !u!1 &4406328817692546951
 GameObject:
   m_ObjectHideFlags: 0
@@ -170,7 +184,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.88888896, y: 0.88888896, z: 0.88888896}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 405542552492522896}
@@ -224,7 +238,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2024523700, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
+  m_Sprite: {fileID: -1197761871, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -249,11 +263,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 3060582130396330076}
   _frames:
-  - {fileID: 2024523700, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: 374903064, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: -587238256, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: -876637631, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: -821397395, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  - {fileID: 1041316253, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  _frameSeconds: 0.08
+  - {fileID: -1197761871, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: -1099470173, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: 471495304, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: 1778602293, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: 2116253145, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  - {fileID: -461172609, guid: 8b6b0bf61f96b294093a25826aa9bc77, type: 3}
+  _frameSeconds: 0.09
   _randomStart: 1

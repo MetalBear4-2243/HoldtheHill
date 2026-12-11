@@ -1,4 +1,5 @@
 using HoldTheHill.Core;
+using HoldTheHill.Features.WorldMap;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,6 +38,8 @@ namespace HoldTheHill.Features.Levels
 
         private void Open()
         {
+            // World Map: a level opened from here is not a map battle, so drop any stale hand-off.
+            MapBattle.Clear();
             SceneLoader loader = SceneLoader.Current;
             if (loader != null)
             {

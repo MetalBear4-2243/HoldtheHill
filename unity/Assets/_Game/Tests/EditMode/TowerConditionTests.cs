@@ -96,5 +96,31 @@ namespace HoldTheHill.Tests
             Assert.IsFalse(TowerCondition.BurrowAllNext(burrowedCount: 4, towerCount: 4));
             Assert.IsFalse(TowerCondition.BurrowAllNext(burrowedCount: 0, towerCount: 0), "no towers: nothing to burrow");
         }
+
+        [Test]
+        public void Building_DoesNotAct_UntilTheBuildIsDone()
+        {
+            var condition = new TowerCondition();
+            condition.Build(1.5f);
+
+            Assert.IsTrue(condition.IsBuilding);
+            Assert.IsFalse(condition.CanAct, "a tower being built does not fight");
+            Assert.IsFalse(condition.IsStunned);
+            condition.Tick(1f);
+            Assert.IsFalse(condition.CanAct);
+            condition.Tick(0.6f);
+            Assert.IsFalse(condition.IsBuilding);
+            Assert.IsTrue(condition.CanAct);
+        }
+
+        [Test]
+        public void Build_KeepsTheLongerTime()
+        {
+            var condition = new TowerCondition();
+            condition.Build(2f);
+            condition.Build(0.5f);
+
+            Assert.That(condition.BuildingFor, Is.EqualTo(2f));
+        }
     }
 }

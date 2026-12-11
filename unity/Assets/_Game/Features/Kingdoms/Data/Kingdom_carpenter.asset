@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4919bcf4ee3573a4394ea7cc719051b3, type: 3}
+  m_Name: Kingdom_carpenter
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomData
+  _id: carpenter
+  _trait: Their crown makes mines hit harder and wider, and sets them off in chains.
+  _crest: {fileID: 21300000, guid: afe6eaea618016a49af3b2c70aeb440c, type: 3}
+  _crestSmall: {fileID: 21300000, guid: da72a8fcd1a610746bfba1ab75f9b790, type: 3}
+  _wordmark: {fileID: 21300000, guid: e72acab79d9972d4fb92dacbd4a7b7d3, type: 3}
+  _uiKit: {fileID: 11400000, guid: 8d874a87c909a44459d6d60f8c9ba35b, type: 2}
+  _towerArt: {fileID: 11400000, guid: 68cd7ac1a20b24f41b6f18d14e88dbf5, type: 2}
+  _towerRoster:
+  - Data: {fileID: 11400000, guid: 861c9ddea8f180a42a7c5257961600a9, type: 2}
+    Prefab: {fileID: 7753075891457235144, guid: 84eabbaeec841424284dfaa22d43261f, type: 3}
+    ArtClass: monk
+    DisplayName: Chisel Bite
+  - Data: {fileID: 11400000, guid: 99d56ae45d4ae5043bbd84d170c1f41a, type: 2}
+    Prefab: {fileID: 456619798177549560, guid: 522a4608bac9bf04aada0ea4a9cde6c2, type: 3}
+    ArtClass: sniper
+    DisplayName: Nail Lancer
+  - Data: {fileID: 11400000, guid: f7853ef6ae234474eb1797e4bbfe0fce, type: 2}
+    Prefab: {fileID: 2815197233016018933, guid: 43e9dcd11b2f40341af5dae20c56b8fe, type: 3}
+    ArtClass: tank
+    DisplayName: Oak Doorkeeper
+  - Data: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
+    Prefab: {fileID: 4314983547922285816, guid: 1ce2686849838f34592faa43bba26739, type: 3}
+    ArtClass: artificer
+    DisplayName: Gallery Wright
+  - Data: {fileID: 11400000, guid: 599b6403f6778a84c915afbfac1923aa, type: 2}
+    Prefab: {fileID: 2970995577635299054, guid: 4f68005022b159f4aa138a507fee5f88, type: 3}
+    ArtClass: cleric
+    DisplayName: Mallet Drummer
+  - Data: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
+    Prefab: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+    ArtClass: knight
+    DisplayName: Timber Major
+  _queenIdle:
+    _frames:
+    - {fileID: 6673991032901045085, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -3922226784070818051, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -6100503922197251311, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 2080178308240137873, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    _seconds:
+    - 0.19
+    - 0.19
+    - 0.19
+    - 0.19
+  _queenTalk:
+    _frames:
+    - {fileID: 5332171780577189494, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -4236871862522472267, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 1273435082555880539, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 8912594802918643233, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -7211048275659111807, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -5450892211591022265, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -2481238623924861311, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    _seconds:
+    - 0.11
+    - 0.09
+    - 0.09
+    - 0.12
+    - 0.12
+    - 0.11
+    - 0.12
+  _queenHurt:
+    _frames:
+    - {fileID: 1680990713124588869, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -6011398158288383870, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -1740481363335643447, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: -7926315805204866169, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    - {fileID: 5325175805275905661, guid: fc8220d86fe80eb4b96269ab4b8b1d04, type: 3}
+    _seconds:
+    - 0.07
+    - 0.09
+    - 0.09
+    - 0.1
+    - 0.11

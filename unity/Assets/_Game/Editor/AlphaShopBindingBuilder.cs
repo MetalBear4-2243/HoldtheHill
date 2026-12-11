@@ -12,7 +12,7 @@ namespace HoldTheHill.EditorTools
     /// <summary>
     /// Fits Adam's TowerList (his #45) into the run, in the <c>UI</c> scene only: a
     /// <see cref="ShopPlacerBinding"/> as an added component on the prefab instance, so his cards
-    /// follow Restart and the next level; the instance's tower list set to the six towers in
+    /// follow Restart and the next level; the instance's tower list set to the eight towers in
     /// number-key order; and a <see cref="HoneydewLabel"/> on his balance box, so it shows the
     /// wallet instead of a fixed 150. His prefab and scripts are not touched; all are scene overrides.
     /// </summary>
@@ -26,11 +26,16 @@ namespace HoldTheHill.EditorTools
         private const string BalanceTextName = "BalanceAmount";
 
         // Number-key order, the same as the placer's offers: 1 is the Ant, 6 the Carpenter Ant.
-        private static readonly string[] TowerKeyOrder = { "Ant", "BulletAnt", "CrazyAnt", "FireAnt", "SapAnt", "CarpenterAnt" };
+        private static readonly string[] TowerKeyOrder = { "Ant", "BulletAnt", "CrazyAnt", "FireAnt", "SapAnt", "CarpenterAnt", "TrapJawAnt", "MatabeleAnt" };
 
         [MenuItem("Tools/Hold the Hill/Alpha/Bind Shop List to the Level")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaShopBindingBuilder)))
+            {
+                return;
+            }
+
             // From the menu, the open scenes are about to be replaced: offer to save them first.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
@@ -57,6 +62,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaShopBindingBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaShopBindingBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

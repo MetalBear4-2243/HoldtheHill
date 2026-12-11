@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -30,6 +31,7 @@ namespace HoldTheHill.Features.Towers
         private readonly List<Mine> _mines = new List<Mine>();
         private Tower _tower;
         private float _cooldown;
+        private float _spotsRange = -1f;
 
         /// <summary>Points on the path inside range where a mine may be laid. Empty if none.</summary>
         public IReadOnlyList<Vector3> Spots => _spots;
@@ -66,6 +68,12 @@ namespace HoldTheHill.Features.Towers
         private void Update()
         {
             _cooldown -= Time.deltaTime;
+            // A scaffold (the Mallet Drummer) lengthens the reach for a while: more of the road is in it.
+            if (!Mathf.Approximately(_spotsRange, _tower.Range))
+            {
+                CollectSpots();
+            }
+
             // A burrowed, stunned or missing tower lays nothing; mines already down stay armed.
             if (_cooldown > 0f || !_tower.CanAct || _tower.IsMissing || _minePrefab == null || _spots.Count == 0
                 || _mines.Count >= _maxMines)
@@ -74,7 +82,7 @@ namespace HoldTheHill.Features.Towers
             }
 
             // Same tempo as a tower's own cooldown, so the Swarm Frenzy speeds mine laying too.
-            _cooldown = _tower.FireInterval / TowerTempo.FireRateFactor;
+            _cooldown = _tower.FireInterval / _tower.FireRateFactor;
             Lay(_spots[Random.Range(0, _spots.Count)]);
         }
 
@@ -83,7 +91,8 @@ namespace HoldTheHill.Features.Towers
             // Not a child of the tower: an upgrade scales the tower, which would push its mines off the path.
             Mine mine = Instantiate(_minePrefab, spot, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(mine.gameObject, gameObject.scene);
-            mine.Arm(_tower.Damage);
+            string id = _tower.TowerId;
+            mine.Arm(Stats.Get(StatId.MineDamage, _tower.Damage, id), id, _tower);
             mine.Exploded += HandleExploded;
             _mines.Add(mine);
             _tower.ReportAbilityUsed();
@@ -105,6 +114,7 @@ namespace HoldTheHill.Features.Towers
         private void CollectSpots()
         {
             _spots.Clear();
+            _spotsRange = _tower.Range;
             if (_path == null || _path.Waypoints == null)
             {
                 return;

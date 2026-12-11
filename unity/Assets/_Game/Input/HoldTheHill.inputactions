@@ -87,6 +87,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "SelectTower7",
+                    "type": "Button",
+                    "id": "7e0ba8c6-ec43-4b3b-b779-45f8c1eb3afc",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SelectTower8",
+                    "type": "Button",
+                    "id": "5823ba6b-5942-435f-9da3-4f0d4a9412f0",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "NextWave",
                     "type": "Button",
                     "id": "cc067d8f-9a12-4412-a1ce-3d1fee9e9d3a",
@@ -135,6 +153,33 @@
                     "name": "ToggleHelp",
                     "type": "Button",
                     "id": "54f7fb1d-ef42-4005-9bc0-228414dd96de",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Sell",
+                    "type": "Button",
+                    "id": "15bb5801-7f48-4fb0-a74a-7a7f3dd603d0",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "CycleTarget",
+                    "type": "Button",
+                    "id": "45ab62bf-ba61-4f6a-ba05-ca9cfffbc523",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "NextTower",
+                    "type": "Button",
+                    "id": "ec0060cd-339a-49bb-9614-b46bd31ca50c",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -243,6 +288,28 @@
                 },
                 {
                     "name": "",
+                    "id": "9397520c-bc5d-4f51-a5bd-4da9bdabf6cd",
+                    "path": "<Keyboard>/7",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SelectTower7",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1ba2b996-265c-4613-9846-65aa90d865ad",
+                    "path": "<Keyboard>/8",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SelectTower8",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "73b5fd5a-bcf7-4f7c-9e0d-b7f9b2fbb895",
                     "path": "<Keyboard>/space",
                     "interactions": "",
@@ -304,6 +371,39 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "ToggleHelp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c637306b-9c64-43e8-8a31-9529b7066578",
+                    "path": "<Keyboard>/s",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Sell",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "643d08f8-ce05-475b-aa3a-e2452b4e6db2",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CycleTarget",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "17a2dee8-3cb7-496e-b5f6-bcd4bf2ebaa7",
+                    "path": "<Keyboard>/tab",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "NextTower",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

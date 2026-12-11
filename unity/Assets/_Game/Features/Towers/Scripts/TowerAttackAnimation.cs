@@ -39,6 +39,24 @@ namespace HoldTheHill.Features.Towers
         /// <summary>True while the attack row is showing.</summary>
         public bool Playing => _playing;
 
+        /// <summary>The attack row.</summary>
+        public Sprite[] Frames => _frames;
+
+        /// <summary>The sheet's seconds per attack frame.</summary>
+        public float FrameSecondsSetting => _frameSeconds;
+
+        /// <summary>The frame where the blow lands.</summary>
+        public int HitFrame => _hitFrame;
+
+        /// <summary>Swaps the attack row (a tower taking its kingdom's look). An attack showing stops.</summary>
+        public void SetFrames(Sprite[] frames, float frameSeconds, int hitFrame)
+        {
+            Stop();
+            _frames = frames ?? System.Array.Empty<Sprite>();
+            _frameSeconds = Mathf.Max(0.01f, frameSeconds);
+            _hitFrame = Mathf.Max(0, hitFrame);
+        }
+
         private void Awake()
         {
             _tower = GetComponent<Tower>();
@@ -180,7 +198,7 @@ namespace HoldTheHill.Features.Towers
 
         private float CurrentFrameSeconds()
         {
-            return TowerAttackTiming.FrameSeconds(_frameSeconds, _frames.Length, _tower.FireInterval, TowerTempo.FireRateFactor);
+            return TowerAttackTiming.FrameSeconds(_frameSeconds, _frames.Length, _tower.FireInterval, _tower.FireRateFactor);
         }
     }
 }

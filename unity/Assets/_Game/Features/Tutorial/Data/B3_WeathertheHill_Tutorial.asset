@@ -1,0 +1,155 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e2c7b3cdb9aba4d89afa82a8c9267a, type: 3}
+  m_Name: B3_WeathertheHill_Tutorial
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Tutorial.TutorialScript
+  Steps:
+  - Id: class-knight
+    LessonId: class-knight
+    Floating: 0
+    Trigger: 0
+    Wave: 0
+    Amount: 0
+    Key: 
+    DoneKey: CarpenterAnt
+    Key2: 
+    SkipAtWave: 2
+    Line: The Timber Major plants mines on the road. Build one before the bugs come.
+    Target: 1
+    Tower: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 0
+    Gate: 1
+  - Id: haz-dust
+    LessonId: haz-dust
+    Floating: 0
+    Trigger: 8
+    Wave: 0
+    Amount: 0
+    Key: Hazard_DiatomaceousEarth
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 2
+    Line: Dust is settling! Towers in it are stunned. Bugs in it get hurt.
+    Target: 13
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 5
+    Gate: 0
+  - Id: forecast
+    LessonId: forecast
+    Floating: 0
+    Trigger: 2
+    Wave: 1
+    Amount: 0
+    Key: 
+    DoneKey: 
+    Key2: Hazard Forecast
+    SkipAtWave: 2
+    Line: The left rail warns you before each hazard. Watch it.
+    Target: 11
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 5
+    Gate: 0
+  - Id: burrow
+    LessonId: burrow
+    Floating: 0
+    Trigger: 8
+    Wave: 0
+    Amount: 0
+    Key: Hazard_PesticideHuman
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 3
+    Line: Pesticide! Press B to burrow. Burrowed ants are safe but stop fighting.
+    Target: 8
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 7
+    Seconds: 0
+    Gate: 1
+  - Id: unburrow
+    LessonId: unburrow
+    Floating: 0
+    Trigger: 9
+    Wave: 0
+    Amount: 0
+    Key: Hazard_PesticideHuman
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 3
+    Line: Press B again to come back up.
+    Target: 8
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 8
+    Seconds: 8
+    Gate: 0
+  - Id: flyers
+    LessonId: flyers
+    Floating: 0
+    Trigger: 10
+    Wave: 0
+    Amount: 0
+    Key: Enemy_Wasp
+    DoneKey: FlareStinger
+    Key2: 
+    SkipAtWave: 4
+    Line: Wasps fly over the road. The Flare Stinger's flare bursts in the air.
+    Target: 1
+    Tower: {fileID: 11400000, guid: 2f1031c52054c1c4b8240819ac732484, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 0
+    Gate: 1
+  - Id: haz-bird
+    LessonId: haz-bird
+    Floating: 0
+    Trigger: 8
+    Wave: 0
+    Amount: 0
+    Key: Hazard_BirdShadow
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: A bird's shadow! Burrow before it lands or it takes your tower.
+    Target: 13
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 7
+    Seconds: 0
+    Gate: 1
+  - Id: squash
+    LessonId: squash
+    Floating: 1
+    Trigger: 10
+    Wave: 0
+    Amount: 0
+    Key: Enemy_Silverfish
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: Silverfish! Click them to squash them.
+    Target: 12
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 12
+    Seconds: 0
+    Gate: 1
+  Locked:
+  - Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
+    TaughtIn: Royal Decree
+  PromisedDrops: []

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e76b76ba2bfb4d489870f15e0dbf3e1, type: 3}
+  m_Name: Tree_Trunk
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillTreeData
+  Id: trunk
+  DisplayName: Trunk
+  Nodes:
+  - {fileID: 11400000, guid: 4777ae19cff1d154bbcd06d03a2e71ac, type: 2}
+  - {fileID: 11400000, guid: eb4cca5c7b83eb84f81e8812f0e8d921, type: 2}
+  - {fileID: 11400000, guid: 2c40440704138104a83aa029195fbf46, type: 2}
+  - {fileID: 11400000, guid: b405c8148b538014e95f3baa258097a3, type: 2}
+  - {fileID: 11400000, guid: 98487df30046d3e43a567dfd03c547bc, type: 2}
+  - {fileID: 11400000, guid: 72498b3b07c1e004699ff964080d8526, type: 2}
+  - {fileID: 11400000, guid: 6720d6e9efa7ae64287859f6b1bdc3f9, type: 2}
+  - {fileID: 11400000, guid: b69a26be30a42f141b6c18228f261b3d, type: 2}
+  - {fileID: 11400000, guid: 9d0379693e7083d4faca49be4fed174a, type: 2}
+  - {fileID: 11400000, guid: 1a281bf2d4c10b942b6a063fdee2168f, type: 2}
+  - {fileID: 11400000, guid: c81a5b29b89e85b46951f4aeff0fd538, type: 2}
+  - {fileID: 11400000, guid: 7965b23c7f887134b8720e4563c1fc49, type: 2}
+  - {fileID: 11400000, guid: a5ad3c7b7c84f0c45bcfba20893c9caf, type: 2}
+  - {fileID: 11400000, guid: 3ca36874b1d6ee944b7a06c2d0442974, type: 2}
+  - {fileID: 11400000, guid: 7af693dd20037274bb0f4ac3f10afec9, type: 2}
+  - {fileID: 11400000, guid: 030e317a24dfb5948968cd58e987fb87, type: 2}
+  - {fileID: 11400000, guid: 971450232beaae44aa7008b06b90f51f, type: 2}
+  - {fileID: 11400000, guid: f9ca64e869a257d4ca724c3ab70af9bc, type: 2}
+  - {fileID: 11400000, guid: 212cc7ad175bd0e4c8c76197138b364b, type: 2}
+  - {fileID: 11400000, guid: 7d4f8ebb4d9b43743a45a1bb9a25f71b, type: 2}
+  - {fileID: 11400000, guid: 719ae3b7be224e8498709d006419ba49, type: 2}
+  - {fileID: 11400000, guid: d8fc4e180254c1d499d01b2354fc633d, type: 2}
+  - {fileID: 11400000, guid: 96162abf858fa7d47bde9b1763d4ffb1, type: 2}
+  - {fileID: 11400000, guid: 4ee5f90e422ab0541946d090ed81163a, type: 2}
+  - {fileID: 11400000, guid: 3060e66dcbba70940b3af31129c9b8de, type: 2}
+  BranchColour: {r: 0.95, g: 0.65, b: 0.15, a: 1}

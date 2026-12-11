@@ -53,6 +53,34 @@ namespace HoldTheHill.Core.Animation
             }
         }
 
+        /// <summary>The loop being played.</summary>
+        public Sprite[] Frames => _frames;
+
+        /// <summary>Seconds each frame shows.</summary>
+        public float FrameSeconds => _frameSeconds;
+
+        /// <summary>
+        /// Swaps the loop (a tower taking its kingdom's look). Keeps the clock inside the new loop
+        /// and shows the new frame at once, unless the loop is held.
+        /// </summary>
+        public void SetFrames(Sprite[] frames, float frameSeconds)
+        {
+            _frames = frames ?? System.Array.Empty<Sprite>();
+            _frameSeconds = Mathf.Max(0.01f, frameSeconds);
+            int count = FrameCount;
+            _clock = count > 0 ? _clock % (count * _frameSeconds) : 0f;
+            _shown = -1;
+            if (!_held && isActiveAndEnabled)
+            {
+                if (_renderer == null)
+                {
+                    _renderer = GetComponent<SpriteRenderer>();
+                }
+
+                Show();
+            }
+        }
+
         private void Awake()
         {
             if (_renderer == null)

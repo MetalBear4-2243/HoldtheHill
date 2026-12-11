@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Core;
 using HoldTheHill.Features.Economy;
 using HoldTheHill.Features.Enemies;
@@ -58,7 +59,7 @@ namespace HoldTheHill.Features.Towers
         [SerializeField, Range(0f, 1f)] private float _sellRefund = 0.75f;
 
         [Header("Input")]
-        [Tooltip("The game's actions asset. Uses its Gameplay map: Point, Place, Cancel, SelectTower1-6.")]
+        [Tooltip("The game's actions asset. Uses its Gameplay map: Point, Place, Cancel, SelectTower1-8.")]
         [SerializeField] private InputActionAsset _actions;
 
         [Header("Preview")]
@@ -66,10 +67,23 @@ namespace HoldTheHill.Features.Towers
         [SerializeField] private Color _blockedCellColor = new Color(1f, 0.3f, 0.3f, 0.35f);
         [SerializeField] private Color _unaffordableColor = new Color(1f, 0.8f, 0.2f, 0.35f);
         [SerializeField] private Color _selectionColor = new Color(0.4f, 0.9f, 1f, 0.45f);
+
+        [Tooltip("Drawn over the picked tower's cell: an outline, so the tower stays visible. A filled square when empty.")]
+        [SerializeField] private Sprite _selectionSprite;
+        [Tooltip("Drawn cell markers (free, blocked, too dear). Left empty, the cell is the plain tinted square.")]
+        [SerializeField] private Sprite _freeCellSprite;
+        [SerializeField] private Sprite _blockedCellSprite;
+        [SerializeField] private Sprite _unaffordableSprite;
         [Tooltip("The ring that shows how far the ghost or the selected tower reaches.")]
         [SerializeField] private Color _rangeColor = new Color(1f, 1f, 1f, 0.55f);
+        [Tooltip("Drawn range ring, one unit across. Left empty, the ring is the thin line.")]
+        [SerializeField] private Sprite _rangeRingSprite;
 
-        private const int SelectKeys = 6;
+        private const int SelectKeys = 8;
+
+        // The TowerData asset a free build token pays for.
+        /// <summary>The tower a free build token pays for when no kingdom leads: the old Ant.</summary>
+        public const string FreeTokenTower = "Ant";
 
         // Which grid cell holds which tower.
         private readonly Dictionary<Vector2Int, Tower> _towers = new Dictionary<Vector2Int, Tower>();
@@ -92,11 +106,91 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Raised when the selected tower changes; null means nothing is selected.</summary>
         public event Action<Tower> SelectedTowerChanged;
 
+        /// <summary>
+        /// Raised when the player asks for something the wallet cannot pay: a build click on a free cell
+        /// with a tower that costs too much, or an upgrade without the Honeydew. A sound or a flash can
+        /// listen (polish 12-09, the "not enough Honeydew" hook).
+        /// </summary>
+        public event Action Refused;
+
+        /// <summary>Raised when the towers for sale change (<see cref="SetOffers"/>). The shop re-reads its cards.</summary>
+        public event Action OffersChanged;
+
+        /// <summary>
+        /// Replaces the towers for sale, in number-key order: the leading kingdom's roster in a fight, the
+        /// rival's in a siege. Puts any ghost away (its index may now mean another tower). Standing towers stay.
+        /// </summary>
+        public void SetOffers(IReadOnlyList<Offer> offers)
+        {
+            _offers.Clear();
+            if (offers != null)
+            {
+                for (int i = 0; i < offers.Count; i++)
+                {
+                    _offers.Add(offers[i]);
+                }
+            }
+
+            _selected = -1;
+            if (_preview != null)
+            {
+                _preview.enabled = false;
+            }
+
+            OffersChanged?.Invoke();
+        }
+
         /// <summary>The offer the ghost shows, or null when nothing is selected.</summary>
         public Offer? Selected => _selected >= 0 ? _offers[_selected] : (Offer?)null;
 
+        /// <summary>
+        /// True when this level sells <paramref name="data"/>. The shop hides the cards of towers a
+        /// level does not offer (Boot Camp opens the shop a few towers at a time).
+        /// </summary>
+        public bool Offers(TowerData data)
+        {
+            if (data == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < _offers.Count; i++)
+            {
+                if (_offers[i].Data == data)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>The standing tower the card shows, or null.</summary>
         public Tower SelectedTower => _selectedTower;
+
+        /// <summary>
+        /// Free builds in hand (Founding Swarm sets it to 1 at the start of a run). The next Ant built
+        /// costs 0 and takes one. Selling a tower never gives a token back.
+        /// </summary>
+        public int FreeBuildTokens { get; set; }
+
+        /// <summary>While true the next tower built costs nothing, whichever it is (Marching Orders sets and clears it).</summary>
+        public bool NextBuildFree { get; set; }
+
+        /// <summary>
+        /// The tower (its TowerData name) a free build token pays for: the Ant, or the leading kingdom's first
+        /// roster tower once the run sells a kingdom's roster (Ember Guard, Chisel Bite, Bivouac).
+        /// </summary>
+        public string FreeTokenTowerId { get; set; } = FreeTokenTower;
+
+        /// <summary>One grid cell's size in world units; Chain Reaction measures "1 cell" with it.</summary>
+        public float CellSize => _cellSize;
+
+        /// <summary>What <paramref name="data"/> costs this player now, free build token included. The card label reads it.</summary>
+        public int CostNow(TowerData data)
+        {
+            return NextBuildFree ? 0 : PlacementCost(data, FreeBuildTokens, FreeTokenTowerId);
+        }
 
         /// <summary>The wallet towers and upgrades are paid from.</summary>
         public HoneydewWallet Wallet => _wallet;
@@ -121,7 +215,11 @@ namespace HoldTheHill.Features.Towers
             _preview = MakeMarker("Placement Preview", 100);
             _selectionMark = MakeMarker("Selection Mark", 99);
             _selectionMark.color = _selectionColor;
-            _rangeRing = RangeRing.Create("Range Ring", gameObject.scene, _preview, _rangeColor, 101);
+            if (_selectionSprite != null)
+            {
+                _selectionMark.sprite = _selectionSprite;
+            }
+            _rangeRing = RangeRing.Create("Range Ring", gameObject.scene, _preview, _rangeColor, 101, _rangeRingSprite);
 
             if (_actions != null)
             {
@@ -242,9 +340,15 @@ namespace HoldTheHill.Features.Towers
 
             int honeydew = _wallet != null ? _wallet.Honeydew.Amount : int.MaxValue;
             TowerUpgradeRule.Verdict verdict = TowerUpgradeRule.Check(
-                _selectedTower.Level, _selectedTower.MaxLevel, _selectedTower.NextUpgradeCost, honeydew);
+                _selectedTower.Level, _selectedTower.MaxLevel, _selectedTower.NextUpgradeCost, honeydew,
+                TowerGate.OpenLevel(_selectedTower.ShopData != null ? _selectedTower.ShopData.Id : null));
             if (verdict != TowerUpgradeRule.Verdict.Ready)
             {
+                if (verdict == TowerUpgradeRule.Verdict.CannotAfford || verdict == TowerUpgradeRule.Verdict.LevelLocked)
+                {
+                    Refused?.Invoke();
+                }
+
                 return verdict;
             }
 
@@ -262,7 +366,49 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Honeydew the player would get back for selling <paramref name="tower"/> now.</summary>
         public int SellValue(Tower tower)
         {
-            return tower != null ? TowerSellRule.Refund(tower.HoneydewSpent, _sellRefund) : 0;
+            return tower != null ? TowerSellRule.Refund(tower.HoneydewSpent, RefundFraction(_sellRefund)) : 0;
+        }
+
+        /// <summary>The Honeydew a card costs now: the shop price through the stat book. The card label, the affordability check, the charge and the spent record all use this.</summary>
+        public static int BuildCost(TowerData data)
+        {
+            return data != null ? Stats.GetInt(StatId.TowerBuildCost, data.honeydewCost, data.Id) : 0;
+        }
+
+        /// <summary>
+        /// The Honeydew a card costs while <paramref name="freeTokens"/> free builds are held: 0 for the
+        /// Ant when a token is held (Founding Swarm), otherwise <see cref="BuildCost"/>.
+        /// </summary>
+        public static int PlacementCost(TowerData data, int freeTokens, string freeTower = FreeTokenTower)
+        {
+            return UsesFreeToken(data, freeTokens, freeTower) ? 0 : BuildCost(data);
+        }
+
+        /// <summary>
+        /// The bookkeeping of one placement: uses up a free build token when the tower is the Ant and one is
+        /// held, and returns the Honeydew to record as spent on the tower (<paramref name="paid"/>, so 0 for a
+        /// free build and a sale then refunds 0).
+        /// </summary>
+        public static int RecordPlacement(TowerData data, ref int tokens, int paid, string freeTower = FreeTokenTower)
+        {
+            if (UsesFreeToken(data, tokens, freeTower))
+            {
+                tokens--;
+            }
+
+            return paid;
+        }
+
+        /// <summary>True when building <paramref name="data"/> would use up a free build token: the Ant, with a token held.</summary>
+        public static bool UsesFreeToken(TowerData data, int freeTokens, string freeTower = FreeTokenTower)
+        {
+            return freeTokens > 0 && data != null && data.Id == freeTower;
+        }
+
+        /// <summary>The share of Honeydew a sale gives back, from the serialized value through the stat book, kept between 0 and 1.</summary>
+        public static float RefundFraction(float serialized)
+        {
+            return Mathf.Clamp01(Stats.Get(StatId.SellRefund, serialized));
         }
 
         /// <summary>
@@ -359,7 +505,7 @@ namespace HoldTheHill.Features.Towers
             if (armed)
             {
                 Offer armedOffer = _offers[_selected];
-                cost = armedOffer.Data != null ? armedOffer.Data.honeydewCost : 0;
+                cost = CostNow(armedOffer.Data);
                 // Off the map (under the HUD bands or beside the shop list) there is no cell to build on.
                 bool onMap = _buildArea.Contains(cell);
                 blocked = !onMap || standing != null || IsOnPath(cell);
@@ -367,7 +513,17 @@ namespace HoldTheHill.Features.Towers
 
                 _preview.enabled = onMap;
                 _preview.transform.position = CellToWorld(cell);
-                _preview.color = blocked ? _blockedCellColor : affordable ? _freeCellColor : _unaffordableColor;
+                Sprite drawn = blocked ? _blockedCellSprite : affordable ? _freeCellSprite : _unaffordableSprite;
+                if (drawn != null)
+                {
+                    // The drawn marker carries its own colour.
+                    _preview.sprite = drawn;
+                    _preview.color = Color.white;
+                }
+                else
+                {
+                    _preview.color = blocked ? _blockedCellColor : affordable ? _freeCellColor : _unaffordableColor;
+                }
             }
 
             if (!clicked)
@@ -388,8 +544,16 @@ namespace HoldTheHill.Features.Towers
                 case TowerClickRule.Outcome.Build:
                     if (_wallet == null || _wallet.Honeydew.TrySpend(cost))
                     {
-                        PlaceTower(_offers[_selected], cell);
+                        PlaceTower(_offers[_selected], cell, cost);
                     }
+                    break;
+                case TowerClickRule.Outcome.Nothing:
+                    // A free cell, a tower in hand, and not the Honeydew for it.
+                    if (armed && !blocked && !affordable)
+                    {
+                        Refused?.Invoke();
+                    }
+
                     break;
             }
         }
@@ -405,7 +569,9 @@ namespace HoldTheHill.Features.Towers
 
             if (_selected >= 0 && _preview.enabled && _offers[_selected].Prefab != null)
             {
-                _rangeRing.Show(_preview.transform.position, _offers[_selected].Prefab.Range);
+                // The prefab has no shop data, so ask it with the card's id: tower-only range bonuses show too.
+                Offer offer = _offers[_selected];
+                _rangeRing.Show(_preview.transform.position, offer.Prefab.RangeFor(offer.Data != null ? offer.Data.Id : null));
             }
             else if (_selected < 0 && _selectedTower != null)
             {
@@ -422,15 +588,36 @@ namespace HoldTheHill.Features.Towers
             return _path != null && _path.Blocks(CellToWorld(cell), _cellSize);
         }
 
-        private void PlaceTower(Offer offer, Vector2Int cell)
+        private void PlaceTower(Offer offer, Vector2Int cell, int paid)
         {
+            BuildTower(offer, cell, paid, announce: true);
+        }
+
+        // PlaceTower keeps its three parameters (the Boot Camp play tests call it by name); a siege
+        // defender comes through here with announce off.
+        private void BuildTower(Offer offer, Vector2Int cell, int paid, bool announce)
+        {
+            // A free build uses its token up for good; HoneydewSpent is 0, so selling it refunds 0.
+            int tokens = FreeBuildTokens;
+            int spent = RecordPlacement(offer.Data, ref tokens, paid, FreeTokenTowerId);
+            FreeBuildTokens = tokens;
+
             Tower tower = Instantiate(offer.Prefab, CellToWorld(cell), Quaternion.identity, transform);
             tower.Cell = cell;
             tower.ShopData = offer.Data;
-            tower.HoneydewSpent = offer.Data != null ? offer.Data.honeydewCost : 0;
+            tower.HoneydewSpent = spent;
             tower.Removed += HandleTowerRemoved;
             _towers.Add(cell, tower);
-            TowerPlaced?.Invoke(tower);
+            if (tower.TryGetComponent(out ITowerBuildStage stage))
+            {
+                tower.BeginBuild(stage.BuildSeconds);
+            }
+
+            // A siege defender is not the player's build: no build sound, no tutorial step, no run perks.
+            if (announce)
+            {
+                TowerPlaced?.Invoke(tower);
+            }
 
             // The ghost stays in hand for the next build. Opening the card now would put Upgrade
             // and Sell under the cursor, where the next build click would land on them.
@@ -438,6 +625,45 @@ namespace HoldTheHill.Features.Towers
             {
                 SelectTower(tower);
             }
+        }
+
+        // ---- Siege (the defenders are placed by a plan, not by the player) ----
+
+        /// <summary>The towers this level sells, in number-key order. The siege's defence plan reads their prices.</summary>
+        public IReadOnlyList<Offer> OfferList => _offers;
+
+        /// <summary>The cells towers can stand on.</summary>
+        public RectInt BuildArea => _buildArea;
+
+        /// <summary>True when a tower could be built on <paramref name="cell"/>: on the map, off the road, nothing standing.</summary>
+        public bool IsFree(Vector2Int cell)
+        {
+            return _buildArea.Contains(cell) && !_towers.ContainsKey(cell) && !IsOnPath(cell);
+        }
+
+        /// <summary>The world position of the middle of <paramref name="cell"/>.</summary>
+        public Vector3 CellCenter(Vector2Int cell) => CellToWorld(cell);
+
+        /// <summary>
+        /// Builds offer <paramref name="offerIndex"/> on <paramref name="cell"/> for nothing, with the usual
+        /// mound build. No wallet, no free build token, no selection: the siege's defence plan places the
+        /// spellbound kingdom's towers through this. It does not raise <see cref="TowerPlaced"/>.
+        /// Null when the offer or the cell cannot take a tower.
+        /// </summary>
+        public Tower PlaceFree(int offerIndex, Vector2Int cell)
+        {
+            if (offerIndex < 0 || offerIndex >= _offers.Count || _offers[offerIndex].Prefab == null || !IsFree(cell))
+            {
+                return null;
+            }
+
+            int tokens = FreeBuildTokens;
+            FreeBuildTokens = 0;
+            BuildTower(_offers[offerIndex], cell, paid: 0, announce: false);
+            FreeBuildTokens = tokens;
+            // PlaceTower opens the card of a tower built with nothing in hand; a defender is not the player's to open.
+            SelectTower(null);
+            return _towers.TryGetValue(cell, out Tower placed) ? placed : null;
         }
 
         private Vector2Int WorldToCell(Vector3 world)

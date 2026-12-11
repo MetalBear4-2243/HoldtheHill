@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
 
@@ -19,7 +20,7 @@ namespace HoldTheHill.Features.Economy
         private HoneydewWallet _wallet;
 
         /// <summary>Honeydew paid on death.</summary>
-        public int Amount => _honeydew;
+        public int Amount => Stats.GetInt(StatId.Bounty, _honeydew);
 
         private void Awake()
         {
@@ -27,7 +28,6 @@ namespace HoldTheHill.Features.Economy
         }
 
         // Enemies are spawned from prefabs, so the wallet can't be a serialized reference.
-        // Found once per enemy, the same way BasicEnemy finds its path.
         private void Start()
         {
             FindWallet();
@@ -50,16 +50,31 @@ namespace HoldTheHill.Features.Economy
             FindWallet();
             if (_wallet != null)
             {
-                _wallet.Honeydew.Earn(_honeydew);
+                _wallet.Honeydew.Earn(Amount);
             }
         }
 
+        // One scene search shared by every enemy, not one per enemy (about 0.35 ms a spawn, worst
+        // in a big burst). A wallet that went with its level reads null and is looked up again.
         private void FindWallet()
         {
             if (_wallet == null)
             {
-                _wallet = FindAnyObjectByType<HoneydewWallet>();
+                if (s_wallet == null)
+                {
+                    s_wallet = FindAnyObjectByType<HoneydewWallet>();
+                }
+                _wallet = s_wallet;
             }
+        }
+
+        private static HoneydewWallet s_wallet;
+
+        // Domain reload is on, but clearing keeps Play mode safe if that ever changes.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            s_wallet = null;
         }
     }
 }

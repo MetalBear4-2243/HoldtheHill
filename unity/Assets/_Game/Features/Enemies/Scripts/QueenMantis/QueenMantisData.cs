@@ -72,6 +72,18 @@ namespace HoldTheHill.Features.Enemies
         [Tooltip("In-between frames from black to white, played forwards into white and backwards into black during the pray pause.")]
         public Sprite[] ShiftFrames = new Sprite[0];
 
+        [Tooltip("Optional walk loop in the white shade. Empty: she shows White Sprite still.")]
+        public Sprite[] WhiteWalk = new Sprite[0];
+
+        [Tooltip("Optional walk loop in the black shade. Empty: she shows Black Sprite still.")]
+        public Sprite[] BlackWalk = new Sprite[0];
+
+        [Tooltip("Seconds each walk frame shows.")]
+        [Min(0.01f)] public float WalkFrameSeconds = 0.125f;
+
+        [Tooltip("Which way her art faces, in degrees from +x. 90: head up (the first picture). 0: head right (the 64 px sheets).")]
+        public float ArtFacingDegrees = 90f;
+
         [Tooltip("How fast her body turns to face the road, in degrees per second.")]
         [Min(0f)] public float TurnDegreesPerSecond = 360f;
 
@@ -94,6 +106,19 @@ namespace HoldTheHill.Features.Enemies
         public Sprite SpriteFor(QueenMantisShade shade)
         {
             return shade == QueenMantisShade.Black ? BlackSprite : WhiteSprite;
+        }
+
+        /// <summary>Her picture at <paramref name="time"/> seconds into the walk in <paramref name="shade"/>; the still sprite when that shade has no walk loop.</summary>
+        public Sprite WalkFrame(QueenMantisShade shade, float time)
+        {
+            Sprite[] walk = shade == QueenMantisShade.Black ? BlackWalk : WhiteWalk;
+            if (walk == null || walk.Length == 0)
+            {
+                return SpriteFor(shade);
+            }
+
+            Sprite frame = walk[(int)(Mathf.Max(0f, time) / Mathf.Max(0.01f, WalkFrameSeconds)) % walk.Length];
+            return frame != null ? frame : SpriteFor(shade);
         }
     }
 }

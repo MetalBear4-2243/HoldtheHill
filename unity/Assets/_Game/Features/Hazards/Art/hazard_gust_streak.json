@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "hazard_gust_streak warn 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 140
+  },
+  {
+   "filename": "hazard_gust_streak warn 1",
+   "frame": {
+    "x": 256,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 140
+  },
+  {
+   "filename": "hazard_gust_streak warn 2",
+   "frame": {
+    "x": 512,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 140
+  },
+  {
+   "filename": "hazard_gust_streak warn 3",
+   "frame": {
+    "x": 768,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 140
+  },
+  {
+   "filename": "hazard_gust_streak blow 0",
+   "frame": {
+    "x": 1024,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 90
+  },
+  {
+   "filename": "hazard_gust_streak blow 1",
+   "frame": {
+    "x": 1280,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 90
+  },
+  {
+   "filename": "hazard_gust_streak blow 2",
+   "frame": {
+    "x": 1536,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 90
+  },
+  {
+   "filename": "hazard_gust_streak blow 3",
+   "frame": {
+    "x": 1792,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 192
+   },
+   "duration": 90
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/f7",
+  "image": "hazard_gust_streak.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2048,
+   "h": 192
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "warn",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "blow",
+    "from": 4,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "note": "REPLACEMENT: a bordered band, not wallpaper. Top and bottom rows are the band's edges (192 px = the 3-unit band, one tile high). Three streaks and two leaves per 256 px tile, moving 64 px east a frame (flipX for a westward gust). Streaks carry a dark underline so they read on the pale Moon road. Tiles in x. Draw it at renderer alpha 0.85 (today's 0.6 is faint on the Moon).",
+  "ppu": 64,
+  "replaces": "content/hazard_gust_streak"
+ }
+}

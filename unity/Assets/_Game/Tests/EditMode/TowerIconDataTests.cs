@@ -20,6 +20,8 @@ namespace HoldTheHill.Tests
         [TestCase("FireAnt")]
         [TestCase("SapAnt")]
         [TestCase("CarpenterAnt")]
+        [TestCase("TrapJawAnt")]
+        [TestCase("MatabeleAnt")]
         public void TheShopIcon_IsTheTowersOwnArt(string tower)
         {
             var data = AssetDatabase.LoadAssetAtPath<TowerData>($"{DataFolder}/{tower}.asset");
@@ -31,7 +33,7 @@ namespace HoldTheHill.Tests
             Assert.That(renderer, Is.Not.Null);
             Assert.That(data.towerIcon, Is.Not.Null, $"{tower} has no shop icon.");
             Assert.That(data.towerIcon, Is.SameAs(renderer.sprite), $"{tower}'s shop icon is not the art the tower shows on the map.");
-            Assert.That(AssetDatabase.GetAssetPath(data.towerIcon), Does.Contain("/Towers/Art/Sheets/"));
+            Assert.That(AssetDatabase.GetAssetPath(data.towerIcon), Does.Contain("/Kingdoms/Art/plain/towers/"), "The plain brown set (the old sheets were retired 12-06).");
         }
     }
 }

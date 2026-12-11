@@ -45,6 +45,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Power-ups (drops, slot, Swarm Frenzy, Royal Gift)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaPowerUpsBuilder)))
+            {
+                return;
+            }
+
             Sprite circle = AlphaCoreLoopBuilder.EnsureSprite("Circle", circle: true);
             Sprite square = AlphaCoreLoopBuilder.EnsureSprite("Square", circle: false);
             AlphaCoreLoopBuilder.EnsureFolder(DataFolder);
@@ -72,6 +77,11 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaPowerUpsBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaPowerUpsBuilder)))
+            {
+                return;
+            }
+
             Build();
         }
 

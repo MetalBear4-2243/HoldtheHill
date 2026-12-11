@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a71981634c7fc439626377525247b8, type: 3}
+  m_Name: Enemy_MarshToad
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Almanac.AlmanacEntry
+  _category: 1
+  _isBoss: 1
+  _displayName: Marsh Toad
+  _icon: {fileID: 21300000, guid: 097840f9d2015874ab0175873968df05, type: 3}
+  _description: 'Marks a tower, then swallows it for 6 s.
+
+    Tip: Burrow the marked tower.'
+  _personality: The Marsh Toad marks a tower. Burrow it before the tongue lands.
+  _tower: {fileID: 0}
+  _enemyPrefab: {fileID: 1660552515249023220, guid: 546ad979f9e692c42970b9b750f4fb3f, type: 3}
+  _health: 850
+  _damage: 40
+  _speed: 0.6
