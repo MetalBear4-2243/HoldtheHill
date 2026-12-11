@@ -102,5 +102,30 @@ namespace HoldTheHill.Tests
                 }
             }
         }
+
+        [Test]
+        public void ABarricadesPicture_FollowsTheBugsItHolds()
+        {
+            Assert.That(Barricade.StateFor(0, 4), Is.EqualTo(0));
+            Assert.That(Barricade.StateFor(2, 4), Is.EqualTo(2));
+            Assert.That(Barricade.StateFor(9, 4), Is.EqualTo(3), "More bugs than pictures: the last one.");
+            Assert.That(Barricade.StateFor(1, 0), Is.EqualTo(-1), "No pictures: the plain timbers.");
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<Barricade>("Assets/_Game/Features/Towers/Prefabs/Barricade_Oak.prefab");
+            var pictures = new UnityEditor.SerializedObject(prefab).FindProperty("_stateSprites");
+            Assert.That(pictures.arraySize, Is.EqualTo(prefab.Holds + 1), "One picture for each number of bugs held, none to all.");
+            for (int i = 0; i < pictures.arraySize; i++)
+            {
+                Assert.That(pictures.GetArrayElementAtIndex(i).objectReferenceValue, Is.Not.Null, $"picture {i}");
+            }
+        }
+
+        [Test]
+        public void TheMarchingSoldier_SwapsFeetEveryStep()
+        {
+            Assert.That(MarchingSoldier.StepIsLeft(0.05f, 0.16f), Is.False);
+            Assert.That(MarchingSoldier.StepIsLeft(0.2f, 0.16f), Is.True);
+            Assert.That(MarchingSoldier.StepIsLeft(0.35f, 0.16f), Is.False);
+            Assert.That(MarchingSoldier.StepIsLeft(1f, 0f), Is.False, "No step time: it never flips.");
+        }
     }
 }
