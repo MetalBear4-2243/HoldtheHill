@@ -81,6 +81,12 @@ On top of the rows above. Every change is additive unless it says otherwise. Pat
 | Features/Almanac/Data/Entries/Tower_*.asset (the 8 old towers) | kingdom name as the title and "<Kingdom> kingdom only." after the description; his flavour text is untouched |
 | Features/Towers/Data/TrapJawAnt.asset, Features/Towers/Prefabs/Tower_TrapJawAnt.prefab | Chisel Bite: cost 150 to 80, bite 10 to 12, cheaper upgrades (balance pass) |
 | Features/Towers/Prefabs/Tower_FireAnt.prefab | Kiln Brewer: damage 5 to 4 (5.5 and 7 at levels 2 and 3) |
+| Features/UI/TowerCardScript/TowerCardUI.cs, TowerCardAssets/TowerCardBase.prefab (FX4, 12-10) | the hover box measures its text at one size and grows to it (auto-size made the last line spill); wider text inset; a tall box stays on screen |
+| Features/UI/Scripts/Hud/TowerCardPanel.cs (FX4) | its hover boxes open beside their button, so "Level 3: locked" covers no button |
+| Scenes/UI.unity (FX4) | four labels ask for the Army label plate (speed, help, pause, Almanac); the wave banner lists the two boxes it keeps clear of |
+| Features/Almanac/Data/Entries/Tower_*.asset (all 18), Enemy_PondSkater, Enemy_Tick, Enemy_Wasp, Enemy_RollyPolly (FX4) | tower pages rewritten by hand (short, kingdom named; the six old flavour lines are gone, in git history); four enemy tips name towers by kingdom name or by what they do |
+| Editor/AlphaAlmanacBuilder.cs, Features/Towers/Data/BulletAnt.asset (FX4) | the wasp line and the Column Rifle card line no longer say "Bullet Ant" |
+| Features/Towers/Data/TrapJawAnt.asset, Prefabs/Tower_TrapJawAnt.prefab, Tower_CarpenterAnt.prefab (FX4) | Chisel Bite 80 to 70 (upgrades 60 / 90); Timber Major mines 30 / 45 / 65 to 36 / 52 / 74 |
 
 ### Jason
 
@@ -91,6 +97,7 @@ On top of the rows above. Every change is additive unless it says otherwise. Pat
 | Features/Tutorial/Data/B1 to B4 `_Tutorial.asset` | lesson steps follow the teaser towers; no wave data changed |
 | Features/Tutorial/Scripts/LessonStrings.cs | role rows for the 10 new towers; lesson lines name the teaser towers |
 | Tests/PlayMode/SiegePlayTests.cs | defenders come from the rival's roster; the Moon share is 1 |
+| Features/Tutorial/Scripts/LessonStrings.cs, BootCampPlan.cs, Features/Enemies/Data/L01_Meadow_Waves.asset (FX4, 12-10) | lesson lines, loss hints and the Meadow wasp line use kingdom tower names or say what the tower does (no "Bullet Ants", "Trap-Jaw Ant") |
 
 ## Not changed, for Nilly to raise
 

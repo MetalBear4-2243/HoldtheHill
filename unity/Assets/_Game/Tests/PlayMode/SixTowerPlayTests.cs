@@ -171,7 +171,10 @@ namespace HoldTheHill.Tests
             Assert.That(layer.Standing.Count, Is.EqualTo(1), "The Doorkeeper laid no barricade.");
             Barricade barricade = layer.Standing[0];
             Assert.That(Mathf.Abs(barricade.transform.position.y), Is.LessThan(0.01f), "The barricade is not on the road.");
-            Assert.That(barricade.GetComponentsInChildren<SpriteRenderer>().Length, Is.GreaterThanOrEqualTo(4), "The barricade must be seen: a beam, braces and posts.");
+            // Since FX4 (12-10) it is one picture (three stakes across the road), not code-drawn timbers.
+            SpriteRenderer wall = barricade.GetComponent<SpriteRenderer>();
+            Assert.That(wall != null && wall.sprite != null, Is.True, "The barricade must be seen.");
+            Sprite whole = wall.sprite;
 
             // Three walkers and a flyer set off just short of it.
             float x = barricade.transform.position.x;
@@ -187,6 +190,7 @@ namespace HoldTheHill.Tests
 
             yield return BetaEnemiesTestKit.WaitUntil(() => barricade != null && barricade.HeldCount == 3, 8f);
             Assert.That(barricade != null && barricade.HeldCount == 3, Is.True, "The barricade did not hold three bugs.");
+            Assert.That(wall.sprite, Is.Not.SameAs(whole), "Its picture shows the places taken.");
             foreach (BasicEnemy walker in walkers)
             {
                 Assert.That(walker.SpeedMultiplier, Is.EqualTo(0f).Within(1e-4f), "A held bug stands still.");
@@ -202,7 +206,7 @@ namespace HoldTheHill.Tests
             Assert.That(late.transform.position.x, Is.GreaterThan(x));
             foreach (BasicEnemy walker in walkers)
             {
-                Assert.That(walker.MaxHealth - walker.CurrentHealth, Is.EqualTo(8.0).Within(1e-4), "The splinters carry the tower's damage.");
+                Assert.That(walker.MaxHealth - walker.CurrentHealth, Is.EqualTo((double)oak.Damage).Within(1e-4), "The splinters carry the tower's damage.");
             }
 
             yield return BetaEnemiesTestKit.WaitSeconds(0.3f);
