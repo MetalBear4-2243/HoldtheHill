@@ -288,7 +288,7 @@ namespace HoldTheHill.Features.Tutorial
             (1, "Default Description", "The Meadow is wide. Spread your ants along the road."),
             (2, "Watch out! Scarabs move quick!", "Scarabs! Fast, weak, and many."),
             (3, "Rhino Beetles have a regenerating shield.", "Rhino Beetles! Their shields grow back."),
-            (4, "Bees can only be targeted by bullets.", "Wasps fly. Only Bullet Ants can hit them."),
+            (4, "Bees can only be targeted by bullets.", "Wasps fly. Only ants that hit flyers can reach them."),
             (5, "Rolly Pollies curl up for defense and speed.", "Rolly Pollies! They curl and race when hit."),
             (6, "Silverfish can be clicked on for a quick kill.", "Silverfish! Click them to squash them."),
             (7, "Default Description", "Two roads of trouble. Check your target orders."),

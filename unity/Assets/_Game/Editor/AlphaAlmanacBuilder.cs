@@ -72,7 +72,7 @@ namespace HoldTheHill.EditorTools
             new EnemyEntrySpec("Enemy_RhinoBeetle", "Rhino Beetle", false,
                 "A shield soaks damage first and grows back after a few seconds without a hit."),
             new EnemyEntrySpec("Enemy_Wasp", "Wasp", false,
-                "Flies over the road. Only Bullet Ants can hit it."),
+                "Flies over the road. Only ants that hit flyers can reach it."),
             new EnemyEntrySpec("Enemy_RollyPolly", "Rolly Polly", false,
                 "Curls up when hit: takes less damage and rolls faster for a few tiles. Three curls per life."),
             new EnemyEntrySpec("Enemy_Silverfish", "Silverfish", false,
