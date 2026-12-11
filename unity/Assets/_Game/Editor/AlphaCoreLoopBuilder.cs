@@ -394,7 +394,10 @@ namespace HoldTheHill.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             go.AddComponent<RegisteredEnemy>();
-            go.AddComponent<Bounty>();
+            // 4 since play-test round 3 (12-11): waves carry about 40% more bugs, so a kill pays about a fifth less.
+            var bountySo = new SerializedObject(go.AddComponent<Bounty>());
+            bountySo.FindProperty("_honeydew").intValue = 4;
+            bountySo.ApplyModifiedPropertiesWithoutUndo();
             return SavePrefab(go, path);
         }
 

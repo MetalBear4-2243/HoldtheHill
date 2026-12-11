@@ -213,11 +213,15 @@ namespace HoldTheHill.Tests
         /// <summary>
         /// two: no Boot Camp win, roster towers 1 and 2, level 3 closed. six: all four lessons won, level 3 closed.
         /// sixL3: all six, level 3 open for slots 1 to 3.
+        /// The bot: "plain" is the INT3 bot (a fixed order, one upgrade per tower built). "balanced" (BAL2, 12-11) buys
+        /// two starters first, the anti-air tower only when the fight has flyers, attackers before helpers, and never
+        /// sits on Honeydew an upgrade could use.
         /// </summary>
         [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log."), Timeout(900000)]
         public IEnumerator Fight_ByTheBot(
             [Values("fire", "carpenter", "army")] string kingdom,
-            [ValueSource(nameof(Scenarios))] string scenario)
+            [ValueSource(nameof(Scenarios))] string scenario,
+            [Values("plain", "balanced")] string bot)
         {
             string fight = scenario.Split(':')[0];
             string towers = scenario.Split(':')[1];
@@ -280,7 +284,6 @@ namespace HoldTheHill.Tests
             yield return null;
 
             LevelRun run = LevelRun.Current;
-            TowerPlacer placer = run.Placer;
             KingdomData lead = KingdomRosterPlayTests.Kingdoms().Find(kingdom);
             if (towers == "sixL3")
             {
@@ -288,7 +291,93 @@ namespace HoldTheHill.Tests
                 KingdomOffers.LockLevels(lead, layout, new[] { 1, 2, 3 });
             }
 
-            // The order: starter, anti-air, starter, then the rest of what is open, then round again.
+            var result = new BotResult();
+            yield return PlayOut(run, waves, bot == "balanced", result);
+
+            Debug.Log($"[RosterFight] bot={bot} kingdom={kingdom} fight={fight} towers={towers} step={plan.Step} wedge={wedge} type={plan.TypeName} "
+                      + $"outcome={run.Outcome} queen={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} wave={run.Spawner.CurrentWaveNumber}/{run.Spawner.TotalWaves} "
+                      + $"built={result.Built} upgrades={result.Upgrades} level3={result.Level3} drops={result.Collected} ownedHexes={ownedHexes} honeydewLeft={run.Wallet.Honeydew.Amount} health={plan.HealthFactor:0.00} "
+                      + $"enemies={result.Enemies} perWave={result.PerWave} start={result.Start} earned={result.Earned} seconds={result.Seconds:0}");
+
+            CampaignSession.Layout = layoutBefore;
+            MapBattle.Clear();
+            Lessons.Store = store;
+            yield return NestSceneTestKit.UnloadGameScenesAndRestore("RosterBalance_Clean");
+            SaveStore.File.ResetToNew();
+        }
+
+        /// <summary>A classic level (Meadow) played by the same bots with all six towers of a kingdom.</summary>
+        [UnityTest, Explicit("Balance runs: slow, and they assert nothing. Run by name and read the log."), Timeout(900000)]
+        public IEnumerator Classic_ByTheBot(
+            [Values("fire", "carpenter", "army")] string kingdom,
+            [Values("L01_Meadow")] string level,
+            [Values("plain", "balanced")] string bot)
+        {
+            NestSceneTestKit.BackUpSettings();
+            ILessonStore store = Lessons.Store;
+            Lessons.Store = new EverythingSeen();
+            MapBattle.Clear();
+            Lead(kingdom);
+            for (int i = 0; i < 4; i++)
+            {
+                SaveStore.Data.RecordWin(TowerBanking.Lessons[i], 1f);
+            }
+
+            SaveStore.Save();
+            yield return SceneManager.LoadSceneAsync(NestSceneTestKit.BootstrapScene, LoadSceneMode.Single);
+            yield return NestSceneTestKit.WaitForScene(NestSceneTestKit.HomeScene, FrameCap);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            SceneLoader.Current.LoadLevel(level);
+            yield return NestSceneTestKit.WaitForIdle(FrameCap);
+            yield return NestSceneTestKit.WaitFor(() => LevelRun.Current != null && LevelRun.Current.Outcome == RunOutcome.Playing, FrameCap, "The level never started");
+            yield return null;
+            yield return null;
+
+            LevelRun run = LevelRun.Current;
+            var result = new BotResult();
+            yield return PlayOut(run, null, bot == "balanced", result);
+            Debug.Log($"[ClassicFight] bot={bot} kingdom={kingdom} level={level} outcome={run.Outcome} queen={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} "
+                      + $"wave={run.Spawner.CurrentWaveNumber}/{run.Spawner.TotalWaves} built={result.Built} upgrades={result.Upgrades} drops={result.Collected} "
+                      + $"honeydewLeft={run.Wallet.Honeydew.Amount} start={result.Start} earned={result.Earned} seconds={result.Seconds:0}");
+            Lessons.Store = store;
+            yield return NestSceneTestKit.UnloadGameScenesAndRestore("RosterBalance_Clean");
+            SaveStore.File.ResetToNew();
+        }
+
+        private sealed class BotResult
+        {
+            public int Built, Upgrades, Level3, Collected, Enemies, Start, Earned;
+            public float Seconds;
+            public string PerWave = "";
+        }
+
+        // Towers that do no damage of their own: the balanced bot buys them once four attackers stand.
+        private static readonly HashSet<string> PureHelpers = new HashSet<string>
+        {
+            "HearthDrummer", "MalletDrummer", "MatabeleAnt", "GasSapper", "SapAnt",
+        };
+
+        // Plays the run to its end. Counts what came down the road and what the wallet took in on top of its start.
+        private static IEnumerator PlayOut(LevelRun run, List<Wave> waves, bool balanced, BotResult result)
+        {
+            TowerPlacer placer = run.Placer;
+            bool flyers = waves == null;
+            if (waves != null)
+            {
+                var counts = new List<string>();
+                foreach (Wave wave in waves)
+                {
+                    counts.Add(wave.enemies.Count.ToString());
+                    result.Enemies += wave.enemies.Count;
+                    foreach (EnemySpawnEntry entry in wave.enemies)
+                    {
+                        flyers |= entry.enemyPrefab != null && entry.enemyPrefab.GetComponent<IFlyingEnemy>() != null;
+                    }
+                }
+
+                result.PerWave = string.Join("/", counts);
+            }
+
             var open = new List<TowerPlacer.Offer>();
             foreach (TowerPlacer.Offer offer in placer.OfferList)
             {
@@ -298,24 +387,71 @@ namespace HoldTheHill.Tests
                 }
             }
 
-            var order = new List<TowerPlacer.Offer> { open[0], open[1], open[0] };
-            for (int i = 2; i < open.Count; i++)
+            var order = new List<TowerPlacer.Offer>();
+            if (!balanced)
             {
-                order.Add(open[i]);
+                // The order: starter, anti-air, starter, then the rest of what is open, then round again.
+                order.Add(open[0]);
+                order.Add(open[1]);
+                order.Add(open[0]);
+                for (int i = 2; i < open.Count; i++)
+                {
+                    order.Add(open[i]);
+                }
+
+                order.Add(open[0]);
+                order.Add(open[1]);
+                for (int i = 2; i < open.Count; i++)
+                {
+                    order.Add(open[i]);
+                }
+            }
+            else
+            {
+                // Two starters, the anti-air tower when something flies, the other attackers, then the helpers; then round again.
+                for (int round = 0; round < 2; round++)
+                {
+                    order.Add(open[0]);
+                    order.Add(round == 0 || !flyers ? open[0] : open[1]);
+                    if (flyers && round == 0)
+                    {
+                        order.Add(open[1]);
+                    }
+
+                    for (int i = 2; i < open.Count; i++)
+                    {
+                        if (!PureHelpers.Contains(open[i].Data.name))
+                        {
+                            order.Add(open[i]);
+                        }
+                    }
+
+                    for (int i = 2; i < open.Count; i++)
+                    {
+                        if (PureHelpers.Contains(open[i].Data.name))
+                        {
+                            order.Add(open[i]);
+                        }
+                    }
+                }
             }
 
-            order.Add(open[0]);
-            order.Add(open[1]);
-            for (int i = 2; i < open.Count; i++)
+            result.Start = run.Wallet.Honeydew.Amount;
+            int last = result.Start;
+            int earned = 0;
+            Action<int> note = amount =>
             {
-                order.Add(open[i]);
-            }
+                earned += Math.Max(0, amount - last);
+                last = amount;
+            };
+            run.Wallet.Honeydew.Changed += note;
 
             Time.captureDeltaTime = 1f / 30f;
             int next = 0;
             int upgrades = 0;
             int collected = 0;
             float quietSince = -1f;
+            float began = Time.time;
             float deadline = Time.realtimeSinceStartup + 500f;
             while (run.Outcome == RunOutcome.Playing && Time.realtimeSinceStartup < deadline)
             {
@@ -334,6 +470,11 @@ namespace HoldTheHill.Tests
                     if (placer.CostNow(offer.Data) <= honeydew && TryBuild(run, offer))
                     {
                         next++;
+                    }
+                    else if (balanced && next >= 3 && run.Spawner.LivingEnemyCount > 0)
+                    {
+                        // Bugs on the road and the next tower is out of reach: an upgrade now beats Honeydew in the bank.
+                        upgrades += TryUpgrade(run) ? 1 : 0;
                     }
                 }
                 else
@@ -363,21 +504,17 @@ namespace HoldTheHill.Tests
             }
 
             Time.captureDeltaTime = 0f;
-            int level3 = 0;
+            run.Wallet.Honeydew.Changed -= note;
             foreach (KeyValuePair<Vector2Int, Tower> pair in placer.Towers)
             {
-                level3 += pair.Value != null && pair.Value.Level >= 3 ? 1 : 0;
+                result.Level3 += pair.Value != null && pair.Value.Level >= 3 ? 1 : 0;
             }
 
-            Debug.Log($"[RosterFight] kingdom={kingdom} fight={fight} towers={towers} step={plan.Step} wedge={wedge} type={plan.TypeName} "
-                      + $"outcome={run.Outcome} queen={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} wave={run.Spawner.CurrentWaveNumber}/{run.Spawner.TotalWaves} "
-                      + $"built={next} upgrades={upgrades} level3={level3} drops={collected} ownedHexes={ownedHexes} honeydewLeft={run.Wallet.Honeydew.Amount} health={plan.HealthFactor:0.00}");
-
-            CampaignSession.Layout = layoutBefore;
-            MapBattle.Clear();
-            Lessons.Store = store;
-            yield return NestSceneTestKit.UnloadGameScenesAndRestore("RosterBalance_Clean");
-            SaveStore.File.ResetToNew();
+            result.Built = next;
+            result.Upgrades = upgrades;
+            result.Collected = collected;
+            result.Earned = earned;
+            result.Seconds = Time.time - began;
         }
 
         // What a player does with the mouse between builds: clicks the Honeydew drops, picks up a power-up and uses it on a crowd.

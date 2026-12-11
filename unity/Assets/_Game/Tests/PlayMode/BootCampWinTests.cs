@@ -144,6 +144,15 @@ namespace HoldTheHill.Tests
 
             int next = 0;
             int upgrades = 0;
+            int startHoneydew = run.Wallet.Honeydew.Amount;
+            int lastHoneydew = startHoneydew;
+            int earned = 0;
+            Action<int> note = amount =>
+            {
+                earned += Math.Max(0, amount - lastHoneydew);
+                lastHoneydew = amount;
+            };
+            run.Wallet.Honeydew.Changed += note;
             float deadline = Time.realtimeSinceStartup + 420f;
             while (run.Outcome == RunOutcome.Playing && Time.realtimeSinceStartup < deadline)
             {
@@ -180,9 +189,10 @@ namespace HoldTheHill.Tests
             }
 
             Time.timeScale = 1f;
+            run.Wallet.Honeydew.Changed -= note;
             Debug.Log($"[BootCampWin] {levelId}: {run.Outcome}, built {next} of {order.Length}, {upgrades} upgrades, "
                       + $"towers standing {placer.Towers.Count}, Honeydew left {run.Wallet.Honeydew.Amount}, wave {run.Spawner.CurrentWaveNumber}/{run.Spawner.TotalWaves}, "
-                      + $"queen {run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0}");
+                      + $"queen {run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0}, start {startHoneydew}, earned {earned}");
             Assert.AreEqual(RunOutcome.Won, run.Outcome, $"{levelId} was not won with the towers open in it (built {next}, upgrades {upgrades})");
             LevelRecord record = SaveStore.Data.FindLevel(levelId);
             Assert.IsTrue(record != null && record.completed, "the win is in the save, where the banking reads it");

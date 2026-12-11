@@ -74,7 +74,8 @@ namespace HoldTheHill.EditorTools
 
         // In Meadow's last wave she walks in after the 4 Rolly Pollies and 4 Rhino Beetles, so the
         // wasps, Mantis Spawn, basics and scarabs behind her overtake her through her reach.
-        private const int MeadowWaveSlot = 8;
+        // 12 since play-test round 3 (12-11): the wave opens with 6 Rolly Pollies and 6 Rhino Beetles (it was 4 and 4, slot 8).
+        private const int MeadowWaveSlot = 12;
         private const float GapAfterHer = 2f;
 
         // Build Bosses holds the entry before a boss back this long (AlphaBossesBuilder.GapBeforeBoss).

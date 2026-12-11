@@ -322,14 +322,14 @@ MonoBehaviour:
     - Champion
     Waves: 030000000300000004000000040000000500000005000000i
     BudgetFactor:
+    - 0.85
     - 1
-    - 1.2
     - 1.45
     - 1.7
     - 2
     - 2.4
-    BaseBudget: 6
-    BudgetPerWave: 0.4
+    BaseBudget: 7
+    BudgetPerWave: 0.6
     BudgetPerStep: 0.15
     HealthPerStep: 0.08
     HealthPerWedge: 0.04
@@ -343,10 +343,10 @@ MonoBehaviour:
     EliteHeavyShare: 0.5
     EliteHeavyCost: 2.5
     GroupMin: 3
-    GroupMax: 8
-    GapInGroup: 0.9
-    GapInCheapGroup: 0.45
-    GapBetweenGroups: 2.5
+    GroupMax: 10
+    GapInGroup: 0.65
+    GapInCheapGroup: 0.33
+    GapBetweenGroups: 1.8
     GapBeforeChampion: 3
     StartingHoneydew: 150
     FirstHazardWave: 2

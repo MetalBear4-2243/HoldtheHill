@@ -22,12 +22,12 @@ namespace HoldTheHill.Tests
             return asset;
         }
 
-        [TestCase("Enemy_Tick", typeof(TickEnemy), 48.0, 10, 1.2f, 9)]
-        [TestCase("Enemy_WolfSpider", typeof(CentipedeEnemy), 70.0, 15, 1.2f, 6)]
+        [TestCase("Enemy_Tick", typeof(TickEnemy), 48.0, 10, 1.2f, 7)]
+        [TestCase("Enemy_WolfSpider", typeof(CentipedeEnemy), 70.0, 15, 1.2f, 5)]
         [TestCase("Enemy_Spiderling", typeof(CentipedeEnemy), 8.0, 3, 2.6f, 1)]
-        [TestCase("Enemy_PondSkater", typeof(PondSkaterEnemy), 26.0, 5, 2.5f, 5)]
-        [TestCase("Enemy_Bombardier", typeof(BombardierEnemy), 55.0, 10, 1.3f, 10)]
-        [TestCase("Enemy_MedicMite", typeof(BasicEnemy), 35.0, 5, 1.5f, 12)]
+        [TestCase("Enemy_PondSkater", typeof(PondSkaterEnemy), 26.0, 5, 2.5f, 4)]
+        [TestCase("Enemy_Bombardier", typeof(BombardierEnemy), 55.0, 10, 1.3f, 8)]
+        [TestCase("Enemy_MedicMite", typeof(BasicEnemy), 35.0, 5, 1.5f, 10)]
         [TestCase("Enemy_MoonAnt", typeof(BasicEnemy), 40.0, 8, 1.8f, 3)]
         [TestCase("Enemy_StagBeetle", typeof(StagBeetleBoss), 700.0, 40, 0.9f, 60)]
         [TestCase("Enemy_MarshToad", typeof(MarshToadBoss), 850.0, 40, 0.6f, 70)]

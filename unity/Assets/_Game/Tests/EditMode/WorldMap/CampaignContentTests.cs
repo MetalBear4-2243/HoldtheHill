@@ -372,6 +372,15 @@ namespace HoldTheHill.Tests.WorldMap
             Assert.That(layout.Tuning.StepBudgetFactor(7), Is.EqualTo(2.55f).Within(0.001f));
             Assert.That(layout.Tuning.StepBudgetFactor(2), Is.EqualTo(1.30f).Within(0.001f), "near fights did not move");
             CollectionAssert.AreEqual(new[] { 3, 3, 4, 4, 5, 5 }, layout.Tuning.Waves);
+            // Play-test round 3 (12-11, owner: "more enemies"): a bigger budget that grows faster wave by wave, and
+            // closer bugs. The first two fights of a hex rise least (factors 0.85 and 1, were 1 and 1.2).
+            Assert.AreEqual(7f, layout.Tuning.BaseBudget, 1e-5f, "was 6");
+            Assert.AreEqual(0.6f, layout.Tuning.BudgetPerWave, 1e-5f, "was 0.4");
+            Assert.That(layout.Tuning.BudgetFactor, Is.EqualTo(new[] { 0.85f, 1f, 1.45f, 1.7f, 2f, 2.4f }).Within(1e-5f));
+            Assert.AreEqual(10, layout.Tuning.GroupMax, "was 8");
+            Assert.AreEqual(0.65f, layout.Tuning.GapInGroup, 1e-5f, "was 0.9");
+            Assert.AreEqual(0.33f, layout.Tuning.GapInCheapGroup, 1e-5f, "was 0.45");
+            Assert.AreEqual(1.8f, layout.Tuning.GapBetweenGroups, 1e-5f, "was 2.5");
             foreach (string region in new[] { "garden", "swamp", "dunes", "moon" })
             {
                 Assert.That(layout.Fields.ForRegion(region), Is.Not.Empty, $"{region} has no battlefield");

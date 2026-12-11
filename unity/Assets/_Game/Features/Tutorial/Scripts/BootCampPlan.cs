@@ -216,7 +216,12 @@ namespace HoldTheHill.Features.Tutorial
             return line;
         }
 
-        /// <summary>The four levels, in order.</summary>
+        /// <summary>
+        /// The four levels, in order. Play-test round 3 (12-11, owner: "all of the other waves need to be harder /
+        /// have more enemies"): First Dig 30 to 35 bugs, Know Your Ants 48 to 67, Weather the Hill 40 to 53,
+        /// Royal Decree 31 to 43, closer together, later waves raised the most. Each wave keeps its kinds and their
+        /// order, so every lesson step still meets the bug it waits for. The wave assets carry the same numbers.
+        /// </summary>
         public static readonly IReadOnlyList<Level> Levels = new[]
         {
             new Level
@@ -226,8 +231,8 @@ namespace HoldTheHill.Features.Tutorial
                 {
                     // Three Basics, spaced so one upgraded Ant finishes each before the next arrives.
                     new[] { new Group(Basic, 3, 2.6f) },
-                    new[] { new Group(Basic, 3, 1.2f), new Group(Scarab, 8, 0.35f) },
-                    new[] { new Group(Basic, 3, 1f), new Group(Scarab, 5, 0.35f), new Group(Basic, 3, 1f), new Group(Scarab, 5, 0.35f) },
+                    new[] { new Group(Basic, 3, 1.2f), new Group(Scarab, 10, 0.32f) },
+                    new[] { new Group(Basic, 3, 1f), new Group(Scarab, 6, 0.33f), new Group(Basic, 4, 0.95f), new Group(Scarab, 6, 0.33f) },
                 },
                 Locked = new[]
                 {
@@ -240,10 +245,10 @@ namespace HoldTheHill.Features.Tutorial
                 Id = B2, Short = "B2", Title = KnowYourAnts, StartHoneydew = 300, DropChance = 0f,
                 Waves = new[]
                 {
-                    new[] { new Group(Rhino, 3, 2.2f), new Group(Basic, 4, 1.2f) },
-                    new[] { new Group(Scarab, 16, 0.3f) },
-                    new[] { new Group(Rolly, 4, 1.6f), new Group(Basic, 4, 1.1f) },
-                    new[] { new Group(Rhino, 2, 2f), new Group(Scarab, 8, 0.3f), new Group(Rolly, 3, 1.4f), new Group(Basic, 4, 1f) },
+                    new[] { new Group(Rhino, 4, 2f), new Group(Basic, 5, 1.1f) },
+                    new[] { new Group(Scarab, 22, 0.25f) },
+                    new[] { new Group(Rolly, 5, 1.4f), new Group(Basic, 6, 0.95f) },
+                    new[] { new Group(Rhino, 3, 1.8f), new Group(Scarab, 12, 0.25f), new Group(Rolly, 4, 1.2f), new Group(Basic, 6, 0.85f) },
                 },
                 Locked = new[] { new Lock(CarpenterAnt, WeatherTheHillTitle), new Lock(SapAnt, RoyalDecree) },
             },
@@ -252,10 +257,10 @@ namespace HoldTheHill.Features.Tutorial
                 Id = B3, Short = "B3", Title = WeatherTheHillTitle, StartHoneydew = 300, DropChance = 0f,
                 Waves = new[]
                 {
-                    new[] { new Group(Basic, 6, 1.5f) },
-                    new[] { new Group(Basic, 8, 1.3f) },
-                    new[] { new Group(Wasp, 5, 1.8f), new Group(Basic, 6, 1.1f) },
-                    new[] { new Group(Scarab, 8, 0.35f), new Group(Silverfish, 4, 1.5f), new Group(Wasp, 3, 1.6f) },
+                    new[] { new Group(Basic, 7, 1.35f) },
+                    new[] { new Group(Basic, 11, 1.05f) },
+                    new[] { new Group(Wasp, 6, 1.5f), new Group(Basic, 8, 0.95f) },
+                    new[] { new Group(Scarab, 12, 0.3f), new Group(Silverfish, 5, 1.3f), new Group(Wasp, 4, 1.4f) },
                 },
                 Hazards = new[]
                 {
@@ -270,9 +275,9 @@ namespace HoldTheHill.Features.Tutorial
                 Id = B4, Short = "B4", Title = RoyalDecree, StartHoneydew = 300, DropChance = 0.25f,
                 Waves = new[]
                 {
-                    new[] { new Group(Basic, 10, 1.2f) },
-                    new[] { new Group(MantisSpawn, 12, 0.6f) },
-                    new[] { new Group(Scarab, 6, 0.4f), new Group(Centipede, 1, 2f), new Group(Silverfish, 2, 1.5f) },
+                    new[] { new Group(Basic, 13, 1f) },
+                    new[] { new Group(MantisSpawn, 17, 0.48f) },
+                    new[] { new Group(Scarab, 9, 0.35f), new Group(Centipede, 1, 2f), new Group(Silverfish, 3, 1.3f) },
                 },
                 Hazards = new[] { new HazardSpec(2, 4f, Dust, -4.5f, 1.5f) },
                 PromisedDrops = new[] { "SwarmFrenzy", "RoyalGift" },

@@ -83,7 +83,7 @@ namespace HoldTheHill.EditorTools
             new Spec
             {
                 Prefab = "Enemy_Tick", Class = typeof(TickEnemy),
-                Health = 48, Damage = 10, Speed = 1.2f, Honeydew = 9,
+                Health = 48, Damage = 10, Speed = 1.2f, Honeydew = 7,
                 Donor = "Enemy_RollyPolly", Tint = new Color(0.62f, 0.64f, 0.7f), Scale = 0.7f,
                 States = new[] { new StateSpec(TickEnemy.ClinkState, false, 0.12f, Color.white) },
                 Extra = (root, body) => Set(root.GetComponent<TickEnemy>(), so => so.FindProperty("_hitCap").floatValue = 6f),
@@ -102,7 +102,7 @@ namespace HoldTheHill.EditorTools
             new Spec
             {
                 Prefab = "Enemy_WolfSpider", Class = typeof(CentipedeEnemy),
-                Health = 70, Damage = 15, Speed = 1.2f, Honeydew = 6,
+                Health = 70, Damage = 15, Speed = 1.2f, Honeydew = 5,
                 Donor = "Enemy_Centipede", Tint = new Color(0.55f, 0.36f, 0.2f), Scale = 1.0f,
                 Extra = (root, body) => Set(root.GetComponent<CentipedeEnemy>(), so =>
                 {
@@ -116,14 +116,14 @@ namespace HoldTheHill.EditorTools
             new Spec
             {
                 Prefab = "Enemy_PondSkater", Class = typeof(PondSkaterEnemy),
-                Health = 26, Damage = 5, Speed = 2.5f, Honeydew = 5,
+                Health = 26, Damage = 5, Speed = 2.5f, Honeydew = 4,
                 Donor = "Enemy_Silverfish", Tint = new Color(0.45f, 0.9f, 1f), Scale = 0.55f,
                 States = new[] { new StateSpec(PondSkaterEnemy.NoGripState, false, 0.2f, Color.white) },
             },
             new Spec
             {
                 Prefab = "Enemy_Bombardier", Class = typeof(BombardierEnemy),
-                Health = 55, Damage = 10, Speed = 1.3f, Honeydew = 10,
+                Health = 55, Damage = 10, Speed = 1.3f, Honeydew = 8,
                 Donor = "Enemy_RhinoBeetle", Tint = new Color(1f, 0.6f, 0.25f), Scale = 0.75f,
                 States = new[]
                 {
@@ -135,7 +135,7 @@ namespace HoldTheHill.EditorTools
             new Spec
             {
                 Prefab = "Enemy_MedicMite", Class = typeof(BasicEnemy),
-                Health = 35, Damage = 5, Speed = 1.5f, Honeydew = 12,
+                Health = 35, Damage = 5, Speed = 1.5f, Honeydew = 10,
                 Donor = "Enemy_MantisSpawn", Tint = new Color(0.55f, 1f, 0.6f), Scale = 0.6f,
                 States = new[] { new StateSpec(EnemyHealAura.HealState, false, 0.3f, Color.white) },
                 Extra = MedicMiteExtra,

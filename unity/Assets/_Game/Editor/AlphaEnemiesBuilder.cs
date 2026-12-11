@@ -76,10 +76,10 @@ namespace HoldTheHill.EditorTools
         {
             new EnemySpec(Kind.Scarab, "Enemy_Scarab", new Color(0.15f, 0.6f, 0.55f), 0.35f, 10.0, 5, 2.8f, 2, variantOfBasic: true),
             new EnemySpec(Kind.MantisSpawn, "Enemy_MantisSpawn", new Color(0.7f, 0.85f, 0.5f), 0.45f, 12.0, 5, 1.7f, 2, variantOfBasic: true),
-            new EnemySpec(Kind.RhinoBeetle, "Enemy_RhinoBeetle", new Color(0.4f, 0.25f, 0.15f), 0.8f, 60.0, 15, 1.1f, 12, variantOfBasic: false),
-            new EnemySpec(Kind.Wasp, "Enemy_Wasp", new Color(0.95f, 0.8f, 0.15f), 0.5f, 20.0, 10, 2.2f, 8, variantOfBasic: false),
-            new EnemySpec(Kind.RollyPolly, "Enemy_RollyPolly", new Color(0.45f, 0.5f, 0.6f), 0.6f, 45.0, 10, 1.3f, 8, variantOfBasic: false),
-            new EnemySpec(Kind.Silverfish, "Enemy_Silverfish", new Color(0.8f, 0.82f, 0.88f), 0.5f, 25.0, 10, 1.8f, 6, variantOfBasic: false),
+            new EnemySpec(Kind.RhinoBeetle, "Enemy_RhinoBeetle", new Color(0.4f, 0.25f, 0.15f), 0.8f, 60.0, 15, 1.1f, 10, variantOfBasic: false),
+            new EnemySpec(Kind.Wasp, "Enemy_Wasp", new Color(0.95f, 0.8f, 0.15f), 0.5f, 20.0, 10, 2.2f, 6, variantOfBasic: false),
+            new EnemySpec(Kind.RollyPolly, "Enemy_RollyPolly", new Color(0.45f, 0.5f, 0.6f), 0.6f, 45.0, 10, 1.3f, 6, variantOfBasic: false),
+            new EnemySpec(Kind.Silverfish, "Enemy_Silverfish", new Color(0.8f, 0.82f, 0.88f), 0.5f, 25.0, 10, 1.8f, 5, variantOfBasic: false),
         };
 
         /// <summary>A run of one enemy kind in a wave: how many, and the gap after each.</summary>
@@ -106,24 +106,27 @@ namespace HoldTheHill.EditorTools
         private static readonly Group[][] TutorialHillWaves =
         {
             // Boot Camp B1 First Dig (docs/TUTORIAL_PLAN.md); BootCampBuilder writes the same three waves.
-            new[] { G(Kind.Basic, 4, 1.4f) },
-            new[] { G(Kind.Basic, 3, 1.2f), G(Kind.Scarab, 8, 0.35f) },
-            new[] { G(Kind.Basic, 3, 1f), G(Kind.Scarab, 5, 0.35f), G(Kind.Basic, 3, 1f), G(Kind.Scarab, 5, 0.35f) },
+            // Play-test round 3 (12-11): the numbers of BootCampPlan.Levels[0], 35 bugs.
+            new[] { G(Kind.Basic, 3, 2.6f) },
+            new[] { G(Kind.Basic, 3, 1.2f), G(Kind.Scarab, 10, 0.32f) },
+            new[] { G(Kind.Basic, 3, 1f), G(Kind.Scarab, 6, 0.33f), G(Kind.Basic, 4, 0.95f), G(Kind.Scarab, 6, 0.33f) },
         };
 
         // Meadow, 10 waves: one new kind per wave up to the mantis spawn, then mixes that grow.
+        // Play-test round 3 (12-11, owner: "more enemies"): 136 to 192 bugs plus the Queen Mantis, closer together,
+        // the late waves raised the most (wave 1 +20%, waves 7 to 10 +43 to +50%).
         private static readonly Group[][] MeadowWaves =
         {
-            new[] { G(Kind.Basic, 5, 1.2f) },
-            new[] { G(Kind.Scarab, 10, 0.35f), G(Kind.Basic, 3, 1f) },
-            new[] { G(Kind.RhinoBeetle, 3, 1.6f), G(Kind.Basic, 4, 1f) },
-            new[] { G(Kind.Wasp, 4, 1.2f), G(Kind.Basic, 4, 1f) },
-            new[] { G(Kind.RollyPolly, 3, 1.8f), G(Kind.Basic, 4, 1f) },
-            new[] { G(Kind.Silverfish, 4, 1f), G(Kind.Scarab, 8, 0.35f) },
-            new[] { G(Kind.MantisSpawn, 8, 0.6f), G(Kind.Basic, 4, 1f) },
-            new[] { G(Kind.RhinoBeetle, 3, 1.4f), G(Kind.Wasp, 4, 1f), G(Kind.RollyPolly, 2, 1.5f), G(Kind.Basic, 5, 0.8f) },
-            new[] { G(Kind.Scarab, 12, 0.3f), G(Kind.Silverfish, 4, 1f), G(Kind.Wasp, 4, 1f), G(Kind.RhinoBeetle, 3, 1.2f) },
-            new[] { G(Kind.RollyPolly, 4, 1.2f), G(Kind.RhinoBeetle, 4, 1.2f), G(Kind.Wasp, 5, 0.9f), G(Kind.MantisSpawn, 6, 0.5f), G(Kind.Basic, 6, 0.7f), G(Kind.Scarab, 10, 0.3f) },
+            new[] { G(Kind.Basic, 6, 1f) },
+            new[] { G(Kind.Scarab, 13, 0.3f), G(Kind.Basic, 4, 0.85f) },
+            new[] { G(Kind.RhinoBeetle, 4, 1.35f), G(Kind.Basic, 5, 0.85f) },
+            new[] { G(Kind.Wasp, 5, 1f), G(Kind.Basic, 6, 0.8f) },
+            new[] { G(Kind.RollyPolly, 4, 1.45f), G(Kind.Basic, 5, 0.8f) },
+            new[] { G(Kind.Silverfish, 5, 0.8f), G(Kind.Scarab, 11, 0.28f) },
+            new[] { G(Kind.MantisSpawn, 12, 0.45f), G(Kind.Basic, 6, 0.75f) },
+            new[] { G(Kind.RhinoBeetle, 4, 1.1f), G(Kind.Wasp, 6, 0.8f), G(Kind.RollyPolly, 3, 1.15f), G(Kind.Basic, 7, 0.6f) },
+            new[] { G(Kind.Scarab, 18, 0.22f), G(Kind.Silverfish, 6, 0.75f), G(Kind.Wasp, 6, 0.75f), G(Kind.RhinoBeetle, 4, 0.95f) },
+            new[] { G(Kind.RollyPolly, 6, 0.9f), G(Kind.RhinoBeetle, 6, 0.9f), G(Kind.Wasp, 7, 0.7f), G(Kind.MantisSpawn, 9, 0.4f), G(Kind.Basic, 9, 0.5f), G(Kind.Scarab, 15, 0.22f) },
         };
 
         private static readonly (string id, string scene, string waves, Group[][] layout)[] Levels =
