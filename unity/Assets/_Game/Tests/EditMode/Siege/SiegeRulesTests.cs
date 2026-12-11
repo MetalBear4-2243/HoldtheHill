@@ -17,9 +17,9 @@ namespace HoldTheHill.Tests.Siege
         public void HillHealth_NearStays_FarGrew_AndTheMoonHillKeepsItsTable()
         {
             var tuning = new SiegeTuning();
-            Assert.AreEqual(170, tuning.HillHealth(1, false), "near (step 1): unchanged");
-            Assert.AreEqual(196, tuning.HillHealth(3, false), "middle (step 3): was 182");
-            Assert.AreEqual(222, tuning.HillHealth(5, false), "far (step 5): was 194");
+            Assert.AreEqual(172, tuning.HillHealth(1, false), "near (step 1): was 170");
+            Assert.AreEqual(194, tuning.HillHealth(3, false), "middle (step 3): was 196");
+            Assert.AreEqual(216, tuning.HillHealth(5, false), "far (step 5): was 222, off the edge of a sixth charge");
             Assert.AreEqual(240, tuning.HillHealth(6, true, 1f), "the Moon Hill, three threads cut");
             Assert.AreEqual(204, tuning.HillHealth(6, true, 0.85f), "four threads");
             Assert.AreEqual(168, tuning.HillHealth(6, true, 0.7f), "all five");
