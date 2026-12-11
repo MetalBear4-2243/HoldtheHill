@@ -4,6 +4,8 @@ using HoldTheHill.Core.Diagnostics;
 using HoldTheHill.Core.Save;
 using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.GameFlow;
+using HoldTheHill.Features.Kingdoms;
+using HoldTheHill.Features.SkillTree;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -90,6 +92,8 @@ namespace HoldTheHill.Features.DebugTools
             DrawRunButtons();
             DrawLevelButtons();
             DrawSaveAndLogButtons();
+            DrawKingdomButtons();
+            DrawAmberButtons();
             DrawLog();
             GUILayout.EndArea();
         }
@@ -174,9 +178,62 @@ namespace HoldTheHill.Features.DebugTools
 
             GUILayout.Label($"Save v{save.Data.version}{(save.ReadOnly ? " (read-only)" : "")}: {completed} level(s) won");
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Reset save file")) save.ResetToNew();
+            if (GUILayout.Button("Reset save file"))
+            {
+                save.ResetToNew();
+                // The fresh save owns no nodes; drop the old tree bonuses with it.
+                SkillTreeStats.Refresh();
+            }
             if (GUILayout.Button("Open logs folder")) Application.OpenURL("file:///" + LogFile.Folder.Replace('\\', '/'));
             GUILayout.EndHorizontal();
+        }
+
+        // Ant kingdoms: grow the colony to open kingdoms without winning levels, or forget them all.
+        private void DrawKingdomButtons()
+        {
+            SaveData data = SaveStore.Data;
+            string state = ColonyGrowth.KingdomsOpen
+                ? $"{ColonyGrowth.OpenCount}/{KingdomCatalogue.All.Count} open, growth {data.colonyGrowth}, chosen {(ColonyGrowth.HasChosen ? ColonyGrowth.Chosen : "none")}"
+                : "locked until the tutorial is won";
+            GUILayout.Label($"Kingdoms: {state}");
+
+            GUILayout.BeginHorizontal();
+            GUI.enabled = ColonyGrowth.KingdomsOpen;
+            if (GUILayout.Button("Grow +1")) ColonyGrowth.Grow();
+            if (GUILayout.Button("Grow +16")) ColonyGrowth.Grow(16);
+            GUI.enabled = true;
+            if (GUILayout.Button("Reset kingdoms"))
+            {
+                ColonyGrowth.ResetForDev();
+                // No kingdom is chosen now, so its crown's bonuses must go too.
+                SkillTreeStats.Refresh();
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        // Skill tree: top up amber to try the tree, or refund everything and start over.
+        private void DrawAmberButtons()
+        {
+            SaveData data = SaveStore.Data;
+            GUILayout.Label($"Amber: {data.amber}, {data.ownedNodes?.Count ?? 0} node(s) owned");
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Amber +10")) AddAmber(10);
+            if (GUILayout.Button("Amber +100")) AddAmber(100);
+            if (GUILayout.Button("Reset tree"))
+            {
+                SkillTreeRule.RefundAll(data, SkillTreeCatalogue.Current);
+                data.amber = 0;
+                SaveStore.Save();
+                SkillTreeStats.Refresh();
+            }
+
+            GUILayout.EndHorizontal();
+        }
+
+        private static void AddAmber(int amount)
+        {
+            SaveStore.Data.amber += amount;
+            SaveStore.Save();
         }
 
         private void DrawLog()

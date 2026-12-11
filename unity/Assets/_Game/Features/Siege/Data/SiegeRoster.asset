@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01d528918754bc442bca4aa086c43285, type: 3}
+  m_Name: SiegeRoster
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Siege.SiegeRoster
+  _units:
+  - {fileID: 11400000, guid: 461383393cef56a44b98cb85d9ee35cd, type: 2}
+  - {fileID: 11400000, guid: 61e7729e681d50f47901f860d794b972, type: 2}
+  - {fileID: 11400000, guid: 8f0e4e57a95e4a64fa4a520d5172a730, type: 2}
+  - {fileID: 11400000, guid: ac542ae188f44df4eb5d8e9d88e52df5, type: 2}
+  - {fileID: 11400000, guid: ad0f243dc8352a743903484984850b52, type: 2}
+  - {fileID: 11400000, guid: b919f9025271c0e44a17727bf791c9b8, type: 2}
+  - {fileID: 11400000, guid: 06ca8259df9d91d44a5798fe25a69a55, type: 2}
+  - {fileID: 11400000, guid: 70d733af788806e458a2b9455f9e7608, type: 2}

@@ -65,15 +65,17 @@ namespace HoldTheHill.EditorTools
         private const int BodySortingOrder = 6;
         private const int PulseSortingOrder = 3;
 
-        // Her placeholder numbers when the prefab is new (Alpha step 6).
-        private const double NewHealth = 300.0;
+        // Her numbers when the prefab is new (Alpha step 6). Her health is the Beta balance number
+        // (DESIGN 9.2: 300 became 1500; BAL2 balance pass: 750) and is also written onto a prefab that exists, see ApplyHealth.
+        private const double NewHealth = 750.0;
         private const int NewDamage = 40;
         private const float NewSpeed = 0.8f;
         private const int NewBounty = 80;
 
         // In Meadow's last wave she walks in after the 4 Rolly Pollies and 4 Rhino Beetles, so the
         // wasps, Mantis Spawn, basics and scarabs behind her overtake her through her reach.
-        private const int MeadowWaveSlot = 8;
+        // 12 since play-test round 3 (12-11): the wave opens with 6 Rolly Pollies and 6 Rhino Beetles (it was 4 and 4, slot 8).
+        private const int MeadowWaveSlot = 12;
         private const float GapAfterHer = 2f;
 
         // Build Bosses holds the entry before a boss back this long (AlphaBossesBuilder.GapBeforeBoss).
@@ -90,6 +92,11 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Queen Mantis (art, data, prefab, wave, boss bar)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(QueenMantisBuilder)))
+            {
+                return;
+            }
+
             // From the menu, the open scenes are about to be replaced: offer to save them first.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
@@ -102,12 +109,18 @@ namespace HoldTheHill.EditorTools
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.QueenMantisBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(QueenMantisBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 
         private static void BuildAll()
         {
             EnsurePrefab();
+            ApplyHealth();
             PlaceInMeadow();
             AssetDatabase.SaveAssets();
 
@@ -150,6 +163,32 @@ namespace HoldTheHill.EditorTools
 
             Debug.Log(exists ? "Enemy_QueenMantis upgraded in place." : "Made Enemy_QueenMantis.");
             return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        }
+
+        /// <summary>
+        /// Writes her health onto the prefab that exists. Everything else on a kept prefab is left
+        /// as tuned; her health is a balance number this builder owns. Build Bosses and Build Beta
+        /// Enemies call this too. No scene is opened.
+        /// </summary>
+        internal static void ApplyHealth()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            QueenMantisBoss boss = prefab != null ? prefab.GetComponent<QueenMantisBoss>() : null;
+            if (boss == null)
+            {
+                Debug.LogWarning("Enemy_QueenMantis is missing; run Build Queen Mantis first. Her health was not set.");
+                return;
+            }
+
+            var so = new SerializedObject(boss);
+            SerializedProperty health = so.FindProperty("_maxHealth");
+            if (health.doubleValue != NewHealth)
+            {
+                Debug.Log($"Enemy_QueenMantis: health {health.doubleValue} -> {NewHealth}.");
+                health.doubleValue = NewHealth;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SavePrefabAsset(prefab);
+            }
         }
 
         // ---- Art and data ---------------------------------------------------------------------

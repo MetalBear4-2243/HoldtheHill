@@ -51,6 +51,11 @@ namespace HoldTheHill.Features.Enemies
 
         protected readonly Dictionary<string, ActiveStatusEffect> _activeStatusEffects = new Dictionary<string, ActiveStatusEffect>();
 
+        // The effects as they were when a tick began. UpdateStatusEffects walks this copy, so a listener
+        // of the tick's damage may add an effect or clear them all (a pool switching the enemy off)
+        // without breaking the walk. Reused every tick: no allocation after the first.
+        private readonly List<KeyValuePair<string, ActiveStatusEffect>> _tickingEffects = new List<KeyValuePair<string, ActiveStatusEffect>>();
+
         // The details of the hit being applied, while TakeDamage(DamageInfo) runs. TakeDamage(double)
         // raises OnDamaged with these, or with plain details for a hit that came in as a number.
         private DamageInfo? _pendingHit;
@@ -63,7 +68,12 @@ namespace HoldTheHill.Features.Enemies
             add => OnAnyDied += value;
             remove => OnAnyDied -= value;
         }
-        public static event Action<int> OnAnyEnemiesSpawned;
+        /// <summary>
+        /// Raised as an enemy dies, before its status effects are cleared and before <see cref="OnDied"/>, so a
+        /// listener can still ask what it died with (<see cref="TryGetStatusEffect"/>: the Ash Raider's burst).
+        /// A listener must not damage other enemies inside the call; it notes the death and acts later.
+        /// </summary>
+        public static event Action<BasicEnemy> OnAnyDying;
         public event Action<BasicEnemy> OnDestinationReached;
         public static event Action<BasicEnemy> OnAnyDestinationReached;
         public event Action<double, double> OnHealthChanged;
@@ -131,7 +141,50 @@ namespace HoldTheHill.Features.Enemies
             OnAnyDestinationReached = null;
             OnAnyDamaged = null;
             OnAnyDied = null;
-            OnAnyEnemiesSpawned = null;
+            OnAnyDying = null;
+        }
+
+        // The Gas Sapper's mark: while it lasts, every hit on this enemy is multiplied.
+        private float _markFactor = 1f;
+        private float _markedUntil;
+
+        /// <summary>True while a mark is on this enemy (<see cref="Mark"/>).</summary>
+        public bool IsMarked => IsActive && Time.time < _markedUntil;
+
+        /// <summary>How much more a hit does now: the mark's factor, or 1 with no mark.</summary>
+        public float MarkFactor => IsMarked ? _markFactor : 1f;
+
+        /// <summary>
+        /// Marks the enemy for <paramref name="seconds"/>: every hit on it does <paramref name="damageFactor"/>
+        /// times as much. Marks do not stack; the stronger one on counts and any one tops up the time.
+        /// </summary>
+        public void Mark(float damageFactor, float seconds)
+        {
+            if (!IsActive || damageFactor <= 1f || seconds <= 0f)
+            {
+                return;
+            }
+
+            _markFactor = IsMarked ? Mathf.Max(_markFactor, damageFactor) : damageFactor;
+            _markedUntil = Mathf.Max(_markedUntil, Time.time + seconds);
+        }
+
+        /// <summary>
+        /// The active status effect called <paramref name="effectName"/> and the seconds it has left, when the
+        /// enemy has one. Read-only: nothing changes.
+        /// </summary>
+        public bool TryGetStatusEffect(string effectName, out StatusEffectData data, out float secondsLeft)
+        {
+            if (effectName != null && _activeStatusEffects.TryGetValue(effectName, out ActiveStatusEffect effect))
+            {
+                data = effect.Data;
+                secondsLeft = effect.RemainingDuration;
+                return true;
+            }
+
+            data = default;
+            secondsLeft = 0f;
+            return false;
         }
 
         protected virtual void Awake()
@@ -188,11 +241,24 @@ namespace HoldTheHill.Features.Enemies
                 return;
             }
 
-            List<string> expiredKeys = null;
-
+            bool anyExpired = false;
+            _tickingEffects.Clear();
             foreach (var kvp in _activeStatusEffects)
             {
+                _tickingEffects.Add(kvp);
+            }
+
+            for (int i = 0; i < _tickingEffects.Count; i++)
+            {
+                var kvp = _tickingEffects[i];
                 ActiveStatusEffect effect = kvp.Value;
+
+                // Gone since the tick began: cleared, or replaced under the same name.
+                if (!_activeStatusEffects.TryGetValue(kvp.Key, out ActiveStatusEffect current) || current != effect)
+                {
+                    continue;
+                }
+
                 effect.RemainingDuration -= deltaTime;
 
                 if (effect.Data.DamagePerTick > 0f)
@@ -215,22 +281,18 @@ namespace HoldTheHill.Features.Enemies
                     }
                 }
 
-                if (effect.RemainingDuration <= 0f)
+                // Still this effect and still run out (a listener of the tick may have refreshed it).
+                if (effect.RemainingDuration <= 0f
+                    && _activeStatusEffects.TryGetValue(kvp.Key, out current) && current == effect)
                 {
-                    if (expiredKeys == null)
-                    {
-                        expiredKeys = new List<string>();
-                    }
-                    expiredKeys.Add(kvp.Key);
+                    _activeStatusEffects.Remove(kvp.Key);
+                    anyExpired = true;
                 }
             }
 
-            if (expiredKeys != null)
+            _tickingEffects.Clear();
+            if (anyExpired)
             {
-                for (int i = 0; i < expiredKeys.Count; i++)
-                {
-                    _activeStatusEffects.Remove(expiredKeys[i]);
-                }
                 RecalculateSpeedMultiplier();
             }
         }
@@ -337,6 +399,12 @@ namespace HoldTheHill.Features.Enemies
                 return;
             }
 
+            // A marked enemy takes more from every hit (the Gas Sapper).
+            if (_markFactor > 1f && IsMarked)
+            {
+                damageAmount *= _markFactor;
+            }
+
             DamageInfo hit = _pendingHit ?? new DamageInfo((float)damageAmount, null, transform.position);
             _pendingHit = null;
 
@@ -423,6 +491,16 @@ namespace HoldTheHill.Features.Enemies
             {
                 _currentHealth = Math.Min(_currentHealth, _maxHealth);
             }
+            OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
+        }
+
+        /// <summary>
+        /// Multiplies maximum and current health by <paramref name="factor"/> (World Map difficulty scaling).
+        /// </summary>
+        public void ScaleMaxHealth(double factor)
+        {
+            _maxHealth *= factor;
+            _currentHealth *= factor;
             OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
         }
 
@@ -571,6 +649,7 @@ namespace HoldTheHill.Features.Enemies
             }
 
             IsDead = true;
+            OnAnyDying?.Invoke(this);
             _activeStatusEffects.Clear();
             _speedMultiplier = 1f;
             OnDied?.Invoke(this);
@@ -591,17 +670,6 @@ namespace HoldTheHill.Features.Enemies
             else
             {
                 DestroyImmediate(gameObject);
-            }
-        }
-
-        /// <summary>
-        /// Fires an event indicating that enemies were spawned by an existing enemy (e.g., splitting or summoning).
-        /// </summary>
-        public static void NotifyEnemiesSpawned(int count)
-        {
-            if (count > 0)
-            {
-                OnAnyEnemiesSpawned?.Invoke(count);
             }
         }
 

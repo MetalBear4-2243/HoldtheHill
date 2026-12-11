@@ -49,7 +49,8 @@ namespace HoldTheHill.Features.Enemies
                 }
 
                 // Jason's Split() has just copied the parent's speed onto the child; build on that.
-                child.MoveSpeed = parent.MoveSpeed * _childSpeedFactor;
+                // Its own speed: a boost the parent carries now (the Moon Queen's haste) stays behind.
+                child.MoveSpeed = SpeedBoost.BaseSpeed(parent) * _childSpeedFactor;
                 EnsureAlphaComponents(child.gameObject);
             }
         }

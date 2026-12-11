@@ -1,0 +1,568 @@
+fileFormatVersion: 2
+guid: dfaa29f4745359b4aad6b8798ce10889
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2105769996521043189
+    second: SiegeWalker_ShieldBearer_Tint_0
+  - first:
+      213: -5879432339482419980
+    second: SiegeWalker_ShieldBearer_Tint_1
+  - first:
+      213: 349187842162690355
+    second: SiegeWalker_ShieldBearer_Tint_2
+  - first:
+      213: -5315567258668365355
+    second: SiegeWalker_ShieldBearer_Tint_3
+  - first:
+      213: 7302209343203851240
+    second: SiegeWalker_ShieldBearer_Tint_4
+  - first:
+      213: 5528565696280399552
+    second: SiegeWalker_ShieldBearer_Tint_5
+  - first:
+      213: -9029382010681432218
+    second: SiegeWalker_ShieldBearer_Tint_6
+  - first:
+      213: 3644368630536488484
+    second: SiegeWalker_ShieldBearer_Tint_7
+  - first:
+      213: 1919577207467838007
+    second: SiegeWalker_ShieldBearer_Tint_8
+  - first:
+      213: 7577233201500758920
+    second: SiegeWalker_ShieldBearer_Tint_9
+  - first:
+      213: 6111087497505587185
+    second: SiegeWalker_ShieldBearer_Tint_10
+  - first:
+      213: 6456923893906778390
+    second: SiegeWalker_ShieldBearer_Tint_11
+  - first:
+      213: -794464606393835382
+    second: SiegeWalker_ShieldBearer_Tint_12
+  - first:
+      213: 6928001686868425778
+    second: SiegeWalker_ShieldBearer_Tint_13
+  - first:
+      213: 5373021997879943468
+    second: SiegeWalker_ShieldBearer_Tint_14
+  - first:
+      213: -4822510438587537432
+    second: SiegeWalker_ShieldBearer_Tint_15
+  - first:
+      213: 6515110742444176768
+    second: SiegeWalker_ShieldBearer_Tint_16
+  - first:
+      213: -8053814446073599934
+    second: SiegeWalker_ShieldBearer_Tint_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: VisionOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: tvOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Walk 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07ef62e05a72b5feb4ef813c39db7041
+      internalID: 1353218433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Walk 1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b07210e26ed34d0c02936ea7f1a34728
+      internalID: 826847854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Walk 2
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d35c7871127db549efcd9eda5689bc7e
+      internalID: -1012687349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Walk 3
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b64894cc644cec386177f049074f0d91
+      internalID: 76519639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Walk 4
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7d96662f12d5e3b354b9a6a9f1bdc9c
+      internalID: 347555371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Walk 5
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26a584684f6576d6b2b137f460b590b6
+      internalID: -915918465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Hurt 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc799c78cd0d3d4a2db0883d8ca5b554
+      internalID: 362567631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Hurt 1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42cc6a3c77c6d27b8671e1dbc60b8259
+      internalID: -154626289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Death 0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9f74d38e13231d4cabf9671117ae5fc
+      internalID: -1271542148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Death 1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb6348424986f3943ee686fb538d35f8
+      internalID: -1617536243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Death 2
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1f54bdce2f53212142563dfcca48d5b
+      internalID: 927802745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Death 3
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5038e2933d957a8c74387dc72b10f198
+      internalID: 801664251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SiegeWalker_ShieldBearer_Tint Death 4
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48a57e834b5dbf4cf7aaa9027c4c7b37
+      internalID: -311893708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c0afb6ed934765947b11d3b0a196ce7c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SiegeWalker_ShieldBearer_Tint Death 0: -1271542148
+      SiegeWalker_ShieldBearer_Tint Death 1: -1617536243
+      SiegeWalker_ShieldBearer_Tint Death 2: 927802745
+      SiegeWalker_ShieldBearer_Tint Death 3: 801664251
+      SiegeWalker_ShieldBearer_Tint Death 4: -311893708
+      SiegeWalker_ShieldBearer_Tint Hurt 0: 362567631
+      SiegeWalker_ShieldBearer_Tint Hurt 1: -154626289
+      SiegeWalker_ShieldBearer_Tint Walk 0: 1353218433
+      SiegeWalker_ShieldBearer_Tint Walk 1: 826847854
+      SiegeWalker_ShieldBearer_Tint Walk 2: -1012687349
+      SiegeWalker_ShieldBearer_Tint Walk 3: 76519639
+      SiegeWalker_ShieldBearer_Tint Walk 4: 347555371
+      SiegeWalker_ShieldBearer_Tint Walk 5: -915918465
+      SiegeWalker_ShieldBearer_Tint_0: 2105769996521043189
+      SiegeWalker_ShieldBearer_Tint_1: -5879432339482419980
+      SiegeWalker_ShieldBearer_Tint_10: 6111087497505587185
+      SiegeWalker_ShieldBearer_Tint_11: 6456923893906778390
+      SiegeWalker_ShieldBearer_Tint_12: -794464606393835382
+      SiegeWalker_ShieldBearer_Tint_13: 6928001686868425778
+      SiegeWalker_ShieldBearer_Tint_14: 5373021997879943468
+      SiegeWalker_ShieldBearer_Tint_15: -4822510438587537432
+      SiegeWalker_ShieldBearer_Tint_16: 6515110742444176768
+      SiegeWalker_ShieldBearer_Tint_17: -8053814446073599934
+      SiegeWalker_ShieldBearer_Tint_2: 349187842162690355
+      SiegeWalker_ShieldBearer_Tint_3: -5315567258668365355
+      SiegeWalker_ShieldBearer_Tint_4: 7302209343203851240
+      SiegeWalker_ShieldBearer_Tint_5: 5528565696280399552
+      SiegeWalker_ShieldBearer_Tint_6: -9029382010681432218
+      SiegeWalker_ShieldBearer_Tint_7: 3644368630536488484
+      SiegeWalker_ShieldBearer_Tint_8: 1919577207467838007
+      SiegeWalker_ShieldBearer_Tint_9: 7577233201500758920
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4919bcf4ee3573a4394ea7cc719051b3, type: 3}
+  m_Name: Kingdom_army
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomData
+  _id: army
+  _trait: No home nest. They march and build bridges with their bodies.
+  _crest: {fileID: 21300000, guid: 1a76e157851661347ac6052bd2bea60a, type: 3}
+  _crestSmall: {fileID: 21300000, guid: 3481ea531c19c7e428c0cea6d5823edc, type: 3}
+  _wordmark: {fileID: 21300000, guid: 5f2d256d06bae1f4db342ec8a1c20a46, type: 3}
+  _uiKit: {fileID: 11400000, guid: 976e168072e7ba84bbae51782813a9a4, type: 2}
+  _towerArt: {fileID: 11400000, guid: 70d8d722225fc5a4f9734765d19deba3, type: 2}
+  _towerRoster:
+  - Data: {fileID: 11400000, guid: 1d161c5ee5411bf4e93ea2221cdf000d, type: 2}
+    Prefab: {fileID: 2237086629921735221, guid: 15267746cc01eaf4b81c7afef0f65e67, type: 3}
+    ArtClass: tank
+    DisplayName: Bivouac
+  - Data: {fileID: 11400000, guid: 4a438d46cacba3e4087e8db3d9bf5bce, type: 2}
+    Prefab: {fileID: 4765609885644046121, guid: 8925cef9ac51fb342901818f4fcccce5, type: 3}
+    ArtClass: sniper
+    DisplayName: Column Rifle
+  - Data: {fileID: 11400000, guid: 6ed2cfab5c62a884fb47e39e274a2359, type: 2}
+    Prefab: {fileID: 1681274514025101029, guid: d27a3f265c9304e4291f644dc9e3aa88, type: 3}
+    ArtClass: assassin
+    DisplayName: Swarm Raider
+  - Data: {fileID: 11400000, guid: 297a5f1f791ee5342ad727e96ddabaad, type: 2}
+    Prefab: {fileID: 7881461640006108377, guid: debcfa38464c9e54486cd986c9a9fc1e, type: 3}
+    ArtClass: knight
+    DisplayName: Sabre Soldier
+  - Data: {fileID: 11400000, guid: ba251d45847dea34db450f8ba2956b89, type: 2}
+    Prefab: {fileID: 1845085879091570464, guid: 7778b87edeb985a4ea021ce77db704d9, type: 3}
+    ArtClass: alchemist
+    DisplayName: Gas Sapper
+  - Data: {fileID: 11400000, guid: 10b7f76ec25639a4aab2c36bc94e5520, type: 2}
+    Prefab: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+    ArtClass: cleric
+    DisplayName: Raid Bugler
+  _queenIdle:
+    _frames:
+    - {fileID: 2569596754497767713, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: -6944556842917085306, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: -868932862234897228, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 8019117482597514781, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 5846462129002928211, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 5722181062145090104, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    _seconds:
+    - 0.18
+    - 0.18
+    - 0.18
+    - 0.18
+    - 0.18
+    - 0.18
+  _queenTalk:
+    _frames:
+    - {fileID: -5759988979114162737, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 3100294100787395217, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: -8777760596272260770, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: -4841324904986566056, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 5536433662333315197, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 7925667472016911242, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 2520987801825151655, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    _seconds:
+    - 0.11
+    - 0.1
+    - 0.09
+    - 0.12
+    - 0.12
+    - 0.11
+    - 0.12
+  _queenHurt:
+    _frames:
+    - {fileID: 4847395139968015582, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: -5289719393500120229, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 6303001033306578705, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: 1600245422784621867, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    - {fileID: -4855794878540990863, guid: f845d5cfa5a1a78429cac5bf390bbc98, type: 3}
+    _seconds:
+    - 0.07
+    - 0.09
+    - 0.09
+    - 0.1
+    - 0.11

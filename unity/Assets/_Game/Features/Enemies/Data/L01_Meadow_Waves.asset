@@ -15,443 +15,611 @@ MonoBehaviour:
   mapId: L01_Meadow
   waves:
   - waveName: Wave 1
-    waveDescription: Default Description
+    waveDescription: The Meadow is wide. Spread your ants along the road.
     enemies:
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 2
-    waveDescription: Watch out! Scarabs move quick!
+    waveDescription: Scarabs! Fast, weak, and many.
     enemies:
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.3
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.3
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.3
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.3
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.85
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.85
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.85
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.85
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 3
-    waveDescription: Rhino Beetles have a regenerating shield.
+    waveDescription: Rhino Beetles! Their shields grow back.
     enemies:
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.6
+      delayBeforeNext: 1.35
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.6
+      delayBeforeNext: 1.35
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.6
+      delayBeforeNext: 1.35
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
+      delayBeforeNext: 1.35
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.85
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.85
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.85
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.85
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.85
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 4
-    waveDescription: Bees can only be targeted by bullets.
+    waveDescription: Wasps fly. Only ants that hit flyers can reach them.
     enemies:
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
-    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+    - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
       delayBeforeNext: 1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.8
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.8
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 5
-    waveDescription: Rolly Pollies curl up for defense and speed.
+    waveDescription: Rolly Pollies! They curl and race when hit.
     enemies:
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.8
+      delayBeforeNext: 1.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.8
+      delayBeforeNext: 1.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.8
+      delayBeforeNext: 1.45
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
+      delayBeforeNext: 1.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 6
-    waveDescription: Silverfish can be clicked on for a quick kill.
+    waveDescription: Silverfish! Click them to squash them.
     enemies:
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.35
+      delayBeforeNext: 0.28
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.28
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.28
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.28
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 7
-    waveDescription: Default Description
+    waveDescription: Two roads of trouble. Check your target orders.
     enemies:
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.6
+      delayBeforeNext: 0.45
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.45
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.45
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.45
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.45
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.75
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 8
-    waveDescription: Default Description
+    waveDescription: Dust again. Build where it can't reach.
     enemies:
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.4
+      delayBeforeNext: 1.1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.4
+      delayBeforeNext: 1.1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.4
+      delayBeforeNext: 1.1
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
+      delayBeforeNext: 1.1
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.8
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+      delayBeforeNext: 0.8
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+      delayBeforeNext: 0.8
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.5
+      delayBeforeNext: 1.15
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.5
+      delayBeforeNext: 1.15
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
+      delayBeforeNext: 1.15
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.8
+      delayBeforeNext: 0.6
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.8
+      delayBeforeNext: 0.6
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.8
+      delayBeforeNext: 0.6
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.8
+      delayBeforeNext: 0.6
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.8
+      delayBeforeNext: 0.6
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.6
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.6
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 9
-    waveDescription: Default Description
+    waveDescription: The bird is back. Keep a finger on B.
     enemies:
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
+      delayBeforeNext: 0.75
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4334611125077423612, guid: 8c0fe9a39079c2c41be596e41539ee4a, type: 3}
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 1
+      delayBeforeNext: 0.75
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+      delayBeforeNext: 0.75
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+      delayBeforeNext: 0.75
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.95
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.95
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.95
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
+      delayBeforeNext: 0.95
       spawnPointOverride: {fileID: 0}
   - waveName: Wave 10
-    waveDescription: Queen Mantis incoming! Watch out for its healing and resurrection powers!
+    waveDescription: The Queen Mantis! Hit her while she prays.
     enemies:
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
+      delayBeforeNext: 0.9
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 3026445683941992430, guid: 53f559db0be701644817e41297a6cbbd, type: 3}
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
-      delayBeforeNext: 1.2
+      delayBeforeNext: 0.9
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
+      delayBeforeNext: 0.9
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 7105141689097810667, guid: f4385d581b1ef3f40952803f2be0c75a, type: 3}
+      delayBeforeNext: 0.9
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6483409811447509938, guid: 2e96c6a3f2b0a70479837b202fcab30e, type: 3}
       delayBeforeNext: 2
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 0.9
+      delayBeforeNext: 0.7
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 0.9
+      delayBeforeNext: 0.7
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 0.9
+      delayBeforeNext: 0.7
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 0.9
+      delayBeforeNext: 0.7
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
-      delayBeforeNext: 0.9
+      delayBeforeNext: 0.7
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+      delayBeforeNext: 0.7
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 9083623440978163997, guid: 391c5604219d8634fb6f7a40ec2b5247, type: 3}
+      delayBeforeNext: 0.7
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.5
+      delayBeforeNext: 0.4
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.5
+      delayBeforeNext: 0.4
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.5
+      delayBeforeNext: 0.4
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.5
+      delayBeforeNext: 0.4
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
-      delayBeforeNext: 0.5
+      delayBeforeNext: 0.4
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.4
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.4
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.4
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 606357447812029990, guid: ed9db635b41773349a0ea887d67ee148, type: 3}
+      delayBeforeNext: 0.4
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
       delayBeforeNext: 0.5
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.7
+      delayBeforeNext: 0.5
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.7
+      delayBeforeNext: 0.5
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.7
+      delayBeforeNext: 0.5
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.7
+      delayBeforeNext: 0.5
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.7
+      delayBeforeNext: 0.5
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
-      delayBeforeNext: 0.7
+      delayBeforeNext: 0.5
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.5
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 6967988903673393095, guid: 9b4bc3a2b094869499ab6bc2e58fb84d, type: 3}
+      delayBeforeNext: 0.5
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}
     - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
-      delayBeforeNext: 0.3
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
+      spawnPointOverride: {fileID: 0}
+    - enemyPrefab: {fileID: 4447544581239034331, guid: 90a4787c9f6421f42ad928fc3be8f9a2, type: 3}
+      delayBeforeNext: 0.22
       spawnPointOverride: {fileID: 0}

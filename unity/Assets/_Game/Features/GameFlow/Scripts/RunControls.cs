@@ -8,6 +8,9 @@ namespace HoldTheHill.Features.GameFlow
     /// <see cref="LevelRun"/> beside it: NextWave sends a wave, ToggleSpeed switches 1x / 2x,
     /// Pause opens or closes the pause menu, Upgrade buys the selected tower's next level,
     /// Burrow sends every tower underground or brings them all back up.
+    /// AX 4 (12-08): Sell (S) sells the selected tower, CycleTarget (R) moves its standing order on one,
+    /// NextTower (Tab) selects the next standing tower, and Esc puts a tower in hand or a selection down
+    /// before it pauses. Those three actions are optional in the asset (an older copy works without them).
     /// Keys keep working while paused because the Input System does not follow
     /// <c>Time.timeScale</c>.
     /// </summary>
@@ -15,7 +18,7 @@ namespace HoldTheHill.Features.GameFlow
     [RequireComponent(typeof(LevelRun))]
     public class RunControls : MonoBehaviour
     {
-        [Tooltip("The game's actions asset. Uses its Gameplay map: NextWave, ToggleSpeed, Pause, Upgrade, Burrow.")]
+        [Tooltip("The game's actions asset. Uses its Gameplay map: NextWave, ToggleSpeed, Pause, Upgrade, Burrow, and Sell, CycleTarget, NextTower when present.")]
         [SerializeField] private InputActionAsset _actions;
 
         private LevelRun _run;
@@ -25,6 +28,9 @@ namespace HoldTheHill.Features.GameFlow
         private InputAction _pause;
         private InputAction _upgrade;
         private InputAction _burrow;
+        private InputAction _sell;
+        private InputAction _cycleTarget;
+        private InputAction _nextTower;
 
         private void Awake()
         {
@@ -42,6 +48,9 @@ namespace HoldTheHill.Features.GameFlow
             _pause = _gameplay.FindAction("Pause", throwIfNotFound: true);
             _upgrade = _gameplay.FindAction("Upgrade", throwIfNotFound: true);
             _burrow = _gameplay.FindAction("Burrow", throwIfNotFound: true);
+            _sell = _gameplay.FindAction("Sell", throwIfNotFound: false);
+            _cycleTarget = _gameplay.FindAction("CycleTarget", throwIfNotFound: false);
+            _nextTower = _gameplay.FindAction("NextTower", throwIfNotFound: false);
         }
 
         private void OnEnable()
@@ -67,7 +76,9 @@ namespace HoldTheHill.Features.GameFlow
                 return;
             }
 
-            if (_nextWave.WasPressedThisFrame())
+            // Space on a lesson's name card (B1's opening objective card) sent wave 1 under the open card,
+            // the main road into a tutorial freeze (review R2 #3): the card has to be closed first.
+            if (_nextWave.WasPressedThisFrame() && !Tutorial.Lessons.CardOpen)
             {
                 _run.StartNextWave();
             }
@@ -77,7 +88,9 @@ namespace HoldTheHill.Features.GameFlow
                 _run.ToggleSpeed();
             }
 
-            if (_pause.WasPressedThisFrame())
+            // Esc puts down a tower in hand or the selection first (the placer's own Cancel is the right
+            // mouse button); only an Esc with nothing to put down pauses.
+            if (_pause.WasPressedThisFrame() && !_run.CancelPlacement())
             {
                 _run.TogglePause();
             }
@@ -90,6 +103,21 @@ namespace HoldTheHill.Features.GameFlow
             if (_burrow.WasPressedThisFrame())
             {
                 _run.ToggleBurrowAll();
+            }
+
+            if (_sell != null && _sell.WasPressedThisFrame())
+            {
+                _run.SellSelectedTower();
+            }
+
+            if (_cycleTarget != null && _cycleTarget.WasPressedThisFrame())
+            {
+                _run.CycleSelectedTowerTarget();
+            }
+
+            if (_nextTower != null && _nextTower.WasPressedThisFrame())
+            {
+                _run.SelectNextTower();
             }
         }
     }

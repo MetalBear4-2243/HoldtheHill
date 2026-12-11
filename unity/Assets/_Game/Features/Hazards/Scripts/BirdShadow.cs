@@ -43,6 +43,9 @@ namespace HoldTheHill.Features.Hazards
             _from = _strikeSpot - along;
             _to = _strikeSpot + along;
             transform.position = _from;
+
+            // The approach is the warning: the shadow reaches the strike spot after travel / speed seconds.
+            HazardAnnouncer.Warn(HazardKind.Bird, _travel / _speed, _strikeSpot);
         }
 
         private void Update()
@@ -55,6 +58,7 @@ namespace HoldTheHill.Features.Hazards
             {
                 _struck = true;
                 Strike();
+                HazardAnnouncer.Start(HazardKind.Bird, _strikeSpot);
             }
 
             if (_flown >= total)
@@ -68,9 +72,10 @@ namespace HoldTheHill.Features.Hazards
             float radiusSqr = _radius * _radius;
 
             // Collect first: removing changes the registries while they are read.
+            // Under a Hard Shell the bird takes no tower (Tower.Remove itself stays open: selling uses it).
             _towersTaken.Clear();
             IReadOnlyList<Tower> towers = TowerRegistry.All;
-            for (int i = 0; i < towers.Count; i++)
+            for (int i = 0; i < towers.Count && !Tower.HazardImmune; i++)
             {
                 Tower tower = towers[i];
                 if (tower != null && !tower.Burrowed && (tower.transform.position - _strikeSpot).sqrMagnitude <= radiusSqr)

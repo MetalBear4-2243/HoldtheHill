@@ -41,6 +41,15 @@ namespace HoldTheHill.Features.Towers
             return best;
         }
 
+        /// <summary>
+        /// As <see cref="Pick"/>, but a tower that was told to turn on one enemy (the Gas Sapper's mark) takes
+        /// it whenever it is among the candidates: <paramref name="focusIndex"/> is its index, or below 0.
+        /// </summary>
+        public static int PickWithFocus(IReadOnlyList<Candidate> candidates, TargetingPriority priority, int focusIndex)
+        {
+            return focusIndex >= 0 && focusIndex < candidates.Count ? focusIndex : Pick(candidates, priority);
+        }
+
         // Every priority is expressed as "higher is better" so one loop covers them all.
         private static float ScoreFor(Candidate candidate, TargetingPriority priority)
         {

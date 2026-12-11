@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e2c7b3cdb9aba4d89afa82a8c9267a, type: 3}
+  m_Name: B4_RoyalDecree_Tutorial
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Tutorial.TutorialScript
+  Steps:
+  - Id: powerup
+    LessonId: powerup
+    Floating: 1
+    Trigger: 11
+    Wave: 0
+    Amount: 0
+    Key: 
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: A gift fell! Click it before it fades.
+    Target: 14
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 10
+    Seconds: 0
+    Gate: 1
+  - Id: pu-frenzy
+    LessonId: pu-frenzy
+    Floating: 1
+    Trigger: 12
+    Wave: 0
+    Amount: 0
+    Key: SwarmFrenzy
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: Gifts wait in this slot. It holds one. Click it to use it.
+    Target: 10
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 11
+    Seconds: 0
+    Gate: 1
+  - Id: pu-gift
+    LessonId: pu-gift
+    Floating: 1
+    Trigger: 12
+    Wave: 0
+    Amount: 0
+    Key: RoyalGift
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: 'Royal Gift: click the slot, then a tower, for a free upgrade.'
+    Target: 10
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 11
+    Seconds: 0
+    Gate: 1
+  - Id: class-artificer
+    LessonId: class-artificer
+    Floating: 0
+    Trigger: 1
+    Wave: 2
+    Amount: 0
+    Key: 
+    DoneKey: SapAnt
+    Key2: 
+    SkipAtWave: 0
+    Line: A boss is coming. Gallery Wright puddles slow it down. Build one now.
+    Target: 1
+    Tower: {fileID: 11400000, guid: 8a09ea24cc014fa4490a12bcb2f01e2c, type: 2}
+    WorldPoint: {x: 0, y: 0}
+    Done: 2
+    Seconds: 0
+    Gate: 1
+  - Id: mantis-spawn
+    LessonId: mantis-spawn
+    Floating: 0
+    Trigger: 10
+    Wave: 0
+    Amount: 0
+    Key: Enemy_MantisSpawn
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 3
+    Line: Mantis Spawn are small but come in numbers. You know what to do.
+    Target: 12
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 4
+    Gate: 0
+  - Id: boss
+    LessonId: boss
+    Floating: 0
+    Trigger: 10
+    Wave: 0
+    Amount: 0
+    Key: Enemy_Centipede
+    DoneKey: 
+    Key2: 
+    SkipAtWave: 0
+    Line: A boss! The Centipede splits when it dies, and each piece is faster.
+    Target: 12
+    Tower: {fileID: 0}
+    WorldPoint: {x: 0, y: 0}
+    Done: 0
+    Seconds: 5
+    Gate: 0
+  Locked: []
+  PromisedDrops:
+  - SwarmFrenzy
+  - RoyalGift

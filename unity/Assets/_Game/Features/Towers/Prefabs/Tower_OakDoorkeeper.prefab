@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8137474397869029547
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 881593537808933342, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2294713188583167676, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _tower
+      value: 
+      objectReference: {fileID: 11400000, guid: f7853ef6ae234474eb1797e4bbfe0fce, type: 2}
+    - target: {fileID: 3894133927894113233, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: m_Name
+      value: Tower_OakDoorkeeper
+      objectReference: {fileID: 0}
+    - target: {fileID: 4813316876044403486, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _tower
+      value: 
+      objectReference: {fileID: 11400000, guid: f7853ef6ae234474eb1797e4bbfe0fce, type: 2}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _range
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _damage
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _fireInterval
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[0].Cost
+      value: 85
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[1].Cost
+      value: 125
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[0].Range
+      value: 2.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[1].Range
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[0].Damage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[1].Damage
+      value: 22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[0].FireInterval
+      value: 4.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6340939830100537182, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      propertyPath: _upgrades.Array.data[1].FireInterval
+      value: 4
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 8445289066091199059, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3894133927894113233, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4855723044562347938}
+  m_SourcePrefab: {fileID: 100100000, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+--- !u!1 &5108388150581748602 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3894133927894113233, guid: a08c1bbaff98a014fbf8bb54ad0bae4b, type: 3}
+  m_PrefabInstance: {fileID: 8137474397869029547}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4855723044562347938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5108388150581748602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0368735d998233d429ddb09cfd801ade, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.BarricadeLayer
+  _barricadePrefab: {fileID: 6542705824636667928, guid: f3c7756d05c7e364dbb999d14d822ea6, type: 3}
+  _maxBarricades: 2
+  _spotSpacing: 0.5
+  _minGap: 0.9
+  _path: {fileID: 0}

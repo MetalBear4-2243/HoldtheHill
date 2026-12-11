@@ -38,7 +38,7 @@ Single-player 2D hybrid tower defense by **Turbulent Towers Studio**.
 - **One Unity at a time:** Unity allows one instance per project. Do not start a batch or test run, or rebuild generated scenes, while a person or another AI session has the project open or is mid-run.
 - **Git LFS:** art and audio are stored with LFS. `.aseprite`/`.ase`, `.psd`, Krita, Affinity and Blender files are lockable. Before editing one, run `git lfs locks` and leave it alone if a teammate holds the lock. Take your own lock (`git lfs lock "<path>"`) when the change is about to be pushed, and unlock after it merges.
 - `.meta` files move, rename and get committed together with their asset.
-- **Generated scenes and prefabs** are owned by their builder (`Tools > Hold the Hill > Alpha > Build ...`). Rerun the builder instead of hand-editing what it writes, and commit the rerun.
+- **Scenes and prefabs are hand-edited** (since 2026-12-08). The builders that used to write them are frozen and refuse to run: see `unity/Assets/_Game/Editor/BUILDERS_FROZEN.md`. Do not rerun one to change a scene or a prefab.
 
 ---
 

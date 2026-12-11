@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8926741303519400260
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1763982999205537487, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _tower
+      value: 
+      objectReference: {fileID: 11400000, guid: a382b407a907efb448bdc8b611c70c01, type: 2}
+    - target: {fileID: 2215484714753884891, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_Name
+      value: Tower_HearthDrummer
+      objectReference: {fileID: 0}
+    - target: {fileID: 2847953977440942673, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _tower
+      value: 
+      objectReference: {fileID: 11400000, guid: a382b407a907efb448bdc8b611c70c01, type: 2}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3994869655307292219, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _range
+      value: 2.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _upgrades.Array.data[1].Damage
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _damage
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _upgrades.Array.data[0].Cost
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _upgrades.Array.data[1].Cost
+      value: 160
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _upgrades.Array.data[0].Range
+      value: 2.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _upgrades.Array.data[1].Range
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163964872672586648, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      propertyPath: _upgrades.Array.data[0].Damage
+      value: 120
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 5888085240650431390, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2215484714753884891, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1453603851364927462}
+  m_SourcePrefab: {fileID: 100100000, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+--- !u!1 &7303955100591084447 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2215484714753884891, guid: 31645580dc72e9c449e0a224274283ab, type: 3}
+  m_PrefabInstance: {fileID: 8926741303519400260}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1453603851364927462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7303955100591084447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab849db5bfe88a4da62ea198bd91001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Towers.HearthDrum
+  _kin:
+  - {fileID: 11400000, guid: d5508e7a7dc737847b3d324e2330b4d5, type: 2}
+  - {fileID: 11400000, guid: 2f1031c52054c1c4b8240819ac732484, type: 2}
+  - {fileID: 11400000, guid: fc53674dc07514047a92943240d1e2fe, type: 2}
+  - {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
+  - {fileID: 11400000, guid: a382b407a907efb448bdc8b611c70c01, type: 2}
+  - {fileID: 11400000, guid: 016d10fe7f86b6b4d8154709cfadc8eb, type: 2}
+  _burnSeconds: 2.5
+  _overlayFrames:
+  - {fileID: 1203097639, guid: e03e13a824a517349ab4a26420f2dac8, type: 3}
+  - {fileID: 80799894, guid: e03e13a824a517349ab4a26420f2dac8, type: 3}
+  - {fileID: -585757291, guid: e03e13a824a517349ab4a26420f2dac8, type: 3}
+  - {fileID: -335099951, guid: e03e13a824a517349ab4a26420f2dac8, type: 3}
+  _overlayFrameSeconds: 0.12
+  _badgeColour: {r: 1, g: 0.45, b: 0.1, a: 1}

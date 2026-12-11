@@ -15,11 +15,11 @@ MonoBehaviour:
   _category: 1
   _isBoss: 1
   _displayName: Centipede
-  _icon: {fileID: 2024523700, guid: 481470970916e534c99b28105ecf6c7f, type: 3}
-  _description: Tutorial Hill's boss. Splits in two when killed, and every part is faster than the last.
+  _icon: {fileID: 21300000, guid: 0da2ae3189f112b48ba11b1b709edc7f, type: 3}
+  _description: Royal Decree's boss. Splits in two when it dies, and each piece is faster.
   _personality: 
   _tower: {fileID: 0}
   _enemyPrefab: {fileID: 4302541855062827728, guid: 3eab374bac63d1c43903f26738e9a783, type: 3}
-  _health: 60
+  _health: 120
   _damage: 20
   _speed: 1.1

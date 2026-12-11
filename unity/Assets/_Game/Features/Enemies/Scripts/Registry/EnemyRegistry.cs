@@ -37,11 +37,18 @@ namespace HoldTheHill.Features.Enemies
         /// </summary>
         public static event Action<BasicEnemy> EnemyDied;
 
+        /// <summary>An enemy joined the registry. The spawner counts it as living from here.</summary>
+        public static event Action<BasicEnemy> Added;
+
+        /// <summary>An enemy left the registry: it died, reached the Queen, or was disabled or unloaded.</summary>
+        public static event Action<BasicEnemy> Removed;
+
         internal static void Add(BasicEnemy enemy)
         {
             if (s_registered.Add(enemy))
             {
                 s_all.Add(enemy);
+                Added?.Invoke(enemy);
             }
         }
 
@@ -50,6 +57,7 @@ namespace HoldTheHill.Features.Enemies
             if (s_registered.Remove(enemy))
             {
                 s_all.Remove(enemy);
+                Removed?.Invoke(enemy);
             }
         }
 
@@ -65,6 +73,8 @@ namespace HoldTheHill.Features.Enemies
             s_all.Clear();
             s_registered.Clear();
             EnemyDied = null;
+            Added = null;
+            Removed = null;
         }
     }
 }

@@ -1,0 +1,413 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7f15289de4bf5c4fac962d4e7b2b631, type: 3}
+  m_Name: Map_Handmade
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.WorldMap.MapLayout
+  LayoutId: handmade-v3
+  Hexes:
+  - Coord:
+      Q: 0
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 1
+    Buff: {fileID: 0}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 359f3597dd41b634bb12681c52f61da0, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 774b7ab70cae6a64d8116ce4e1a98b9d, type: 3}
+  - Coord:
+      Q: 1
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: ece2eebf61ac3c04c9aefbc936053fed, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: a9ac98c6cb0dd1e489f7ff30589a8105, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: b475b02068077a047b7bc0567476c35c, type: 3}
+  - Coord:
+      Q: 2
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+    Buff: {fileID: 0}
+    KingdomId: 
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
+    Ground: {fileID: 21300000, guid: 862ecad83c6970a448246117468b4ebb, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 392496546, guid: 86f4ea2d4a5386e4193747e08ab2438e, type: 3}
+  - Coord:
+      Q: 3
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: a4a226fefe612224f9acba5e199a7a4f, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 359f3597dd41b634bb12681c52f61da0, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: e8079cba26180de42b09dbc68baad146, type: 3}
+  - Coord:
+      Q: 4
+      R: 0
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 3b922340d726ebe42a8563a9d8d6ee9c, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: a9ac98c6cb0dd1e489f7ff30589a8105, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: eb0529081dfe698489c04b90072bf4ca, type: 3}
+  - Coord:
+      Q: 5
+      R: 0
+    Region: {fileID: 0}
+    Kind: 3
+    Buff: {fileID: 0}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: de94a1a28de647d43bd1f8c5910163c9, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 24bdaad16ccd17f4981969b71a5fdde5, type: 3}
+  - Coord:
+      Q: 0
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 835b6703bbd27e84fa6aa70d96cbc4e4, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 862ecad83c6970a448246117468b4ebb, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: da85fcdc67e8a5e43be7ac04078511d3, type: 3}
+  - Coord:
+      Q: 1
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 2
+    Buff: {fileID: 11400000, guid: 1d5bc54336998ba46ae54970c3bd35c6, type: 2}
+    KingdomId: 
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
+    Ground: {fileID: 21300000, guid: 3cd097b5c7b128a45abc9e91a5f00139, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
+  - Coord:
+      Q: 2
+      R: 1
+    Region: {fileID: 11400000, guid: ba52ff5c6752e184b81927be47d759ca, type: 2}
+    Kind: 0
+    Buff: {fileID: 0}
+    KingdomId: army
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 6
+      SlotTo: 6
+    Ground: {fileID: 21300000, guid: 5a33d03e52050d0458611b85292bef0c, type: 3}
+    Rim: {fileID: 21300000, guid: bb064f28349cbd4429f0827ffbeccffc, type: 3}
+    Emblem: {fileID: 21300000, guid: fd4bd33eabfa7a64d93d380af5fb48c8, type: 3}
+  - Coord:
+      Q: 3
+      R: 1
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 62859b23b5717b64581bcda5699f201a, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: fc0af2088f135394a89ef93ed6b9bfe8, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 20d7749412fb6f146977894099a24b85, type: 3}
+  - Coord:
+      Q: 4
+      R: 1
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+    Buff: {fileID: 0}
+    KingdomId: 
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
+    Ground: {fileID: 21300000, guid: 1f44f19b8fce7fb498fa85162d6e236a, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 392496546, guid: 86f4ea2d4a5386e4193747e08ab2438e, type: 3}
+  - Coord:
+      Q: 5
+      R: 1
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 8f81cbcba2eaf2241ae3d7899c4a1d4f, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 4faa19cb95964d64cb236fdc882640a2, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: fcd855ac1fc13e748b983fa7b753d7b6, type: 3}
+  - Coord:
+      Q: -1
+      R: 2
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 62859b23b5717b64581bcda5699f201a, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: ea5abeeb03b08cb43a9d6da172ed93e1, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 20d7749412fb6f146977894099a24b85, type: 3}
+  - Coord:
+      Q: 0
+      R: 2
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+    Buff: {fileID: 0}
+    KingdomId: carpenter
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 6
+      SlotTo: 6
+    Ground: {fileID: 21300000, guid: beb3b849338f7c14383c575c19a20f04, type: 3}
+    Rim: {fileID: 21300000, guid: fe6158b99be442e4f8ee1c0385cdfe74, type: 3}
+    Emblem: {fileID: 21300000, guid: c537d41cccad2af4dbb88267e9ed8120, type: 3}
+  - Coord:
+      Q: 1
+      R: 2
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 6a4a9faeb8547434bbfc465ae01dd160, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: c2bfacaaac024ba469e84829a600380f, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 453e2b272563d1942b10e48f4c8fd7fb, type: 3}
+  - Coord:
+      Q: 2
+      R: 2
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 8c77d3187d1ab2b4a80b396adf0f3183, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 1f44f19b8fce7fb498fa85162d6e236a, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: bcf895f4186671a4aadd581de5d52f32, type: 3}
+  - Coord:
+      Q: 3
+      R: 2
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 2
+    Buff: {fileID: 11400000, guid: 2147a3e3173d4a94b903491775c521b5, type: 2}
+    KingdomId: 
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
+    Ground: {fileID: 21300000, guid: f971178274c5a4c47bb6cfcf960d4323, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
+  - Coord:
+      Q: 4
+      R: 2
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: ece2eebf61ac3c04c9aefbc936053fed, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: fc0af2088f135394a89ef93ed6b9bfe8, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: b475b02068077a047b7bc0567476c35c, type: 3}
+  - Coord:
+      Q: -1
+      R: 3
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 1
+    Buff: {fileID: 0}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: c2bfacaaac024ba469e84829a600380f, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 774b7ab70cae6a64d8116ce4e1a98b9d, type: 3}
+  - Coord:
+      Q: 0
+      R: 3
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: 9026579897c4d08429a4d3eb177d458f, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: ea5abeeb03b08cb43a9d6da172ed93e1, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: ebba920feeb81ab47927b4cdad609a41, type: 3}
+  - Coord:
+      Q: 1
+      R: 3
+    Region: {fileID: 11400000, guid: 7c68b8b874d95364c883f5c4e73d0436, type: 2}
+    Kind: 2
+    Buff: {fileID: 11400000, guid: 436303c75dfac87498031e907b62d1e5, type: 2}
+    KingdomId: 
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 1
+      SlotTo: 5
+    Ground: {fileID: 21300000, guid: 8e82475820a82e446b9cf1f89a55c85a, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 3fc220234fab8f24b8835fb87ae1d6eb, type: 3}
+  - Coord:
+      Q: 2
+      R: 3
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+    Buff: {fileID: 0}
+    KingdomId: fire
+    Unlocks:
+    - TowerId: 
+      Level: 3
+      SlotFrom: 6
+      SlotTo: 6
+    Ground: {fileID: 21300000, guid: 18f71c702c574fb40aca81c990055d39, type: 3}
+    Rim: {fileID: 21300000, guid: 4727ce1bb5bd1164299125864c77470d, type: 3}
+    Emblem: {fileID: 21300000, guid: 945e5cb7565e98c4584231ed34b8968d, type: 3}
+  - Coord:
+      Q: 3
+      R: 3
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 0
+    Buff: {fileID: 11400000, guid: a4a226fefe612224f9acba5e199a7a4f, type: 2}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 1f44f19b8fce7fb498fa85162d6e236a, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: e8079cba26180de42b09dbc68baad146, type: 3}
+  - Coord:
+      Q: 4
+      R: 3
+    Region: {fileID: 11400000, guid: 97e6bfc4c96e2374f9cb61e2247cec79, type: 2}
+    Kind: 1
+    Buff: {fileID: 0}
+    KingdomId: 
+    Unlocks: []
+    Ground: {fileID: 21300000, guid: 4faa19cb95964d64cb236fdc882640a2, type: 3}
+    Rim: {fileID: 0}
+    Emblem: {fileID: 21300000, guid: 774b7ab70cae6a64d8116ce4e1a98b9d, type: 3}
+  MoonRegion: {fileID: 11400000, guid: a74f3fc7276f5454cbf93c6d69027241, type: 2}
+  Fields: {fileID: 11400000, guid: e7d44127ad33ad5428a2e677cc406c42, type: 2}
+  Tuning:
+    TypeNames:
+    - Scouts
+    - Raid
+    - Swarm
+    - Storm
+    - Elite
+    - Champion
+    Waves: 030000000300000004000000040000000500000005000000i
+    BudgetFactor:
+    - 0.85
+    - 1
+    - 1.45
+    - 1.7
+    - 2
+    - 2.4
+    BaseBudget: 7
+    BudgetPerWave: 0.6
+    BudgetPerStep: 0.15
+    HealthPerStep: 0.08
+    HealthPerWedge: 0.04
+    FarHealthPerStep: 0.1
+    FarFromStep: 0
+    LateFromStep: 2
+    LateBudgetPerStep: 0.1
+    LateHealthPerStep: 0.06
+    SwarmCheapShare: 0.7
+    SwarmCheapCost: 1
+    EliteHeavyShare: 0.5
+    EliteHeavyCost: 2.5
+    GroupMin: 3
+    GroupMax: 10
+    GapInGroup: 0.65
+    GapInCheapGroup: 0.33
+    GapBetweenGroups: 1.8
+    GapBeforeChampion: 3
+    StartingHoneydew: 150
+    FirstHazardWave: 2
+    FirstHazardDelay: 4
+    SecondHazardWave: 4
+    SecondHazardDelay: 6
+    ThreadsToReachMoon: 3
+    MoonMinStep: 6
+    EndingAmber: 25
+  Icons:
+  - Name: Enemy_Antlion
+    Icon: {fileID: 21300000, guid: 2223c26e4bb6b0a4881e42c5399a2eda, type: 3}
+  - Name: Enemy_Basic
+    Icon: {fileID: 21300000, guid: d1bde63c2dad19e419bff9b657e8fbe7, type: 3}
+  - Name: Enemy_Bombardier
+    Icon: {fileID: 21300000, guid: 46de38324b9d9fa4d81b074a9df3421f, type: 3}
+  - Name: Enemy_Centipede
+    Icon: {fileID: 21300000, guid: 299ea831c26e2f741806c13f34dbaee4, type: 3}
+  - Name: Enemy_MantisSpawn
+    Icon: {fileID: 21300000, guid: 86900ccf47f41144d8b4f66f6fef9907, type: 3}
+  - Name: Enemy_MarshToad
+    Icon: {fileID: 21300000, guid: 1694a02af658d0a4ab6c39dd6510dfa8, type: 3}
+  - Name: Enemy_MedicMite
+    Icon: {fileID: 21300000, guid: f210a548369e9644aaa483c80a53aeab, type: 3}
+  - Name: Enemy_MoonAnt
+    Icon: {fileID: 21300000, guid: 0bf0af08477420a4d81af5035213a348, type: 3}
+  - Name: Enemy_MoonQueen
+    Icon: {fileID: 21300000, guid: 651f5a02dce3aaf43bb295e391c84702, type: 3}
+  - Name: Enemy_PondSkater
+    Icon: {fileID: 21300000, guid: 6c181ca6ab6cdae41b22c28fab0eb69e, type: 3}
+  - Name: Enemy_QueenMantis
+    Icon: {fileID: 21300000, guid: 59f594eff4b40b44082f73a05f2ce378, type: 3}
+  - Name: Enemy_RhinoBeetle
+    Icon: {fileID: 21300000, guid: fcee819e9e01f6240b8a8a270dbdff8c, type: 3}
+  - Name: Enemy_RollyPolly
+    Icon: {fileID: 21300000, guid: d1be64f58ccde974a9156e34b50ced71, type: 3}
+  - Name: Enemy_Scarab
+    Icon: {fileID: 21300000, guid: 9b34b34f382cc6148a334ebcb8c98d59, type: 3}
+  - Name: Enemy_Silverfish
+    Icon: {fileID: 21300000, guid: 57f46a0079b729547947289d4d6225a7, type: 3}
+  - Name: Enemy_Spiderling
+    Icon: {fileID: 21300000, guid: f0f026b3de851d347989d2dd74ed36cc, type: 3}
+  - Name: Enemy_StagBeetle
+    Icon: {fileID: 21300000, guid: 8dc97ed9c6a57e242ae1e5d3c5a8dfbc, type: 3}
+  - Name: Enemy_Tick
+    Icon: {fileID: 21300000, guid: 0da141cc58b4b3044855a768252c1576, type: 3}
+  - Name: Enemy_Wasp
+    Icon: {fileID: 21300000, guid: 5877661c8bcafa5468000c8a2ee564a5, type: 3}
+  - Name: Enemy_WolfSpider
+    Icon: {fileID: 21300000, guid: a0bc981fd823e494ebe519fb302ab743, type: 3}
+  - Name: Hazard_WindGust
+    Icon: {fileID: -890798974, guid: 3a94b2de760a99d45a75e384a61e2972, type: 3}
+  - Name: Hazard_BirdShadow
+    Icon: {fileID: -2084778558, guid: e6c1c350cf731ae4f94dcb8cedd4c083, type: 3}
+  - Name: Hazard_SapDrip
+    Icon: {fileID: -933783705, guid: 56de6e8656bdc5b4da62ca62a49a793f, type: 3}
+  - Name: Hazard_PesticideHuman
+    Icon: {fileID: -1932812353, guid: 938f0a0ed12ea404595aed7741318583, type: 3}
+  - Name: Hazard_DiatomaceousEarth
+    Icon: {fileID: 516783119, guid: 7f1326f51f38c414cb2cff0819f11111, type: 3}
+  - Name: Hazard_Sunbeam
+    Icon: {fileID: -459110043, guid: de777dccc6c017e4cb80a8771b7fcf3d, type: 3}
+  - Name: Hazard_Eclipse
+    Icon: {fileID: -1206573672, guid: f7df02d13cff4274996de21f59e49d98, type: 3}

@@ -22,6 +22,32 @@ namespace HoldTheHill.Core.Animation
         private float _clock;
         private int _shown = -1;
 
+        /// <summary>
+        /// Makes a one-shot from code: <paramref name="frames"/> played once at <paramref name="position"/>,
+        /// then removed. Returns null when there are no frames.
+        /// </summary>
+        public static SpriteOneShot Spawn(Sprite[] frames, float frameSeconds, Vector3 position, int sortingOrder, Transform parent, string name = "Fx")
+        {
+            if (frames == null || frames.Length == 0)
+            {
+                return null;
+            }
+
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = frames[0];
+            renderer.sortingOrder = sortingOrder;
+            var shot = go.AddComponent<SpriteOneShot>();
+            shot._renderer = renderer;
+            shot._frames = frames;
+            shot._frameSeconds = Mathf.Max(0.01f, frameSeconds);
+            shot._clock = 0f;
+            shot._shown = -1;
+            return shot;
+        }
+
         private void Awake()
         {
             if (_renderer == null)

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e76b76ba2bfb4d489870f15e0dbf3e1, type: 3}
+  m_Name: Crown_carpenter
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.SkillTree.SkillTreeData
+  Id: carpenter
+  DisplayName: Carpenter
+  Nodes:
+  - {fileID: 11400000, guid: c6813be17a865654eaa71fb7881bf2a8, type: 2}
+  - {fileID: 11400000, guid: 96b148dbcf7aa8b488fdd369448f5dc2, type: 2}
+  - {fileID: 11400000, guid: 238c1f3fbdf59e34abb74cf92a64f5d4, type: 2}
+  - {fileID: 11400000, guid: 76839e3c57f5a5b4e89891052237fa76, type: 2}
+  - {fileID: 11400000, guid: 276e7376e55ef5845a3bfe420f261348, type: 2}
+  BranchColour: {r: 0.65, g: 0.45, b: 0.25, a: 1}

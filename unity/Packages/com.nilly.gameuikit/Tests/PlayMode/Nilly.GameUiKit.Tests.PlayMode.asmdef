@@ -1,0 +1,26 @@
+{
+    "name": "Nilly.GameUiKit.Tests.PlayMode",
+    "rootNamespace": "Nilly.GameUiKit.Tests",
+    "references": [
+        "Nilly.GameUiKit.Shared",
+        "Nilly.GameUiKit.UGui",
+        "UnityEngine.TestRunner",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

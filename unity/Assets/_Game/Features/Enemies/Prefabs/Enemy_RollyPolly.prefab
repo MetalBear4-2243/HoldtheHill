@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1.3333333, y: 1.3333333, z: 1.3333333}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5170235225163937350}
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -409648351, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
+  m_Sprite: {fileID: -1109749893, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -107,10 +107,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Core.Animation.SpriteFlipbook
   _renderer: {fileID: 8688600909394740444}
   _frames:
-  - {fileID: -409648351, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  - {fileID: -401444423, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  - {fileID: 1772895174, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
-  - {fileID: 984037636, guid: 9bddc600d978a7648982b28c131dd9d1, type: 3}
+  - {fileID: -1109749893, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 769264046, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: -1042229969, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 2046394643, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 1274793721, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 1722081707, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
   _frameSeconds: 0.11
   _randomStart: 1
 --- !u!1 &3026445683941992430
@@ -126,6 +128,9 @@ GameObject:
   - component: {fileID: 5103391622501576613}
   - component: {fileID: 5336995317394550810}
   - component: {fileID: 1912275126781867839}
+  - component: {fileID: 7238806936505798136}
+  - component: {fileID: 5654791611996637390}
+  - component: {fileID: 7155865799831041427}
   m_Layer: 0
   m_Name: Enemy_RollyPolly
   m_TagString: Untagged
@@ -171,8 +176,8 @@ MonoBehaviour:
   _rollDistance: 3
   _curledDamageShare: 0.4
   _curledSpeedMultiplier: 2
-  _curledScale: 0.75
-  _curledTint: {r: 0.55, g: 0.55, b: 0.65, a: 1}
+  _curledScale: 1
+  _curledTint: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &5103391622501576613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -197,7 +202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f61290ef0f434dfaa24ca34f37be8f11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Economy.Bounty
-  _honeydew: 8
+  _honeydew: 6
 --- !u!114 &1912275126781867839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -214,3 +219,81 @@ MonoBehaviour:
   _artFacingDegrees: 0
   _turnDegreesPerSecond: 720
   _teleportDistance: 1
+--- !u!114 &7238806936505798136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3026445683941992430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66bd863c9425458f8c78eef98d4542f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemyHurtAndDeath
+  _body: {fileID: 8688600909394740444}
+  _walk: {fileID: 4722995850698434349}
+  _hurtFrames:
+  - {fileID: -1803050723, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: -663230079, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  _hurtFrameSeconds: 0.08
+  _deathFrames:
+  - {fileID: 1935968316, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 2100185680, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 1811355708, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 389364679, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  - {fileID: 251411246, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+  _deathFrameSeconds: 0.09
+  _deathFadeSeconds: 0.35
+--- !u!114 &5654791611996637390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3026445683941992430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25e8c4a27cc728f4c972d989719e2614, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.EnemySpriteStates
+  _body: {fileID: 8688600909394740444}
+  _walk: {fileID: 4722995850698434349}
+  _states:
+  - Name: Roll
+    Fallback: 
+    Frames:
+    - {fileID: -1240577318, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    - {fileID: 1921642661, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    - {fileID: -1503124411, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    - {fileID: 1372514777, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    - {fileID: -1955034721, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    FrameSeconds: 0.07
+    Loop: 0
+    BareSeconds: 0.25
+    UseTint: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+  - Name: Rolled
+    Fallback: 
+    Frames:
+    - {fileID: -15088032, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    - {fileID: 1850054777, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    - {fileID: -2114390301, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    - {fileID: 2105430858, guid: a1ca81cad1b464049aafb2ffad22e241, type: 3}
+    FrameSeconds: 0.07
+    Loop: 1
+    BareSeconds: 0.25
+    UseTint: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7155865799831041427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3026445683941992430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87dc2c6f4896545458d45de72ab83919, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Enemies.RollyPollyRollLook

@@ -1,0 +1,21 @@
+{
+    "version": 1,
+    "audio": {
+        "set": true,
+        "master": 0.8,
+        "sfx": 0.6,
+        "music": 0.4
+    },
+    "levels": [
+        {
+            "id": "L00_TutorialHill",
+            "completed": true,
+            "bestHillHealth": 0.85
+        },
+        {
+            "id": "L01_Meadow",
+            "completed": true,
+            "bestHillHealth": 0.4
+        }
+    ]
+}

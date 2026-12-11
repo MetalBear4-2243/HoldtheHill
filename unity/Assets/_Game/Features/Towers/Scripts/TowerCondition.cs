@@ -22,12 +22,17 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Seconds of missing left. A missing tower fires, but its shots and hits do nothing.</summary>
         public float MissingFor { get; private set; }
 
+        /// <summary>Seconds until a newly placed tower is built (its mound is still going up). It does nothing meanwhile.</summary>
+        public float BuildingFor { get; private set; }
+
+        public bool IsBuilding => BuildingFor > 0f;
+
         public bool IsStunned => StunnedFor > 0f;
 
         public bool IsMissing => MissingFor > 0f;
 
         /// <summary>True when the tower may aim, fire, slow or lay mines.</summary>
-        public bool CanAct => !Burrowed && !IsStunned;
+        public bool CanAct => !Burrowed && !IsStunned && !IsBuilding;
 
         /// <summary>True when a hit or shot from the tower should deal its damage.</summary>
         public bool HitsLand => !IsMissing;
@@ -51,6 +56,12 @@ namespace HoldTheHill.Features.Towers
             MissingFor = Math.Max(MissingFor, seconds);
         }
 
+        /// <summary>A newly placed tower is built in <paramref name="seconds"/>. Never shortens a longer build.</summary>
+        public void Build(float seconds)
+        {
+            BuildingFor = Math.Max(BuildingFor, seconds);
+        }
+
         /// <summary>
         /// Lets <paramref name="deltaTime"/> pass. True when a stun or a missing spell ended this tick,
         /// so the owner can refresh what it shows.
@@ -61,6 +72,7 @@ namespace HoldTheHill.Features.Towers
             bool wasMissing = IsMissing;
             StunnedFor = Math.Max(0f, StunnedFor - deltaTime);
             MissingFor = Math.Max(0f, MissingFor - deltaTime);
+            BuildingFor = Math.Max(0f, BuildingFor - deltaTime);
             return (wasStunned && !IsStunned) || (wasMissing && !IsMissing);
         }
 

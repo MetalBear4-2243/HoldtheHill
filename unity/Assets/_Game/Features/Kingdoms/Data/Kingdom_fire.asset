@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4919bcf4ee3573a4394ea7cc719051b3, type: 3}
+  m_Name: Kingdom_fire
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomData
+  _id: fire
+  _trait: Their crown makes Fire Ants hit harder and can set bugs burning.
+  _crest: {fileID: 21300000, guid: 193f4a057015d3a43b60a9a3672fd5c5, type: 3}
+  _crestSmall: {fileID: 21300000, guid: 55ed61ac31c3d454a8fbdad25ecc1934, type: 3}
+  _wordmark: {fileID: 21300000, guid: c51f3ac50863dc64290c5b911cdc646c, type: 3}
+  _uiKit: {fileID: 11400000, guid: 0a2f148bc5f2eec43a6cd3422af74b03, type: 2}
+  _towerArt: {fileID: 11400000, guid: c8ac146cfbf9a3641ba482e05720aa21, type: 2}
+  _towerRoster:
+  - Data: {fileID: 11400000, guid: d5508e7a7dc737847b3d324e2330b4d5, type: 2}
+    Prefab: {fileID: 3405002864628781260, guid: 2a730d5f0be02fc4fa5dc72770ed0ffa, type: 3}
+    ArtClass: tank
+    DisplayName: Ember Guard
+  - Data: {fileID: 11400000, guid: 2f1031c52054c1c4b8240819ac732484, type: 2}
+    Prefab: {fileID: 5032895015405361773, guid: aca1b210a7beb934e8a25d926038b150, type: 3}
+    ArtClass: sniper
+    DisplayName: Flare Stinger
+  - Data: {fileID: 11400000, guid: fc53674dc07514047a92943240d1e2fe, type: 2}
+    Prefab: {fileID: 4601310362886658011, guid: 44376b8dfba2b754bbb155bdebc13b51, type: 3}
+    ArtClass: assassin
+    DisplayName: Ash Raider
+  - Data: {fileID: 11400000, guid: b039e0d9044826745a74e40464e8e8c5, type: 2}
+    Prefab: {fileID: 7333962735893383698, guid: b720628080511c64fbda8a9fab28e93a, type: 3}
+    ArtClass: alchemist
+    DisplayName: Kiln Brewer
+  - Data: {fileID: 11400000, guid: a382b407a907efb448bdc8b611c70c01, type: 2}
+    Prefab: {fileID: 1768124592877107932, guid: eb44deca88480634c8c177775baeeb36, type: 3}
+    ArtClass: cleric
+    DisplayName: Hearth Drummer
+  - Data: {fileID: 11400000, guid: 016d10fe7f86b6b4d8154709cfadc8eb, type: 2}
+    Prefab: {fileID: 144213194891254600, guid: 4e2349ba7a26c5941a2466777c57e2a2, type: 3}
+    ArtClass: knight
+    DisplayName: Magma Major
+  _queenIdle:
+    _frames:
+    - {fileID: 9123120139411274422, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -1704319985619278055, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: 1037463950890606833, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -8138604169044870299, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    _seconds:
+    - 0.18
+    - 0.18
+    - 0.18
+    - 0.18
+  _queenTalk:
+    _frames:
+    - {fileID: 6361785968817701564, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -8107696412615297383, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: 2328117170401999607, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -118307595120460906, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: 5632078563225314888, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -3301292405127912008, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -7633567143016657502, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    _seconds:
+    - 0.11
+    - 0.09
+    - 0.09
+    - 0.12
+    - 0.12
+    - 0.11
+    - 0.12
+  _queenHurt:
+    _frames:
+    - {fileID: -3167744803464747573, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: 7040745111160020239, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -4701541284995634154, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: -1715455075504536477, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    - {fileID: 4127561958723417653, guid: d5cfffafd257af248b0fa613f1cb4fbb, type: 3}
+    _seconds:
+    - 0.07
+    - 0.09
+    - 0.09
+    - 0.1
+    - 0.11

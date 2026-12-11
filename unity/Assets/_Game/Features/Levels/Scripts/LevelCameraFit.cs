@@ -1,13 +1,15 @@
+using HoldTheHill.Core;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Levels
 {
     /// <summary>
-    /// Frames the level's map on any screen shape, with bands left free above and below for the HUD,
-    /// so the top and bottom rows are not under the Honeydew line, the Queen bar, the power-up slot or
-    /// Next Wave, and a band on the right for the shop list, so the Queen is not under it. Sets the
-    /// orthographic size and position of the camera it sits on, again whenever the screen size
-    /// changes. The map's centre stays at the world origin.
+    /// Frames the level's map inside the HUD frame's window (<see cref="HudFrameMath"/>): the camera
+    /// draws only into that part of the screen (<see cref="Camera.rect"/>), so nothing of the map shows
+    /// behind the bars and rails, and the whole map fits the window on any screen shape. Fitted again
+    /// whenever the screen size changes. The map's centre stays at the world origin.
+    /// With <c>_useFrameWindow</c> off it works as before the frame: the whole screen, with bands left
+    /// free for the HUD.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Camera))]
@@ -28,6 +30,9 @@ namespace HoldTheHill.Features.Levels
         [Tooltip("Share of the screen width kept free on the right, for Adam's tower list. 0 uses the whole width.")]
         [SerializeField, Range(0f, 0.5f)] private float _rightBand = 0.3f;
 
+        [Tooltip("On: draw only inside the HUD frame's window and ignore the three bands. Off: the old whole-screen fit.")]
+        [SerializeField] private bool _useFrameWindow = true;
+
         private Camera _camera;
         private Vector2Int _fittedFor;
 
@@ -42,8 +47,37 @@ namespace HoldTheHill.Features.Levels
             if (screen != _fittedFor && screen.y > 0)
             {
                 _fittedFor = screen;
-                Fit((float)screen.x / screen.y);
+                if (_useFrameWindow)
+                {
+                    FitWindow(screen.x, screen.y);
+                }
+                else
+                {
+                    _camera.rect = new Rect(0f, 0f, 1f, 1f);
+                    Fit((float)screen.x / screen.y);
+                }
             }
+        }
+
+        /// <summary>
+        /// Draws the level only inside the HUD frame's map window on a screen of this size. The camera's
+        /// own aspect follows its rect, so the map is centred on the origin and sized to the window.
+        /// </summary>
+        public void FitWindow(int screenWidth, int screenHeight)
+        {
+            if (_camera == null)
+            {
+                _camera = GetComponent<Camera>();
+            }
+
+            _camera.rect = HudFrameMath.Window(screenWidth, screenHeight);
+            _camera.orthographicSize = HudFrameMath.OrthographicSize(
+                HudFrameMath.WindowAspect(screenWidth, screenHeight), _halfWidth, _halfHeight);
+
+            Vector3 position = transform.position;
+            position.x = 0f;
+            position.y = 0f;
+            transform.position = position;
         }
 
         private void Fit(float aspect)

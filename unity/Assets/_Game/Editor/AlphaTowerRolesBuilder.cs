@@ -44,7 +44,7 @@ namespace HoldTheHill.EditorTools
         private const int PuffSortingOrder = 19;
 
         // Fire Ant: a 70-degree cone, 2 units, five times a second.
-        private const float FlameConeDegrees = 70f;
+        private const float FlameConeDegrees = 100f;
 
         // Level 1, then the two upgrade levels: range, damage, interval. Upgrade prices stay as they are.
         private static readonly Vector3[] SapLevels = { new Vector3(2f, 0f, 2f), new Vector3(2.4f, 0f, 1.8f), new Vector3(2.8f, 0f, 1.6f) };
@@ -54,12 +54,22 @@ namespace HoldTheHill.EditorTools
         [MenuItem("Tools/Hold the Hill/Alpha/Build Tower Roles (fast bullet, sap shot, flamethrower, poison)")]
         private static void Build()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaTowerRolesBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 
         /// <summary>Entry point for a batch run: <c>-executeMethod HoldTheHill.EditorTools.AlphaTowerRolesBuilder.BuildFromCommandLine</c>.</summary>
         public static void BuildFromCommandLine()
         {
+            if (!BuilderFreeze.Allow(nameof(AlphaTowerRolesBuilder)))
+            {
+                return;
+            }
+
             BuildAll();
         }
 

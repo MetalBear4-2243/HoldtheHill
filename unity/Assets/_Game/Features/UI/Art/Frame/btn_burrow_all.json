@@ -1,0 +1,131 @@
+{
+ "frames": [
+  {
+   "filename": "btn_burrow_all normal 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 72
+   },
+   "duration": 100
+  },
+  {
+   "filename": "btn_burrow_all hover 0",
+   "frame": {
+    "x": 184,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 72
+   },
+   "duration": 100
+  },
+  {
+   "filename": "btn_burrow_all pressed 0",
+   "frame": {
+    "x": 368,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 72
+   },
+   "duration": 100
+  },
+  {
+   "filename": "btn_burrow_all disabled 0",
+   "frame": {
+    "x": 552,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 72
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "bbkit.py (Python + Pillow)",
+  "source": "hold-the-hill-beta-build-art/content/hud.py",
+  "image": "btn_burrow_all.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 736,
+   "h": 72
+  },
+  "scale": "1",
+  "palette": "Cartridge 64",
+  "frameTags": [
+   {
+    "name": "normal",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "hover",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "pressed",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "disabled",
+    "from": 3,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "note": "glyph sits in the left 64 px; put the label in the right 112 px"
+ }
+}

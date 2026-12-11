@@ -1,3 +1,4 @@
+using HoldTheHill.Features.Enemies;
 using HoldTheHill.Features.Towers;
 using UnityEngine;
 
@@ -7,8 +8,8 @@ namespace HoldTheHill.Features.Almanac
     /// One almanac entry: a tower or an enemy (bosses are enemies with <see cref="IsBoss"/> set).
     /// A tower entry reads its name, icon, cost and description from its <see cref="TowerData"/>, so
     /// the shop and the almanac never disagree; fill a field here only to show something different.
-    /// Enemy stats are copied from the prefab by Build Almanac, because the enemy class keeps damage
-    /// and speed private; rerun it after rebalancing an enemy.
+    /// An enemy entry reads its health, damage and speed from its prefab's <see cref="BasicEnemy"/> the
+    /// same way. Build Almanac still copies them here, as a fallback for a prefab without one.
     /// </summary>
     [CreateAssetMenu(fileName = "New Almanac Entry", menuName = "Hold the Hill/Almanac Entry")]
     public class AlmanacEntry : ScriptableObject
@@ -62,7 +63,17 @@ namespace HoldTheHill.Features.Almanac
                     return _tower != null ? AlmanacText.TowerStats(_tower.honeydewCost) : string.Empty;
                 }
 
-                return _enemyPrefab != null ? AlmanacText.EnemyStats(_health, _damage, _speed) : string.Empty;
+                if (_enemyPrefab == null)
+                {
+                    return string.Empty;
+                }
+
+                // The prefab's own numbers, so a rebalance shows here at once (BAL2 left three copies stale).
+                // The copies below are only for a prefab with no BasicEnemy on it.
+                BasicEnemy enemy = _enemyPrefab.GetComponent<BasicEnemy>();
+                return enemy != null
+                    ? AlmanacText.EnemyStats(enemy.MaxHealth, enemy.Damage, enemy.MoveSpeed)
+                    : AlmanacText.EnemyStats(_health, _damage, _speed);
             }
         }
 

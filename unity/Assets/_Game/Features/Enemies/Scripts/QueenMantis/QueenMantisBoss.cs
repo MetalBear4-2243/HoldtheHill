@@ -15,9 +15,9 @@ namespace HoldTheHill.Features.Enemies
     /// <see cref="BasicEnemy"/>. Each mechanic is a <see cref="QueenMantisPart"/> beside it: the white
     /// heal (<see cref="QueenMantisHealAura"/>), the black raise (<see cref="QueenMantisRaiser"/>),
     /// the summons (<see cref="QueenMantisSummoner"/>), and the looks (<see cref="QueenMantisLook"/>,
-    /// <see cref="QueenMantisBodyMarkers"/>). They and the HUD follow her through the events below.
+    /// <see cref="QueenMantisBodyMarkers"/>). They follow her through the events below; the HUD boss bar reads her from <see cref="BossBars"/>.
     /// </remarks>
-    public class QueenMantisBoss : BasicEnemy
+    public class QueenMantisBoss : BasicEnemy, IBossBarSource
     {
         private static readonly List<QueenMantisBoss> s_live = new List<QueenMantisBoss>();
 
@@ -69,6 +69,14 @@ namespace HoldTheHill.Features.Enemies
         /// <summary>Her health over her maximum, 0 to 1.</summary>
         public float HealthFraction => MaxHealth > 0.0 ? (float)(CurrentHealth / MaxHealth) : 0f;
 
+        /// <inheritdoc />
+        public string BossName => BossStrings.QueenMantis;
+
+        /// <summary>What her shade does, in words; says so while she prays.</summary>
+        public string PhaseText => IsPraying ? BossStrings.MantisPraying
+            : Shade == QueenMantisShade.Black ? BossStrings.MantisBlack
+            : BossStrings.MantisWhite;
+
         // Domain reload is on, but clearing keeps Play mode safe if that ever changes.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -87,6 +95,7 @@ namespace HoldTheHill.Features.Enemies
             s_live.Add(this);
             Entered?.Invoke();
             Appeared?.Invoke(this);
+            BossBars.Add(this);
         }
 
         protected override void OnDisable()
@@ -96,6 +105,7 @@ namespace HoldTheHill.Features.Enemies
                 _entered = false;
                 s_live.Remove(this);
                 Gone?.Invoke(this);
+                BossBars.Remove(this);
             }
             base.OnDisable();
         }

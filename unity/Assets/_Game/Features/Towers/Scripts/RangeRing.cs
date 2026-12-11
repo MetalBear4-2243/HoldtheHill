@@ -15,7 +15,8 @@ namespace HoldTheHill.Features.Towers
         /// <summary>Points on the circle; enough to look round at the largest tower range.</summary>
         public const int Segments = 64;
 
-        private const float Width = 0.05f;
+        // F5 (12-08): the dashed ring tile is 16 x 6 px, so the line is 6 px wide at 64 px per unit (or the dash squashes).
+        private const float Width = 6f / 64f;
 
         private readonly Vector3[] _points = new Vector3[Segments];
         private LineRenderer _line;
@@ -28,12 +29,42 @@ namespace HoldTheHill.Features.Towers
         /// </summary>
         public static RangeRing Create(string name, Scene scene, SpriteRenderer look, Color color, int sortingOrder)
         {
+            return Create(name, scene, look, color, sortingOrder, null);
+        }
+
+        /// <summary>
+        /// As above, drawn with <paramref name="art"/> (a ring picture one unit across) when one is
+        /// given; the thin line is the fallback.
+        /// </summary>
+        public static RangeRing Create(string name, Scene scene, SpriteRenderer look, Color color, int sortingOrder, Sprite art)
+        {
             var holder = new GameObject(name);
             SceneManager.MoveGameObjectToScene(holder, scene);
             RangeRing ring = holder.AddComponent<RangeRing>();
             ring.Init(look, color, sortingOrder);
+            if (art != null)
+            {
+                var picture = new GameObject("Ring Art").AddComponent<SpriteRenderer>();
+                picture.transform.SetParent(holder.transform, false);
+                picture.sprite = art;
+                picture.color = color;
+                picture.sortingOrder = sortingOrder;
+                if (look != null)
+                {
+                    picture.sharedMaterial = look.sharedMaterial;
+                    picture.sortingLayerID = look.sortingLayerID;
+                }
+
+                picture.enabled = false;
+                ring._art = picture;
+                ring._artWidth = Mathf.Max(0.01f, art.bounds.size.x);
+            }
+
             return ring;
         }
+
+        private SpriteRenderer _art;
+        private float _artWidth = 1f;
 
         private void Init(SpriteRenderer look, Color color, int sortingOrder)
         {
@@ -69,15 +100,35 @@ namespace HoldTheHill.Features.Towers
                 _radius = radius;
                 CirclePoints(centre, radius, _points);
                 _line.SetPositions(_points);
+                if (_art != null)
+                {
+                    // The picture is one unit across at scale 1: stretch it to the ring's diameter.
+                    _art.transform.position = centre;
+                    _art.transform.localScale = Vector3.one * (radius * 2f / _artWidth);
+                }
+            }
+
+            if (_art != null)
+            {
+                _art.enabled = true;
+                _line.enabled = false;
+                return;
             }
 
             _line.enabled = true;
         }
 
+        /// <summary>True while the ring is drawn by its picture rather than the thin line.</summary>
+        public bool UsesArt => _art != null;
+
         /// <summary>Hides the ring.</summary>
         public void Hide()
         {
             _line.enabled = false;
+            if (_art != null)
+            {
+                _art.enabled = false;
+            }
         }
 
         /// <summary>Fills <paramref name="into"/> with evenly spaced points on the circle, at the centre's z.</summary>

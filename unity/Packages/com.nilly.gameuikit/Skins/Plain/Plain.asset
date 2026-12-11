@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2a46ba0f0a3a6a4480a2ce9a1e08322, type: 3}
+  m_Name: Plain
+  m_EditorClassIdentifier: Nilly.GameUiKit.UGui::Nilly.GameUiKit.UGui.UiSkin
+  _arrow: {fileID: 21300000, guid: 6de813c4789a24d499f2ce127573415a, type: 3}
+  _arrowHover: {fileID: 21300000, guid: 38f0a5f58dde35b41b2c6b578a018f22, type: 3}
+  _button: {fileID: 21300000, guid: ab0dc694500e45047b4f748a0f7aa302, type: 3}
+  _buttonDisabled: {fileID: 21300000, guid: d2c35bc23439d52459336a4667f3f136, type: 3}
+  _buttonHover: {fileID: 21300000, guid: 27dc46bc046dc04448e03dda9bb621a7, type: 3}
+  _buttonPressed: {fileID: 21300000, guid: 4e90d6b9826cf7641aae2064451b57b7, type: 3}
+  _divider: {fileID: 21300000, guid: 0461c5e066c35e545b797b8a1add9e62, type: 3}
+  _focusRing: {fileID: 21300000, guid: 95b8fa72913e33b44af8eef7bbef8b6b, type: 3}
+  _panel: {fileID: 21300000, guid: 341faa1ad7d1874488f4f40f1f788065, type: 3}
+  _sliderFill: {fileID: 21300000, guid: adb075990398228438d3569076ce01a6, type: 3}
+  _sliderHandle: {fileID: 21300000, guid: dc32912dbd9077d47ba4be6cf4581980, type: 3}
+  _sliderHandleHover: {fileID: 21300000, guid: a3e89374932107d46865e838bc24c728, type: 3}
+  _tabActive: {fileID: 21300000, guid: 6f783fd692472214d946bdf84737077a, type: 3}
+  _tabHover: {fileID: 21300000, guid: db1316e432fca554fabb74f156f21ad0, type: 3}
+  _tabInactive: {fileID: 21300000, guid: fb0c6525e3280014dab3abf2b2bcddc0, type: 3}
+  _toggleBox: {fileID: 21300000, guid: 4174f279e6fa3ae42931177af3b8182a, type: 3}
+  _toggleBoxHover: {fileID: 21300000, guid: 59aa0af39ed5c664d981dffb1586df99, type: 3}
+  _toggleCheck: {fileID: 21300000, guid: 11ba65533d203b34dbb6531914030b09, type: 3}
+  _well: {fileID: 21300000, guid: 88d753d22dc49d54badf4ad88768c3fb, type: 3}
+  _font: {fileID: 11400000, guid: 09da2023ae6dd04428484cca7aed65db, type: 2}
+  _text: {r: 0.1254902, g: 0.14901961, b: 0.18039216, a: 1}
+  _textDim: {r: 0.3372549, g: 0.3764706, b: 0.41960785, a: 1}
+  _title: {r: 0.12156863, g: 0.37254903, b: 0.65882355, a: 1}
+  _background: {r: 0.9137255, g: 0.90588236, b: 0.8862745, a: 1}
+  _openSeconds: 0.15
+  _closeSeconds: 0.1
+  _rise: 8
+  _pressedSeconds: 0.1
+  _toastSeconds: 2.5

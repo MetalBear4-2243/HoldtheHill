@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2803ccee8e7365446901c39923b034ea, type: 3}
+  m_Name: KingdomRoster
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Kingdoms.KingdomRoster
+  _kingdoms:
+  - {fileID: 11400000, guid: f64ec8a69be950c49bb23c36aa39ae5f, type: 2}
+  - {fileID: 11400000, guid: c6f0b1c6f1a44b6409c57900d51c1d18, type: 2}
+  - {fileID: 11400000, guid: ed8a30b376d40e542a8ff6d663aee7c0, type: 2}
+  _plainKit: {fileID: 11400000, guid: 06837424d1d0e8c4abf46f49a5898265, type: 2}
+  _plainTowerArt: {fileID: 11400000, guid: 7d371719702153f43931101381cf0153, type: 2}

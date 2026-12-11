@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
+using HoldTheHill.Features.WorldMap;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Enemies
 {
     /// <summary>
     /// Specialized subclass of <see cref="BasicEnemy"/> representing a Centipede enemy.
-    /// When defeated, it splits into 2 smaller enemies with half of the parent's maximum health and damage.
+    /// When defeated, it splits into 2 smaller enemies with half of the parent's maximum health and damage
+    /// (the Wolf Spider sets <c>_childrenPerSplit</c> to 4 and a Spiderling split prefab that keeps its own numbers).
     /// The newly spawned enemies continue to split upon reaching 0 HP until they only have 1 HP.
     /// Can also be constrained by a "splits remaining" counter (-1 for infinite splits until 1 HP).
     /// </summary>
@@ -24,6 +26,12 @@ namespace HoldTheHill.Features.Enemies
 
         [Tooltip("Distance forward along the path where the second child enemy is spawned.")]
         [SerializeField] private float _splitForwardDistance = 1.0f;
+
+        [Tooltip("How many children one split makes. 2 for the Centipede; the Wolf Spider drops 4 Spiderlings.")]
+        [SerializeField, Min(1)] private int _childrenPerSplit = 2;
+
+        [Tooltip("Only with a Split Prefab. On: children keep that prefab's own health, damage, speed and size (Spiderlings). Off: they get half of the parent's, as the Centipede's do.")]
+        [SerializeField] private bool _childrenKeepPrefabStats = false;
 
         // Events for split detection (useful for audio, VFX, and wave monitoring)
         public event Action<CentipedeEnemy, List<CentipedeEnemy>> OnSplit;
@@ -70,6 +78,23 @@ namespace HoldTheHill.Features.Enemies
         {
             get => _splitForwardDistance;
             set => _splitForwardDistance = value;
+        }
+
+        /// <summary>How many children one split makes; at least 1.</summary>
+        public int ChildrenPerSplit
+        {
+            get => _childrenPerSplit;
+            set => _childrenPerSplit = Mathf.Max(1, value);
+        }
+
+        /// <summary>
+        /// With a <see cref="SplitPrefab"/>: true when the children keep that prefab's own health,
+        /// damage, speed and size instead of halves of the parent's.
+        /// </summary>
+        public bool ChildrenKeepPrefabStats
+        {
+            get => _childrenKeepPrefabStats;
+            set => _childrenKeepPrefabStats = value;
         }
 
         /// <summary>
@@ -213,10 +238,13 @@ namespace HoldTheHill.Features.Enemies
         }
 
         /// <summary>
-        /// Spawns 2 smaller centipede enemies with half maximum health, half damage to the Queen and
-        /// decremented splits remaining. The first child is spawned at the original enemy's position,
-        /// and the second child 1 unit forward along the path, unless that would put it at the end of
-        /// the path, where it would reach the Queen at once: then it starts beside the first.
+        /// Spawns <see cref="ChildrenPerSplit"/> child enemies (2 unless set otherwise). Each has half
+        /// the maximum health, half the damage to the Queen and one split fewer, unless
+        /// <see cref="ChildrenKeepPrefabStats"/> leaves them the split prefab's own numbers. The first
+        /// child is spawned at the original enemy's position and the last one the split distance
+        /// forward along the path, the others spread evenly between; unless that would put a child
+        /// at the end of the path, where it would reach the Queen at once: then they all start
+        /// where the parent stood.
         /// </summary>
         /// <returns>List of the newly instantiated child centipede enemies.</returns>
         public List<CentipedeEnemy> Split()
@@ -224,47 +252,62 @@ namespace HoldTheHill.Features.Enemies
             double newMaxHealth = MaxHealth / 2.0;
             int childSplitsRemaining = (_splitsRemaining == -1) ? -1 : (_splitsRemaining - 1);
             int childDamage = Damage <= 0 ? 0 : Mathf.Max(1, Damage / 2);
+            int childCount = Mathf.Max(1, _childrenPerSplit);
 
-            List<CentipedeEnemy> spawnedChildren = new List<CentipedeEnemy>(2);
+            List<CentipedeEnemy> spawnedChildren = new List<CentipedeEnemy>(childCount);
             GameObject template = SplitTemplate();
+            bool keepPrefabStats = _childrenKeepPrefabStats && template != gameObject;
 
-            // First child is spawned at the original enemy's position
-            Vector3 child0Pos = transform.position;
-            int child0WaypointIndex = ChildWaypointIndex(_currentWaypointIndex);
+            // Children that keep their own prefab's health get the fight's World Map scaling, the same
+            // every spawned enemy gets (1 outside a map fight). Not the parent's own ratio: a champion
+            // parent's extra health is its own, and its Spiderlings are ordinary ones.
+            double inheritedScale = MapBattle.HealthFactor;
 
-            // Second child is spawned forward along the path, if the path goes on that far
-            Vector3 child1Pos = child0Pos;
-            int child1WaypointIndex = child0WaypointIndex;
-            if (RemainingPathDistance() > _splitForwardDistance + _waypointTolerance)
+            // Its own speed, not a boost it carries now (the Moon Queen's haste): the children are
+            // hurried again only if they are in her reach themselves.
+            float parentSpeed = SpeedBoost.BaseSpeed(this);
+
+            // Children are spread forward along the path, if the path goes on that far
+            bool spreadForward = childCount > 1 && RemainingPathDistance() > _splitForwardDistance + _waypointTolerance;
+
+            for (int i = 0; i < childCount; i++)
             {
-                child1Pos = CalculatePositionAlongPath(_splitForwardDistance, out child1WaypointIndex);
-                child1WaypointIndex = ChildWaypointIndex(child1WaypointIndex);
-            }
-
-            Vector3[] spawnPositions = new Vector3[] { child0Pos, child1Pos };
-            int[] waypointIndices = new int[] { child0WaypointIndex, child1WaypointIndex };
-
-            for (int i = 0; i < 2; i++)
-            {
-                Vector3 spawnPos = spawnPositions[i];
+                // The first child is spawned at the original enemy's position
+                Vector3 spawnPos = transform.position;
+                int waypointIndex = _currentWaypointIndex;
+                if (spreadForward && i > 0)
+                {
+                    spawnPos = CalculatePositionAlongPath(_splitForwardDistance * i / (childCount - 1), out waypointIndex);
+                }
+                waypointIndex = ChildWaypointIndex(waypointIndex);
                 spawnPos.z = transform.position.z;
 
                 GameObject childObj = Instantiate(template, spawnPos, transform.rotation, transform.parent);
                 CentipedeEnemy childCentipede = childObj.GetComponent<CentipedeEnemy>();
 
-                // Apply half max health, half damage, and child splits remaining
-                childCentipede.SetMaxHealth(newMaxHealth, resetCurrentHealth: true);
                 childCentipede.SplitsRemaining = childSplitsRemaining;
-                childCentipede.Damage = childDamage;
-                childCentipede.MoveSpeed = MoveSpeed;
+                if (keepPrefabStats)
+                {
+                    if (inheritedScale != 1.0)
+                    {
+                        childCentipede.ScaleMaxHealth(inheritedScale);
+                    }
+                }
+                else
+                {
+                    // Apply half max health, half damage, and the parent's speed
+                    childCentipede.SetMaxHealth(newMaxHealth, resetCurrentHealth: true);
+                    childCentipede.Damage = childDamage;
+                    childCentipede.MoveSpeed = parentSpeed;
 
-                // Scale down visuals to represent a smaller enemy
-                childCentipede.transform.localScale = transform.localScale * _sizeMultiplier;
+                    // Scale down visuals to represent a smaller enemy
+                    childCentipede.transform.localScale = transform.localScale * _sizeMultiplier;
+                }
 
                 // Inherit path and appropriate waypoint index so the children smoothly continue towards the goal
                 if (_pathCoordinates != null && _pathCoordinates.Count > 0)
                 {
-                    childCentipede.SetPath(_pathCoordinates, waypointIndices[i], teleportToStart: false);
+                    childCentipede.SetPath(_pathCoordinates, waypointIndex, teleportToStart: false);
                 }
 
                 spawnedChildren.Add(childCentipede);

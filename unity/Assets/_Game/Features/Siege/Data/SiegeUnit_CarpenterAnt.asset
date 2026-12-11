@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e57fc8b58a2b81a4a80b234fb64ae4cb, type: 3}
+  m_Name: SiegeUnit_CarpenterAnt
+  m_EditorClassIdentifier: HoldTheHill.Runtime::HoldTheHill.Features.Siege.SiegeUnitData
+  DisplayName: Shield Bearer
+  Description: Carries a shield that grows back.
+  Cost: 70
+  Ants: 1
+  Prefab: {fileID: 1435930878618558212, guid: cf4a864c461b4be428f417935b5ffb47, type: 3}
+  Class: {fileID: 11400000, guid: dcf97a14bf070e64fb9d1714123395f0, type: 2}
+  Card: {fileID: 1297418096, guid: 497a2d714bcdf064b9c20328598883f8, type: 3}
+  Glyph: {fileID: 539636933, guid: 9a78d204eb85b5a4d93ad0404fffda34, type: 3}

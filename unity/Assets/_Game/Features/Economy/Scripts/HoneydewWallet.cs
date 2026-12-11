@@ -1,3 +1,4 @@
+using HoldTheHill.Core.Stats;
 using UnityEngine;
 
 namespace HoldTheHill.Features.Economy
@@ -17,15 +18,17 @@ namespace HoldTheHill.Features.Economy
         /// <summary>The counter itself. Created in Awake, so read it from Start or later.</summary>
         public Honeydew Honeydew => _honeydew;
 
+        private int StartingAmount => Stats.GetInt(StatId.StartingHoneydew, _startingHoneydew);
+
         private void Awake()
         {
-            _honeydew = new Honeydew(_startingHoneydew);
+            _honeydew = new Honeydew(StartingAmount);
         }
 
         /// <summary>Puts the amount back to the starting value, for a level restart.</summary>
         public void ResetToStart()
         {
-            _honeydew.Set(_startingHoneydew);
+            _honeydew.Set(StartingAmount);
         }
     }
 }

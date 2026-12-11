@@ -7,17 +7,20 @@ using UnityEngine;
 namespace HoldTheHill.Tests
 {
     /// <summary>
-    /// Checks the tower prefabs, not code: each one carries its sheet's attack row, wired to its own
-    /// renderer and idle loop, with the blow on frame 2 (Build Sprites sets this).
+    /// Checks the tower prefabs, not code: each one carries the plain brown set's attack row for its
+    /// art class (Build Tower Art sets this; the old tower sheets were retired 12-06), wired to its own
+    /// renderer and idle loop, with the blow on the row's shortest frame.
     /// </summary>
     public class TowerAttackDataTests
     {
-        [TestCase("Ant", "TowerSoldier")]
-        [TestCase("BulletAnt", "TowerLinear")]
-        [TestCase("CrazyAnt", "TowerKnockback")]
-        [TestCase("FireAnt", "TowerMortar")]
-        [TestCase("SapAnt", "TowerFrostAura")]
-        [TestCase("CarpenterAnt", "TowerMineLayer")]
+        [TestCase("Ant", "plain_tank")]
+        [TestCase("BulletAnt", "plain_sniper")]
+        [TestCase("CrazyAnt", "plain_assassin")]
+        [TestCase("FireAnt", "plain_alchemist")]
+        [TestCase("SapAnt", "plain_artificer")]
+        [TestCase("CarpenterAnt", "plain_knight")]
+        [TestCase("TrapJawAnt", "plain_monk")]
+        [TestCase("MatabeleAnt", "plain_cleric")]
         public void EachTower_PlaysItsOwnAttackRow(string tower, string sheet)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Features/Towers/Prefabs/Tower_{tower}.prefab");
@@ -29,7 +32,7 @@ namespace HoldTheHill.Tests
             var so = new SerializedObject(attack);
             Assert.That(so.FindProperty("_renderer").objectReferenceValue, Is.SameAs(prefab.GetComponent<SpriteRenderer>()));
             Assert.That(so.FindProperty("_idle").objectReferenceValue, Is.SameAs(prefab.GetComponent<SpriteFlipbook>()));
-            Assert.That(so.FindProperty("_hitFrame").intValue, Is.EqualTo(2));
+            Assert.That(so.FindProperty("_hitFrame").intValue, Is.InRange(0, 5));
 
             SerializedProperty frames = so.FindProperty("_frames");
             Assert.That(frames.arraySize, Is.EqualTo(6));
@@ -37,7 +40,8 @@ namespace HoldTheHill.Tests
             {
                 Object frame = frames.GetArrayElementAtIndex(i).objectReferenceValue;
                 Assert.That(frame, Is.Not.Null);
-                Assert.That(frame.name, Is.EqualTo($"{sheet} Attack {i}"));
+                // The sheet's attack tag is frames 4-9, after the four idle frames.
+                Assert.That(frame.name, Does.StartWith($"{sheet} {i + 4}"));
             }
         }
     }

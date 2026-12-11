@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HoldTheHill.Core.Stats;
 using HoldTheHill.Features.Combat;
 using HoldTheHill.Features.Enemies;
 using UnityEngine;
@@ -26,7 +27,21 @@ namespace HoldTheHill.Features.Towers
         private float _untilNextTick;
 
         /// <summary>Movement speed multiplier applied inside the aura.</summary>
-        public float SlowMultiplier => _slowMultiplier;
+        public float SlowMultiplier => ScaledMultiplier(_slowMultiplier, Stats.Get(StatId.SlowStrength, 1f, _tower != null ? _tower.TowerId : null));
+
+        /// <summary>
+        /// Scales how strong a slow is: 1 - (1 - base) x factor, kept between 0.05 (nearly stopped) and 1 (no slow).
+        /// A factor of exactly 1 returns the base untouched (no float drift when no modifier is active).
+        /// </summary>
+        public static float ScaledMultiplier(float baseMultiplier, float strengthFactor)
+        {
+            if (strengthFactor == 1f)
+            {
+                return baseMultiplier;
+            }
+
+            return Mathf.Clamp(1f - (1f - baseMultiplier) * strengthFactor, 0.05f, 1f);
+        }
 
         private void Awake()
         {
@@ -52,11 +67,12 @@ namespace HoldTheHill.Features.Towers
         private void ApplyToEnemiesInRange()
         {
             // Twice the tick, so the slow never flickers off between two applications.
+            string id = _tower.TowerId;
             var effect = new StatusEffectData
             {
                 EffectName = EffectName,
-                Duration = _tickInterval * 2f,
-                SlowMultiplier = _slowMultiplier,
+                Duration = _tickInterval * 2f * Stats.Get(StatId.SlowDuration, 1f, id),
+                SlowMultiplier = ScaledMultiplier(_slowMultiplier, Stats.Get(StatId.SlowStrength, 1f, id)),
             };
 
             Vector3 here = transform.position;
