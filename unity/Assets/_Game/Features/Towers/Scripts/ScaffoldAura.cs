@@ -21,6 +21,9 @@ namespace HoldTheHill.Features.Towers
         [Tooltip("Colour of the pip a scaffolded tower shows.")]
         [SerializeField] private Color _badgeColour = new Color(0.85f, 0.65f, 0.35f, 1f);
 
+        [Tooltip("The picture a scaffolded tower wears (a small timber frame). Empty: a plain plank pip in the colour above.")]
+        [SerializeField] private Sprite _badgeSprite;
+
         private Tower _tower;
         private float _untilNextBeat;
 
@@ -73,7 +76,14 @@ namespace HoldTheHill.Features.Towers
                 }
 
                 other.Scaffold(factor, seconds);
-                TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(0.38f, 0.42f), seconds, TowerBadge.Shape.Plank);
+                if (_badgeSprite != null)
+                {
+                    TowerBadge.Show(other, BadgeKind, _badgeSprite, new Vector2(0.4f, 0.4f), seconds);
+                }
+                else
+                {
+                    TowerBadge.Show(other, BadgeKind, _badgeColour, new Vector2(0.38f, 0.42f), seconds, TowerBadge.Shape.Plank);
+                }
                 reachedAny = true;
             }
 

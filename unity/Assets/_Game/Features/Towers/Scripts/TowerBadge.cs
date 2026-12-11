@@ -79,6 +79,42 @@ namespace HoldTheHill.Features.Towers
         }
 
         /// <summary>The bars (width, height) a shape is drawn with, all centred on the pip.</summary>
+        /// <summary>
+        /// The same pip, drawn as a small picture (the Mallet Drummer's scaffold frame) instead of plain bars.
+        /// </summary>
+        public static void Show(Tower tower, string kind, Sprite picture, Vector2 offset, float seconds)
+        {
+            if (tower == null || picture == null || seconds <= 0f)
+            {
+                return;
+            }
+
+            if (!s_names.TryGetValue(kind, out string name))
+            {
+                name = NamePrefix + kind;
+                s_names[kind] = name;
+            }
+
+            Transform holder = tower.transform.Find(name);
+            TowerBadge badge = holder != null ? holder.GetComponent<TowerBadge>() : null;
+            if (badge == null)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(tower.transform, false);
+                go.transform.localPosition = offset;
+                var renderer = go.AddComponent<SpriteRenderer>();
+                renderer.sprite = picture;
+                renderer.sortingOrder = 31;
+                badge = go.AddComponent<TowerBadge>();
+            }
+
+            badge._left = Mathf.Max(badge._left, seconds);
+            if (!badge.gameObject.activeSelf)
+            {
+                badge.gameObject.SetActive(true);
+            }
+        }
+
         public static Vector2[] BarsOf(Shape shape)
         {
             switch (shape)
