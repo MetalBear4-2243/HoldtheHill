@@ -51,6 +51,10 @@ namespace HoldTheHill.Tests
         [TestCase("Hazard_SapDrip", "close by for {0} s", Hazards + "/Hazard_SapDrip.prefab", "_gumSeconds")]
         [TestCase("Hazard_Eclipse", "shorter for {0} s", Hazards + "/Hazard_Eclipse.prefab", "_duration")]
         [TestCase("Tower_CarpenterAnt", "up to {0} mines", Towers + "/Tower_CarpenterAnt.prefab", "_maxMines")]
+        [TestCase("Tower_OakDoorkeeper", "up to {0} barricades", Towers + "/Tower_OakDoorkeeper.prefab", "_maxBarricades")]
+        [TestCase("Tower_OakDoorkeeper", "the first {0} bugs", Towers + "/Barricade_Oak.prefab", "_holds")]
+        [TestCase("Tower_OakDoorkeeper", "for {0} s", Towers + "/Barricade_Oak.prefab", "_holdSeconds")]
+        [TestCase("Tower_Ant", "beside it, up to {0}", Towers + "/Tower_Ant.prefab", "_maxNeighbours")]
         public void APagesWrittenNumber_IsTheFieldItDescribes(string page, string words, string prefabPath, string field)
         {
             AlmanacEntry entry = Entry(page);

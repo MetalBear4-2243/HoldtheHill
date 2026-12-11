@@ -16,7 +16,7 @@ MonoBehaviour:
   _isBoss: 0
   _displayName: 
   _icon: {fileID: 0}
-  _description: Lays barricades on the road. Each one holds the first three bugs for a moment, then breaks. Bosses walk through. Carpenter kingdom only.
+  _description: 'Lays up to 2 barricades on the road. Each one holds the first 3 bugs for 2.5 s, then breaks and hurts them. Bosses walk through. Carpenter kingdom only.'
   _personality: 
   _tower: {fileID: 11400000, guid: f7853ef6ae234474eb1797e4bbfe0fce, type: 2}
   _enemyPrefab: {fileID: 0}

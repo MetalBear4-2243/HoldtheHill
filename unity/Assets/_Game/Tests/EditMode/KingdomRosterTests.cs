@@ -384,20 +384,17 @@ namespace HoldTheHill.Tests
                     Assert.That(entry, Is.Not.Null, $"{row.Data.name} has no Almanac entry.");
                     CollectionAssert.Contains(catalogue.Entries, entry, $"{row.Data.name}'s entry is not in the catalogue.");
                     Assert.That(entry.Icon, Is.Not.Null, row.Data.name);
-                    Assert.That(entry.Description, Does.StartWith(row.Data.towerDescription), row.Data.name);
-                    if (System.Array.IndexOf(OldEight, row.Data.name) < 0)
-                    {
-                        Assert.That(entry.Description.ToLowerInvariant(), Does.Contain(kingdom.Id + " kingdom"),
-                            $"{row.Data.name}'s entry should say whose tower it is.");
-                    }
+                    // The 18 pages are hand-written since FX4 (12-10): short plain sentences, no longer the card's
+                    // line with more behind it. Every page names its kingdom and uses no old plain tower name.
+                    Assert.That(entry.Description, Is.Not.Empty, row.Data.name);
+                    Assert.That(entry.Description, Does.EndWith(char.ToUpperInvariant(kingdom.Id[0]) + kingdom.Id.Substring(1) + " kingdom only."),
+                        $"{row.Data.name}'s entry should say whose tower it is.");
+                    Assert.That(entry.Description, Does.Not.Contain("("), $"{row.Data.name}'s entry carries a bracketed name.");
+                    Assert.That(entry.Description.Split(new[] { ". " }, System.StringSplitOptions.RemoveEmptyEntries).Length, Is.LessThanOrEqualTo(5),
+                        $"{row.Data.name}'s entry is long.");
                 }
             }
         }
-
-        private static readonly string[] OldEight =
-        {
-            "Ant", "BulletAnt", "CrazyAnt", "FireAnt", "SapAnt", "CarpenterAnt", "TrapJawAnt", "MatabeleAnt",
-        };
 
         private static List<KingdomData> WithRosters()
         {

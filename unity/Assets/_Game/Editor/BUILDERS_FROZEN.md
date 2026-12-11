@@ -78,6 +78,8 @@ Every one of these asks `BuilderFreeze.Allow` at each menu item and command-line
 
 Some frozen builders also write data (`WorldMapBuilder` writes the board into `Map_Handmade.asset`, `SkillTreeDataBuilder` the tree data, `SiegeBuilder` the unit catalogue). If you need only the data half, split that part into its own data-only builder first; do not unfreeze the whole thing for it.
 
+The Almanac's 18 tower pages are written by hand (2026-12-10): each says what the tower does now and names its kingdom, and its old flavour line is gone. `AlphaAlmanacBuilder` (Build Almanac) only sets a tower page's category and tower, and fills an enemy page's name and description while they are empty, so it does not overwrite them. `BootCampBuilder` rewrites the enemy pages from `LessonStrings`. Keep it that way: no builder may write a tower page's description.
+
 `KingdomThemeBuilder` has no menu item or command-line method of its own. It dresses `TowerCardBase.prefab` and `TowerList.prefab` when `KingdomSelectBuilder` or `HudLayoutBuilder` calls it, so it is frozen through them.
 
 ## Adding a builder
