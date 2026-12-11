@@ -27,7 +27,14 @@ namespace HoldTheHill.Features.Towers
         [Tooltip("Seconds each walk frame shows.")]
         [SerializeField, Min(0.01f)] private float _frameSeconds = 0.1f;
 
+        [Tooltip("Seconds one step takes: the soldier leans to the other side and its legs swap on each step.")]
+        [SerializeField, Min(0.02f)] private float _stepSeconds = 0.16f;
+
+        [Tooltip("How far it leans on each step, in degrees.")]
+        [SerializeField, Range(0f, 30f)] private float _stepLean = 8f;
+
         private SpriteRenderer _renderer;
+        private float _heading;
         private IReadOnlyList<Vector3> _road;
         private int _nextIndex;
         private double _damage;
@@ -88,10 +95,15 @@ namespace HoldTheHill.Features.Towers
             Vector3 moved = transform.position - before;
             if (moved.sqrMagnitude > 0.0000001f)
             {
-                transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg);
+                _heading = Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg;
             }
 
             _clock += Time.deltaTime;
+            // The two-frame step: the art has no walk row, so the body leans left and right of its heading and
+            // the picture is mirrored across it, which swaps the legs.
+            bool left = StepIsLeft(_clock, _stepSeconds);
+            transform.rotation = Quaternion.Euler(0f, 0f, _heading + (left ? _stepLean : -_stepLean));
+            _renderer.flipY = left;
             if (_walkFrames.Length > 0)
             {
                 _renderer.sprite = _walkFrames[(int)(_clock / _frameSeconds) % _walkFrames.Length];
@@ -101,6 +113,12 @@ namespace HoldTheHill.Features.Towers
             {
                 Finish(false);
             }
+        }
+
+        /// <summary>Which foot is forward at a time: the left on every second step.</summary>
+        public static bool StepIsLeft(float clock, float stepSeconds)
+        {
+            return stepSeconds > 0f && ((int)(clock / stepSeconds) & 1) == 1;
         }
 
         private BasicEnemy FirstInReach()
