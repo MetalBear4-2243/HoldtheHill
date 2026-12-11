@@ -66,6 +66,7 @@ namespace HoldTheHill.Tests
             Time.captureDeltaTime = 0f;
             SiegeDirector.Forced = null;
             MapBattle.Clear();
+            BattlefieldChoice.Clear();
             Lessons.Store = null;
             yield return NestSceneTestKit.UnloadGameScenesAndRestore("SiegePlayTests_Clean");
             SaveFile save = SaveStore.File;
@@ -383,6 +384,52 @@ namespace HoldTheHill.Tests
                       $"secondsLeft={Mathf.Max(0f, siege.SecondsLeft):0} hill={run.Queen.CurrentHealth:0}/{run.Queen.MaxHealth:0} " +
                       $"broodLeft={siege.BroodLeft} antsSent={siege.Muster.AntsSent} charges={bot.Charges} " +
                       $"towers={towers} startUpgrades={levels}" + (request.Moon ? $" moon=True hillStrength={(request.HillStrength > 0f ? request.HillStrength : 1f):0.00}" : string.Empty));
+        }
+
+        // ---- The camp's gate (play-test round 2) ------------------------------------------------
+
+        // In a siege the player's camp stands at the road's START. Hills are drawn with the gate on their left,
+        // for the road's end, so the camp is mirrored: its gate faces the road in every look and on every field.
+        [UnityTest]
+        public IEnumerator Siege_TheCampsGate_FacesTheRoad([Values("", "fire", "carpenter", "army")] string own)
+        {
+            var art = UnityEditor.AssetDatabase.LoadAssetAtPath<HillArt>("Assets/_Game/Features/Levels/Data/HillArt.asset");
+            var fields = UnityEditor.AssetDatabase.LoadAssetAtPath<BattlefieldSet>("Assets/_Game/Features/Levels/Data/BattlefieldSet.asset");
+            Assert.IsNotNull(art);
+            Assert.IsNotNull(fields);
+            // Every field for one look; the other looks on two fields each (the look changes the picture, not the side).
+            int count = own == "fire" ? fields.Fields.Count : 2;
+            for (int i = 0; i < count; i++)
+            {
+                BattlefieldData field = fields.Fields[(i * 3) % fields.Fields.Count];
+                if (!string.IsNullOrEmpty(own))
+                {
+                    KingdomRosterPlayTests.Lead(own);
+                }
+
+                BattlefieldChoice.Set(field);
+                yield return LoadSiege(new SiegeDirector.Request { KingdomId = own == "carpenter" ? "army" : "carpenter", Step = 1, Seed = 11 });
+                SiegeDirector siege = SiegeDirector.Active;
+                string what = $"{field.Id}, {(own == "" ? "plain" : own)} look";
+                SpriteRenderer camp = siege.Camp;
+                Assert.IsNotNull(camp, what);
+                Assert.AreSame(art.For(own).Idle[0], camp.sprite, what + ": the camp is the player's own hill");
+
+                Vector2 at = camp.transform.position;
+                Assert.AreEqual(field.Spawn.x, at.x, 0.01f, what + ": the camp is on the road's first point");
+                Assert.AreEqual(field.Spawn.y, at.y, 0.01f, what + ": the camp is on the road's first point");
+                Vector2 road = field.Waypoints[1] - field.Spawn;
+                Assert.AreEqual(HillArt.GateNeedsMirror(road), camp.flipX, what + ": the camp's gate is on the road's side");
+                Assert.IsTrue(camp.flipX, what + ": the road leaves the camp to the right, so the camp is mirrored");
+                Assert.AreEqual(camp.sprite.rect.width / 2f, camp.sprite.pivot.x, 0.01f, what + ": mirrored about its middle, so the gate stays on the road line");
+
+                // The besieged hill at the road's end keeps its drawn side: the road reaches it from the left.
+                SpriteRenderer hill = siege.RivalFlag.transform.parent.GetComponent<SpriteRenderer>();
+                Assert.IsFalse(hill.flipX, what + ": the besieged hill is not mirrored");
+                BattlefieldChoice.Clear();
+            }
+
+            Assert.IsEmpty(_errors, "errors were logged: " + string.Join(" | ", _errors));
         }
 
         // ---- Helpers --------------------------------------------------------------------------
